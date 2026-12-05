@@ -72,13 +72,17 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
   (the placer bench: generators + instantiator), `fastener_test.fs` (the fastener bench: bolts,
   nuts, standoffs at our holes), `intake_low_shooter.fs` (places its X44, spacers and fasteners),
   `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
+  `archetypes/archetypes.fs`: the concept archetypes (`cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`), the
+  hand-off check, "Cortex concept" and "Cortex archetype bench" (Feature Studio 2 / Part Studio 2 of "Cortex
+  Concept Spike C0").
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each
   rebuild).
 - `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
   mechanism is finished, not while building), `build_guide/` (how strong teams build),
-  `research/` (2026-12-04 research notes).
+  `research/` (2026-12-04 research notes), `krayoncad.md` (KrayonCAD explored: not used, 2026-12-05),
+  `phase_a_results.md`.
 - `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
   field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
   (`flight/`), the concept read from its CX lines (`cx`). `games/<id>/`: the packs (YAML and Markdown;

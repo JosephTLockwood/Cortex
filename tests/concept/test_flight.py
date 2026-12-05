@@ -200,6 +200,24 @@ def test_the_archetype_concepts_lines_give_one_set_of_exits_per_allowed_hood_set
     assert any(ln.startswith("CX handoff") and "WARNING" in ln for ln in c.lines)
 
 
+def test_the_hopper_closes_the_handoff_gap_and_leaves_the_exits_alone():
+    # posted from Onshape (Part Studio 2, Phase A part 1, 2026-12-05): "Cortex concept" with cxHopper between
+    # the intake and the shooter, same stand and settings as the file above
+    text = (DATA / "archetypes_hopper_cx.txt").read_text(encoding="utf-8")
+    c, before = cx.parse(text), cx.parse((DATA / "archetypes_concept_cx.txt").read_text(encoding="utf-8"))
+    handoffs = [ln for ln in c.lines if ln.startswith("CX handoff")]
+    assert [ln.split()[2] for ln in handoffs] == ["intake.handoff_out->hopper.handoff_in",
+                                                 "hopper.handoff_out->shooter.handoff_in"]
+    assert all(ln.endswith(" OK") for ln in handoffs)                # was: 25.3 in apart, a WARNING
+    assert "CX check hopper holds:24 preload:8 OK" in c.lines
+    assert "CX bench archetypes cases_pass:19/19" in c.lines
+    assert not any(ln.startswith("CX bench") and ln.endswith("FAIL") for ln in c.lines)
+    assert c.box == pytest.approx(before.box)                         # the hopper fits inside the robot's box
+    assert sorted(c.settings) == sorted(before.settings)
+    for k, ex in c.settings.items():
+        assert ex.p == pytest.approx(before.settings[k].p)
+
+
 def test_the_robot_box_touches_a_wall_but_not_the_carpet():
     field = floor(((1.0, -2, 0), (1.2, 2, 1)))                      # a wall 1 m ahead
     c = cx.parse("CX concept stand:0,0 heading_deg:0\nCX exit lane:1 p:0,0,1 d:1,0,0 speed:5\n"
