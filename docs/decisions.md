@@ -1,0 +1,85 @@
+# Decisions and where things stand
+
+Decisions made with the user in the old Axon project (2026-12-02 to 12-05) that still hold. Read
+before designing anything.
+
+## Design principles
+
+- **The standard chassis is the plain frame**: all four rails at one height, the bumper the same
+  height all round. 26 x 26 in is this season's default, not a rule: build blocks so they work at
+  more than one frame size. (2026-12-03)
+- **Build from common FRC mechanisms** (roller intake, flywheel, arm or pivot, elevator, belt or
+  gear stage), not from one robot's odd features. low_shooter (below) is an unusual design: its
+  raised front and pivoting hooded shooter must not shape reusable code; a raised front is an
+  option at most. (2026-12-03)
+- **No game-piece behaviour gates.** Never build a check that predicts how a piece behaves (grip,
+  carry, stall, squeeze) and never let one block a design: a false "won't work" costs more than it
+  saves; prototypes settle behaviour. Piece checks are plain geometry the designer states (fits
+  through an opening, hand-off points line up) and are **warnings**. Squeeze and grip numbers are
+  "to prototype" items.
+- **Conventions** (the team's build mentor wants them): folders, Part Studio / Assembly structure,
+  part names, material 6061-T6, part numbers `5712-<season>-<subsystem>-<nn>` (mirror-identical
+  parts share one), description = stock and process.
+- **Gains in Phoenix 6 units first** (per rotor and per mechanism rotation), SI second. Sanity
+  check: a Kraken's rotor kV is about 0.12 V/(rot/s). `cortex.calc` results expose `.phoenix`.
+- **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length WCP sells.
+- **Work for speed and cost**: phases in fresh sessions, read results as text, FeatureScript
+  first. The first intake in Onshape took 65 min but 864 tool calls and 352 images and hit the
+  5-hour usage limit (2026-12-04).
+
+## The chassis (this season)
+
+- 26 x 26 in frame perimeter, SDS MK5n swerve, rails 2x1 on edge per SDS's MK5n guide, centre
+  lines 0.5 in in from the outside, not joined at the corners (each module is a corner). SDS's
+  guide is the authority on the frame interface (rails, holes, chamfers); FRCDesignLib's model is
+  checked against it.
+- Built in Onshape ("AI Design", Assembly 1): the frame with four MK5n, no rail interference, from
+  `featurescript/frame_26x26.fs` (2026-12-03). Insert it into subsystem assemblies **as a
+  sub-assembly**, never re-mate four modules.
+- MK5n placed by FRCShaper's swerve card; the team's convention is **layout B at back-left**
+  (the card picked A there).
+- Kraken X44 next to an MK5n: check interference (the intake rebuild had X44-vs-MK5n rows to
+  triage).
+
+## Onshape document "AI Design" (team workspace)
+
+`https://cad.onshape.com/documents/b7810ac0a473d14b25ba62ad/w/c24e7094cc094fe7886b12f3/e/<element>`
+
+| Element | What | Id |
+|---|---|---|
+| Assembly 1 | 26 x 26 frame + four MK5n (use as the frame sub-assembly) | |
+| Assembly 2 | FRCShaper test gearbox, X60 14T:60T | |
+| Assembly 3 | low_shooter intake from COTS. **Fastened 19 (30T pulley) is broken** since an outline change | |
+| Feature Studio 5 / Part Studio 4 | `intake_low_shooter.fs` and its parts | `526a1dcd1ce8c3497f677534` / `7b92f16c20e7ff1c9754828d` |
+| Feature Studio 6 / Test Bench | `test_bench.fs`, Part Studio and Assembly "Test Bench" | `870696b9398ef57228bb53f9` / `dea88afd9d173a797e9ea998` / `ee98643e3d6865110a77ba93` |
+| Intake Rebuild | the timed rebuild (stopped at the pulley step) | `691cf0e283a150538232672d` |
+| Feature Studio 7 / Part Studio 5 | `placer_test.fs` (Routes A + B) | `2118b4a777de33d3b53f3ee9` / `39b7b9f72959e44d788394eb` |
+
+These Feature Studios still export the old `axon...` names: put new work in new Feature Studios.
+Don't edit Assemblies 1-3, Intake Rebuild or the Test Bench without asking.
+
+## low_shooter (2024-style NOTE robot, paused)
+
+The concept the old project carried through stages 1-4. Kept here because its numbers are measured
+and its decisions were agreed; it is **not** the template for new robots.
+
+- **Intake** (built in Onshape, `intake_low_shooter.fs`): 2 in polycarb roller at x 10.75, z 1.0
+  (h 2.75 above the rail bottoms), WCP 1/2 in hex flanged bearings in two 1/4 in side plates hung
+  from the raised front beam on 1-1/2 x 1 x 1/8 angles. Drive: X44, 16T SplineXS : 30T, 50T HTD
+  9 mm belt, 1.875:1, centre 2.621 in, motor 20 deg back from above the roller, belt in a 1 in gap
+  between the left side plate and a motor plate on three standoffs. Shaft stack: 1/4 in hex
+  spacer, 30T, tube, 1/8 in spacer, 1/32 in end play.
+- **Direct-feed shooter** (2026-12-02, replaces the indexer and the back shooter): no indexer; a
+  head beside the intake swings down to load (25 deg), scores the AMP over the front and the
+  SPEAKER over the back (upper stop 120 deg). A magazine roller on its own X44 holds the NOTE while
+  the flywheels spin up. Split flywheels (left and right halves on their own X44s, on a dead 1/2 in
+  axle) for spin. Pivot at (1.74, 4.44) in; towers on the belly pan; pivot X60 24:1 (12T:72T,
+  18T:72T) in the left pocket (a PlanetaryX doesn't fit); stop lever on the right.
+- Measured hand-off: when the intake roller lets go of a NOTE, its leading edge is at x -3.15,
+  h 3.2, pitched about 10 deg; it must be drawn back until its leading edge is behind about
+  x -4.5 before the head swings up. The NOTE squeezes 0.84 in under the magazine roller while it
+  straddles the floor edge: accepted ("foam bends").
+- Superseded, don't re-propose without the reason: the back-rail hooded shooter (25-72 deg, X60 +
+  PlanetaryX 16:1 + 18T:76T sector) and the straight-through indexer (pan cut-out, 30 deg ramp,
+  fires over the back). A rigid NOTE can't reach the concept's original pivot height, and a storing
+  back shooter overhangs about 12 in.

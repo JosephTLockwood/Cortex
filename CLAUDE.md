@@ -3,8 +3,9 @@
 Hemlock Gray Matter's (FRC 5712) robot CAD flow. **The robot is designed in Onshape**, driven through
 the browser with no API calls (decided 2026-12-05; this replaces the old Axon/SolidCraft project).
 
-Read `docs/playbook.md` before any Onshape work, and `docs/capabilities.md` for which tool does each
-job. `SETUP.md` is the same flow for people doing it by hand.
+Read `docs/decisions.md` (design principles, the chassis, the "AI Design" document map, past
+decisions) and `docs/playbook.md` before any Onshape work, and `docs/capabilities.md` for which tool
+does each job. `SETUP.md` is the same flow for people doing it by hand.
 
 ## Who does what
 
