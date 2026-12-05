@@ -7,7 +7,8 @@ it ran.** Two items in the plan's risk table weren't tried; they're at the end.
 
 ## What was built
 
-- Onshape document **"Cortex Concept Spike C0"** (FRC Team 5712), new for the spike:
+- Onshape document **"Cortex Concept Spike C0"** (made in FRC Team 5712, moved to the lead's own
+  documents afterwards), new for the spike:
   `https://cad.onshape.com/documents/7f6aaea9a5efda226b1ac1a4/w/e98e6fb0e183f7c453f19d18`
   - Feature Studio 1: `featurescript/spike_concept.fs`
   - Part Studio 1: one "Cortex concept spike" feature. It builds the frame block (26 x 26 in) and
