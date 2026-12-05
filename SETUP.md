@@ -34,7 +34,8 @@ API calls**.
    Fix the static parts. Then **FRCShaper** for belts and the mates of what moves; `shift+L`
    checks it.
 6. **Done** when: the `CX` lines pass, `shift+L` has no problems, Interference shows only nominal
-   contacts, and the API counter (cad.onshape.com/user/developer) is unchanged.
+   contacts, and the API counter (cad.onshape.com/user/developer) is unchanged. Then run
+   `docs/mechanism_checklist.md` once (intent, completeness, assembly, records), not during the build.
 
 ## Writing a placer call
 
