@@ -1,0 +1,74 @@
+# Cortex
+
+Hemlock Gray Matter's (FRC 5712) robot CAD flow. **The robot is designed in Onshape**, driven through
+the browser with no API calls (decided 2026-12-05; this replaces the old Axon/SolidCraft project).
+
+Read `docs/playbook.md` before any Onshape work, and `docs/capabilities.md` for which tool does each
+job. `SETUP.md` is the same flow for people doing it by hand.
+
+## Who does what
+
+- **Our FeatureScript** (`featurescript/`, one feature per subsystem): custom parts with their
+  properties, every number that can be computed (stack-ups, centres, gaps sized to stock), checks
+  printed on `CX ...` lines, named mate connectors, and **the placer**: everything that doesn't move.
+  - Shafts and hex spacers: FRCDesign's Robot shaft / Robot spacer called from our code, then our
+    code sets the WCP part number.
+  - Bearings, motors (and pulleys, gears when FRCDesignLib has them): Onshape's instantiator
+    places FRCDesignLib Part Studios at the pins in `docs/pins.md`; their part numbers come along.
+- **FRCShaper** (Chrome extension): belts, mates for what moves, joining subsystems, its checks.
+- **Onshape built-ins**: assembly, Fix/Group, interference, the import dialog (it writes the
+  microversion for a pinned library import).
+- **`cortex/calc`** (Python): ratios, belt/chain/gear centres, motor curves, gains (ReCalc and
+  WPILib ports). The FeatureScript copies its numbers in.
+
+## Team facts
+
+- Motors: **Kraken X60 and Kraken X44 only.**
+- This season's chassis: **26 x 26 in frame perimeter**, **SDS MK5n** modules, rails 2x1 on edge,
+  not joined at the corners.
+- Inches in reports and at the user-facing level.
+- Report gains in Phoenix 6 units (per rotation) first, SI second.
+
+## Ground rules
+
+- **No Onshape API calls**, and never call REST with the page's sign-in. The personal budget is
+  half spent; the team allocation (2,500) is unused. Note the counter
+  (cad.onshape.com/user/developer) before and after a session.
+- **Downloads need the user's OK**: name, source URL and size first.
+- FeatureScript is source: keep each feature in `featurescript/*.fs`, push it with
+  `tools/fs_serve.py` + `cx.ace(src)`, commit with the toolbar's Commit, then `ctrl+s`.
+- Pin every library import to a version (the import dialog: "Other documents", paste the version
+  URL). Add new pins to `docs/pins.md`.
+- **Every surprise becomes a case** in `featurescript/test_bench.fs` with its expected `CX` line.
+- Read results as text (`cx.notices()`, the Parts list), screenshots only for 3D picks, at scale 0.5.
+  Chrome must be in front or screenshots time out.
+- Don't edit documents other sessions are using without asking; when in doubt, make a new Part
+  Studio.
+- `.cache/` (git-ignored) holds reference sources: FRCDesign's FeatureScripts (MIT), ReCalc, CTRE's
+  dyno CSVs. Read FRCDesign's *published* UI files for their inputs: the cache is newer.
+
+## Commands
+
+```powershell
+uv run pytest      # the calculators' tests
+uv run ruff check .
+uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
+```
+
+## Where things are
+
+- `featurescript/`: `placer_test.fs` (the placer bench: generators + instantiator), `intake_low_shooter.fs`,
+  `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
+  The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
+- `tools/`: `fs_serve.py` (localhost, read-only), `onshape_page.js` (the page helper, `window.cx`).
+- `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `build_guide/` (how strong teams build),
+  `research/` (2026-12-04 research notes).
+- `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
+  FRCDesign (MIT).
+
+## Roadmap (2026-12-05)
+
+1. Fasteners by code (bolts, nuts, standoffs where our holes are), bench-tested like the placer.
+2. A new square chassis with an over-the-bumper intake, built end to end this way.
+3. Concept to CAD in Onshape: block layout (look at KrayonCAD) to detail in one document,
+   replacing the Cerebellum concept tool.
