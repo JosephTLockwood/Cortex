@@ -1,0 +1,206 @@
+# INFINITE RECHARGE (2020) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# 2020 FRC Game and Season Manual (section footers V5-V9) with a verbatim quote and its PDF page (PDF page =
+# printed page + 4 in this manual). Imperial as printed; the rules engine converts.
+manual:
+  file: manual/2020FRCGameSeasonManual.pdf
+  revisions: {section_3: V5, section_4: V6, section_7: V8, section_9: V9}
+
+rules:
+  # --- 9.2 General ROBOT design: FRAME PERIMETER, starting configuration, weight, extension -------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R1, section: "9.2", page: 69}
+    quote: "Minor protrusions no greater than ¼ in. (~6 mm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the FRAME PERIMETER."
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R2, section: "9.2", page: 70}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  starting_perimeter_length_max:
+    value: 120
+    unit: in
+    kind: max
+    source: {rule: R3, section: "9.2", page: 70}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 45 in. (~114 cm) tall."
+  starting_height_max:
+    value: 45
+    unit: in
+    kind: max
+    source: {rule: R3, section: "9.2", page: 70}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 45 in. (~114 cm) tall."
+  extension_max:
+    value: 12
+    unit: in
+    kind: max
+    source: {rule: R4, section: "9.2", page: 70}
+    quote: "ROBOTS may not extend more than 12 in. (~30 cm) beyond their FRAME PERIMETER"
+    note: Also G18 (p.58), printed "12 inches", during the MATCH.
+  weight_max:
+    value: 125
+    unit: lb
+    kind: max
+    source: {rule: R5, section: "9.2", page: 71}
+    quote: "The ROBOT weight must not exceed 125 lbs. (~56 kg)."
+    note: Excludes BUMPERS, the battery with its half of the Anderson connector, and event-provided tags (R5 A-C).
+
+  # --- 7.2.4 In-MATCH height ------------------------------------------------------------------------
+  height_max:
+    value: 45
+    unit: in
+    kind: max
+    source: {rule: G17, section: "7.2.4", page: 57}
+    quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed 45 in. (~114 cm) above the carpet during the MATCH, with the exception of ROBOTS intersecting their ALLIANCE’S RENDEZVOUS POINT during the ENDGAME."
+    note: >-
+      Checked at 45 in. in every pose. The exception inside the RENDEZVOUS POINT during the ENDGAME (no height limit there)
+      depends on where and when the robot is, which the rules engine cannot express (I-02): a climber that reaches the
+      RUNG (5 ft 3 in.) is legal in the RENDEZVOUS POINT but is flagged against 45 in.
+
+  # --- 7.2.2 / 4.1.1 POWER CELL control ---------------------------------------------------------------
+  power_cell_controlled_max:
+    value: 5
+    unit: count
+    kind: max
+    piece: power_cell
+    measure: controlled
+    source: {rule: G6, section: "7.2.2", page: 54}
+    quote: "ROBOTS may not have greater-than-momentary CONTROL of more than five (5) POWER CELLS at a time, either directly or transitively through other objects."
+  power_cell_preload_max:
+    value: 3
+    unit: count
+    kind: max
+    piece: power_cell
+    measure: preload
+    source: {rule: "4.1.1-D", section: "4.1.1", page: 37}
+    quote: "each of the three (3) teams may preload up to three (3) POWER CELLS in their ROBOT, such that they are fully and solely supported by that ROBOT"
+
+  # --- 9.5 BUMPERS --------------------------------------------------------------------------------
+  bumper_zone_bottom:
+    value: 0
+    unit: in
+    kind: min
+    source: {rule: R18, section: "9.5", page: 79}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    note: The floor (I-04).
+  bumper_zone_top:
+    value: 7.5
+    unit: in
+    kind: max
+    source: {rule: R18, section: "9.5", page: 79}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    note: G16 (p.57) lets BUMPERS leave the BUMPER ZONE in the ENDGAME in the RENDEZVOUS POINT (climbing).
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R19, section: "9.5", page: 79}
+    quote: "BUMPERS must not be articulated (relative to the FRAME PERIMETER)."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R21, section: "9.5", page: 79}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R21, section: "9.5", page: 79}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 4
+    unit: in
+    kind: min
+    source: {rule: R22, section: "9.5", page: 80}
+    quote: "A. consist of only Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R22, section: "9.5", page: 80}
+    quote: "A. consist of only Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+  bumper_weight_max:
+    value: 15
+    unit: lb
+    kind: max
+    source: {rule: R23, section: "9.5", page: 80}
+    quote: "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."
+  bumper_backing_thickness_nominal:
+    value: 0.75
+    unit: in
+    kind: equals
+    source: {rule: R24, section: "9.5", page: 80}
+    quote: "A. be backed by ¾ in. (nominal) thick (~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Nominal; plywood sold as 23/32 in. also meets R24-A.
+  bumper_backing_height_nominal:
+    value: 5
+    unit: in
+    kind: equals
+    source: {rule: R24, section: "9.5", page: 80}
+    quote: "A. be backed by ¾ in. (nominal) thick (~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Allowed range is nominal ± tolerance, i.e. 4.5 to 5.5 in. (I-05).
+  bumper_backing_height_tolerance:
+    value: 0.5
+    unit: in
+    kind: max
+    source: {rule: R24, section: "9.5", page: 80}
+    quote: "A. be backed by ¾ in. (nominal) thick (~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+  bumper_hard_parts_extension_max:
+    value: 1
+    unit: in
+    kind: max
+    source: {rule: R24, section: "9.5", page: 80}
+    quote: "B. hard BUMPER parts allowed per R24-A, -E, -F, and -G must not extend more than 1 in. (~25 mm) beyond the FRAME PERIMETER (measured as shown in Figure 9-4)."
+  bumper_noodle_diameter_nominal:
+    value: 2.5
+    unit: in
+    kind: equals
+    source: {rule: R24, section: "9.5", page: 81}
+    quote: "C. use a stacked pair of approximately 2½ in. (nominal, ~63mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 9-6)."
+
+behavioural:
+  - source: {rule: R1, section: "9.2", page: 69}
+    quote: "The ROBOT (excluding BUMPERS) must have a FRAME PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The FRAME PERIMETER is fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: G16, section: "7.2.4", page: 57}
+    quote: "BUMPERS must be in the BUMPER ZONE (see R18) during the MATCH, unless during the ENDGAME and"
+    use: A climber may lift the BUMPERS off the floor only in the ENDGAME with the BUMPERS in the RENDEZVOUS POINT.
+  - source: {rule: G17, section: "7.2.4", page: 57}
+    quote: "may not exceed 45 in. (~114 cm) above the carpet during the MATCH, with the exception of ROBOTS intersecting their ALLIANCE’S RENDEZVOUS POINT during the ENDGAME."
+    use: A climber may grow past 45 in. to reach the RUNG only inside the RENDEZVOUS POINT in the ENDGAME (I-02).
+  - source: {rule: G9, section: "7.2.3", page: 55}
+    quote: "A ROBOT whose BUMPERS are fully contained by their SECTOR may not cause POWER CELLS to travel into or through their opponent’s SECTOR."
+    use: No full-field shots from behind the robot's own end; shooting happens in the opponent's SECTOR or mid-field.
+  - source: {rule: G10, section: "7.2.3", page: 55}
+    quote: "A ROBOT whose BUMPERS are intersecting the opponent’s TARGET ZONE, TRENCH RUN, or LOADING ZONE may not contact opponent ROBOTS, regardless of who initiates contact."
+    use: A robot in its own TRENCH RUN, TARGET ZONE or LOADING ZONE is protected from defence; fitting under the TRENCH buys a protected lane.
+  - source: {rule: G11, section: "7.2.3", page: 55}
+    quote: "An opponent ROBOT may not contact a ROBOT whose BUMPERS are intersecting its TARGET ZONE or LOADING ZONE, regardless of who initiates contact."
+    use: Shooting from the TARGET ZONE (against the POWER PORT) and loading at the LOADING BAY are protected.
+  - source: {rule: G13, section: "7.2.3", page: 56}
+    quote: "A ROBOT may not be fully supported by a partner ROBOT unless the partner ROBOT’S BUMPERS are intersecting its RENDEZVOUS POINT."
+    use: Buddy climbs are allowed in the RENDEZVOUS POINT.
+  - source: {rule: G18, section: "7.2.4", page: 58}
+    quote: "extending more than 12 inches (~30 cm) beyond the FRAME PERIMETER to score a HANG"
+    use: The climber's hook may not reach more than 12 in. outside the frame when the robot hangs; the robot drives under the RUNG.
+  - source: {rule: G12, section: "7.2.3", page: 56}
+    quote: "Leave the opponent’s CONTROL PANEL alone."
+    use: The CONTROL PANEL sits on the TRENCH; a robot that spins it does so from its own TRENCH RUN.
+
+interpretations:
+  - id: I-01
+    text: "Extension (R4/G18) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the FRAME PERIMETER, the convex hull (taut string) of the fixed frame, in every pose."
+  - id: I-02
+    text: "height_max (G17) is checked at 45 in. in every pose. G17's exception (no limit inside the RENDEZVOUS POINT during the ENDGAME) is not applied: the rules engine has no position-dependent limits, so a climb pose above 45 in. is flagged although it is legal there."
+  - id: I-03
+    text: "starting_overhang_max is 0: R2's minor-protrusion exception is not modelled."
+  - id: I-04
+    text: "The BUMPER ZONE is floor to 7.5 in. (R18), measured with the robot on a flat floor."
+  - id: I-05
+    text: "R24-A backing: 5 in. nominal, allowed 4.5 to 5.5 in."

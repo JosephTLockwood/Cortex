@@ -1,0 +1,196 @@
+# INFINITE RECHARGE 2020 field. Every dimension is cited from the 2020 Game and Season Manual (PDF page
+# numbers), values as printed in inches. The manual calls its dimensions nominal (p.14).
+frame:
+  description: 'Origin at the field centre on the carpet, +X along the long (52 ft. 5 1/4 in.) axis, +Y across it, +Z up.
+    The red ALLIANCE WALL (with the red LOADING BAY and the blue POWER PORT) is at +X; the red TRENCH RUN at +Y (Layout and
+    Marking Diagram sheet 3 tape colours). Each POWER PORT is in the opponent wall (p.15), each LOADING BAY in its own.'
+  red_end: +x
+dimensions:
+  carpet:
+    value:
+      width: 323.25
+      length: 629.25
+    unit: in
+    source: {page: 14, section: '3.1'}
+    quote: Each FIELD for INFINITE RECHARGE is 26 ft. 11¼ in. (~821 cm) by 52 ft. 5¼ in. (~1598 cm) carpeted area
+  guardrail_height:
+    value: 19
+    unit: in
+    source: {page: 15, section: '3.1'}
+    quote: Guardrails form the long edges of the FIELD and are a 1 ft. 7 in. (~48 cm) tall system of transparent polycarbonate
+  initiation_line:
+    value: 120
+    unit: in
+    source: {page: 16, section: '3.2'}
+    quote: 'INITIATION LINE: a white tape line spanning the width of the FIELD and located 10 ft. (~305 cm) from the face of PLAYER STATION 2 to the near edge of the tape.'
+  loading_zone:
+    value:
+      width: 60
+      depth: 30
+    unit: in
+    source: {page: 16, section: '3.2'}
+    quote: 'LOADING ZONE: a 5 ft. (~152 cm) wide, 2 ft. 6 in. (~76 cm) deep infinitely tall volume with a triangular base bounded by the LOADING BAY and ALLIANCE colored tape.'
+  rendezvous_point:
+    value:
+      width: 66.75
+      depth: 150.75
+    unit: in
+    source: {page: 17, section: '3.2'}
+    quote: 'RENDEZVOUS POINT: a 5 ft. 6¾ in. (~170 cm) wide, 12 ft. 6¾ in. (~383 cm) deep, infinitely tall volume formed by the ALLIANCE colored BOUNDARIES'
+  sector:
+    value:
+      width: 323.25
+      depth: 122
+    unit: in
+    source: {page: 17, section: '3.2'}
+    quote: 'SECTOR: A 26 ft. 11¼ in. (~821 cm) wide by 10 ft. 2 in. (~310 cm) deep infinitely tall volume formed by an ALLIANCE’S ALLIANCE WALL, guardrail, and INITIATION LINE.'
+  target_zone:
+    value:
+      width: 48
+      depth: 30
+    unit: in
+    source: {page: 17, section: '3.2'}
+    quote: 'TARGET ZONE: a 4 ft. (~122 cm) wide, 2 ft. 6 in. (~76 cm) deep infinitely tall volume with a triangular base bounded by the POWER PORT and ALLIANCE colored tape.'
+  trench_run:
+    value:
+      width: 55.5
+      depth: 216
+    unit: in
+    source: {page: 17, section: '3.2'}
+    quote: 'TRENCH RUN: a 4 ft. 7 ½ in. (~141 cm) wide, 18 ft. (~549 cm) deep, infinitely tall volume that is bounded by the guardrail'
+  shield_generator:
+    value:
+      width: 169.5
+      depth: 180.75
+      height: 114.5
+    unit: in
+    source: {page: 18, section: '3.3'}
+    quote: The SHIELD GENERATOR is a 14 ft. 1½ in. (~431 cm) wide, 15 ft. ¾ in. (~459 cm) deep, and 9 ft. 6½ in. (~291 cm) tall structure located in the center of the field, oriented at a 22.5 degree angle relative to the guardrails.
+  shield_generator_truss:
+    value:
+      width: 157.5
+      depth: 168.75
+      height: 110.25
+    unit: in
+    source: {page: 19, section: 3.3.1}
+    quote: The truss structure is 13 ft. 1½ in. (~400 cm) wide, 14 ft. ¾ in. (~429 cm) deep, and 9 ft. 2¼ in. (~280 cm) tall.
+  generator_switch:
+    value:
+      width: 90
+      depth: 121.5
+      height: 54
+    unit: in
+    source: {page: 19, section: 3.3.2}
+    quote: A GENERATOR SWITCH is a 7 ft. 6 in. (~229 cm) wide, 10 ft. 1½ in. deep (~309 cm), and 4 ft. 6 in. (~137 cm) tall assembly that swings from the top of the SHIELD GENERATOR.
+  rung_diameter:
+    value: 1.66
+    unit: in
+    source: {page: 19, section: 3.3.2}
+    quote: A RUNG is a 1¼ in. schedule 40 aluminum pipe (1.66 in. (~4 cm) outer diameter)
+  rung_section_length:
+    value: 55.625
+    unit: in
+    source: {page: 19, section: 3.3.2}
+    quote: with two (2) exposed 4 ft. 7⅝ in. (~141 cm) long sections
+  rung_top_start:
+    value: 5 ft 3 in. above the floor protection carpet
+    unit: text
+    source: {page: 20, section: 3.3.2}
+    quote: At the start of the MATCH, the top of the RUNG is parallel to and 5 ft 3 in. (~160 cm) above the floor protection carpet.
+  switch_level_tolerance:
+    value: 8
+    unit: deg
+    source: {page: 20, section: 3.3.2}
+    quote: The GENERATOR SWITCH is LEVEL if the RUNG is within 8 degrees of horizontal.
+  switch_tilt_max:
+    value: 14.5
+    unit: deg
+    source: {page: 20, section: 3.3.2}
+    quote: Hard stops prevent the GENERATOR SWITCH from rotating more than 14.5 degrees in either direction.
+  boundary:
+    value:
+      width: 3
+      height: 1
+    unit: in
+    source: {page: 21, section: 3.3.3}
+    quote: BOUNDARIES are 3 in. (~8 cm) wide, 1 in. (~3 cm) tall steel barriers
+  floor_protection_height:
+    value: 0.375
+    unit: in
+    source: {page: 21, section: 3.3.3}
+    quote: This flooring protection adds approximately ⅜ in. (~10 mm) of height to the this area.
+  loading_bay:
+    value:
+      height: 78
+      width: 60
+    unit: in
+    source: {page: 24, section: 3.4.1.2}
+    quote: The LOADING BAY is a 6 ft. 6 in. (~198 cm) tall by 5 ft. (~152 cm) wide structure located between PLAYER STATIONS 2 and 3.
+  chute_openings:
+    value:
+      low: 3
+      high: 24
+    unit: in
+    source: {page: 24, section: 3.4.1.2}
+    quote: Low Chute openings are 3 in. (~8 cm) above the carpet, and high Chute openings are 2 ft. (~61 cm) above the carpet.
+  power_port:
+    value:
+      height: 122.25
+      width: 48
+    unit: in
+    source: {page: 25, section: 3.4.1.3}
+    quote: Each POWER PORT is a 10 ft. 2¼ in. (~310 cm) tall by 4 ft. (~122 cm) wide (excluding backboards) structure
+  bottom_port:
+    value:
+      height: 10
+      width: 34
+      bottom: 18
+    unit: in
+    source: {page: 25, section: 3.4.1.3}
+    quote: The BOTTOM PORT is a 10 in. (~25 cm) tall, 2 ft. 10 in. (~86 cm) wide rectangle. The bottom edge is 1 ft. 6 in. (~46 cm) above the carpet.
+  outer_port:
+    value:
+      height: 30
+      centre: 98.25
+    unit: in
+    source: {page: 25, section: 3.4.1.3}
+    quote: The OUTER PORT is a regular hexagon that measures 2 ft. 6 in. (~76 cm) in height. The center of the OUTER PORT is 8 ft. 2¼ in. (~249 cm) above the carpet.
+  inner_port:
+    value:
+      diameter: 13
+      behind_outer: 29.25
+    unit: in
+    source: {page: 25, section: 3.4.1.3}
+    quote: The INNER PORT is a 1 ft. 1 in. (~33 cm) diameter circle concentric with and 2 ft. 5¼ in. (~74 cm) behind
+  trench:
+    value:
+      height: 36.5
+      width: 56
+      depth: 41.5
+    unit: in
+    source: {page: 29, section: '3.5'}
+    quote: Each TRENCH is a 3 ft. ½ in. (~93 cm) tall, 4 ft. 8 in. (~142 cm) wide, and 3 ft. 5½ in. (~105 cm) deep structure
+  trench_clearance:
+    value:
+      width: 52
+      height: 28
+      depth: 30
+    unit: in
+    source: {page: 29, section: '3.5'}
+    quote: structure that forms a 4 ft. 4 in. (~132 cm) wide, 2 ft. 4 in. (~71 cm) tall, and 2 ft. 6 in. (~76 cm) deep tunnel.
+    note: The tunnel under the TRENCH; a robot under 28 in. (minus a margin, I-06) can use its TRENCH RUN.
+  control_panel:
+    value:
+      height: 2
+      diameter: 32
+    unit: in
+    source: {page: 30, section: 3.5.1}
+    quote: The CONTROL PANEL is a 2 in. (~5 cm) tall, 2 ft. 8 in. (~81 cm) diameter disk
+  control_panel_bottom:
+    value: 30.25
+    unit: in
+    source: {page: 30, section: 3.5.1}
+    quote: The bottom edge of the CONTROL PANEL is located 2 ft. 6¼ in. (~77 cm) above the carpet.
+
+# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+loading_stations: [blue_loading_bay, red_loading_bay]

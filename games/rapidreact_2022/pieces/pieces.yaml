@@ -1,0 +1,106 @@
+# RAPID REACT 2022 game pieces. Size and mass are cited from the 2022 Game Manual (PDF page numbers).
+# Physical properties the manual does not print (friction, stiffness, drag) are ESTIMATED low/nominal/high
+# with assumption IDs (A-140..A-147): no CARGO has been measured. Restitution is estimated from the
+# manual's printed bounce test (p.38).
+pieces:
+  cargo:
+    shape: sphere
+    dimensions:
+      diameter:
+        value: 9.5
+        unit: in
+        source: {page: 38, section: '5.7'}
+        quote: CARGO is 9½ in. (~24 cm) in diameter, weighs 9½ oz. (~270 g), and has a fuzz surface.
+        note: CAD - staged CARGO bodies measure 0.245 m (9.6 in.).
+    properties:
+      mass:
+        value: 9.5
+        unit: oz
+        source: {page: 38, section: '5.7'}
+        quote: CARGO is 9½ in. (~24 cm) in diameter, weighs 9½ oz. (~270 g), and has a fuzz surface.
+      material:
+        value: oversized tennis ball (fuzz surface), inflated
+        unit: text
+        source: {page: 38, section: '5.7'}
+        quote: RAPID REACT is played with oversized tennis balls called CARGO, custom modified for FIRST by Flaghouse.
+      part_number:
+        value: AndyMark am-4600_blue, am-4600_red
+        unit: text
+        source: {page: 38, section: '5.7'}
+        quote: CARGO is available for purchase at AndyMark, part numbers am- 4600_blue and am-4600_red.
+      quantity_per_match:
+        value: 22
+        unit: count
+        source: {page: 41, section: '6.1.1'}
+        quote: 22 CARGO, 11 red and 11 blue, are staged for each MATCH as follows
+      size_tolerance:
+        low: -0.25
+        nominal: 0
+        high: 0.25
+        unit: in
+        assumption: A-140
+        basis: The manual says the balls are not made to any tight tolerance (p.38) and gives the nominal 9.5 in.
+          only; ± 0.25 in. assumed. The CAD bodies measure 9.6 in.
+      squeeze_stiffness:
+        low: 5
+        nominal: 10
+        high: 20
+        unit: lbf/in
+        assumption: A-141
+        basis: (lbf per in. of squeeze across the ball) An inflated ball at 3.5 ± 0.5 psi (p.38) with a thin wall;
+          nothing measured. Drives intake and shooter compression.
+      impact_stiffness:
+        low: 20000
+        nominal: 40000
+        high: 80000
+        unit: 1/s^2
+        assumption: A-142
+        basis: (MuJoCo direct solref gain) Same order as the other packs' foam pieces for want of a measurement.
+      friction_vs_wheels:
+        low: 0.7
+        nominal: 0.9
+        high: 1.2
+        unit: '-'
+        assumption: A-143
+        basis: Elastomer tread on felt (fuzz surface, p.38); the other packs' wheel estimate reused.
+      friction_vs_polycarb:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-144
+        basis: Felt on smooth plastic, dry.
+      friction_vs_carpet:
+        low: 0.4
+        nominal: 0.6
+        high: 0.8
+        unit: '-'
+        assumption: A-145
+        basis: Felt on low-pile carpet; a ball mostly rolls, so this matters little.
+      restitution:
+        low: 0.83
+        nominal: 0.87
+        high: 0.91
+        unit: '-'
+        assumption: A-146
+        basis: From the manual's bounce test (p.38) - dropped from 3 ft. it bounces back to 2 ft. 1 in. - 2 ft. 6 in.
+          (bottom of the ball), so e = sqrt(25/36) .. sqrt(30/36) = 0.83 .. 0.91 on carpet. Carpet is softer than the
+          HUB's funnels, so this is a lower bound there.
+      restitution_vs_HUB:
+        low: 0.3
+        nominal: 0.5
+        high: 0.7
+        unit: '-'
+        assumption: A-153
+        basis: (the CARGO's bounce on the HUB, field/sim.yaml element HUB) The manual says the HUB keeps a CARGO
+          dropped into it (p.25, the agitator returns it in about 7 s); on rigid panels at the carpet-drop restitution
+          above (0.83) a CARGO dropped 0.3 m over the rim rose back past it in 4 of 5 drops (sim, 2026-11-18), at
+          0.7 or less in none. Nothing measured on a real HUB.
+      aero_drag:
+        low: 0.45
+        nominal: 0.55
+        high: 0.65
+        unit: '-'
+        assumption: A-147
+        basis: (Cd on the ball's frontal disc) A fuzzy sphere below the drag-crisis speed; fuzz raises drag over a
+          smooth ball. No CARGO measured.

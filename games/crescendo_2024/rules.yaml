@@ -1,0 +1,287 @@
+# CRESCENDO (2024) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
+manual:
+  file: manual/2024GameManual.pdf
+  pdf_date: "2024-04-09"
+  revisions: {section_7: V13, section_8: V8}
+
+rules:
+  # --- 8.1 General ROBOT design: frame perimeter, starting configuration, weight, extension ------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R101, section: "8.1", page: 77}
+    quote: "Minor protrusions no greater than ¼ in. (~6 mm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the FRAME PERIMETER."
+    note: Protrusions up to this size are ignored when the FRAME PERIMETER (taut string at the BUMPER ZONE) is established.
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R102, section: "8.1", page: 78}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  weight_max:
+    value: 125.5
+    unit: lb
+    kind: max
+    source: {rule: R103, section: "8.1", page: 78}
+    quote: "The ROBOT weight must not exceed 125.5 lbs (~56 kg)."
+    note: Excludes BUMPERS, the battery with its half of the Anderson connector and up to 12 in. of cable per leg, and event-provided tags.
+    also:
+      - source: {rule: R103, section: "8.1", page: 78}
+        quote: "For the purposes of determining compliance with the weight limitations, the following items are excluded: A. ROBOT BUMPERS, B. ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair (including no more than 12 in. (~30 cm) of cable per leg, the associated cable lugs, connecting bolts, and insulation), and C. tags used for location detection systems if provided by the event."
+  starting_perimeter_length_max:
+    value: 120
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 78}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. (~121 cm) tall."
+  starting_height_max:
+    value: 48
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 78}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. (~121 cm) tall."
+  extension_max:
+    value: 12
+    unit: in
+    kind: max
+    source: {rule: R105, section: "8.1", page: 78}
+    quote: "ROBOTS may not extend more than 12 in. (~30 cm) beyond their FRAME PERIMETER."
+    note: Same limit applies in-MATCH as G413-B (1 ft.).
+    also:
+      - source: {rule: G413, section: "7.4.3", page: 66}
+        quote: "B. it may not extend more than 1 ft. (~30 cm) from its FRAME PERIMETER."
+
+  # --- 7.4.3 In-MATCH expansion limits ------------------------------------------------------------
+  height_max:
+    value: 48
+    unit: in
+    kind: max
+    source: {rule: G413, section: "7.4.3", page: 66}
+    quote: "A. its height, as measured when it’s resting normally on a flat floor, may not exceed 4 ft. (~122 cm)"
+    note: Every pose during the MATCH, measured as if resting on a flat floor (I-02).
+
+  # --- 7.3 / 7.4 game-piece control ---------------------------------------------------------------
+  note_controlled_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: NOTE
+    measure: controlled
+    source: {rule: G403, section: "7.4.1", page: 64}
+    quote: "In AUTO, a ROBOT may not CONTROL more than 1 NOTE at a time, either directly or transitively through other objects."
+    note: TELEOP has the same limit outside the SOURCE ZONE (G409); see I-04.
+    also:
+      - source: {rule: G409, section: "7.4.2", page: 65}
+        quote: "In TELEOP, a ROBOT may neither A. leave its SOURCE ZONE with CONTROL of more than 1 NOTE nor B. have greater-than-MOMENTARY CONTROL of more than 1 NOTE, either directly or transitively through other objects, while outside their SOURCE ZONE."
+  note_preload_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: NOTE
+    measure: preload
+    source: {rule: G303, section: "7.3", page: 63}
+    quote: "H. it fully and solely supports not more than 1 NOTE (as described in Section 6.3.4 GAME PIECES)."
+
+  # --- 8.4 BUMPERS --------------------------------------------------------------------------------
+  bumper_segment_gap_max:
+    value: 0.5
+    unit: in
+    kind: max
+    strict: true
+    source: {rule: R401, section: "8.4", page: 85}
+    quote: "Gaps of less than ½ in. between adjacent segments are permitted as long as all corners are filled per R409."
+  bumper_zone_bottom:
+    value: 0
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 85}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    note: The floor (I-07).
+  bumper_zone_top:
+    value: 7.5
+    unit: in
+    kind: max
+    source: {rule: R402, section: "8.4", page: 85}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    also:
+      - source: {rule: G412, section: "7.4.3", page: 66}
+        quote: "BUMPERS must be in the BUMPER ZONE (see R402)."
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R403, section: "8.4", page: 85}
+    quote: "BUMPERS must not be articulated, relative to the FRAME PERIMETER."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R405, section: "8.4", page: 86}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R405, section: "8.4", page: 86}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 4
+    unit: in
+    kind: min
+    source: {rule: R406, section: "8.4", page: 86}
+    quote: "A. consist of only white Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R406, section: "8.4", page: 86}
+    quote: "A. consist of only white Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+  bumper_weight_max:
+    value: 15
+    unit: lb
+    kind: max
+    source: {rule: R407, section: "8.4", page: 86}
+    quote: "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."
+  bumper_backing_thickness_nominal:
+    value: 0.75
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "8.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Nominal; plywood sold as 23/32 in. also meets R408-A.
+  bumper_backing_height_nominal:
+    value: 5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "8.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Allowed range is nominal ± tolerance, i.e. 4.5 to 5.5 in. (I-05).
+  bumper_backing_height_tolerance:
+    value: 0.5
+    unit: in
+    kind: max
+    source: {rule: R408, section: "8.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Largest allowed deviation of the backing height from 5 in. (I-05).
+  bumper_hard_parts_extension_max:
+    value: 1
+    unit: in
+    kind: max
+    source: {rule: R408, section: "8.4", page: 87}
+    quote: "B. hard BUMPER parts allowed per A, E, F, and G must not extend more than 1 in. (~25 mm) beyond the FRAME PERIMETER (measured as shown in Figure 8-4)."
+  bumper_noodles_stacked:
+    value: 2
+    unit: count
+    kind: equals
+    source: {rule: R408, section: "8.4", page: 87}
+    quote: "C. use a stacked pair of 2½ in. (~63 mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 8-6)."
+  bumper_noodle_diameter_nominal:
+    value: 2.5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "8.4", page: 87}
+    quote: "C. use a stacked pair of 2½ in. (~63 mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 8-6)."
+  bumper_padding_depth_min:
+    value: 2.125
+    unit: in
+    kind: min
+    source: {rule: R408, section: "8.4", page: 87}
+    quote: "“2½ in. (~63 mm) pool noodles” are pool noodles either sold as 2½ in. (~63 mm) diameter or that measure between 2⅛ in. (~54 mm) pool noodles and 2¾ in. (~70 mm) diameter."
+    note: Padding depth taken as the measured noodle diameter (I-06).
+  bumper_noodle_diameter_max:
+    value: 2.75
+    unit: in
+    kind: max
+    source: {rule: R408, section: "8.4", page: 87}
+    quote: "“2½ in. (~63 mm) pool noodles” are pool noodles either sold as 2½ in. (~63 mm) diameter or that measure between 2⅛ in. (~54 mm) pool noodles and 2¾ in. (~70 mm) diameter."
+    note: Unless sold as 2½ in. diameter.
+  bumper_support_end_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R410, section: "8.4", page: 89}
+    quote: "To be considered supported, a minimum of ½ in. (~13 mm) at each end of each BUMPER wood segment must be backed by the FRAME PERIMETER (≤¼ in. gap, ~6mm)."
+    note: "Ends exclude hard BUMPER parts past the FRAME PERIMETER allowed by R408-B."
+  bumper_support_gap_depth_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R410, section: "8.4", page: 89}
+    quote: "Additionally, any gap between the backing material and the frame: A. must not be greater than ¼ in. (~6 mm) deep or"
+    note: A gap is allowed if it is either at most this deep or at most 8 in. wide (R410 A or B).
+  bumper_support_gap_width_max:
+    value: 8
+    unit: in
+    kind: max
+    source: {rule: R410, section: "8.4", page: 90}
+    quote: "B. not more than 8 in. (~20 cm) wide"
+    note: Alternative to the depth limit (R410 A or B).
+
+  # --- 8.5 Motors -----------------------------------------------------------------------------------
+  propulsion_motors_max:
+    value: 4
+    unit: count
+    kind: max
+    source: {rule: R502, section: "8.5", page: 92}
+    quote: "A ROBOT may not have more than 4 propulsion motors."
+    note: Swerve steering motors and mechanism motors that incidentally touch the carpet are not propulsion motors.
+
+behavioural:
+  - source: {rule: R101, section: "8.1", page: 77}
+    quote: "The ROBOT (excluding BUMPERS) must have a FRAME PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The frame perimeter is formed by fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: R106, section: "8.1", page: 79}
+    quote: "ROBOTS may not have MECHANISMS (or a combination of MECHANSIMS) designed to reduce the working length of the STAGE chain."
+    use: Climbers must engage the chain like a bar (hooks pushing down), never take up slack between contact points.
+  - source: {rule: R204, section: "8.2", page: 80}
+    quote: "ROBOTS must allow removal of NOTES from the ROBOT and the ROBOT from FIELD elements while DISABLED and powered off."
+    use: Intake/indexer must let a NOTE be pulled out by hand unpowered; climbers must release from the chain unpowered.
+  - source: {rule: R206, section: "8.2", page: 80}
+    quote: "ROBOT elements likely to come in contact with a NOTE shall not pose a significant hazard to the NOTE."
+    use: No sharp edges or pinch points on NOTE paths (intake, indexer, shooter).
+  - source: {rule: R401, section: "8.4", page: 85}
+    quote: "ROBOTS are required to use BUMPERS to protect the entire FRAME PERIMETER."
+    use: Bumpers run around the whole frame perimeter; no openings in the bumper line for intakes.
+  - source: {rule: R404, section: "8.4", page: 85}
+    quote: "BUMPERS must be designed for quick and easy installation and removal to facilitate inspection and weighing."
+    use: Use a quick-release mount (pins, latches); guideline is 2 people in under 5 minutes.
+  - source: {rule: R405, section: "8.4", page: 85}
+    quote: "Each ROBOT must be able to display red or blue BUMPERS to reflect their ALLIANCE color"
+    use: Build two bumper sets (or reversible covers), each within the bumper weight limit.
+  - source: {rule: R408, section: "8.4", page: 88}
+    quote: "must attach to the FRAME PERIMETER of the ROBOT with a rigid fastening system to form a tight, robust connection to the main structure/frame"
+    use: Bumper mounts are rigid brackets/pins on the frame, not hook-and-loop, tape or cable ties; removable fasteners count as bumper weight.
+  - source: {rule: R409, section: "8.4", page: 89}
+    quote: "Corner joints between BUMPERS must be filled with pool noodle material."
+    use: Noodles overlap or extend past the wood to fill every corner.
+  - source: {rule: R410, section: "8.4", page: 89}
+    quote: "BUMPERS must be supported by the structure/frame of the ROBOT (see Figure 8-8)."
+    use: Frame rails must sit behind the bumper wood (thin plastic does not count as support).
+  - source: {rule: G411, section: "7.4.3", page: 65}
+    quote: "the ROBOT or anything it CONTROLS, e.g. a NOTE, contacts anything outside the FIELD"
+    use: Mechanisms must not reach over the field border (except the momentary CHUTE / AMP exceptions).
+  - source: {rule: G417, section: "7.4.4", page: 69}
+    quote: "A ROBOT may not use a COMPONENT outside its FRAME PERIMETER (except its BUMPERS) to initiate contact with an opponent ROBOT inside the vertical projection of that opponent ROBOT’S FRAME PERIMETER."
+    use: Deployed intakes and arms should be robust and retract when defending; they must not reach into opponents.
+
+interpretations:
+  - id: I-01
+    text: "Extension (R105, G413-B) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the FRAME PERIMETER, the convex hull (taut string) of the fixed frame at the BUMPER ZONE, in every pose."
+  - id: I-02
+    text: "height_max (G413-A) applies to every in-MATCH pose, measured from a flat floor under the robot in that pose (not from the carpet while climbing); starting_height_max (R104) applies to the STARTING CONFIGURATION only."
+  - id: I-03
+    text: "starting_overhang_max is 0: R102's minor-protrusion exception (bolt heads, rivets, cable ties) is not modelled; designers keep such protrusions within the ¼ in. of R101."
+  - id: I-04
+    text: "NOTE control is limited to 1 in every pose. G409 lets a robot briefly hold more than 1 inside its SOURCE ZONE; the design target ignores that exception."
+  - id: I-05
+    text: "R408-A's backing height 5 in. ± ½ in. is stored as nominal and tolerance (4.5-5.5 in. allowed); the engine key bumper_backing_height_min is left empty because 4.5 in. is not printed in the manual."
+  - id: I-06
+    text: "bumper_padding_depth_min is the smallest noodle diameter R408-C accepts (2⅛ in.); bumper_padding_height_min is not set (the rule asks for a stacked pair of noodles, no printed height)."
+  - id: I-07
+    text: "The BUMPER ZONE bottom is the floor (0 in.), measured with the robot virtually transposed onto a flat floor in its current pose (R402 blue box)."

@@ -1,0 +1,186 @@
+"""Flight and scoring reach (moved from Cerebellum). Fast tests fly pieces at fields made of boxes; every scoring
+rule is fed a case that must fail. The reach search reads its exits from CX lines, as Onshape prints them."""
+import numpy as np
+import pytest
+from cortex.concept import cx, pack
+from cortex.concept.field import markers
+from cortex.concept.flight import fly as fl
+from cortex.concept.flight import reach
+
+from test_field import boxes, plate_with_hole, post
+
+REG = pack.registry()
+TWO = [REG["reference"], "reefscape_2025"]
+UP, DOWN = np.array([[0.0, 0, 1]]), np.array([[0.0, 0, -1]])
+
+
+def floor(*more):
+    """A field: a floor slab, plus any boxes."""
+    return boxes(((-4, -4, -0.02), (4, 4, 0)), *more)
+
+
+def spot(x=1.0, y=0.0, **more):
+    return {"use": "pickup", "kind": "point", "piece": None, "position": np.array([x, y, 0.0]),
+            "entry": np.array([0.0, 0.0, -1.0])} | more
+
+
+def ball(d=0.15, mass=0.2, cd=0.5) -> fl.Piece:
+    return fl.Piece("ball", "sphere", mass, (cd, cd, cd), np.pi / 4 * d * d, d / 2, np.zeros((1, 3)), d / 2, d,
+                    None, 1.2)
+
+
+def tube(d=0.1, length=0.3, bore=None) -> fl.Piece:
+    z = np.linspace(d / 2 - length / 2, length / 2 - d / 2, int(np.ceil(2 * length / d)))
+    body = np.column_stack([0 * z, 0 * z, z])
+    return fl.Piece("tube", "cylinder", 0.5, (1, 1, 1), np.pi / 4 * d * d, d / 2, body, length / 2, length, bore, 1.2)
+
+
+def hole(field, half=0.3):
+    entry, _ = markers.measure(field, "opening", [0, 0, 0.99], [0, 0, -1])
+    return {"kind": "opening", "use": "target", "piece": "ball"} | {k: np.array(v) for k, v in entry["value"].items()}
+
+
+def one(field, pc, at, velocity, mark, axis=UP, cd=None):
+    out = fl.fly(field, pc, np.array([at], float), np.array([velocity], float), axis, mark, cd)
+    return int(out["code"][0]), fl.WHY[int(out["why"][0])]
+
+
+@pytest.mark.parametrize("game", TWO)
+def test_pieces_come_from_the_pack_as_chains_of_spheres(game):
+    for name, p in pack.load(game, "pieces/pieces.yaml")["pieces"].items():
+        if "aero_drag" not in p["properties"]:
+            with pytest.raises(ValueError, match="aero_drag"):
+                fl.piece(game, name)
+            continue
+        pc = fl.piece(game, name)
+        dims = sorted(e.si for e in pack.entries(game)[0] if e.where.startswith(
+            f"pieces/pieces.yaml:pieces.{name}.dimensions.") and isinstance(e.data.get("value"), (int, float))
+            and "inner" not in e.where and "tolerance" not in e.where and "jig" not in e.where)
+        assert pc.shape == p["shape"] and pc.mass > 0 and pc.cd[0] <= pc.cd[1] <= pc.cd[2]
+        assert 2 * pc.radius == pytest.approx(dims[0]) and 2 * pc.reach == pytest.approx(dims[-1], rel=0.2)
+        gaps = np.linalg.norm(pc.body[:, None] - pc.body[None], axis=2) + np.eye(len(pc.body)) * 9
+        assert len(pc.body) == 1 or gaps.min(1).max() <= 2 * pc.radius     # no gap a wall could slip through
+
+
+def test_opening_clean_rim_blocked_backwards_and_outside():
+    field = plate_with_hole(0.3)
+    mark, pc = hole(field), ball()
+    assert one(field, pc, [0, 0, 1.5], [0, 0, -1], mark) == (fl.CLEAN, "")
+    assert one(field, pc, [0.25, 0, 1.5], [0, 0, -1], mark) == (fl.RIM, "")              # brushes the rim going in
+    assert one(field, pc, [0.6, 0, 1.5], [0, 0, -1], mark)[0] == fl.BLOCKED              # lands on the plate
+    assert one(field, pc, [0, 0, 0.5], [0, 0, 6], mark) == (fl.MISS, "from the wrong side")   # up through it
+    lid = boxes(*[(s.min(0), s.max(0)) for s in field.V.reshape(4, 8, 3)], ((-1, -1, 1.2), (1, 1, 1.22)))
+    assert one(lid, pc, [0, 0, 1.5], [0, 0, -1], mark)[0] == fl.BLOCKED                  # a lid over the hole
+    assert one(None, pc, [0, 0, 1.5], [0, 0, -1], mark) == (fl.CLEAN, "")                # the first pass has no field
+    skim = one(None, pc, [-3, 0, 1.02], [12, 0, 0], mark)                                # nearly parallel to the plate
+    assert skim[0] == fl.MISS
+
+
+def test_a_tube_cannot_pass_where_a_ball_of_its_width_could():
+    field = boxes(((-1, -1, 0.98), (-0.1, 1, 1)), ((0.1, -1, 0.98), (1, 1, 1)))          # a slot 0.2 m wide along y
+    mark = {"kind": "opening", "use": "target", "position": np.array([0, 0, 0.99]), "entry": DOWN[0],
+            "outline": np.array([[-0.1, -1, 0.99], [0.1, -1, 0.99], [0.1, 1, 0.99], [-0.1, 1, 0.99]])}
+    pc = tube(d=0.1, length=0.3)
+    assert one(field, pc, [0, 0, 1.5], [0, 0, -1], mark, axis=UP)[0] == fl.CLEAN         # end on
+    assert one(field, pc, [0, 0, 1.5], [0, 0, -1], mark, axis=np.array([[0.0, 1, 0]]))[0] == fl.CLEAN   # along the slot
+    assert one(field, pc, [0, 0, 1.5], [0, 0, -1], mark, axis=np.array([[1.0, 0, 0]]))[0] == fl.RIM     # across it
+    assert one(field, ball(0.1), [0, 0, 1.5], [0, 0, -1], mark)[0] == fl.CLEAN
+
+
+def test_peg_needs_the_bore_lined_up_and_a_gentle_arrival():
+    field = post()
+    mark = {"kind": "peg", "use": "target", "position": np.array([0, 0, 1.0]), "entry": DOWN[0], "length": 0.35,
+            "radius": 0.02}
+    pc = tube(d=0.12, length=0.3, bore=0.1)
+    assert one(field, pc, [0, 0, 1.3], [0, 0, -0.5], mark) == (fl.CLEAN, "")
+    assert one(field, pc, [0.02, 0, 1.3], [0, 0, -0.5], mark) == (fl.CLEAN, "")          # inside the bore's slack
+    assert one(field, pc, [0.08, 0, 1.3], [0, 0, -0.5], mark) == (fl.MISS, "not lined up with the peg")
+    tilted = np.array([[np.sin(0.5), 0, np.cos(0.5)]])
+    assert one(field, pc, [0, 0, 1.3], [0, 0, -0.5], mark, axis=tilted) == (fl.MISS, "not lined up with the peg")
+    assert one(field, pc, [0, 0, 1.6], [0, 0, -5], mark) == (fl.MISS, "arriving too fast")
+    assert one(field, pc, [0, 0, 0.3], [0, 0, 3], mark)[0] != fl.CLEAN                   # from the fixed end
+    assert one(field, tube(d=0.12, length=0.3), [0, 0, 1.3], [0, 0, -0.5], mark) == (
+        fl.MISS, "this piece has no bore for a peg")
+    assert one(field, pc, [0.5, 0.5, 1.3], [0, 0, -0.5], mark)[0] == fl.BLOCKED          # misses it: lands on the floor
+
+
+def test_point_needs_the_right_side_and_a_slow_landing():
+    field, pc = floor(), ball()
+    mark = spot(1.0, 0.0, use="target", kind="point")
+    assert one(field, pc, [1, 0, 0.2], [0, 0, 0], mark) == (fl.CLEAN, "")
+    assert one(field, pc, [1, 0, 0.2], [0, 0, -6], mark) == (fl.MISS, "arriving too fast")
+    assert one(field, pc, [2, 0, 0.2], [0, 0, 0], mark)[0] == fl.BLOCKED                 # lands somewhere else
+    up = mark | {"entry": UP[0]}
+    assert one(field, pc, [1, 0, 0.2], [0, 0, 0], up) == (fl.MISS, "from the wrong side")
+
+
+def test_drag_shortens_a_flight():
+    pc = ball()
+    far = {"kind": "point", "position": np.array([2 * 6 * 6 / fl.G, 0, 0.0]), "entry": DOWN[0]}  # 45 deg range
+    v = [6.0, 0, 6.0]
+    still = fl.fly(None, pc, np.zeros((1, 3)), np.array([v]), UP, far, cd=0.0)
+    thick = fl.fly(None, pc, np.zeros((1, 3)), np.array([v]), UP, far, cd=1.0)
+    assert still["closest"][0] < 0.2 and thick["closest"][0] > 1.0 and thick["off"][0][0] < 0
+
+
+def shooter_lines(hood_deg=(60,), z=0.6, speed=6.0, lanes=1, stand=(-3.0, 0.0), heading=0.0) -> str:
+    """CX lines for a robot at `stand` facing `heading` with exits 0.2 m ahead of centre, `z` up, one set per hood
+    angle (a `setting` each when there are several), lanes 0.15 m apart."""
+    a = np.radians(heading)
+    out = [f"CX concept stand:{stand[0]},{stand[1]} heading_deg:{heading}"]
+    for h in hood_deg:
+        t = np.radians(h)
+        for k in range(lanes):
+            lx, ly = 0.2, (k - (lanes - 1) / 2) * 0.15
+            x, y = stand[0] + lx * np.cos(a) - ly * np.sin(a), stand[1] + lx * np.sin(a) + ly * np.cos(a)
+            d = (np.cos(t) * np.cos(a), np.cos(t) * np.sin(a), np.sin(t))
+            tag = f" setting:hood_{h}" if len(hood_deg) > 1 else ""
+            out.append(f"CX exit lane:{k + 1} p:{x:.4f},{y:.4f},{z} d:{d[0]:.4f},{d[1]:.4f},{d[2]:.4f} "
+                       f"speed:{speed}{tag}")
+    return "\n".join(out)
+
+
+def test_cx_lines_give_the_exits_in_both_frames():
+    c = cx.parse("noise\n" + shooter_lines(lanes=2, stand=(1.0, 2.0), heading=90))
+    ex = c.settings["nominal"]
+    assert c.stand == (1.0, 2.0, 90.0) and ex.lanes == [1, 2] and ex.speed == 6.0
+    assert ex.p[0] == pytest.approx([1.075, 2.2, 0.6], abs=1e-3)              # 0.2 ahead along +y, lane 1 to the right
+    assert ex.local_p[0] == pytest.approx([0.2, -0.075, 0.6], abs=1e-3)       # in the robot's own frame
+    assert ex.local_d[0] == pytest.approx([0.5, 0, np.sqrt(3) / 2], abs=1e-3)
+    several = cx.parse(shooter_lines(hood_deg=(50, 70)))
+    assert sorted(several.settings) == ["hood_50", "hood_70"]
+
+
+@pytest.mark.parametrize("text, says", [("CX exit lane:1 p:0,0,1 d:1,0,0", "stand"),
+                                         ("CX concept stand:0,0 heading_deg:0", "exit")])
+def test_cx_without_a_stand_or_an_exit_is_refused(text, says):
+    with pytest.raises(ValueError, match=says):
+        cx.parse(text)
+
+
+def goal():
+    """A 0.6 m square hole in a plate 1 m up, entered from above, scored by a 0.15 m ball."""
+    field = plate_with_hole(0.3)
+    return field, hole(field) | {"piece": "ball"}
+
+
+def test_reach_finds_where_a_concept_scores_from(monkeypatch):
+    field, mark = goal()
+    monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())
+    found = reach.search(cx.parse(shooter_lines(hood_deg=(60,))), field, mark, REG["reference"])
+    assert found["clean"], "a 60 deg shot from 0.6 m up must score from somewhere"
+    ok, line, top = reach.describe(found, "goal")
+    assert "scores goal" in line and top is not None
+    flat = reach.search(cx.parse(shooter_lines(hood_deg=(5,), z=0.3)), field, mark, REG["reference"])
+    assert not flat["clean"]                                       # flat, under the plate: never in from above
+    ok, line, top = reach.describe(flat, "goal")
+    assert not ok and line.startswith("WARNING") and top is None
+
+
+def test_more_exit_settings_score_from_no_fewer_places(monkeypatch):
+    field, mark = goal()
+    monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())
+    one_hood = reach.search(cx.parse(shooter_lines(hood_deg=(45,))), field, mark, REG["reference"])
+    swept = reach.search(cx.parse(shooter_lines(hood_deg=(45, 60, 75))), field, mark, REG["reference"])
+    places = lambda f: {h[0] for h in f["clean"]}  # noqa: E731
+    assert places(one_hood) <= places(swept) and len(swept["settings"]) == 3

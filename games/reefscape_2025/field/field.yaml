@@ -1,0 +1,420 @@
+# REEFSCAPE 2025 field. `dimensions`: extracted from the 2025 Game Manual (PDF page numbers), values as
+# printed (ft + in converted to in); the manual calls its dimensions nominal (p.19).
+frame:
+  description: The official field CAD frame. Origin at the carpet centre on the carpet top, +X along the long
+    (57 ft. 6 7/8 in.) axis toward the red ALLIANCE WALL, +Y across, +Z up. Red end from the CAD tape colours
+    (REEF ZONE and ALLIANCE AREA tape red at +X; field/convert_cad.py notes).
+  red_end: +x
+dimensions:
+  carpet:
+    value:
+      width: 317
+      length: 690.875
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: Each FIELD for REEFSCAPE is an approximately 26 ft. 5 in. (~805 cm) by 57 ft. 6⅞ in. (~1 755 cm) carpeted
+      area
+    note: Printed as approximate.
+  guardrail_height:
+    value: 20
+    unit: in
+    source:
+      page: 20
+      section: '5.1'
+    quote: Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate
+  guardrail_gate_width:
+    value: 38
+    unit: in
+    source:
+      page: 20
+      section: '5.1'
+    quote: The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide.
+  tape_width:
+    value: 2
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: the tape used to mark lines and zones throughout the FIELD is 2 in. (~51 mm)
+  alliance_area:
+    value:
+      width: 360
+      depth: 164.375
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'ALLIANCE AREA: a 30 ft. wide by 13 ft. 8⅜ in. deep (~914 cm by 423 cm)'
+  barge_zone:
+    value:
+      depth: 46
+      length: 146.5
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'BARGE ZONE: a 3 ft. 10 in. deep by 12 ft. 2½ in. long (~117 cm by 372 cm).'
+  coral_mark:
+    value:
+      length: 4
+      width: 4
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'CORAL MARK: 1 of 6 4 in. by 4 in. (~102 mm by 102 mm) “+” marks used to identify placement of CORAL
+      before the MATCH.'
+    note: Positions of the 6 CORAL MARKS are shown only in Figure 6-2 (p. 45).
+  coral_station_area:
+    value:
+      width: 70.875
+      depth: 164.375
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'CORAL STATION AREA: a 5 ft. 10⅞ in. wide by 13 ft. 8⅜ in. ft deep (~180 cm by 423 cm)'
+  human_starting_line_from_alliance_wall:
+    value: 24
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: located 2 ft. (~61 cm) from the bottom square tube of the ALLIANCE WALL to the near edge of the tape.
+  processor_area:
+    value:
+      width: 43.375
+      depth: 90
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'PROCESSOR AREA: a 3 ft. 7⅜ in. wide by 7 ft. 6 in. deep (~110 cm by 229 cm)'
+  reef_zone_width:
+    value: 93.5
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'REEF ZONE: an infinitely tall 6-sided, 7 ft. 9½ in. wide (face to face) (~237 cm)'
+    note: Hexagon, measured face to face.
+  robot_starting_line_from_reef:
+    value: 88
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: It is positioned such that it is 7 ft. 4 in. (~224 cm) from the REEF.
+    note: The line spans the width of the FIELD between each REEF and the BARGE.
+  reef_size:
+    value: 65.5
+    unit: in
+    source:
+      page: 23
+      section: '5.3'
+    quote: A REEF is 1 of 2 5 ft. 5 ½ in. (~166 cm) hexagonal structures
+    note: The manual does not say whether this is across flats or across corners; check against the field CAD.
+  reef_from_alliance_wall:
+    value: 144
+    unit: in
+    source:
+      page: 23
+      section: '5.3'
+    quote: Each ALLIANCE has a dedicated REEF centered between each guardrail and located 12 ft. away from the
+      ALLIANCE WALL.
+    note: The manual does not say which points of the REEF and the wall the 12 ft. is measured between.
+  reef_trough_l1_front_edge_height:
+    value: 18
+    unit: in
+    source:
+      page: 23
+      section: '5.3'
+    quote: The front edge of the trough is 1 ft. 6 in. (~46 cm) off the carpet.
+  reef_pipe_spacing:
+    value: 13
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: pipes on the same face are 1 ft. 1 in. (~33 cm) apart (center to center).
+  reef_pipe_size:
+    value: 1.25
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The pipes are made out of 1-¼ in. Schedule 40 Steel.
+    note: Nominal pipe size (Schedule 40), not the outside diameter.
+  reef_l2_branch_angle:
+    value: 35
+    unit: deg
+    source:
+      page: 24
+      section: '5.3'
+    quote: L2 is the 12 lowest level BRANCHES and are angled up at 35°.
+  reef_l2_branch_top_height:
+    value: 31.875
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The highest point of the L2 BRANCH is 2 ft. 7⅞ in. (~81 cm) from the carpet
+  reef_l2_branch_inset:
+    value: 1.625
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The highest point of the L2 BRANCH is 2 ft. 7⅞ in. (~81 cm) from the carpet and is inset 1⅝ in. (~41 mm)
+      from the REEF base.
+  reef_l3_branch_angle:
+    value: 35
+    unit: deg
+    source:
+      page: 24
+      section: '5.3'
+    quote: L3 is the 12 mid-level BRANCHES and are angled up at 35°.
+  reef_l3_branch_top_height:
+    value: 47.625
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The highest point of the L3 BRANCH is 3 ft. 11⅝ in. (~121 cm) from the carpet
+  reef_l3_branch_inset:
+    value: 1.625
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The highest point of the L3 BRANCH is 3 ft. 11⅝ in. (~121 cm) from the carpet and is inset 1⅝ in. (~41
+      mm) from the REEF base.
+  reef_l4_branch_angle:
+    value: 90
+    unit: deg
+    source:
+      page: 24
+      section: '5.3'
+    quote: L4 is the 12 highest-level BRANCHES and they are vertical.
+    note: Printed as "vertical", no number; 90 deg from horizontal is our reading.
+  reef_l4_branch_top_height:
+    value: 72
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: The highest point of the L4 BRANCH is 6 ft. (~183 cm) from the carpet
+  reef_l4_branch_inset:
+    value: 1.125
+    unit: in
+    source:
+      page: 24
+      section: '5.3'
+    quote: is inset 1⅛ in. (~29 mm) from the REEF base.
+  barge:
+    value:
+      width: 350
+      depth: 44
+      height: 101
+    unit: in
+    source:
+      page: 25
+      section: '5.4'
+    quote: The BARGE is a 29 ft. 2 in. (889 cm) wide, 3 ft. 8 in. (~112 cm) deep, and 8 ft. 5 in. (~257 cm) tall
+      structure that spans the center of the FIELD.
+  barge_truss_height:
+    value: 62
+    unit: in
+    source:
+      page: 25
+      section: '5.4'
+    quote: The horizontal truss structure is 5 ft. 2 in. (~157 cm) above the carpet
+  barge_cage_positions_from_midfield:
+    value:
+      inner: 41.5
+      middle: 84.375
+      outer: 127.375
+    unit: in
+    source:
+      page: 25
+      section: '5.4'
+    quote: The BARGE has three CAGE locations on each side located 3 ft. 5½ in., 7 ft. ⅜ in., 10 ft. 7⅜ in. (~105
+      cm, ~214 cm, ~324 cm) from mid field to the center of the CAGE.
+  cage:
+    value:
+      height: 24
+      width: 7.375
+    unit: in
+    source:
+      page: 26
+      section: 5.4.1
+    quote: CAGES are 2 ft. tall and 7⅜ in. wide (outside dimension) (~61 cm tall and ~19 cm wide) rectangular
+      structures.
+  cage_pipe_size:
+    value: 1
+    unit: in
+    source:
+      page: 26
+      section: 5.4.1
+    quote: Each CAGE is a welded structure made of 4 steel 1 in. Schedule 40 pipes
+    note: Nominal pipe size (Schedule 40), not the outside diameter.
+  cage_bottom_height:
+    value:
+      shallow: 30.125
+      deep: 3.125
+    unit: in
+    source:
+      page: 26
+      section: 5.4.1
+    quote: such that the bottom of the cage is 2 ft. 6-1/8 in. (~77 cm) and 3-1/8 in. (~79 mm) from the carpet
+      respectively.
+  cage_deep_chain_links:
+    value: 19
+    unit: count
+    source:
+      page: 26
+      section: 5.4.1
+    quote: Deep CAGES are suspended using chain that is 19 links of ¼-in. Grade 43 zinc plated chain.
+  net:
+    value:
+      width: 48
+      length: 144
+    unit: in
+    source:
+      page: 27
+      section: 5.4.2
+    quote: 4 ft. (~122 cm) wide by 12 ft. (~366 cm) long with a sewn cord border.
+  net_mesh:
+    value: 0.25
+    unit: in
+    source:
+      page: 27
+      section: 5.4.2
+    quote: The NET is ¼ in. (~6 mm) knit polyester mesh
+  net_lowest_point_height:
+    value: 76
+    unit: in
+    source:
+      page: 27
+      section: 5.4.2
+    quote: It is suspended from the top of the BARGE such that its lowest point hangs 6 ft. 4 in. (~193 cm) above
+      the FIELD carpet.
+  processor_opening:
+    value:
+      width: 28
+      height: 20
+      bottom_height: 7
+    unit: in
+    source:
+      page: 28
+      section: '5.5'
+    quote: Each PROCESSOR has a rectangular opening through which ROBOTS score ALGAE which is 2 ft. 4 in. wide
+      (~71 cm), 1 ft. 8 in. tall (~51 cm), and 7 in. (~18 cm) from the carpet.
+  driver_station:
+    value:
+      base_height: 36.75
+      plastic_height: 42
+    unit: in
+    source:
+      page: 29
+      section: 5.6.1
+    quote: Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped with a 3 ft. 6
+      in. (~107 cm) tall transparent plastic sheet and a top rail.
+    note: The ALLIANCE WALL is made of 3 DRIVER STATIONS (p. 29); its total height is not printed (top rail size
+      not given).
+  driver_station_shelf:
+    value:
+      width: 69
+      depth: 12.25
+    unit: in
+    source:
+      page: 30
+      section: 5.6.1
+    quote: The shelf is 5 ft. 9 in. (~175 cm) wide and 1 ft. ¼ in. (~31 cm) deep.
+  coral_station_opening:
+    value:
+      width: 76
+      height: 7
+      bottom_height: 37.5
+    unit: in
+    source:
+      page: 32
+      section: 5.6.2
+    quote: Each CORAL STATION has a 6 ft. 4 in. wide by 7 in. tall (~193 cm wide by ~18 cm tall) opening through
+      which CORAL passes to the FIELD; the bottom of the opening is 3 ft. 1½ in. (~95 cm) from the carpet.
+  coral_station_chute_slope:
+    value: 55
+    unit: deg
+    source:
+      page: 32
+      section: 5.6.2
+    quote: A 55° sloped tunnel, called the CHUTE, leads to the opening in the CORAL STATION.
+    note: The manual does not say what the 55° is measured from. The field CAD's CHUTE floor rises 0.70 per 1 back
+      from the opening (35° from level), so 55° is from vertical (field/sim.yaml supplies `chute_from`).
+  apriltag_size:
+    value: 8.125
+    unit: in
+    source:
+      page: 35
+      section: '5.8'
+    quote: AprilTags are 8⅛ in. (~21 cm) square targets
+  apriltag_panel_size:
+    value: 10.5
+    unit: in
+    source:
+      page: 36
+      section: '5.8'
+    quote: All AprilTags are mounted to and centered on a 10½ in. (~27 cm) square polycarbonate panel.
+  apriltag_coral_station_panel_bottom_height:
+    value: 53.25
+    unit: in
+    source:
+      page: 37
+      section: '5.8'
+    quote: The bottom of each tag’s panel is 4 ft. 5¼ in. (~135 cm) above the carpet and centered on the CORAL
+      STATION.
+  apriltag_processor_panel_height:
+    value: 45.875
+    unit: in
+    source:
+      page: 37
+      section: '5.8'
+    quote: PROCESSOR AprilTag panels (IDs 3 and 16) are 3 ft. 9⅞ in. (~117 cm) above the carpet
+    note: The manual does not say which edge of the panel this is measured to.
+  apriltag_reef_plate_height:
+    value: 6.875
+    unit: in
+    source:
+      page: 38
+      section: '5.8'
+    quote: REEF AprilTag plates (IDs 6-11 and 17-22) are 6⅞ in. (~17 cm) above the carpet
+    note: The manual does not say which edge of the plate this is measured to.
+  staged_coral_count:
+    value: 6
+    unit: count
+    source:
+      page: 45
+      section: 6.3.4.1
+    quote: 1 CORAL is staged on each CORAL MARK (6 total, CORAL are staged such that each CORAL covers the opposite
+      ends of each CORAL MARK)
+    note: CORAL MARK positions are shown only in Figure 6-2 (not in text); measure from the field CAD.
+  staged_algae_on_reef_count:
+    value: 12
+    unit: count
+    source:
+      page: 45
+      section: 6.3.4.2
+    quote: 6 ALGAE are staged on pairs of BRANCHES as shown in Figure 6-3 (12 total)
+    note: Which BRANCH pairs is shown only in Figure 6-3 (p. 46).
+  staged_algae_on_coral_count:
+    value: 6
+    unit: count
+    source:
+      page: 45
+      section: 6.3.4.2
+    quote: 1 ALGAE is placed on top of each CORAL staged on a CORAL MARK (6 total).
+
+# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+loading_stations: [red_coral_station_pos_y, red_coral_station_neg_y, blue_coral_station_pos_y, blue_coral_station_neg_y]

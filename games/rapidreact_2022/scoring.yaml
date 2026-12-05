@@ -1,0 +1,90 @@
+# RAPID REACT 2022 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Point values: Table 6-1 "RAPID REACT point values" (PDF p.44). Periods: 6.2, 6.3 (p.43).
+#
+# CARGO counts when it passes through the top opening of the UPPER or LOWER HUB (p.43), so each HUB is
+# its own target kind. HANGAR points are assessed after the MATCH (6.4 C, p.43) and a ROBOT earns points
+# for a single RUNG (p.43): credited in TELEOP, the period the cycle model plays `strategy.endgame` in.
+# Not credited (scoring_notes.md): the CARGO BONUS and HANGAR BONUS Ranking Points, the QUINTET, fouls,
+# the HUMAN PLAYER's own CARGO, and the 5 s / 10 s assessment grace after AUTO and TELEOP (6.4 A, B).
+
+periods:
+  auto:
+    duration:
+      value: 15
+      unit: s
+      source: {page: 43, section: "6.2"}
+      quote: "The first phase of each MATCH is called Autonomous (AUTO) and consists of the first 15 seconds."
+  teleop:
+    duration:
+      value: 135
+      unit: s
+      source: {page: 43, section: "6.3"}
+      quote: "The second phase of each MATCH is called the Teleoperated Period (TELEOP) and consists of the remaining 2 minutes and 15 seconds (2:15)."
+      note: "2 min 15 s = 135 s. 15 + 135 = the 2:30 of game play (p.48)."
+
+actions:
+  taxi:
+    target_kind: tarmac
+    points: {auto: 2}
+    source: {page: 44, section: "6.4.1"}
+    quote: "TAXI each ROBOT whose BUMPERS have completely left the TARMAC from which it started at any point during AUTO 2"
+  cargo_lower_hub:
+    target_kind: lower_hub
+    piece: cargo
+    points: {auto: 2, teleop: 1}
+    source: {page: 44, section: "6.4.1"}
+    quote: "each ALLIANCE color CARGO scored in the LOWER HUB 2 1"
+  cargo_upper_hub:
+    target_kind: upper_hub
+    piece: cargo
+    points: {auto: 4, teleop: 2}
+    source: {page: 44, section: "6.4.1"}
+    quote: "each ALLIANCE color CARGO scored in the UPPER HUB 4 2"
+  hangar_low:
+    target_kind: low_rung
+    task: climb
+    points: {teleop: 4}
+    source: {page: 44, section: "6.4.1"}
+    quote: "LOW RUNG 4"
+  hangar_mid:
+    target_kind: mid_rung
+    task: climb
+    points: {teleop: 6}
+    source: {page: 44, section: "6.4.1"}
+    quote: "MID RUNG 6"
+  hangar_high:
+    target_kind: high_rung
+    task: climb
+    points: {teleop: 10}
+    source: {page: 44, section: "6.4.1"}
+    quote: "HIGH RUNG 10"
+  hangar_traversal:
+    target_kind: traversal_rung
+    task: climb
+    points: {teleop: 15}
+    source: {page: 44, section: "6.4.1"}
+    quote: "TRAVERSAL RUNG 15"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+scored:
+  upper_hub: &hub
+    rule: pass
+    source: {page: 43, section: "6.4.1"}
+    quote: "A CARGO is scored in an UPPER or LOWER HUB if it passes through the top horizontal opening of the UPPER or LOWER HUB and passes through the sensor array"
+  lower_hub: *hub
+  low_rung: &rung
+    rule: hang
+    source: {page: 43, section: "6.4.1"}
+    quote: "To qualify for HANGAR points from a given RUNG, a ROBOT may only be contacting:"
+    note: >-
+      The list that follows (RUNGS at that level or higher, truss structure, LAUNCH PADS, the ALLIANCE WALL, CARGO,
+      guardrails, other ROBOTS, p.43-44) leaves out the carpet, so a ROBOT earning HANGAR points hangs off it. The
+      HANGAR's truss, RUNGS and LAUNCH PADS are one converted body (field/sim.yaml), so the climb's check does not
+      tell a lower RUNG from the target one: "the level is determined by the lowest RUNG with which a ROBOT is in
+      contact" is not checked (assumptions.md A-152). The floor protection under the RUNGS is part of the same
+      body, so the robot's lowest point must clear it (`hang: height`, its cited 3/8 in.): a robot standing on it
+      is not hanging. The manual gives no hold time.
+    hang: {height: floor_protection_height}
+  mid_rung: *rung
+  high_rung: *rung
+  traversal_rung: *rung

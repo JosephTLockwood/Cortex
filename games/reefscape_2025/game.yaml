@@ -1,0 +1,22 @@
+# REEFSCAPE 2025 game pack (docs/tools/game-pack.md). Data only.
+# Built 2026-11-13 as the kickoff dry run (docs/ARCHITECTURE.md step 8, moved up).
+id: reefscape_2025
+name: REEFSCAPE (2025)
+year: 2025
+status: "Kickoff dry run 2026-11-13"
+
+manual:
+  file: manual/2025GameManual.pdf
+  # FIRST's published location for the 2025 manual (`uv run poe manual fetch`; or --from a local
+  # copy). The checksum pins the revision the pack cites.
+  url: https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf
+  sha256: dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523
+  # Running page footer, stripped when a quote crosses a page break (frc/game/provenance.py)
+  running_header_regex: 'Section \d+ [A-Za-z&() ]+? V\d+ \d+ of \d+ '
+
+# Official field CAD, pinned to an immutable Onshape version (the source of every Measured value in field/).
+field_cad:
+  document: 02475035ce593faf13290f7e   # "FRC 2025 REEFSCAPE Field Model - Original Import" (FIRST @ PTC)
+  version: 2a3d0d951a442898f787939a    # version "Start", 2024-12-20 (only named version)
+  element: c09cc77ea2ba7ebcf88550c1    # top-level assembly "FE-2025"
+  element_name: FE-2025

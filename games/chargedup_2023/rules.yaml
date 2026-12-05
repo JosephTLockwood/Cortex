@@ -1,0 +1,379 @@
+# CHARGED UP (2023) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
+# Keys follow games/crescendo_2024/rules.yaml where the 2023 manual has the equivalent rule. Keys the
+# engine does not read (yet) are recorded for designers and listed as engine gaps in interpretations.
+manual:
+  file: manual/2023FRCGameManual.pdf
+  revisions: {section_6: V4, section_7: V12, section_8: V8, section_9: V11}
+
+rules:
+  # --- 9.1 General ROBOT design: frame perimeter, starting configuration, weight, extension ------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R101, section: "9.1", page: 76}
+    quote: "Minor protrusions no greater than ¼ in. (~6 mm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the FRAME PERIMETER."
+    note: Protrusions up to this size are ignored when the FRAME PERIMETER (taut string at the BUMPER ZONE) is established.
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R102, section: "9.1", page: 77}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  weight_max:
+    value: 125
+    unit: lb
+    kind: max
+    source: {rule: R103, section: "9.1", page: 77}
+    quote: "The ROBOT weight must not exceed 125 lbs. (~56 kg)."
+    note: "125 lb (2024: 125.5 lb). Excludes BUMPERS, the battery with its half of the Anderson connector and up to 12 in. of cable per leg, and event-provided tags."
+    also:
+      - source: {rule: R103, section: "9.1", page: 77}
+        quote: "For the purposes of determining compliance with the weight limitations, the following items are excluded: A. ROBOT BUMPERS, B. ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair (including no more than 12 in. (~30 cm) of cable per leg, the associated cable lugs, connecting bolts, and insulation), and C. tags used for location detection systems if provided by the event."
+  starting_perimeter_length_max:
+    value: 120
+    unit: in
+    kind: max
+    source: {rule: R104, section: "9.1", page: 77}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. 6 in. (~137 cm) tall."
+  starting_height_max:
+    value: 54
+    unit: in
+    kind: max
+    source: {rule: R104, section: "9.1", page: 77}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. 6 in. (~137 cm) tall."
+    note: "4 ft. 6 in. (2024: 4 ft.)."
+  extension_max:
+    value: 48
+    unit: in
+    kind: max
+    source: {rule: R105, section: "9.1", page: 78}
+    quote: "ROBOTS may not extend more than 48 in. (~121 cm) beyond their FRAME PERIMETER."
+    note: "48 in. (2024: 12 in.), in-MATCH the same limit (G107), but over ONE side only (G109, extension_sides_max), not inside the opponent's LOADING ZONE or COMMUNITY (G108, opponent_zone_extension_max). The engine checks the distance only (I-01, I-08)."
+    also:
+      - source: {rule: G107, section: "7.1", page: 53}
+        quote: "ROBOTS may not extend beyond their FRAME PERIMETER in more than 48 in. (~122 cm). MOMENTARY and inconsequential extensions beyond 48 in. (~122 cm) are an exception to this rule."
+  extension_sides_max:
+    value: 1
+    unit: count
+    kind: max
+    source: {rule: G109, section: "7.1", page: 54}
+    quote: "ROBOTS may not extend beyond their FRAME PERIMETER in more than one direction (i.e. over 1 side of the ROBOT) at a time."
+    note: "Not read by the engine (I-08). Also: the extension must stay inside the projection of that side; a round FRAME PERIMETER section counts as infinitely many sides; allowed in multiple directions while fully inside own LOADING ZONE or COMMUNITY (G109-B)."
+    also:
+      - source: {rule: G109, section: "7.1", page: 54}
+        quote: "The extension may not reach outside the projection of that side of the FRAME PERIMETER. For the purposes of this rule, a round or circular section of FRAME PERIMETER is considered to have an infinite number of sides."
+      - source: {rule: G109, section: "7.1", page: 54}
+        quote: "B. A ROBOT fully contained within its LOADING ZONE or COMMUNITY, and"
+  opponent_zone_extension_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: G108, section: "7.1", page: 54}
+    quote: "A ROBOT whose BUMPERS are intersecting the opponent’s LOADING ZONE or COMMUNITY may not extend beyond its FRAME PERIMETER."
+    note: Zero extension while the BUMPERS intersect the opponent's LOADING ZONE or COMMUNITY. Not read by the engine (field-position dependent, I-09).
+
+  # --- 7.1 In-MATCH height ------------------------------------------------------------------------
+  height_max:
+    value: 78
+    unit: in
+    kind: max
+    source: {rule: G106, section: "7.1", page: 52}
+    quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed 6 ft. 6 in. (~198 cm)) above the carpet during the MATCH."
+    note: "6 ft. 6 in. (2024: 4 ft.). Every pose during the MATCH, measured as if resting on a flat floor (I-02)."
+    also:
+      - source: {rule: G106, section: "7.1", page: 52}
+        quote: "This measurement is intended to be made as if the ROBOT is resting on a flat floor, not relative to the height of the ROBOT from the FIELD carpet."
+
+  # --- 7.4 / 6.1.1 / 8 GAME PIECE control (CONES and CUBES) ---------------------------------------
+  cone_controlled_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: cone
+    measure: controlled
+    source: {rule: G403, section: "7.4", page: 61}
+    quote: "ROBOTS completely outside their LOADING ZONE or COMMUNITY may not have CONTROL of more than 1 GAME PIECE, either directly or transitively through other objects."
+    note: "The limit is 1 GAME PIECE in total (CONE and CUBE together), not 1 of each (I-04); no limit while partly in own LOADING ZONE or COMMUNITY (I-05)."
+  cube_controlled_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: cube
+    measure: controlled
+    source: {rule: G403, section: "7.4", page: 61}
+    quote: "ROBOTS completely outside their LOADING ZONE or COMMUNITY may not have CONTROL of more than 1 GAME PIECE, either directly or transitively through other objects."
+    note: "The limit is 1 GAME PIECE in total (CONE and CUBE together), not 1 of each (I-04); no limit while partly in own LOADING ZONE or COMMUNITY (I-05)."
+  cone_preload_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: cone
+    measure: preload
+    source: {rule: H309, section: "8.3", page: 71}
+    quote: "G. fully and solely supporting not more than 1 GAME PIECE (as described in Section 6.1 Setup)."
+    note: Preload is 1 CONE or 1 CUBE, never both (I-04).
+    also:
+      - source: {rule: "6.1.1-A", section: "6.1.1", page: 43}
+        quote: "A. each ALLIANCE may preload 1 CONE or 1 CUBE in each ROBOT such that it is fully supported by that ROBOT,"
+  cube_preload_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: cube
+    measure: preload
+    source: {rule: H309, section: "8.3", page: 71}
+    quote: "G. fully and solely supporting not more than 1 GAME PIECE (as described in Section 6.1 Setup)."
+    note: Preload is 1 CONE or 1 CUBE, never both (I-04).
+    also:
+      - source: {rule: "6.1.1-A", section: "6.1.1", page: 43}
+        quote: "A. each ALLIANCE may preload 1 CONE or 1 CUBE in each ROBOT such that it is fully supported by that ROBOT,"
+
+  # --- 9.4 BUMPERS --------------------------------------------------------------------------------
+  # 2023 BUMPERS protect the outside corners only (R401), not the whole FRAME PERIMETER as in 2024:
+  # there is no segment-gap rule, so bumper_segment_gap_max is not set.
+  bumper_corner_side_length_min:
+    value: 6
+    unit: in
+    kind: min
+    source: {rule: R401, section: "9.4", page: 83}
+    quote: "For adequate protection, at least 6 in. (~16 cm) of BUMPER must be placed on each side of each outside corner (see Figure 9-3) and must extend to within ¼ in. (~6 mm) of the FRAME PERIMETER corner."
+    note: "Measured along the FRAME PERIMETER; BUMPER past the corner does not count. Not read by the engine (I-10)."
+    also:
+      - source: {rule: R401, section: "9.4", page: 84}
+        quote: "The portion of the BUMPER that extends beyond the corner of the FRAME PERIMETER is not included in the 6 in. (~16 cm) requirement."
+  bumper_corner_end_gap_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R401, section: "9.4", page: 83}
+    quote: "For adequate protection, at least 6 in. (~16 cm) of BUMPER must be placed on each side of each outside corner (see Figure 9-3) and must extend to within ¼ in. (~6 mm) of the FRAME PERIMETER corner."
+    note: Largest distance from each FRAME PERIMETER corner to the BUMPER. Not read by the engine (I-10).
+  bumper_zone_bottom:
+    value: 0
+    unit: in
+    kind: min
+    source: {rule: R402, section: "9.4", page: 85}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    note: The floor (I-07).
+  bumper_zone_top:
+    value: 7.5
+    unit: in
+    kind: max
+    source: {rule: R402, section: "9.4", page: 85}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    also:
+      - source: {rule: G103, section: "7.1", page: 52}
+        quote: "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH."
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R403, section: "9.4", page: 85}
+    quote: "BUMPERS must not be articulated, relative to the FRAME PERIMETER."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R405, section: "9.4", page: 86}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R405, section: "9.4", page: 86}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 4
+    unit: in
+    kind: min
+    source: {rule: R406, section: "9.4", page: 86}
+    quote: "A. consist of only white Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R406, section: "9.4", page: 86}
+    quote: "A. consist of only white Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+  bumper_weight_max:
+    value: 15
+    unit: lb
+    kind: max
+    source: {rule: R407, section: "9.4", page: 86}
+    quote: "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."
+  bumper_backing_thickness_nominal:
+    value: 0.75
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Nominal; plywood sold as 23/32 in. also meets R408-A.
+  bumper_backing_height_nominal:
+    value: 5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Allowed range is nominal ± tolerance, i.e. 4.5 to 5.5 in. (I-06).
+  bumper_backing_height_tolerance:
+    value: 0.5
+    unit: in
+    kind: max
+    source: {rule: R408, section: "9.4", page: 86}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Largest allowed deviation of the backing height from 5 in. (I-06).
+  bumper_hard_parts_extension_max:
+    value: 1
+    unit: in
+    kind: max
+    source: {rule: R408, section: "9.4", page: 86}
+    quote: "B. hard BUMPER parts allowed per A, E, F, and G must not extend more than 1 in. (~25 mm) beyond the FRAME PERIMETER (measured as shown in Figure 9-5)."
+  bumper_noodles_stacked:
+    value: 2
+    unit: count
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 87}
+    quote: "C. use a stacked pair of 2½ in. (~63 mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 9-7)."
+  bumper_noodle_diameter_nominal:
+    value: 2.5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 87}
+    quote: "C. use a stacked pair of 2½ in. (~63 mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 9-7)."
+  bumper_padding_depth_min:
+    value: 2.25
+    unit: in
+    kind: min
+    source: {rule: R408, section: "9.4", page: 87}
+    quote: "“2½ in. (~63 mm) pool noodles” are pool noodles either sold as 2½ in. (~63 mm) diameter or that measure between 2¼ in. (~57 mm) pool noodles and 2¾ in. (~70 mm) diameter."
+    note: "Padding depth taken as the smallest measured noodle diameter, 2¼ in. (2024: 2⅛ in.) (I-07)."
+  bumper_noodle_diameter_max:
+    value: 2.75
+    unit: in
+    kind: max
+    source: {rule: R408, section: "9.4", page: 87}
+    quote: "“2½ in. (~63 mm) pool noodles” are pool noodles either sold as 2½ in. (~63 mm) diameter or that measure between 2¼ in. (~57 mm) pool noodles and 2¾ in. (~70 mm) diameter."
+    note: Unless sold as 2½ in. diameter.
+  bumper_support_end_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R410, section: "9.4", page: 89}
+    quote: "To be considered supported, a minimum of ½ in. (~13 mm) at each end of each BUMPER wood segment must be backed by the FRAME PERIMETER (≤¼ in. gap, ~6mm)."
+    note: "Ends exclude hard BUMPER parts past the FRAME PERIMETER allowed by R408-B."
+  bumper_support_gap_depth_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R410, section: "9.4", page: 90}
+    quote: "A. must not be greater than ¼ in. (~6 mm) deep or"
+    note: A gap is allowed if it is either at most this deep or at most 8 in. wide (R410 A or B).
+  bumper_support_gap_width_max:
+    value: 8
+    unit: in
+    kind: max
+    source: {rule: R410, section: "9.4", page: 90}
+    quote: "B. not more than 8 in. (~20 cm) wide"
+    note: Alternative to the depth limit (R410 A or B).
+
+behavioural:
+  # --- 9 ROBOT construction ---
+  - source: {rule: R101, section: "9.1", page: 76}
+    quote: "The ROBOT (excluding BUMPERS) must have a FRAME PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The frame perimeter is formed by fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: R204, section: "9.2", page: 79}
+    quote: "ROBOTS must allow removal of GAME PIECES from the ROBOT and the ROBOT from FIELD elements while DISABLED and powered off."
+    use: Grippers must let a CONE or CUBE be pulled out by hand unpowered; nothing may lock onto the CHARGE STATION or GRID.
+  - source: {rule: R206, section: "9.2", page: 79}
+    quote: "ROBOT elements likely to come in contact with a GAME PIECE shall not pose a significant hazard to the GAME PIECE."
+    use: No sharp edges or pinch points on CONE/CUBE paths; CUBES are inflatable and puncture easily.
+  - source: {rule: R401, section: "9.4", page: 83}
+    quote: "ROBOTS are required to use BUMPERS to protect all outside corners of the FRAME PERIMETER."
+    use: "2023 needs BUMPERS only at the outside corners (6 in. each side, see bumper_corner_side_length_min), so a side may have an opening for an intake between corner BUMPERS (unlike 2024)."
+  - source: {rule: R401, section: "9.4", page: 83}
+    quote: "If a FRAME PERIMETER side is shorter than 12 in. (~31 cm), that entire FRAME PERIMETER side must be protected by a BUMPER (see Figure 9-4)."
+    use: A side shorter than 12 in. is bumpered over its whole length; a round frame section is bumpered completely.
+  - source: {rule: R404, section: "9.4", page: 85}
+    quote: "BUMPERS must be designed for quick and easy installation and removal to facilitate inspection and weighing."
+    use: Use a quick-release mount (pins, latches); guideline is 2 people in under 5 minutes.
+  - source: {rule: R405, section: "9.4", page: 85}
+    quote: "Each ROBOT must be able to display red or blue BUMPERS to reflect their ALLIANCE color"
+    use: Build two bumper sets (or reversible covers), each within the bumper weight limit.
+  - source: {rule: R408, section: "9.4", page: 88}
+    quote: "must attach to the FRAME PERIMETER of the ROBOT with a rigid fastening system to form a tight, robust connection to the main structure/frame"
+    use: Bumper mounts are rigid brackets/pins on the frame, not hook-and-loop, tape or cable ties; removable fasteners count as bumper weight.
+  - source: {rule: R409, section: "9.4", page: 89}
+    quote: "Corner joints between BUMPERS must be filled with pool noodle material."
+    use: Noodles overlap or extend past the wood to fill every corner (no number; the engine key bumper_corner_padding_min is not set, I-10).
+  - source: {rule: R410, section: "9.4", page: 89}
+    quote: "BUMPERS must be supported by the structure/frame of the ROBOT (see Figure 9-9)."
+    use: Frame rails must sit behind the bumper wood (thin plastic does not count as support).
+  - source: {rule: R501, section: "9.5", page: 90}
+    quote: "The only motors and actuators permitted include the following (in any quantity):"
+    use: "No propulsion-motor count limit in 2023 (2024 R502 allowed 4), so propulsion_motors_max is not set; motor types are limited to Table 9-1."
+  # --- 7 Game rules that shape the design ---
+  - source: {rule: G102, section: "7.1", page: 52}
+    quote: "ROBOTS and anything they control, e.g. GAME PIECES, may not contact anything outside the FIELD except for MOMENTARY contact inside the PORTALS."
+    use: Mechanisms must not reach over the field border; the only exception is a brief reach into a SUBSTATION PORTAL.
+  - source: {rule: G109, section: "7.1", page: 54}
+    quote: "C. MOMENTARY movement of a MECHANISM from 1 FRAME PERIMETER side to an adjacent FRAME PERIMETER side."
+    use: An arm may swing from one side to the next only momentarily; a turret that holds an extension over a corner or across two sides is illegal outside own LOADING ZONE/COMMUNITY.
+  - source: {rule: G204, section: "7.2", page: 57}
+    quote: "A ROBOT may not use a COMPONENT outside its FRAME PERIMETER (except its BUMPERS) to initiate contact with an opponent ROBOT inside the vertical projection of that opponent ROBOT’S FRAME PERIMETER."
+    use: Long arms (up to 48 in.) should retract when defending or driving through traffic; they must not reach into opponents.
+  - source: {rule: G208, section: "7.2", page: 59}
+    quote: "A ROBOT may not be fully supported by a partner ROBOT unless the partner’s BUMPERS intersect its COMMUNITY."
+    use: A ramp or lift for partners (e.g. to share the CHARGE STATION) may only carry them inside the COMMUNITY.
+  - source: {rule: G301, section: "7.3", page: 60}
+    quote: "ROBOTS and OPERATOR CONSOLES are prohibited from the following actions with regards to interaction with ARENA elements."
+    use: "No grabbing, grasping, attaching to, deforming, entangling with, suspending from or damaging field elements (GRID poles, CHARGE STATION, SUBSTATION); no vacuum or hook fastener to anchor to the carpet. Balancing on the CHARGE STATION must use traction and brakes only."
+  - source: {rule: G302, section: "7.3", page: 60}
+    quote: "Before TELEOP, a ROBOT may not intersect the infinite vertical volume created by the opponent’s ALLIANCE WALL, the ROBOT’S DOUBLE SUBSTATION, guardrails, and CENTER LINE of the FIELD."
+    use: AUTO paths and any extension in AUTO must stay on own side of the CENTER LINE.
+  - source: {rule: G304, section: "7.3", page: 60}
+    quote: "ROBOTS, either directly or transitively through a GAME PIECE, may not cause or prevent the movement of the opponent CHARGE STATION."
+    use: Defensive designs must not touch or block the opponent CHARGE STATION.
+  - source: {rule: G306, section: "7.3", page: 61}
+    quote: "A ROBOT may not place any part of itself inside the CHARGE STATION assembly (i.e. within the volume defined by its ramps and top surface, as shown in Figure 7-5) in an attempt to inhibit CHARGE STATION functionality."
+    use: No wedge or arm that goes under the CHARGE STATION ramps or top to hold it level.
+  - source: {rule: G402, section: "7.4", page: 61}
+    quote: "ROBOTS may not deliberately use GAME PIECES in an attempt to ease or amplify challenges associated with FIELD elements."
+    use: No strategy of wedging a CUBE or CONE under the CHARGE STATION to hold it level.
+  - source: {rule: G403, section: "7.4", page: 62}
+    quote: "A. the GAME PIECE is fully supported by the ROBOT, or B. the ROBOT is intentionally moving a GAME PIECE to a desired location or in a preferred direction"
+    use: Herding a second piece counts as CONTROL; a design may hold or push more than 1 GAME PIECE only inside own LOADING ZONE or COMMUNITY.
+  - source: {rule: G404, section: "7.4", page: 62}
+    quote: "A ROBOT may not launch GAME PIECES unless any part of the ROBOT is in its own COMMUNITY."
+    use: Shooting or flinging a CUBE is allowed only with part of the ROBOT in its own COMMUNITY; elsewhere pieces are placed or released gently.
+  - source: {rule: H309, section: "8.3", page: 71}
+    quote: "D. positioned such that it is fully contained within its COMMUNITY E. not in contact with the CHARGE STATION"
+    use: The STARTING CONFIGURATION, with its preloaded piece, must fit in the COMMUNITY without touching the CHARGE STATION.
+
+interpretations:
+  - id: I-01
+    text: "Extension (R105, G107) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the FRAME PERIMETER, the convex hull (taut string) of the fixed frame at the BUMPER ZONE, in every pose."
+  - id: I-02
+    text: "height_max (G106, 6 ft. 6 in.) applies to every in-MATCH pose, measured from a flat floor under the robot in that pose (not from the carpet, e.g. when tilted on the CHARGE STATION); starting_height_max (R104, 4 ft. 6 in.) applies to the STARTING CONFIGURATION only."
+  - id: I-03
+    text: "starting_overhang_max is 0: R102's minor-protrusion exception (bolt heads, rivets, cable ties) is not modelled; designers keep such protrusions within the ¼ in. of R101."
+  - id: I-04
+    text: "G403 limits CONTROL to 1 GAME PIECE in total (a CONE and a CUBE together are 2). The engine's piece rules count each piece separately, so it is stored as cone_controlled_max = 1 and cube_controlled_max = 1; a design that holds 1 CONE and 1 CUBE at once passes both keys but breaks G403. The same holds for the preload: 1 CONE or 1 CUBE (6.1.1-A, H309-G), stored once per piece."
+  - id: I-05
+    text: "G403 applies only to a ROBOT completely outside its own LOADING ZONE and COMMUNITY; inside them a ROBOT may CONTROL more. The design target is 1 GAME PIECE everywhere (multi-piece designs are a strategy choice for a mentor)."
+  - id: I-06
+    text: "R408-A's backing height 5 in. ± ½ in. is stored as nominal and tolerance (4.5-5.5 in. allowed); the engine key bumper_backing_height_min is left empty because 4.5 in. is not printed in the manual."
+  - id: I-07
+    text: "bumper_padding_depth_min is the smallest noodle diameter R408-C accepts (2¼ in.); bumper_padding_height_min is not set (the rule asks for a stacked pair of noodles, no printed height). The BUMPER ZONE bottom is the floor (0 in.), measured with the robot virtually transposed onto a flat floor in its current pose (R402 blue box)."
+  - id: I-08
+    text: "G109 allows extension over ONE side of the FRAME PERIMETER at a time, and only within the projection of that side (a round section counts as infinitely many sides), except when the ROBOT is fully inside its own LOADING ZONE or COMMUNITY or MOMENTARILY moving to an adjacent side. extension_max (48 in.) only bounds the distance; extension_sides_max = 1 records the side limit, which the engine does not check (engine gap). Designers should treat a pose with extension past two sides, or past a side's projection, as illegal on the open field."
+  - id: I-09
+    text: "G108 forbids any extension while the BUMPERS intersect the opponent's LOADING ZONE or COMMUNITY (opponent_zone_extension_max = 0). This depends on field position, which the robot rules engine does not know; designs that play defence in those zones must be able to stow fully inside the FRAME PERIMETER."
+  - id: I-10
+    text: "2023 BUMPERS cover only the outside corners (R401: at least 6 in. each side, ending within ¼ in. of the corner; whole side if shorter than 12 in.). Stored as bumper_corner_side_length_min and bumper_corner_end_gap_max, which the engine does not read. bumper_segment_gap_max (2024 R401 full-perimeter rule) has no 2023 equivalent and is not set; bumper_corner_padding_min is not set because R409 asks for filled corners without a number."
+  - id: I-11
+    text: "There is no propulsion-motor limit in 2023 (R501 allows listed motors 'in any quantity'), so propulsion_motors_max is not set and the engine does not check motor count."

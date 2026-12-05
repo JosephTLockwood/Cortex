@@ -1,0 +1,275 @@
+# RAPID REACT 2022 field. Every dimension is cited from the 2022 Game Manual (PDF page numbers), values as
+# printed in inches. The manual calls its dimensions nominal (p.19).
+frame:
+  description: 'Origin at the field centre on the carpet (the HUB centre), +X along the long (54 ft.) axis, +Y across it,
+    +Z up. The CAD is Y-up in mm: (x, y, z)_pack = (x, -z, y)_CAD. The blue ALLIANCE WALL is at -X (blue HANGAR ZONE tape
+    and the blue CARGO in the nearer TERMINAL).'
+  red_end: +x
+dimensions:
+  carpet:
+    value:
+      width: 324
+      length: 648
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: Each FIELD for RAPID REACT is a 27 ft. (~823 cm) by 54 ft. (~1646 cm) carpeted area
+  guardrail_height:
+    value: 20
+    unit: in
+    source:
+      page: 20
+      section: '5.1'
+    quote: Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate
+  tape_width:
+    value: 2
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: Unless otherwise specified, the tape used to mark lines and zones throughout the FIELD is 2-in. (~5 cm)
+  alliance_area:
+    value:
+      width: 360
+      depth: 106
+    unit: in
+    source:
+      page: 22
+      section: '5.2'
+    quote: 'ALLIANCE AREA: a 30 ft. (~914 cm) wide by 8 ft. 10 in. (~269 cm) deep infinitely tall volume'
+  hangar_zone:
+    value:
+      width: 116
+      depth: 128.75
+    unit: in
+    source:
+      page: 23
+      section: '5.2'
+    quote: 'HANGAR ZONE: a 9 ft. 8 in. (~295 cm) wide, 10 ft. 8¾ in. (327 cm) deep, and infinitely tall volume defined by
+      the ALLIANCE WALL, guardrail, and ALLIANCE colored tape.'
+  starting_line:
+    value: 28
+    unit: in
+    source:
+      page: 23
+      section: '5.2'
+    quote: 'STARTING LINE: a white line spanning the width of the carpet and located 2 ft. 4 in. (~71 cm) from the back of
+      the DRIVER STATION diamond plate panel to the near edge of the tape.'
+  tarmac:
+    value:
+      width: 153
+      depth: 84.75
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'TARMAC: 1 of 4 (2 per ALLIANCE) 12 ft. 9 in. (~389 cm) wide by 7 ft. ¾ in. (~215 cm) deep infinitely tall volumes
+      bounded by and including the ALLIANCE colored tape.'
+    note: CAD - the TARMAC tape outlines are trapezoids next to the fenders (targets.yaml zones, mesh hulls).
+  terminal_area:
+    value:
+      width: 92.5
+      depth: 81
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'TERMINAL AREA: 1 of 2 7 ft. 8½ in, (~235 cm) wide by 6 ft. 9 in. (~206 cm) deep'
+  hub:
+    value:
+      width: 107
+      depth: 107
+      height: 104
+    unit: in
+    source:
+      page: 25
+      section: '5.3'
+    quote: The HUB is 8 ft. 11 in. (~272 cm) wide by 8 ft. 11 in. (~272 cm) deep by 8 ft. 8 in. (~264 cm) tall.
+    note: CAD - the HUB is turned 21 deg (fenders) / 24 deg (exits) to the field axes; its bbox is 3.48 m square.
+  hub_leg_height_tape:
+    value: 52
+    unit: in
+    source:
+      page: 25
+      section: '5.3'
+    quote: the bottom edge of the tape is 4 ft. 4 in. (~132 cm) above FIELD carpet
+  hub_opening_heights:
+    value:
+      lower: 41
+      upper: 104
+    unit: in
+    source:
+      page: 26
+      section: 5.3.1
+    quote: The opening of the LOWER HUB is 3 ft. 5 in. (~104 cm) above FIELD carpet, and the opening of the UPPER HUB is 8
+      ft. 8 in. (~264 cm) above the FIELD carpet.
+    note: CAD - UPPER HUB rim planes at 2.618-2.646 m (104 in. = 2.642 m).
+  upper_hub_opening_diameter:
+    value: 4
+    unit: ft
+    source:
+      page: 26
+      section: 5.3.1
+    quote: The UPPER HUB opening has a 4-ft. (~122-cm) diameter
+    note: 'Kept in ft as printed: the provenance parser reads "4 ft." but not "4-ft.", so an inch value could not be checked
+      (dry-run gap D-05). The LOWER HUB opening, printed "5-ft. ⅛ in." (60.125 in.), cannot be stored as a checked number
+      for the same reason; it is in the lower_hub target''s source note.'
+  fender:
+    value:
+      width: 46.125
+      height: 22.5
+    unit: in
+    source:
+      page: 27
+      section: 5.3.2
+    quote: Fenders are 3 ft. 10⅛ in. (~117 cm) wide by 1 ft. 10½ in. (~57 cm) tall
+    note: CAD - fender faces 0.576 m tall.
+  fender_to_hub_centre:
+    value: 33.875
+    unit: in
+    source:
+      page: 27
+      section: 5.3.2
+    quote: The shortest horizontal distance between the outward face of a fender and center of the LOWER HUB is 2 ft. 9⅞ in.
+      (~86 cm).
+    note: CAD - fender faces 0.861 m (33.9 in.) from the HUB centre.
+  hangar_height_tape:
+    value: 66
+    unit: in
+    source:
+      page: 28
+      section: '5.4'
+    quote: the bottom edge of the tape is 5 ft. 6 in. (~168 cm) above floor protection carpet
+  hangar_truss:
+    value:
+      width: 108.25
+      depth: 120.75
+      height: 74
+    unit: in
+    source:
+      page: 29
+      section: 5.4.1
+    quote: The truss structure is 9 ft. ¼ in. (~275 cm) wide, 10 ft. ¾ in. (~307 cm) deep, and 6 ft. 2 in. (~188 cm) tall
+      when measured from the FIELD carpet.
+  rung_diameter:
+    value: 1.66
+    unit: in
+    source:
+      page: 29
+      section: 5.4.2
+    quote: RUNGS are 1¼ in. Schedule 40 steel pipes, with a 1.66 in. (~4 cm) outer diameter
+    note: CAD - RUNG cylinders r = 0.0211 m (1.66 in. OD).
+  rung_width:
+    value: 84
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: RUNGS are 7 ft. (~213 cm) wide and bound by the truss and brackets
+  low_rung_top:
+    value: 48.75
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: The top of the LOW RUNG is 4 ft. ¾ in. (~124 cm) above FIELD carpet.
+    note: CAD - LOW RUNG axis at 1.221 m, top 1.242 m (48.9 in.).
+  mid_rung_top:
+    value: 60.25
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: The top of the MID RUNG is 5 ft. ¼ in. (~153 cm) above floor protection carpet
+    note: Above the floor protection (about 3/8 in. above the carpet). CAD - axis at 1.524 m.
+  high_rung_top:
+    value: 75.625
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: The top of the HIGH RUNG is 6 ft. 3⅝ in. (~192 cm) above floor protection carpet
+    note: CAD - axis at 1.913 m.
+  traversal_rung_top:
+    value: 91
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: the top of the TRAVERSAL RUNG is 7 ft. 7 in. (~231 cm) above floor protection carpet.
+    note: CAD - axis at 2.303 m.
+  traversal_rung_to_alliance_wall:
+    value: 39
+    unit: in
+    source:
+      page: 30
+      section: 5.4.2
+    quote: The horizontal distance between the center of the TRAVERSAL RUNG and the ALLIANCE WALL is 3 ft. 3 in. (~99 cm).
+    note: CAD - 0.994 m (39.1 in.).
+  floor_protection_height:
+    value: 0.375
+    unit: in
+    source:
+      page: 30
+      section: 5.4.3
+    quote: The hardboard is covered with a layer of carpet and adds approximately ⅜ in. (~1 cm) of height to the area.
+  launch_pad:
+    value:
+      thickness: 0.25
+      height: 17.25
+      width: 10
+    unit: in
+    source:
+      page: 31
+      section: 5.4.4
+    quote: Each LAUNCH PAD is a piece of ¼ in. (~6 mm) thick, 1 ft. 5¼ in. (~44 cm) tall, and 10 in. (~25 cm) wide HDPE of
+      the corresponding ALLIANCE color.
+  terminal:
+    value:
+      depth: 48
+      width: 97.125
+      height: 61.75
+    unit: in
+    source:
+      page: 32
+      section: '5.5'
+    quote: Each TERMINAL is 4 ft. (~122 cm) deep, 8 ft. 1⅛ in. (~247 cm) wide (excluding the ends of the ramp) and is a maximum
+      of 5 ft. 1¾ in. (~157 cm) tall.
+  terminal_openings:
+    value:
+      ramp_height: 2.75
+      width: 17.25
+      height: 12
+    unit: in
+    source:
+      page: 32
+      section: '5.5'
+    quote: A 2¾ in. (~7 cm) tall ramp leads to the 1 ft. 5¼ in. (~44 cm) wide, 1 ft. (~30 cm) tall openings.
+  chute_top_field_side:
+    value: 43
+    unit: in
+    source:
+      page: 32
+      section: '5.5'
+    quote: The CHUTE is angled such that the top of the plastic is 3 ft. 7 in. (~109 cm) above carpet on the FIELD side
+  guard_opening:
+    value:
+      height: 9.75
+      bottom: 50
+    unit: in
+    source:
+      page: 33
+      section: '5.5'
+    quote: The GUARD creates a 9¾ in. tall opening (~25 cm) which is 4 ft. 2 in. (~127 cm) above the carpet.
+  cargo_staging_circle:
+    value: 306
+    unit: in
+    source:
+      page: 41
+      section: 6.1.1
+    quote: CARGO is placed as shown on a 25 ft. 6 in. (~777 cm) diameter circle centered around the HUB.
+    note: CAD - staged CARGO centres 3.886 m from the HUB centre (7.77 m diameter).
+
+# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+loading_stations: [blue_terminal, red_terminal]

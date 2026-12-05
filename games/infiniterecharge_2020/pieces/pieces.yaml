@@ -1,0 +1,81 @@
+# INFINITE RECHARGE 2020 game pieces. Size is cited from the 2020 Game and Season Manual (PDF page numbers).
+# The manual prints no POWER CELL mass or physical properties: they are ESTIMATED low/nominal/high with
+# assumption IDs (A-160..A-167). No POWER CELL has been measured.
+pieces:
+  power_cell:
+    shape: sphere
+    dimensions:
+      diameter:
+        value: 7
+        unit: in
+        source: {page: 33, section: '3.6'}
+        quote: A POWER CELL is a yellow 7 in. (~18 cm) diameter Medium Bounce Dino-Skin foam ball.
+    properties:
+      mass:
+        low: 0.11
+        nominal: 0.14
+        high: 0.17
+        unit: kg
+        assumption: A-160
+        basis: Not printed in the manual. A 7 in. foam sphere is 2.94 L; skinned low-density foam at 37-58 kg/m^3 gives
+          0.11-0.17 kg. Weigh one (one is in each Kickoff Kit tote, p.33).
+      material:
+        value: Medium Bounce Dino-Skin foam ball (Flaghouse PN 1892 YEL, AndyMark AM-4200)
+        unit: text
+        source: {page: 33, section: '3.6'}
+        quote: The ball is made by Flaghouse (PN 1892 YEL) and sold by AndyMark (PN AM-4200).
+      quantity_per_match:
+        value: 48
+        unit: count
+        source: {page: 37, section: '4.1.1'}
+        quote: Forty-eight (48) POWER CELLS are staged as follows
+      squeeze_stiffness:
+        low: 3
+        nominal: 6
+        high: 12
+        unit: lbf/in
+        assumption: A-161
+        basis: (lbf per in. of squeeze across the ball) Solid low-density foam with a skin; softer than an inflated ball. Drives
+          intake and shooter compression. Nothing measured.
+      impact_stiffness:
+        low: 20000
+        nominal: 40000
+        high: 80000
+        unit: 1/s^2
+        assumption: A-162
+        basis: (MuJoCo direct solref gain) Same order as the other packs' foam pieces for want of a measurement.
+      friction_vs_wheels:
+        low: 0.8
+        nominal: 1.0
+        high: 1.3
+        unit: '-'
+        assumption: A-163
+        basis: Elastomer tread on a smooth foam skin; grippier than felt.
+      friction_vs_polycarb:
+        low: 0.3
+        nominal: 0.5
+        high: 0.7
+        unit: '-'
+        assumption: A-163
+        basis: Foam skin on smooth plastic, dry.
+      friction_vs_carpet:
+        low: 0.4
+        nominal: 0.6
+        high: 0.8
+        unit: '-'
+        assumption: A-163
+        basis: Foam skin on low-pile carpet; a ball mostly rolls, so this matters little.
+      restitution:
+        low: 0.5
+        nominal: 0.6
+        high: 0.7
+        unit: '-'
+        assumption: A-164
+        basis: '"Medium Bounce" foam (p.33); no bounce test is printed. Drop test to replace.'
+      aero_drag:
+        low: 0.45
+        nominal: 0.5
+        high: 0.6
+        unit: '-'
+        assumption: A-165
+        basis: (Cd on the ball's frontal disc) A smooth-skinned sphere below the drag-crisis speed.

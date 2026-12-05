@@ -1,0 +1,23 @@
+# CRESCENDO 2024 game pack (docs/tools/game-pack.md). Data only.
+id: crescendo_2024
+name: CRESCENDO (2024)
+year: 2024
+status: "Step 2 rebuild in progress (2026-11-13)"
+
+manual:
+  file: manual/2024GameManual.pdf
+  # FIRST's published location for the 2024 manual (not reachable from the cloud session, which
+  # blocks the host; `uv run poe manual fetch` from a normal network). The checksum pins the
+  # revision the pack cites: PDF created 2024-04-09 (153 pages), the copy reviewed in 2026-11.
+  url: https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf
+  sha256: 1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94
+  pdf_date: "2024-04-09"
+  # Running page footer, stripped when a quote crosses a page break (frc/game/provenance.py)
+  running_header_regex: 'Section \d+ [A-Za-z&() ]+? V\d+ \d+ of \d+ '
+
+# Official field CAD, pinned to an immutable Onshape version (the source of every Measured value in field/).
+field_cad:
+  document: 891cea152ca8ef70b516496a   # "FRC 2024 CRESCENDO Field Model - Original Import" (FIRST @ PTC)
+  version: 2a6fe31673940d9739c0209c    # version "Start", 2023-12-28 (only named version)
+  element: 25d21c8c1e35d1553640e533    # top-level assembly "FE-2024"
+  element_name: FE-2024

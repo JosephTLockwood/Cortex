@@ -1,0 +1,71 @@
+"""What the concept checks know of a robot: the CX lines its FeatureScript prints in Onshape (read with cx.notices()
+or posted to tools/fs_serve.py by cx.watch()). Replaces Cerebellum's robot bundle.
+
+Lines read (any other CX line is kept as text):
+
+    CX concept stand:<x>,<y> heading_deg:<deg> ...            where the robot stands, field frame, metres
+    CX exit lane:<n> p:<x>,<y>,<z> d:<dx>,<dy>,<dz> speed:<m/s> [setting:<label>]
+
+`setting` names one joint setting of a pose (for example `hood_77`) when the feature prints the exits for several:
+the reach search tries each, as Cerebellum tried a free joint across its range. No setting: one, `nominal`.
+"""
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+
+PAIR = re.compile(r"(\w+):(\S+)")
+
+
+@dataclass
+class Exits:
+    """One joint setting's exits: field-frame positions and unit directions (lanes, 3), and in the robot's own frame
+    (origin at its stand on the carpet, +x its heading)."""
+    setting: str
+    lanes: list[int]
+    p: np.ndarray
+    d: np.ndarray
+    speed: float | None
+    local_p: np.ndarray = field(default=None)
+    local_d: np.ndarray = field(default=None)
+
+
+@dataclass
+class Concept:
+    stand: tuple[float, float, float]          # x, y (m), heading (deg)
+    settings: dict[str, Exits]
+    lines: list[str]
+
+
+def _turn(deg: float) -> np.ndarray:
+    a = np.radians(deg)
+    return np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+
+
+def parse(text: str) -> Concept:
+    """The concept in a page's CX lines. Raises ValueError when there is no stand or no exit."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("CX ")]
+    stand, rows = None, {}
+    for line in lines:
+        f = dict(PAIR.findall(line))
+        if line.startswith("CX concept") and "stand" in f:
+            x, y = (float(v) for v in f["stand"].split(","))
+            stand = (x, y, float(f.get("heading_deg", 0)))
+        elif line.startswith("CX exit"):
+            rows.setdefault(f.get("setting", "nominal"), []).append(
+                (int(f["lane"]), [float(v) for v in f["p"].split(",")], [float(v) for v in f["d"].split(",")],
+                 float(f["speed"]) if "speed" in f else None))
+    if stand is None:
+        raise ValueError("no 'CX concept stand:' line")
+    if not rows:
+        raise ValueError("no 'CX exit' line")
+    back = _turn(-stand[2])
+    settings = {}
+    for name, got in rows.items():
+        got.sort()
+        p = np.array([g[1] for g in got], float)
+        d = np.array([g[2] for g in got], float)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        settings[name] = Exits(name, [g[0] for g in got], p, d, got[0][3],
+                               (p - [stand[0], stand[1], 0]) @ back.T, d @ back.T)
+    return Concept(stand, settings, lines)

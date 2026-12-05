@@ -1,0 +1,62 @@
+# RAPID REACT design estimates: defaults the concept loader fills in when a student does not give a
+# number. Every value is ESTIMATED (not from the manual, field CAD or a vendor): low / nominal / high
+# and a row in assumptions.md.
+#   A-030..A-077  robot-generic estimates carried over from crescendo_2024 / rebuilt_2026 (same IDs, rows
+#                 copied): chassis, drive, motors, self-clearance... They belong in a shared file (engine gap
+#                 E-19); copied because the loader reads only the game's estimates.yaml.
+#   A-140..       RAPID REACT-specific (CARGO, HUB shots, bumpers under the 2022 rules).
+# Pickup, shot and place times and first-guess rates are not set here: the shared defaults
+# (frc/core/cots/template_defaults.yaml, A-131) apply. CARGO physical properties are in pieces/pieces.yaml.
+
+estimates:
+  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  chassis_fixed_mass:
+    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 swerve modules; excludes battery and bumpers (R103). Carried over."}
+  chassis_perimeter_fraction:
+    {low: 0.3, nominal: 0.4, high: 0.5, unit: "-", assumption: A-031, basis: "Share of chassis mass that scales with frame perimeter. Carried over."}
+  chassis_cg_height:
+    {low: 0.10, nominal: 0.13, high: 0.17, unit: m, assumption: A-032, basis: "Frame, modules, bellypan electronics and battery. Carried over."}
+  bumper_mass_per_m:
+    {low: 1.6, nominal: 2.0, high: 2.6, unit: "kg/m", assumption: A-033, basis: "3/4 in. plywood + two 2.5 in. pool noodles + cloth per metre of perimeter (R408, the same construction as 2024). Carried over."}
+  battery_mass:
+    {low: 5.4, nominal: 5.9, high: 6.4, unit: kg, assumption: A-034, basis: "12 V SLA battery; excluded from R103 weight but counted for CG and acceleration. Carried over."}
+  motor_current_limit:
+    {low: 40, nominal: 60, high: 80, unit: A, assumption: A-035, basis: "Stator current limit for drive and mechanism moves. Carried over."}
+  mechanism_speed_fraction:
+    {low: 0.7, nominal: 0.8, high: 0.9, unit: "-", assumption: A-035, basis: "Fraction of free speed reached under load and battery sag. Carried over."}
+  wheel_carpet_mu:
+    {low: 0.9, nominal: 1.1, high: 1.3, unit: "-", assumption: A-036, basis: "Swerve tread on carpet. Carried over."}
+  drive_accel_cap:
+    {low: 6.0, nominal: 8.0, high: 10.0, unit: "m/s^2", assumption: A-036, basis: "Practical acceleration drivers and controllers use. Carried over."}
+  path_inefficiency:
+    {low: 1.15, nominal: 1.3, high: 1.5, unit: "-", assumption: A-037, basis: "Driven path / straight line. CRESCENDO's values: an open carpet around one central HUB, no ramps or drive-under elements."}
+
+  # --- packaging ------------------------------------------------------------------------------------
+  bumper_depth:
+    {low: 0.083, nominal: 0.086, high: 0.091, unit: m, assumption: A-030, basis: "3/4 in. backing + 2.5 in. pool noodles + cloth (R408 A, C), within the 1 in. hard-part limit (R408-B). Carried over (3.25 / 3.4 / 3.6 in.)."}
+  bumper_bottom_height:
+    {low: 0.0508, nominal: 0.05715, high: 0.0635, unit: m, assumption: A-064, basis: "Bottom of the bumpers above the floor (2.0 / 2.25 / 2.5 in.), carried over. The BUMPER ZONE is the floor to 7.5 in. (R402), so a 9.5 in. CARGO cannot pass under any legal bumper: intakes go over the bumper or through a side left open (R401 needs bumpers only at the corners)."}
+  bumper_height:
+    {low: 0.1143, nominal: 0.127, high: 0.1397, unit: m, assumption: A-148, basis: "Backing height 4.5 / 5.0 / 5.5 in.: R408-A's 5 in. +- 0.5 in. plywood."}
+
+  # --- intake and handling -------------------------------------------------------------------------
+  reapproach_align_time:
+    {low: 0.2, nominal: 0.4, high: 0.8, unit: s, assumption: A-073, basis: "Re-line-up time after a missed grab. Carried over."}
+  handoff_time:
+    {low: 0.1, nominal: 0.2, high: 0.4, unit: s, assumption: A-048, basis: "Index one CARGO from the intake into the shooter; a ball rolls through an indexer (as REBUILT)."}
+
+  # --- HUB shots --------------------------------------------------------------------------------------
+  exit_speed_max:
+    {low: 8.0, nominal: 10.0, high: 12.0, unit: "m/s", assumption: A-149, basis: "Exit speed a CARGO flywheel shooter reaches; no CARGO shooter measured (REBUILT's ball value A-120 reused)."}
+  shot_exit_efficiency:
+    {low: 0.4, nominal: 0.5, high: 0.6, unit: "-", assumption: A-150, basis: "CARGO exit speed / flywheel surface speed for an inflated ball squeezed between a wheel and a hood; no CARGO measured (as REBUILT A-122)."}
+  shot_angle_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-151, basis: "Shot-to-shot pitch scatter (1 sigma) for a ball, as REBUILT A-121."}
+  shot_speed_error:
+    {low: 0.02, nominal: 0.03, high: 0.05, unit: "-", assumption: A-151, basis: "Shot-to-shot exit-speed scatter (1 sigma), as REBUILT A-121."}
+  shot_yaw_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-151, basis: "Shot-to-shot heading scatter (1 sigma), equal to the pitch scatter."}
+  piece_drag_coefficient:
+    {low: 0.45, nominal: 0.55, high: 0.65, unit: "-", assumption: A-147, basis: "Quadratic drag coefficient of a flying CARGO on its frontal disc (pieces.yaml aero_drag)."}
+  air_density:
+    {low: 1.10, nominal: 1.18, high: 1.23, unit: "kg/m^3", assumption: A-060, basis: "Indoor arena air (temperature and altitude). Carried over."}

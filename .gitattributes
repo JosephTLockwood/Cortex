@@ -1,0 +1,2 @@
+# Pinned field STEPs are checked by sha256: never convert their line endings.
+games/*/field/official/*.step -text

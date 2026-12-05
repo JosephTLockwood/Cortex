@@ -1,0 +1,274 @@
+# REBUILT (2026) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# manual (cover "Version: TU22") with a verbatim quote and its PDF page. Imperial as printed; the
+# rules engine converts. Keys are the rules engine's standard keys (frc/core/rules.py).
+manual:
+  file: manual/2026GameManual.pdf
+  pdf_date: "2026-05-07"
+  revisions: {manual: TU22}
+
+rules:
+  # --- 8.1 General ROBOT design: ROBOT PERIMETER, starting configuration, weight, extension ------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R101, section: "8.1", page: 78}
+    quote: "Minor protrusions no greater than 0.25in (0.64cm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the ROBOT PERIMETER."
+    note: The 2026 manual calls the FRAME PERIMETER the ROBOT PERIMETER; same taut-string definition.
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R102, section: "8.1", page: 78}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the ROBOT PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  # --- weight limits (the manual prints "115.0lb" with no space; read since the merge, engine_gaps E-21) ---
+  weight_max:
+    value: 115.0
+    unit: lb
+    kind: max
+    source: {rule: R103, section: "8.1", page: 78}
+    quote: "The ROBOT weight must not exceed 115.0lb (52.16kg)."
+    note: Excludes BUMPERS, the battery with its half of the Anderson connector, and event-provided tags (R103 A-C, p.79).
+    also:
+      - source: {rule: R103, section: "8.1", page: 79}
+        quote: "B. ROBOT battery and its associated half of the Anderson cable quick connect/disconnect pair (including wire, the associated cable lugs, connecting bolts, and insulation), and"
+  weight_with_bumpers_max:
+    value: 135.0
+    unit: lb
+    kind: max
+    source: {rule: R408, section: "8.4", page: 90}
+    quote: "The total weight of the ROBOT (as described in R103) with BUMPERS must not exceed 135.0lb (61.23kg)"
+    note: Replaces a per-set BUMPER weight limit; there is no bumper_weight_max this season.
+  starting_perimeter_length_max:
+    value: 110.0
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 79}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 110.0in (2.794m) and may not be more than 30in (76.2cm) tall."
+  starting_height_max:
+    value: 30
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 79}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 110.0in (2.794m) and may not be more than 30in (76.2cm) tall."
+  extension_max:
+    value: 12
+    unit: in
+    kind: max
+    source: {rule: R105, section: "8.1", page: 79}
+    quote: "ROBOTS may not extend more than 12in (30.48cm) beyond the vertical projection of their ROBOT PERIMETER."
+    note: R106 (one side at a time) is not checked by the engine (behavioural below, gap G-03).
+    also:
+      - source: {rule: G413, section: "7.4.3", page: 67}
+        quote: "A ROBOT may not extend beyond any of the horizontal or vertical expansion limits described in R105, R106, and R107."
+  height_max:
+    value: 30.0
+    unit: in
+    kind: max
+    source: {rule: R107, section: "8.1", page: 81}
+    quote: "ROBOTS may not extend such that their total height exceeds 30.0in (76.2cm)."
+    note: Every in-MATCH pose, measured as if resting on a flat floor (I-02). Same number as the starting height.
+
+  # --- 6.3.4 / 7.3 SCORING ELEMENT control ---------------------------------------------------------
+  fuel_preload_max:
+    value: 8
+    unit: count
+    kind: max
+    piece: fuel
+    measure: preload
+    source: {rule: G303, section: "7.3", page: 63}
+    quote: "I. it fully and solely supports not more than 8 FUEL (as described in section 6.3.4 SCORING ELEMENTS)."
+    note: There is no in-MATCH control limit (behavioural below, p.32).
+    also:
+      - source: {rule: G303, section: "6.3.4", page: 43}
+        quote: "C. 8 FUEL may be preloaded in each ROBOT by the ROBOT’S DRIVE TEAM, such that each FUEL is fully supported by the ROBOT"
+
+  # --- 8.4 BUMPERS (all dimensions nominal, inspected with a 0.25 in. tolerance, p.85) -------------
+  bumper_segment_gap_max:
+    value: 1.25
+    unit: in
+    kind: max
+    strict: true
+    source: {rule: R401, section: "8.4", page: 85}
+    quote: "Gaps of less than 1.25in (3.17cm) between adjacent segments are permitted as long as all corners are filled per R406."
+    note: One larger gap is allowed if 5 in. of perimeter each side of every corner is bumpered (I-08).
+  bumper_padding_depth_min:
+    value: 2.25
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 86}
+    quote: "A. Padding – A minimum of 2.25in (5.72cm) depth of foam padding, at least 4.5in (11.43cm) tall consisting of solid blocks, sheets, or stacked rods of one or more of the following materials:"
+  bumper_padding_height_min:
+    value: 4.5
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 86}
+    quote: "A. Padding – A minimum of 2.25in (5.72cm) depth of foam padding, at least 4.5in (11.43cm) tall consisting of solid blocks, sheets, or stacked rods of one or more of the following materials:"
+  bumper_backing_height_min:
+    value: 4.5
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 86}
+    quote: "B. Backing – A backer at least 4.5in (11.43cm) tall which supports the padding"
+  bumper_extension_max:
+    value: 4.0
+    unit: in
+    kind: max
+    source: {rule: R403, section: "8.4", page: 88}
+    quote: "BUMPERS must not extend more than 4.0in (10.16cm) from the ROBOT PERIMETER."
+  bumper_hard_parts_extension_max:
+    value: 1.25
+    unit: in
+    kind: max
+    source: {rule: R404, section: "8.4", page: 88}
+    quote: "Hard parts of BUMPERS must not extend more than 1.25in (3.17cm) out from the ROBOT PERIMETER."
+  bumper_padding_beyond_hard_parts_min:
+    value: 2.0
+    unit: in
+    kind: min
+    source: {rule: R404, section: "8.4", page: 88}
+    quote: "Padding must extend at least 2.0in (5.08cm) beyond any hard parts of the BUMPER."
+  bumper_zone_bottom:
+    value: 2.5
+    unit: in
+    kind: max
+    source: {rule: R405, section: "8.4", page: 89}
+    quote: "While navigating the FIELD normally, all BUMPERS must have padding (per R402-A) supported by backing (per R402-B) entirely filling the BUMPER ZONE, a space between 2.5in (6.35cm) and 5.75in (14.61cm) from the floor."
+    note: "kind: max. This season the bumper must FILL the zone, so its bottom must be at or below 2.5 in. (CRESCENDO: inside the zone, kind min). I-07."
+  bumper_zone_top:
+    value: 5.75
+    unit: in
+    kind: min
+    source: {rule: R405, section: "8.4", page: 89}
+    quote: "While navigating the FIELD normally, all BUMPERS must have padding (per R402-A) supported by backing (per R402-B) entirely filling the BUMPER ZONE, a space between 2.5in (6.35cm) and 5.75in (14.61cm) from the floor."
+    note: "kind: min: the bumper top must be at or above 5.75 in. (I-07)."
+  bumper_corner_padding_min:
+    value: 2.25
+    unit: in
+    kind: min
+    source: {rule: R406, section: "8.4", page: 89}
+    quote: "Corner joints between BUMPERS must be filled with uncompressed padding material extending at least 2.25in (5.72cm) from the corner with no gaps or voids."
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R409, section: "8.4", page: 91}
+    quote: "BUMPERS must be fixed relative to the ROBOT PERIMETER."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R411, section: "8.4", page: 91}
+    quote: "C. solid white FIRST logos between 4.75in (12.06cm) and 5.25in (13.33cm) wide"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R411, section: "8.4", page: 91}
+    quote: "C. solid white FIRST logos between 4.75in (12.06cm) and 5.25in (13.33cm) wide"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 3.75
+    unit: in
+    kind: min
+    source: {rule: R412, section: "8.4", page: 91}
+    quote: "A. consist of only white Arabic numerals at least 3.75in (9.53cm) high, at least 0.5in (1.27cm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R412, section: "8.4", page: 91}
+    quote: "A. consist of only white Arabic numerals at least 3.75in (9.53cm) high, at least 0.5in (1.27cm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+
+  # --- 8.5 Motors -----------------------------------------------------------------------------------
+  propulsion_motors_max:
+    value: 4
+    unit: count
+    kind: max
+    source: {rule: R502, section: "8.5", page: 94}
+    quote: "A ROBOT may not have more than 4 propulsion motors."
+    note: Swerve steering motors and mechanism motors that incidentally touch the carpet are not propulsion motors.
+
+behavioural:
+  - source: {rule: R103, section: "8.1", page: 78}
+    quote: "The ROBOT weight must not exceed 115.0lb (52.16kg)."
+    use: "115.0 lb without BUMPERS and battery: checked as weight_max."
+  - source: {rule: R408, section: "8.4", page: 90}
+    quote: "The total weight of the ROBOT (as described in R103) with BUMPERS must not exceed 135.0lb (61.23kg)"
+    use: "135.0 lb with BUMPERS (no separate bumper weight limit this season): checked as weight_with_bumpers_max."
+  - source: {rule: R101, section: "8.1", page: 78}
+    quote: "The ROBOT (excluding BUMPERS) must have a ROBOT PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The ROBOT PERIMETER is formed by fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: R106, section: "8.1", page: 79}
+    quote: "ROBOTS may not extend beyond their ROBOT PERIMETER in more than one direction (i.e. over more than 1 side of the ROBOT) at a time."
+    use: An intake out one side means nothing else may be out over any other side in that pose (a climber reaching out the front while the intake is out the back is illegal). Not checked automatically (gap G-03).
+  - source: {rule: R106, section: "8.1", page: 79}
+    quote: "The extension may not reach outside the projection of that side of the ROBOT PERIMETER."
+    use: An extension stays within the width of the side it leaves through (no reaching around a corner).
+  - source: {rule: R108, section: "8.1", page: 81}
+    quote: "ROBOT extensions may not interact with the carpet, BUMPS, or TOWER BASE such that the BUMPERS are lifted out of the BUMPER ZONE (see R405)."
+    use: Intakes and climbers must not lever the chassis up (on the BUMP ramps too).
+  - source: {rule: R204, section: "8.2", page: 82}
+    quote: "ROBOTS must allow removal of SCORING ELEMENTS from the ROBOT and the ROBOT from FIELD elements while DISABLED and powered off."
+    use: A FUEL hopper must empty by hand unpowered; climbers must release from the RUNGS unpowered.
+  - source: {rule: R206, section: "8.2", page: 82}
+    quote: "ROBOT elements likely to come in contact with a SCORING ELEMENT shall not pose a significant hazard to the SCORING ELEMENT."
+    use: No sharp edges or pinch points on the FUEL path (intake, hopper, indexer, shooter).
+  - source: {rule: R401, section: "8.4", page: 85}
+    quote: "ROBOTS are required to use BUMPERS to protect the entire ROBOT PERIMETER."
+    use: Bumpers run around the whole perimeter, except one allowed gap (R401) e.g. for an intake.
+  - source: {rule: R402, section: "8.4", page: 87}
+    quote: "D. Fastening System – BUMPERS must attach to the ROBOT PERIMETER with a rigid fastening system to form a tight, robust connection to the main structure/frame"
+    use: Bumper mounts are rigid brackets/pins on the frame, not hook-and-loop, tape or cable ties.
+  - source: {rule: R407, section: "8.4", page: 90}
+    quote: "BUMPERS must not act as wedges when interacting with other BUMPERS."
+    use: Square padding profile of even thickness; no rounded or tapered bumpers.
+  - source: {rule: R410, section: "8.4", page: 91}
+    quote: "BUMPERS must be designed for installation and removal to facilitate inspection and weighing."
+    use: Quick-release mounts; guideline 2 people in under 5 minutes.
+  - source: {rule: R411, section: "8.4", page: 91}
+    quote: "Each ROBOT must be able to display red or blue BUMPER covers to reflect their ALLIANCE color"
+    use: Reversible covers or two bumper sets, counted in the 135 lb with-bumpers limit.
+  - source: {rule: G303, section: "7.3", page: 63}
+    quote: "D. its BUMPERS overlap their ROBOT STARTING LINE,"
+    use: Start position is on the ROBOT STARTING LINE (not touching a BUMP, G303-E).
+  - source: {rule: G403, section: "7.4.1", page: 64}
+    quote: "In AUTO, a ROBOT may not completely cross the CENTER LINE"
+    use: AUTO paths stay on our side of the CENTER LINE.
+  - source: {rule: G407, section: "7.4.2", page: 65}
+    quote: "A ROBOT may not launch a SCORING ELEMENT into their HUB unless their BUMPERS are partially or fully within their ALLIANCE ZONE."
+    use: Shots at the HUB are taken from inside our ALLIANCE ZONE (concepts use `from:` a place in it).
+  - source: {rule: G408, section: "7.4.2", page: 65}
+    quote: "A ROBOT may not do either of the following with FUEL released by the HUB unless and until that FUEL contacts anything else besides that ROBOT or FUEL CONTROLLED by that ROBOT:"
+    use: No catching FUEL straight out of the HUB exits; collect it once it is on the carpet.
+  - source: {rule: G409, section: "7.4.3", page: 66}
+    quote: "A. the ROBOT or anything it CONTROLS, e.g. FUEL, contacts anything outside the FIELD or CORRAL except for MOMENTARY contact inside the CHUTE,"
+    use: Mechanisms and held FUEL must not reach over the guardrail.
+  - source: {rule: G412, section: "7.4.3", page: 67}
+    quote: "A ROBOT is prohibited from the following interactions with FIELD elements (with the exception of the RUNGS and UPRIGHTS):"
+    use: Climbers may grab the RUNGS and UPRIGHTS only; nothing may grab the TRENCH, HUB or BUMP.
+  - source: {rule: G414, section: "7.4.3", page: 69}
+    quote: "ROBOTS may not fully support the weight of other ROBOTS on their ALLIANCE to climb the TOWER."
+    use: No buddy climbs.
+  - source: {rule: none, section: "5.10", page: 32}
+    quote: "In REBUILT, a ROBOT may CONTROL any number of SCORING ELEMENTS after the start of the MATCH."
+    use: Hopper capacity is a design choice, not a rule; the cycle model's one-piece-per-cycle assumption does not hold (gap G-01).
+
+interpretations:
+  - id: I-01
+    text: "Extension (R105) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the ROBOT PERIMETER, the convex hull (taut string) of the fixed frame at the BUMPER ZONE, in every pose."
+  - id: I-02
+    text: "height_max (R107) applies to every in-MATCH pose, measured from a flat floor under the robot in that pose (not from the carpet while climbing); starting_height_max (R104) applies to the STARTING CONFIGURATION only. Both are 30 in. this season."
+  - id: I-03
+    text: "starting_overhang_max is 0: R102's minor-protrusion exception is not modelled; designers keep protrusions within the 0.25 in. of R101."
+  - id: I-07
+    text: "R405 says padding and backing must ENTIRELY FILL the 2.5-5.75 in. band, so the checked bumper bottom must be at or below 2.5 in. (bumper_zone_bottom, kind max) and its top at or above 5.75 in. (bumper_zone_top, kind min). Measured relative to the surface the robot drives on (R405 blue box)."
+  - id: I-08
+    text: "bumper_segment_gap_max is the small-gap limit (< 1.25 in.); R401's one larger gap (5 in. bumpered each side of every corner) is not modelled, so an intake opening in the bumper line is a gap the engine cannot represent yet."
+  - id: I-09
+    text: "The 0.25 in. inspection tolerance on every BUMPER dimension (Section 8.4 intro) is not applied: limits are checked at the nominal value, as the manual asks teams to design to."
+  - id: I-10
+    text: "HUB order: scoring.yaml assumes our alliance scored more FUEL in AUTO, so our HUB is inactive in SHIFT 1 and SHIFT 3 (Table 6-3, p.45). The other order also gives 2 active SHIFTS (50 s); only which SHIFTS differ."

@@ -1,0 +1,294 @@
+# REEFSCAPE (2025) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
+# 2025 says "ROBOT PERIMETER" where 2024 said "FRAME PERIMETER"; key names follow the CRESCENDO pack.
+manual:
+  file: manual/2025GameManual.pdf
+  revisions: {section_6: V13, section_7: V11, section_8: V11}
+
+rules:
+  # --- 8.1 General ROBOT design: robot perimeter, starting configuration, weight, extension ------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R101, section: "8.1", page: 77}
+    quote: "Minor protrusions no greater than ¼ in. (~6 mm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the ROBOT PERIMETER."
+    note: 2025 calls it the ROBOT PERIMETER (taut string at the BUMPER ZONE of R405); protrusions up to this size are ignored when it is established.
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R102, section: "8.1", page: 78}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the ROBOT PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  weight_max:
+    value: 115
+    unit: lb
+    kind: max
+    source: {rule: R103, section: "8.1", page: 78}
+    quote: "The ROBOT weight must not exceed 115 lbs. (~52 kg)."
+    note: Excludes BUMPERS, the battery with its half of the Anderson connector and up to 12 in. of cable per leg, and event-provided tags.
+    also:
+      - source: {rule: R103, section: "8.1", page: 78}
+        quote: "For the purposes of determining compliance with the weight limitations, the following items are excluded:"
+  weight_with_bumpers_max:
+    value: 135
+    unit: lb
+    kind: max
+    source: {rule: R408, section: "8.4", page: 88}
+    quote: "The total weight of the ROBOT (as described in R103) with BUMPERS must not exceed 135 lbs. (~61 kg)"
+    note: New in 2025; replaces the 2024 per-set bumper weight limit (I-08).
+  starting_perimeter_length_max:
+    value: 120
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 78}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 120 in. (~304 cm) and may not be more than 3 ft. 6 in. (~106 cm) tall."
+  starting_height_max:
+    value: 42
+    unit: in
+    kind: max
+    source: {rule: R104, section: "8.1", page: 78}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a ROBOT PERIMETER greater than 120 in. (~304 cm) and may not be more than 3 ft. 6 in. (~106 cm) tall."
+    note: 3 ft. 6 in. = 42 in.
+  extension_max:
+    value: 18
+    unit: in
+    kind: max
+    source: {rule: R105, section: "8.1", page: 78}
+    quote: "ROBOTS may not extend more than 1 ft. 6 in. (~457 mm) beyond the vertical projection of their ROBOT PERIMETER."
+    note: 1 ft. 6 in. = 18 in. Same limit in-MATCH as G415. 2025 has no in-MATCH height limit (I-02).
+    also:
+      - source: {rule: G415, section: "7.4.3", page: 68}
+        quote: "A ROBOT may not extend more than 1 ft. 6 in. (~45 cm) beyond the vertical projection of its ROBOT PERIMETER."
+
+  # --- 7.3 / 7.4 SCORING ELEMENT control ----------------------------------------------------------
+  coral_controlled_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: CORAL
+    measure: controlled
+    source: {rule: G409, section: "7.4.2", page: 66}
+    quote: "A ROBOT may not simultaneously CONTROL more than 1 CORAL and 1 ALGAE either directly or transitively through other objects."
+    note: Applies in AUTO and TELEOP alike; pushing scored CORAL on level 1 is an exception (I-04).
+  algae_controlled_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: ALGAE
+    measure: controlled
+    source: {rule: G409, section: "7.4.2", page: 66}
+    quote: "A ROBOT may not simultaneously CONTROL more than 1 CORAL and 1 ALGAE either directly or transitively through other objects."
+    note: Limits are per piece type; holding 1 CORAL and 1 ALGAE at once is legal (I-04).
+  coral_preload_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: CORAL
+    measure: preload
+    source: {rule: G303, section: "7.3", page: 64}
+    quote: "H. it fully and solely supports not more than 1 CORAL (as described in section 6.3.4 SCORING ELEMENTS)."
+    also:
+      - source: {rule: "6.3.4.1", section: "6.3.4.1", page: 45}
+        quote: "1 CORAL may be preloaded in each ROBOT by the ROBOT’S DRIVE TEAM, such that the CORAL is fully supported by the ROBOT"
+
+  # --- 8.4 BUMPERS --------------------------------------------------------------------------------
+  bumper_segment_gap_max:
+    value: 1.25
+    unit: in
+    kind: max
+    strict: true
+    source: {rule: R401, section: "8.4", page: 84}
+    quote: "Gaps of less than 1 ¼ in. (~31 mm) between adjacent segments are permitted as long as all corners are filled per R406."
+  bumper_padding_depth_min:
+    value: 2.25
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 84}
+    quote: "A. Padding – A minimum of 2 ¼ in. (~58 mm) depth of foam padding, at least 4 ½ in. (~114 mm) tall"
+    note: Pool noodles, backer rod, PE or EVA closed-cell foam (density limits in R402-A) or foam floor tiles.
+  bumper_padding_height_min:
+    value: 4.5
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 84}
+    quote: "A. Padding – A minimum of 2 ¼ in. (~58 mm) depth of foam padding, at least 4 ½ in. (~114 mm) tall"
+  bumper_backing_height_min:
+    value: 4.5
+    unit: in
+    kind: min
+    source: {rule: R402, section: "8.4", page: 85}
+    quote: "B. Backing – A backer at least 4 ½ in. (~115 mm) tall which supports the padding (i.e. padding is not cantilevered other than in corners)"
+    note: 2025 sets no backing material or thickness (2024 required ¾ in. wood).
+  bumper_extension_max:
+    value: 4
+    unit: in
+    kind: max
+    source: {rule: R403, section: "8.4", page: 86}
+    quote: "BUMPERS must not extend more than 4 in. (~101 mm) from the ROBOT PERIMETER."
+  bumper_hard_parts_extension_max:
+    value: 1.25
+    unit: in
+    kind: max
+    source: {rule: R404, section: "8.4", page: 86}
+    quote: "Hard parts of BUMPERS must not extend more than 1 ¼ in. (~31 mm) from the ROBOT PERIMETER."
+  bumper_padding_beyond_hard_parts_min:
+    value: 2
+    unit: in
+    kind: min
+    source: {rule: R404, section: "8.4", page: 86}
+    quote: "Padding must extend at least 2 in. (~51 mm) beyond any hard parts of the BUMPER."
+  bumper_zone_bottom:
+    value: 2.5
+    unit: in
+    kind: max
+    source: {rule: R405, section: "8.4", page: 86}
+    quote: "All BUMPERS must have padding (per R402-A) supported by backing (per R402-B) entirely filling the BUMPER ZONE, a space between 2 ½ in. (~63 mm) and 5 ¾ in. (~146 mm) from the floor."
+    note: The padding must reach down to at least this height (fill the zone), measured on a flat floor (I-07).
+  bumper_zone_top:
+    value: 5.75
+    unit: in
+    kind: min
+    source: {rule: R405, section: "8.4", page: 86}
+    quote: "All BUMPERS must have padding (per R402-A) supported by backing (per R402-B) entirely filling the BUMPER ZONE, a space between 2 ½ in. (~63 mm) and 5 ¾ in. (~146 mm) from the floor."
+    note: The padding must reach up to at least this height (fill the zone) (I-07).
+    also:
+      - source: {rule: G414, section: "7.4.3", page: 68}
+        quote: "BUMPERS must be in the BUMPER ZONE (see R405)."
+  bumper_corner_padding_min:
+    value: 2.25
+    unit: in
+    kind: min
+    source: {rule: R406, section: "8.4", page: 87}
+    quote: "Corner joints between BUMPERS must be filled with uncompressed padding material extending at least 2 ¼ in. (~58 mm) from the corner with no gaps or voids."
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R409, section: "8.4", page: 88}
+    quote: "BUMPERS must not be articulated, relative to the ROBOT PERIMETER."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R411, section: "8.4", page: 89}
+    quote: "C. solid white FIRST logos between 4¾ in. (~121 mm) and 5¼ in. wide (~133 mm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R411, section: "8.4", page: 89}
+    quote: "C. solid white FIRST logos between 4¾ in. (~121 mm) and 5¼ in. wide (~133 mm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 3.75
+    unit: in
+    kind: min
+    source: {rule: R412, section: "8.4", page: 89}
+    quote: "A. consist of only white Arabic numerals at least 3 ¾ in. (~96 mm) high, at least ½ in. (~13 mm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R412, section: "8.4", page: 89}
+    quote: "A. consist of only white Arabic numerals at least 3 ¾ in. (~96 mm) high, at least ½ in. (~13 mm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+
+  # --- 8.5 Motors -----------------------------------------------------------------------------------
+  propulsion_motors_max:
+    value: 4
+    unit: count
+    kind: max
+    source: {rule: R502, section: "8.5", page: 91}
+    quote: "A ROBOT may not have more than 4 propulsion motors."
+    note: Swerve steering motors and mechanism motors that incidentally touch the carpet are not propulsion motors.
+
+behavioural:
+  - source: {rule: R101, section: "8.1", page: 77}
+    quote: "The ROBOT (excluding BUMPERS) must have a ROBOT PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The robot perimeter is formed by fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: R201, section: "8.2", page: 79}
+    quote: "Traction devices must not have surface features that could damage the ARENA"
+    use: No metal, sandpaper, studs, cleats or hook-loop on wheels.
+  - source: {rule: R204, section: "8.2", page: 80}
+    quote: "ROBOTS must allow removal of SCORING ELEMENTS from the ROBOT and the ROBOT from FIELD elements while DISABLED and powered off."
+    use: CORAL and ALGAE must come out by hand unpowered; climbers must release from the CAGE unpowered.
+  - source: {rule: R206, section: "8.2", page: 80}
+    quote: "ROBOT elements likely to come in contact with a SCORING ELEMENT shall not pose a significant hazard to the SCORING ELEMENT."
+    use: No sharp edges or pinch points on CORAL or ALGAE paths (intakes, end effectors, ALGAE rollers).
+  - source: {rule: R401, section: "8.4", page: 84}
+    quote: "ROBOTS are required to use BUMPERS to protect the entire ROBOT PERIMETER."
+    use: Bumpers run around the whole robot perimeter; gaps only under 1 ¼ in. with corners filled.
+  - source: {rule: R402, section: "8.4", page: 85}
+    quote: "Cloth (as noted in R411) which covers all outward, upward and downward facing surfaces of padding such that no padding is exposed to interaction with the FIELD or other ROBOTs."
+    use: Padding is fully covered by the alliance-coloured cloth on all outer, top and bottom faces.
+  - source: {rule: R402, section: "8.4", page: 85}
+    quote: "BUMPERS must attach to the ROBOT PERIMETER with a rigid fastening system to form a tight, robust connection to the main structure/frame (e.g. not attached with hook-and-loop tape, tape, or cable ties)."
+    use: Bumper mounts are rigid brackets/pins on the frame; removable fasteners may count as robot or bumper weight.
+  - source: {rule: R402, section: "8.4", page: 85}
+    quote: "which supports the padding (i.e. padding is not cantilevered other than in corners)"
+    use: The backer must sit behind the full padding height; no padding hanging past the backer except at corners.
+  - source: {rule: R407, section: "8.4", page: 88}
+    quote: "BUMPERS must not act as wedges when interacting with other BUMPERS."
+    use: Rectangular padding profile of uniform foam; no single round noodle, taper or step.
+  - source: {rule: R410, section: "8.4", page: 88}
+    quote: "BUMPERS must be designed for installation and removal to facilitate inspection and weighing."
+    use: Use a quick-release mount (pins, latches); guideline is 2 people in under 5 minutes.
+  - source: {rule: R411, section: "8.4", page: 89}
+    quote: "Each ROBOT must be able to display red or blue BUMPER covers to reflect their ALLIANCE color"
+    use: Two cover colours (reversible or swappable covers); the 135 lb. total counts the bumpers as fitted.
+  - source: {rule: G413, section: "7.4.3", page: 67}
+    quote: "the ROBOT or anything it CONTROLS, e.g. a CORAL, contacts anything outside the FIELD except for MOMENTARY contact inside the CHUTE"
+    use: Mechanisms must not reach over the field border, e.g. when scoring ALGAE in the NET or at the PROCESSOR.
+  - source: {rule: G413, section: "7.4.3", page: 67}
+    quote: "C. a corner of its ROBOT PERIMETER is exposed,"
+    use: Bumper corners must stay covered in every pose and after hits; DISABLED otherwise.
+  - source: {rule: G417, section: "7.4.3", page: 69}
+    quote: "A ROBOT is prohibited from the following interactions with FIELD elements with the exception of CAGES."
+    use: Only the CAGE may be grabbed or hung from; REEF, BARGE and CORAL STATION may be pushed against but not grasped.
+  - source: {rule: G419, section: "7.4.3", page: 69}
+    quote: "A ROBOT may not contact the ANCHORS."
+    use: The climber must lift on the CAGE alone, without reacting against the ANCHOR.
+  - source: {rule: "6.5.2", section: "6.5.2", page: 49}
+    quote: "To qualify for CAGE points, a ROBOT must be contacting one and only one of their ALLIANCE’S CAGES (and not touching any ANCHOR), not contacting the carpet"
+    use: A climber must lift the whole robot off the carpet on one CAGE.
+  - source: {rule: G405, section: "7.4.1", page: 65}
+    quote: "In AUTO, a ROBOT may not contact an opposing ALLIANCE’s CAGE."
+    use: Autonomous paths and mechanisms keep clear of opponent CAGES (also in TELEOP, G418).
+  - source: {rule: G420, section: "7.4.3", page: 69}
+    quote: "A ROBOT may not contact either NET or any ALGAE scored in an opponent NET."
+    use: An ALGAE shooter or NET placer must release above the NET without touching it.
+  - source: {rule: G410, section: "7.4.2", page: 67}
+    quote: "A ROBOT may not de-score a CORAL scored on the opponent’s REEF."
+    use: ALGAE removal from the opponent REEF must not knock off scored CORAL.
+  - source: {rule: G406, section: "7.4.2", page: 66}
+    quote: "E. Using CORAL to dislodge ALGAE from the REEF"
+    use: ALGAE removal needs its own mechanism (or the robot), not a held CORAL.
+  - source: {rule: G412, section: "7.4.2", page: 67}
+    quote: "A ROBOT may not launch CORAL unless their BUMPERS are partially in their REEF ZONE."
+    use: CORAL is placed or shot only next to the own REEF; no long-range CORAL shooting.
+  - source: {rule: G422, section: "7.4.4", page: 70}
+    quote: "A ROBOT may not use a COMPONENT outside its ROBOT PERIMETER (except its BUMPERS) to initiate contact with an opponent ROBOT inside the vertical projection of the opponent’s ROBOT PERIMETER."
+    use: Deployed intakes and arms should be robust and retract when defending; they must not reach into opponents.
+
+interpretations:
+  - id: I-01
+    text: "Extension (R105, G415) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the ROBOT PERIMETER, the convex hull (taut string) of the fixed frame at the BUMPER ZONE, in every pose."
+  - id: I-02
+    text: "2025 has no in-MATCH height limit: G415 limits only extension, so height_max is not set. starting_height_max (R104, 3 ft. 6 in.) applies to the STARTING CONFIGURATION only."
+  - id: I-03
+    text: "starting_overhang_max is 0: R102's minor-protrusion exception (bolt heads, rivets, cable ties) is not modelled; designers keep such protrusions within the ¼ in. of R101."
+  - id: I-04
+    text: "G409 limits CORAL and ALGAE separately (at most 1 of each at once). The level-1 exception (pushing scored CORAL while scoring) is ignored for design."
+  - id: I-05
+    text: "Section 8.4 dimensions are nominal with a ¼ in. inspection tolerance (maximums + ¼ in., minimums - ¼ in.); the stored values are the nominal ones and the design targets them."
+  - id: I-06
+    text: "bumper_padding_depth_min (R402-A, 2 ¼ in.) is the padding depth measured outward from the backer; bumper_extension_max (R403, 4 in.) bounds the whole bumper from the ROBOT PERIMETER."
+  - id: I-07
+    text: "2025's BUMPER ZONE (R405) is a band the padding must entirely fill, not a band it must stay inside: bumper_zone_bottom is stored as a max (padding bottom at or below 2 ½ in.) and bumper_zone_top as a min (padding top at or above 5 ¾ in.), measured with the robot virtually transposed onto a flat floor in its current pose."
+  - id: I-08
+    text: "2025 drops the per-set bumper weight limit; R408 caps ROBOT (per R103) plus BUMPERS at 135 lbs. bumper_weight_max is not set."
+  - id: I-09
+    text: "No ALGAE may be preloaded (G303-H allows only 1 CORAL; 6.3.4.2 stages every ALGAE on the FIELD). This is not stored as algae_preload_max = 0 because the engine derives the preload count from what the design can CONTROL, so it would fail every ALGAE-capable robot; the start pose simply holds no ALGAE."

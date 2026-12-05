@@ -1,0 +1,131 @@
+# REEFSCAPE 2025 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Every point value is from Table 6-2 "REEFSCAPE point values" (PDF p. 50, Section 6.5.4).
+# Rules that are not plain points (Ranking Points, Coopertition, ALGAE blocking BRANCHES, the
+# PROCESSOR -> opponent HUMAN PLAYER -> NET pass, 1 CORAL per BRANCH, end-of-period assessment)
+# are in scoring_notes.md.
+# Endgame is not a separate MATCH period: the manual defines only AUTO and TELEOP (Section 6.4).
+# Two-number table rows read AUTO then TELEOP; one-number rows are placed by meaning (see notes).
+
+periods:
+  auto:
+    duration:
+      value: 15
+      unit: s
+      source: {page: 46, section: "6.4"}
+      quote: "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO)."
+  teleop:
+    duration:
+      value: 135
+      unit: s
+      source: {page: 47, section: "6.4"}
+      quote: "The second phase of each MATCH is the remaining 2 minutes and 15 seconds (2:15) and called the Teleoperated Period (TELEOP)."
+      note: "2 min 15 s = 135 s. Not counted: the 3-second scoring delay between AUTO and TELEOP (p. 47)."
+
+actions:
+  leave:
+    target_kind: robot_starting_line
+    points: {auto: 3}
+    source: {page: 50, section: "6.5.4"}
+    quote: "AUTO TELEOP LEAVE 3"
+  coral_l1:
+    target_kind: reef_l1
+    piece: coral
+    points: {auto: 3, teleop: 2}
+    source: {page: 50, section: "6.5.4"}
+    quote: "CORAL scored in trough (L1) 3 2"
+  coral_l2:
+    target_kind: reef_l2
+    piece: coral
+    points: {auto: 4, teleop: 3}
+    source: {page: 50, section: "6.5.4"}
+    quote: "CORAL scored on L2 BRANCH 4 3"
+  coral_l3:
+    target_kind: reef_l3
+    piece: coral
+    points: {auto: 6, teleop: 4}
+    source: {page: 50, section: "6.5.4"}
+    quote: "CORAL scored on L3 BRANCH 6 4"
+  coral_l4:
+    target_kind: reef_l4
+    piece: coral
+    points: {auto: 7, teleop: 5}
+    source: {page: 50, section: "6.5.4"}
+    quote: "CORAL scored on L4 BRANCH 7 5"
+  processor_algae:
+    target_kind: processor
+    piece: algae
+    points: {auto: 6, teleop: 6}
+    source: {page: 50, section: "6.5.4"}
+    quote: "scored in PROCESSOR 6 6"
+  net_algae:
+    target_kind: net
+    piece: algae
+    points: {auto: 4, teleop: 4}
+    source: {page: 50, section: "6.5.4"}
+    quote: "scored in NET 4 4"
+  park:
+    target_kind: barge_zone
+    points: {teleop: 2}
+    source: {page: 50, section: "6.5.4"}
+    quote: "PARK in the BARGE ZONE 2"
+  shallow_cage:
+    target_kind: cage_shallow
+    task: climb
+    points: {teleop: 6}
+    source: {page: 50, section: "6.5.4"}
+    quote: "off-the-ground via shallow CAGE 6"
+  deep_cage:
+    target_kind: cage_deep
+    task: climb
+    points: {teleop: 12}
+    source: {page: 50, section: "6.5.4"}
+    quote: "off-the-ground via deep CAGE 12"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+scored:
+  reef_l1:
+    rule: contact
+    source: {page: 47, section: "6.5.1"}
+    quote: "A CORAL is scored in the trough (L1) of the REEF if it is not in contact with a ROBOT on that ALLIANCE, not scored on any other level of the REEF, and A. contacting the trough"
+    note: The trough is the REEF base element (field.yaml red/blue_reef, up to the trough front edge).
+  reef_l2:
+    rule: inside
+    source: {page: 48, section: "6.5.1"}
+    quote: "A CORAL is scored on L2-L4 BRANCH if the BRANCH is inside the volume of the CORAL and the CORAL is not in contact with a ROBOT on that ALLIANCE or an ALGAE."
+    onto:  # the CORAL (a tube open at both ends) slides down over the BRANCH
+      lead: either
+      release_in: &release {low: 0.5, nominal: 1, high: 2, unit: in, assumption: A-050, basis: "CORAL let go with its leading end this far beyond the BRANCH tip, lined up with it, so it slides on over the tip."}
+      angle: reef_l2_branch_angle
+      note: "the angled BRANCH: field.yaml red/blue_branch_l2_* runs from the REEF post up to its tip"
+  reef_l3:
+    rule: inside
+    source: {page: 48, section: "6.5.1"}
+    quote: "A CORAL is scored on L2-L4 BRANCH if the BRANCH is inside the volume of the CORAL and the CORAL is not in contact with a ROBOT on that ALLIANCE or an ALGAE."
+    onto:  # the CORAL (a tube open at both ends) slides down over the BRANCH
+      lead: either
+      release_in: *release
+      angle: reef_l3_branch_angle
+      note: "the angled BRANCH: field.yaml red/blue_branch_l3_* runs from the REEF post up to its tip"
+  reef_l4:
+    rule: inside
+    source: {page: 48, section: "6.5.1"}
+    quote: "A CORAL is scored on L2-L4 BRANCH if the BRANCH is inside the volume of the CORAL and the CORAL is not in contact with a ROBOT on that ALLIANCE or an ALGAE."
+    onto:  # the CORAL (a tube open at both ends) slides down over the BRANCH
+      lead: either
+      release_in: *release
+      angle: reef_l4_branch_angle
+      note: "the vertical top section of the BRANCH: field.yaml red/blue_branch_l4_* runs from its bend up to the tip"
+  processor:
+    rule: pass
+    source: {page: 48, section: "6.5.1"}
+    quote: "An ALGAE is scored in a PROCESSOR once it has passed through the opening of the PROCESSOR and by the sensor array."
+  net:
+    rule: contact
+    source: {page: 48, section: "6.5.1"}
+    quote: "An ALGAE is scored in a NET if it is above the NET and within the perimeter of the NET, contacting the NET or ALGAE contacting the NET, and not in contact with a ROBOT on that ALLIANCE."
+  cage_shallow: &cage
+    rule: hang
+    source: {page: 49, section: "6.5.2"}
+    quote: "To qualify for CAGE points, a ROBOT must be contacting one and only one of their ALLIANCE’S CAGES (and not touching any ANCHOR), not contacting the carpet"
+    note: The robot hangs from the CAGE with its lowest point above the carpet (the climb task's check).
+  cage_deep: *cage

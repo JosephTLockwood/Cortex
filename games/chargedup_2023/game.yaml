@@ -1,0 +1,21 @@
+# CHARGED UP 2023 game pack (docs/tools/game-pack.md). Data only.
+id: chargedup_2023
+name: CHARGED UP (2023)
+year: 2023
+status: "Kickoff rehearsal pack, built 2026-11-13 (games-are-data test, before step 4b)"
+
+manual:
+  file: manual/2023FRCGameManual.pdf
+  # Restore with `uv run poe manual fetch --game chargedup_2023 --from <local copy>` (the url is
+  # FIRST's 2023 location by the 2024 pattern; not tried from this machine). The checksum pins the
+  # copy this pack cites.
+  url: https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf
+  sha256: b97e41fc77db8f67bd7f3c77c6f859825f58df92b08699a4bd6d192a1997fcc8
+  running_header_regex: 'Section \d+ [A-Za-z&() ]+? V\d+ \d+ of \d+ '
+
+# Official field CAD, pinned to an immutable Onshape version (the source of every Measured value in field/).
+field_cad:
+  document: 91bf8e9fffc4dbc59e403692   # "FRC 2023 CHARGED UP Field Model" (FIRST @ PTC)
+  version: 90d405eba7290ea46ebbf8ff    # version "Kickoff Release", 2023-01-07
+  element: 9c68a0331cef4682a38666a9    # top-level assembly "CHARGED UP 2023 Field (FE-2023)"
+  element_name: FE-2023

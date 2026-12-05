@@ -1,0 +1,514 @@
+# CHARGED UP (2023) field (docs/tools/game-pack.md). dimensions: extracted from the manual, every value cited
+# (checked by `uv run poe validate --quotes`).
+frame:
+  description: 'Origin at the field centre on the carpet (the CAD origin: CENTER LINE tape at x = 0, field walls at y = +-3.98
+    m), +X along the long (54 ft. 3 1/4 in.) axis toward the blue GRID, +Y across it toward the scoring table, +Z up. Taken
+    unchanged from the FE-2023 assembly; the manual defines no axes.'
+  red_end: -x
+dimensions:
+  carpet:
+    value:
+      width: 315.5
+      length: 651.25
+    unit: in
+    source:
+      page: 17
+      section: '5.1'
+    quote: Each FIELD for CHARGED UP is an approximately 26 ft. 3½ in. (~802 cm) by 54 ft. 3¼ in. (~1654 cm) carpeted area
+    note: Printed as approximate.
+  guardrail_height:
+    value: 20
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate
+  guardrail_gate_width:
+    value: 38
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide.
+  cable_protector:
+    value:
+      run_length: 66
+      height: 0.75
+      width: 7
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: The total length of the cable protector run is 5 ft. 6 in. (~168 cm). The floor segments are ¾ in. (~19 mm) tall,
+      7 in. (~18 cm) wide
+    note: Runs from the scoring-table guardrail to the centre of each CHARGE STATION; ~45° lead-in ramps. With hook fastener
+      the height is approximately ⅞ in. (cable_protector_height_installed).
+  cable_protector_height_installed:
+    value: 0.875
+    unit: in
+    source:
+      page: 19
+      section: '5.1'
+    quote: secured to the carpet using hook fastener which increases the height to approximately ⅞ in. (~22 mm)
+  tape_width:
+    value: 2
+    unit: in
+    source:
+      page: 20
+      section: '5.2'
+    quote: the tape used to mark lines and zones throughout the FIELD is 2-in. (~5 cm)
+  alliance_area:
+    value:
+      width: 240
+      depth: 118.25
+    unit: in
+    source:
+      page: 20
+      section: '5.2'
+    quote: 'ALLIANCE AREA: a 20 ft. (~609 cm) wide by 9 ft. 10¼ in. (~300 cm) deep'
+  community:
+    value:
+      width: 216
+      depth_min: 132.375
+      depth_max: 193.25
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: 'COMMUNITY: an 18 ft. (~549 cm) wide by 11 ft. ⅜ in. (~336 cm) to 16 ft. 1¼ in. (~491 cm) deep'
+    note: Bounded by the ALLIANCE WALL, the BARRIER plane, ALLIANCE tape and the guardrail; includes the tape. Depth varies
+      (L-shaped boundary, see Figure 5-6).
+  loading_zone:
+    value:
+      width: 99
+      depth_min: 132.25
+      depth_max: 264.25
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: 'LOADING ZONE: an 8 ft. 3 in. (~252 cm) wide by 11 ft. ¼ in. (~336 cm) to 22 ft. ¼ in. (~671 cm) deep'
+  staging_mark_size:
+    value: 4
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: Marks are 4 in. (~10 cm) by 4 in. (~10 cm) crosses made from black tape.
+  staging_mark_spacing:
+    value: 48
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: Marks are spaced 4 ft. (~122 cm) apart from each other.
+    note: 4 marks per ALLIANCE, centred about the width of the COMMUNITY.
+  staging_mark_distance_from_grid_tape:
+    value: 224
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: located 18 ft. 8 in. (~569 cm) from the far edge of the corresponding GRID tape
+  starting_line_from_alliance_wall:
+    value: 28
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: located 2 ft. 4 in. (~71 cm) from the face of the ALLIANCE WALL to the near edge of the tape
+  substation_area:
+    value:
+      width: 144
+      depth: 223
+    unit: in
+    source:
+      page: 21
+      section: '5.2'
+    quote: 'SUBSTATION AREA: a 12 ft. (~366 cm) wide by 18 ft. 7 in. (~566 cm) deep'
+  barrier:
+    value:
+      length: 88
+      base_width: 16
+      base_height: 0.25
+      wall_thickness: 0.5
+      wall_height: 12.25
+    unit: in
+    source:
+      page: 22
+      section: '5.3'
+    quote: A BARRIER is a 7 ft. 4 in. (~224 cm) long assembly that separates each COMMUNITY from its adjacent LOADING ZONE.
+      The BARRIER has a base that is 1 ft. 4 in. (~41 cm) wide and ¼ in. (~6 mm) tall. The base supports a ½ in. (~13 mm)
+      thick, 1 ft. ¼ in. (~31 cm) tall polycarbonate wall.
+  charge_station_footprint:
+    value:
+      width: 97.25
+      depth: 76.125
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: A CHARGE STATION is an 8 ft. 1¼ in. (~247 cm) wide, 6 ft. 4⅛ in. (~193 cm) deep structure
+    note: Overall, including the lead-in ramps.
+  charge_station_center_from_grid_tape:
+    value: 98.625
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: its center is 8 ft. 2⅝ in. (~251 cm) from the far edge of the GRID'S tape line
+    note: Centred in the width of the COMMUNITY. Distance from the ALLIANCE WALL is not printed directly (GRID depth incl.
+      tape is grid_depth).
+  charge_station_platform:
+    value:
+      width: 96
+      depth: 48
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: The main pivoting surface of a CHARGE STATION is 8 ft. (~244 cm) wide and 4 ft. (~122 cm) deep.
+  charge_station_tilt_max:
+    value: 15
+    unit: deg
+    source:
+      page: 23
+      section: '5.4'
+    quote: It pivots +/- 15° about its long axis.
+  charge_station_top_height_level:
+    value: 9.125
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: When parallel to FIELD carpet, the top polycarbonate surface is 9⅛ in. (~23 cm) above FIELD carpet
+  charge_station_high_edge_tilted:
+    value: 16
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: When pivoted to 15°, the highest edge is 1 ft. 4 in. (~41 cm) above FIELD carpet.
+  charge_station_level_tolerance:
+    value: 2.5
+    unit: deg
+    source:
+      page: 23
+      section: '5.4'
+    quote: A CHARGE STATION is considered LEVEL if it is within approximately 2½° of parallel to FIELD carpet.
+    note: LEVEL is the dimensional part of ENGAGED (see charge_station_engaged).
+  charge_station_ramp_length:
+    value: 15.125
+    unit: in
+    source:
+      page: 23
+      section: '5.4'
+    quote: The ramps are 1 ft. 3⅛ in. (~39 cm) long and span the full width of the CHARGE STATION.
+  charge_station_ramp_angle_level:
+    value: 34.25
+    unit: deg
+    source:
+      page: 23
+      section: '5.4'
+    quote: When the CHARGE STATION top is LEVEL, the ramps are tilted at an angle of approximately 34¼°
+  charge_station_ramp_angle_tilted:
+    value:
+      lower: 11
+      upper: 71.5
+    unit: deg
+    source:
+      page: 23
+      section: '5.4'
+    quote: When the CHARGE STATION is fully tilted, the lower ramps are at an angle of approximately 11° and the upper ramps
+      are at an angle of approximately 71½°
+  charge_station_docked:
+    value: contacting only the CHARGE STATION and/or items fully supported by it
+    unit: text
+    source:
+      page: 47
+      section: 6.4.2
+    quote: A ROBOT is DOCKED if it is contacting only the CHARGE STATION and/or other items also directly or transitively
+      fully supported by the CHARGE STATION.
+  charge_station_engaged:
+    value: CHARGE STATION LEVEL and all ALLIANCE ROBOTS on it DOCKED
+    unit: text
+    source:
+      page: 47
+      section: 6.4.2
+    quote: 'A ROBOT is ENGAGED if both of the following criteria are met: A. the CHARGE STATION is LEVEL, and B. all ALLIANCE
+      ROBOTS contacting the CHARGE STATION are DOCKED.'
+  grids_assembly:
+    value:
+      width: 216.5
+      height: 48.25
+      depth: 56.25
+    unit: in
+    source:
+      page: 25
+      section: '5.5'
+    quote: The full assembly is 18 ft. ½ in. (~550 cm) wide, 4 ft. ¼ in. (~123 cm) tall, and 4 ft. 8¼ in. (~143 cm) deep.
+    note: All 3 GRIDS of one ALLIANCE; includes the ALLIANCE tape that defines the front plane.
+  grid:
+    value:
+      height: 46
+      depth: 56.25
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: A GRID is a 3 ft. 10 in. (~117 cm) tall, 4 ft. 8¼ in. (~143 cm) deep assembly that includes the ALLIANCE colored
+      tape line.
+  grid_width:
+    value:
+      outer: 75
+      coop: 66
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: Outer GRIDS are 6 ft. 3 in. (~191 cm) wide. The CO-OP GRID is 5 ft. 6 in. (~168 cm) wide.
+  grid_hybrid_node_depth:
+    value: 16
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: A HYBRID NODE is a 1 ft. 4 in. (~41 cm) deep carpeted surface contained within the GRID.
+  grid_hybrid_node_width:
+    value:
+      outermost: 25.75
+      other: 18.5
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The 2 outermost HYBRID NODES in each collection of GRIDS are 2 ft. 1¾ in. (~65 cm) wide and the rest of the HYBRID
+      NODES are 1 ft. 6½ in. (~47 cm) wide.
+  grid_hybrid_divider_height:
+    value: 5
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: HYBRID NODES have 5 in. (~13 cm) tall dividers between them.
+  grid_cube_node_shelf:
+    value:
+      width: 18.25
+      depth: 17
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: Each CUBE NODE is a polycarbonate shelf that is 1 ft. 6¼ in. (~46 cm) wide and 1 ft. 5 in. (~43 cm) deep.
+  grid_cube_node_wall_height:
+    value: 3
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: CUBE NODES are surrounded by 3 in. (~8 cm) tall vertical walls
+    note: Except the rear wall of the top ROW CUBE NODE, which is angled.
+  grid_mid_cube_node_wall_top_height:
+    value: 23.5
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The distance from the FIELD carpet to the top of a middle ROW CUBE NODE wall is 1 ft. 11½ in. (~60 cm).
+  grid_top_cube_node_wall_top_height:
+    value: 35.5
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The distance from the FIELD carpet to the top of a top ROW CUBE NODE wall is 2 ft. 11½ in. (~90 cm).
+  grid_mid_cube_node_front_from_grid_face:
+    value: 14.25
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The front of a middle ROW CUBE NODE is 1 ft. 2¼ in. (~36 cm) from the front face of the GRID.
+  grid_top_cube_node_front_from_grid_face:
+    value: 31.625
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The front of a top ROW CUBE NODE is 2 ft. 7⅝ in. (~80 cm) from the front face of the GRID.
+  grid_cone_node_pole_diameter:
+    value: 1.66
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: Each CONE NODE is a 1¼ in. Schedule 40 (1.66 in. (~4 cm) outer diameter) aluminum pipe
+    note: Outer diameter; 1¼ in. is the nominal pipe size. Top plug Caplugs CCF-RT-13-1.
+  grid_mid_cone_node_height:
+    value: 34
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The top of a CONE NODE in the middle ROW is 2 ft. 10 in. (~87 cm) above FIELD CARPET.
+  grid_top_cone_node_height:
+    value: 46
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The top of a CONE NODE in the top ROW is 3 ft. 10 in. (~117 cm) above FIELD carpet.
+  grid_mid_cone_node_from_grid_face:
+    value: 22.75
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The center of a middle ROW CONE NODE is 1 ft. 10¾ in. (~58 cm) from the front face of the GRID.
+  grid_top_cone_node_from_grid_face:
+    value: 39.75
+    unit: in
+    source:
+      page: 26
+      section: '5.5'
+    quote: The center of a top ROW CONE NODE is 3 ft. 3¾ in. (~101 cm) from the front face of the GRID.
+  grid_cone_node_floor_angle:
+    value: 35
+    unit: deg
+    source:
+      page: 27
+      section: '5.5'
+    quote: The textured plastic surface beneath the CONE NODES is angled ~35° from FIELD carpet.
+  single_substation:
+    value:
+      width: 105.625
+      height: 81.75
+      depth: 27
+    unit: in
+    source:
+      page: 29
+      section: 5.6.1
+    quote: A SINGLE SUBSTATION is 8 ft. 9⅝ in. (~268 cm) wide, 6 ft. 9 ¾in. (~208 cm) tall, and 2 ft. 3 in. (~69 cm) deep.
+  single_substation_setback:
+    value:
+      traditional: 3.125
+      andymark: 4.25
+    unit: in
+    source:
+      page: 29
+      section: 5.6.1
+    quote: The FIELD-facing wall of the SINGLE SUBSTATION sits 3⅛ in. (~8 cm) behind the guardrail on a traditional FIELD
+      and 4¼ in. (~11 cm) behind the guardrail on an AndyMark field.
+  single_substation_chute_opening:
+    value:
+      bottom_height: 27.125
+      height: 18
+      width: 22.75
+    unit: in
+    source:
+      page: 29
+      section: 5.6.1
+    quote: The FIELD-side opening of the chute is 2 ft. 3⅛ in. (~69 cm) off the ground, 1 ft. 6 in. (~46 cm) tall, and 1 ft.
+      10 ¾in. (~58 cm) wide.
+  double_substation:
+    value:
+      height: 78
+      width: 96
+      into_field: 14
+    unit: in
+    source:
+      page: 30
+      section: 5.6.2
+    quote: A DOUBLE SUBSTATION is a 6 ft. 6 in. (~198 cm) tall, 8 ft. (~244 cm) wide assembly that extends 1 ft. 2 in. (~36
+      cm) into the FIELD.
+  double_substation_grate_pipe_spacing:
+    value: 15
+    unit: in
+    source:
+      page: 30
+      section: 5.6.2
+    quote: The distance between pipes is 1 ft. 3 in. (~38 cm).
+    note: Grate pipes are 1¼ in. schedule 40, 1.66 in. outer diameter; 5 openings.
+  double_substation_ramp_angle:
+    value: 45
+    unit: deg
+    source:
+      page: 30
+      section: 5.6.2
+    quote: is sloped at a 45-degree angle
+  double_substation_shelf:
+    value:
+      width: 14
+      depth: 13
+      top_height: 37.375
+      thickness: 0.5
+    unit: in
+    source:
+      page: 30
+      section: 5.6.2
+    quote: Sliding shelves made of ½ in. (~13 mm) thick textured HDPE may be used to move GAME PIECES out of the PORTAL and
+      make them accessible to ROBOTS. Shelves are controlled by HUMAN PLAYERS using handles. The shelves are 1 ft. 2 in. (~36
+      cm) wide, 1 ft. 1 in. deep (~33 cm) and their top surface is 3 ft. 1⅜ in. (~95 cm) above the carpet.
+    note: 2 sliding shelves per DOUBLE SUBSTATION.
+  double_substation_portal_to_grid:
+    value: 34.25
+    unit: in
+    source:
+      page: 31
+      section: 5.6.2
+    quote: The distance from the edge of the PORTAL to the GRID is 2 ft. 10¼ in. +/- 1 in. (~87 cm +/- 25 mm).
+    note: Printed tolerance ± 1 in.
+  double_substation_portal_to_guardrail:
+    value:
+      traditional: 34.875
+      andymark: 34
+    unit: in
+    source:
+      page: 31
+      section: 5.6.2
+    quote: The distance from the edge of the PORTAL to the guardrail is 2 ft. 10⅞ in. (~89 cm) on a traditional FIELD, or
+      2 ft. 10 in. (~87 cm) on an AndyMark FIELD
+  driver_station_wall:
+    value:
+      base_height: 36.75
+      window_height: 42
+    unit: in
+    source:
+      page: 33
+      section: 5.7.1
+    quote: Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped with a 3 ft. 6 in. (~107
+      cm) tall transparent plastic sheet and a top rail.
+  apriltag_size:
+    value: 8
+    unit: in
+    source:
+      page: 40
+      section: 5.9.2
+    quote: AprilTags are 8 in. (~20 cm) square targets located on the DOUBLE SUBSTATION and GRIDS.
+    note: 16h5 family, IDs 1-8; mounted on a 10½ in. square polycarbonate panel.
+  apriltag_panel_size:
+    value: 10.5
+    unit: in
+    source:
+      page: 40
+      section: 5.9.2
+    quote: AprilTags are mounted to and centered on a 10½ in. (~27 cm) square piece of polycarbonate.
+  apriltag_grid_bottom_height:
+    value: 14.25
+    unit: in
+    source:
+      page: 41
+      section: 5.9.2
+    quote: elevated such that the distance from the carpet to the bottom of the AprilTag is 1 ft. 2¼ in. (~36 cm)
+    note: GRID tags, centred on the width of the front face of the middle ROW CUBE NODES.
+  apriltag_double_substation_bottom_height:
+    value: 23.375
+    unit: in
+    source:
+      page: 41
+      section: 5.9.2
+    quote: the distance from the carpet to the bottom of the AprilTag is 1 ft. 11⅜ in. (~59 cm)
+    note: DOUBLE SUBSTATION tags, centred on the width of the assembly.
+
+# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+loading_stations: [blue_double_substation, blue_single_substation, red_double_substation, red_single_substation]

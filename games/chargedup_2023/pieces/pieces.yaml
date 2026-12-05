@@ -1,0 +1,303 @@
+# CHARGED UP 2023 game pieces. Every value is cited from the 2023 Game Manual (PDF page numbers).
+# Physical properties the manual does not print (friction, compliance, restitution...) are ESTIMATED
+# low/nominal/high with assumption IDs A-200..A-217 (games/chargedup_2023/assumptions.md).
+#
+# SCHEMA GAP: a CONE is a cone (square base, tapering to a tip); frc/game/schema.py only knows
+# torus|sphere|cylinder|box. The CONE is stored as the least-wrong shape, a `cylinder` whose
+# diameter is the square base side and whose length is the height; the real shape and sizes are in
+# the extra `dimensions` entries (base_width, foot_height) and in `properties.real_shape`.
+pieces:
+  cone:
+    shape: cylinder
+    dimensions:
+      diameter:
+        value: 8.375
+        unit: in
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE has an 8⅜ in. (~21 cm) +/- ⅛in. (~3 mm) square base
+        note: SCHEMA GAP. Stand-in for a cone - the real CONE has a square base 8⅜ in. on a side and tapers to
+          its tip; the schema has no cone shape, so a cylinder of the base width is used (overstates volume and
+          the upper width).
+      length:
+        value: 0.3302
+        unit: m
+        measured_from:
+          instance: Traffic Cone v2 <1>
+          note: Height of the staged CONE's CAD bbox (0.330 m = 13.0 in.; -0.002 to 0.328 m). Used instead of the
+            printed 1 ft. 13/16 in. (12.8125 in. = 0.3254 m, see height_printed) because frc.game.provenance cannot
+            read the superscript fraction in that quote (tool gap). The two differ by 0.19 in.
+      height_printed:
+        value: 1 ft. 13/16 in. (12.8125 in.)
+        unit: text
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE is a yellow 1 ft. ¹³⁄₁₆ in. (~33 cm) tall rubber marker cone
+        note: The manual's height. Kept as text so the number parser does not reject it.
+      base_width:
+        value: 8.375
+        unit: in
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE has an 8⅜ in. (~21 cm) +/- ⅛in. (~3 mm) square base
+        note: Real shape - square base, side 8⅜ in. ± ⅛ in.
+      foot_height:
+        value: 0.25
+        unit: in
+        source:
+          page: 36
+          section: 5.8.1
+        quote: square base with ¼ in. (~7 mm) tall feet
+    properties:
+      real_shape:
+        value: cone on a square base with feet
+        unit: text
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE has an 8⅜ in. (~21 cm) +/- ⅛in. (~3 mm) square base with ¼ in. (~7 mm) tall feet.
+        note: The manual prints no top (tip) diameter. Schema gap - stored as shape cylinder.
+      mass:
+        value: 23
+        unit: oz
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE is a yellow 1 ft. ¹³⁄₁₆ in. (~33 cm) tall rubber marker cone and weighs 1lb 7oz (~653 g).
+        note: Printed as 1lb 7oz (= 23 oz); no mass tolerance printed.
+      material:
+        value: yellow rubber marker cone
+        unit: text
+        source:
+          page: 36
+          section: 5.8.1
+        quote: Each CONE is a yellow 1 ft. ¹³⁄₁₆ in. (~33 cm) tall rubber marker cone
+      part_number:
+        value: Flaghouse 4158; AndyMark am-4700_syc
+        unit: text
+        source:
+          page: 36
+          section: 5.8.1
+        quote: The rubber marker cone is made by Flaghouse (part number 4158) and sold by AndyMark, part number
+          am-4700_syc.
+      base_tolerance:
+        value: 0.125
+        unit: in
+        source:
+          page: 36
+          section: 5.8.1
+        quote: 8⅜ in. (~21 cm) +/- ⅛in. (~3 mm) square base
+        note: Tolerance on the base width only.
+      scoring_orientation_upper_rows:
+        value: over the pole, the NODE top inside the CONE's conical surface
+        unit: text
+        source:
+          page: 45
+          section: 6.4.1
+        quote: The top of the CONE NODE is contained within the volume defined by the conical surface of the CONE
+        note: Middle and top ROW CONE NODES. A CONE scores only when dropped over the pole (base down, tip up
+          around the pole); a CONE lying on its side cannot score there. The manual does not otherwise describe
+          CONE orientations (upright / on its side) in words.
+      scoring_orientation_bottom_row:
+        value: any orientation, touching the carpet in one HYBRID NODE
+        unit: text
+        source:
+          page: 45
+          section: 6.4.1
+        quote: Fully contained in GRIDS and touching FIELD carpet, BARRIER in only 1 HYBRID NODE
+        note: Bottom ROW (HYBRID NODES), CONE or CUBE; no orientation requirement printed, so a tipped CONE
+          scores.
+      height_tolerance:
+        low: -0.25
+        nominal: 0
+        high: 0.25
+        unit: in
+        assumption: A-200
+        basis: Engineering estimate. Manual gives ± ⅛ in. on the base only; height tolerance not printed. Molded
+          rubber cone, ± ¼ in. assumed.
+      squeeze_stiffness:
+        low: 10
+        nominal: 25
+        high: 50
+        unit: lbf/in
+        assumption: A-201
+        basis: (lbf per in of squeeze across the cone body) Engineering estimate for a flexible rubber marker cone
+          wall; stiffer near the base, softer near the tip. No real CONE measured. Drives claw and roller grip.
+      friction_vs_wheels:
+        low: 0.8
+        nominal: 1.0
+        high: 1.3
+        unit: '-'
+        assumption: A-202
+        basis: Engineering estimate. Elastomer tread on rubber; rubber-on-rubber grips well.
+      friction_vs_polycarb:
+        low: 0.4
+        nominal: 0.6
+        high: 0.8
+        unit: '-'
+        assumption: A-203
+        basis: Engineering estimate. Rubber sliding on smooth plastic, dry.
+      friction_vs_carpet:
+        low: 0.5
+        nominal: 0.7
+        high: 0.9
+        unit: '-'
+        assumption: A-204
+        basis: Engineering estimate. Rubber feet / rubber side on low-pile carpet; sets push and tip-over in a floor
+          intake.
+      restitution:
+        low: 0.1
+        nominal: 0.2
+        high: 0.35
+        unit: '-'
+        assumption: A-205
+        basis: Engineering estimate. Heavy (23 oz) floppy rubber cone; low bounce.
+      com_height:
+        low: 3.0
+        nominal: 4.0
+        high: 5.0
+        unit: in
+        assumption: A-206
+        basis: (height of the centre of mass above the feet, standing upright) Engineering estimate - a thin
+          conical shell has its centroid at about one third of its height (12.8 in. / 3 ~ 4.3 in.) and the
+          thickened base pulls it lower. Sets tipping when pushed or placed.
+  cube:
+    shape: box
+    dimensions:
+      length:
+        value: 9.5
+        unit: in
+        source:
+          page: 37
+          section: 5.8.2
+        quote: inflated to 9 ½ in. (~24 cm) +/- ¼ in. (~6 mm) as measured from face to face
+        note: Nominal face-to-face size; the manual says length, width and height may differ.
+      width:
+        value: 9.5
+        unit: in
+        source:
+          page: 37
+          section: 5.8.2
+        quote: inflated to 9 ½ in. (~24 cm) +/- ¼ in. (~6 mm) as measured from face to face
+        note: Nominal face-to-face size; the manual says length, width and height may differ.
+      height:
+        value: 9.5
+        unit: in
+        source:
+          page: 37
+          section: 5.8.2
+        quote: inflated to 9 ½ in. (~24 cm) +/- ¼ in. (~6 mm) as measured from face to face
+        note: Nominal face-to-face size; the manual says length, width and height may differ.
+    properties:
+      mass:
+        value: 2.5
+        unit: oz
+        source:
+          page: 37
+          section: 5.8.2
+        quote: A CUBE weighs 2.5 oz (~71 g).
+        note: No mass tolerance printed.
+      material:
+        value: purple PVC fabric, inflatable (soft)
+        unit: text
+        source:
+          page: 37
+          section: 5.8.2
+        quote: Each CUBE is made of purple PVC fabric and is marked with a FIRST logo
+        note: Soft, inflated piece - see shape_note and squeeze_stiffness.
+      shape_note:
+        value: inflated cube-like shape, rounded corners, faces may not be flat, sides may differ
+        unit: text
+        source:
+          page: 37
+          section: 5.8.2
+        quote: A CUBE has rounded corners, may not have flat surfaces, and the length, width, and height of the
+          sides may not be equal dimensions.
+      size_tolerance:
+        value: 0.25
+        unit: in
+        source:
+          page: 37
+          section: 5.8.2
+        quote: inflated to 9 ½ in. (~24 cm) +/- ¼ in. (~6 mm) as measured from face to face
+        note: Printed as ± ¼ in. on the face-to-face size.
+      part_number:
+        value: modified Flaghouse 17810; AndyMark am-4700_bpc
+        unit: text
+        source:
+          page: 37
+          section: 5.8.2
+        quote: The inflatable cube is a modified version of a product made by Flaghouse (part number 17810) and
+          sold by AndyMark, part number am-4700_bpc.
+      scoring_orientation_upper_rows:
+        value: any orientation or inflation state, supported by a CUBE NODE
+        unit: text
+        source:
+          page: 45
+          section: 6.4.1
+        quote: partially or completely (regardless of inflation state) supported by a CUBE NODE and/or by a CUBE
+          at least partially supported by a CUBE NODE.
+      corner_radius:
+        low: 1.0
+        nominal: 1.5
+        high: 2.5
+        unit: in
+        assumption: A-210
+        basis: Engineering estimate. Manual says rounded corners but prints no radius. Matters for box-vs-rounded
+          contact in intakes.
+      squeeze_stiffness:
+        low: 2
+        nominal: 5
+        high: 10
+        unit: lbf/in
+        assumption: A-211
+        basis: (lbf per in of face-to-face squeeze) Engineering estimate for an inflated PVC fabric cube; depends on
+          inflation pressure, which varies from match to match (the manual expects wear and patched holes). No
+          real CUBE measured.
+      friction_vs_wheels:
+        low: 0.6
+        nominal: 0.8
+        high: 1.0
+        unit: '-'
+        assumption: A-212
+        basis: Engineering estimate. Elastomer tread on smooth PVC fabric.
+      friction_vs_polycarb:
+        low: 0.25
+        nominal: 0.4
+        high: 0.55
+        unit: '-'
+        assumption: A-213
+        basis: Engineering estimate. PVC fabric sliding on smooth plastic, dry.
+      friction_vs_carpet:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-214
+        basis: Engineering estimate. PVC fabric on low-pile carpet.
+      restitution:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-215
+        basis: Engineering estimate. Light inflated bladder; bounces more than the CONE, less when under-inflated.
+      aero_drag:
+        low: 0.8
+        nominal: 1.05
+        high: 1.3
+        unit: '-'
+        assumption: A-216
+        basis: (Cd on one face area) Engineering estimate from a bluff cube with rounded corners; a 2.5 oz piece of
+          9.5 in. is drag-sensitive if thrown or shot.
+      damping:
+        low: 0.05
+        nominal: 0.15
+        high: 0.3
+        unit: '-'
+        assumption: A-217
+        basis: (fraction of squeeze energy lost) Engineering estimate. Air bladder with fabric skin; little
+          hysteresis.

@@ -1,0 +1,256 @@
+# RAPID REACT (2022) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# 2022 FRC Game Manual (section footers V7 for sections 5-7, V10 for section 9) with a verbatim quote and
+# its PDF page (PDF page = printed page in this manual). Imperial as printed; the rules engine converts.
+# Keys are the rules engine's standard keys (frc/core/rules.py).
+manual:
+  file: manual/2022FRCGameManual.pdf
+  revisions: {section_5: V7, section_6: V7, section_7: V7, section_9: V10}
+
+rules:
+  # --- 9.1 General ROBOT design: FRAME PERIMETER, starting configuration, weight, extension -------
+  frame_perimeter_minor_protrusion_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R101, section: "9.1", page: 69}
+    quote: "Minor protrusions no greater than ¼ in. (~6 mm) such as bolt heads, fastener ends, weld beads, and rivets are not considered part of the FRAME PERIMETER."
+  starting_overhang_max:
+    value: 0
+    unit: in
+    kind: max
+    source: {rule: R102, section: "9.1", page: 70}
+    quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the FRAME PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
+    note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
+  weight_max:
+    value: 125
+    unit: lb
+    kind: max
+    source: {rule: R103, section: "9.1", page: 70}
+    quote: "The ROBOT weight must not exceed 125 lbs. (~56 kg)."
+    note: Excludes BUMPERS, the battery with its half of the Anderson connector, and event-provided tags (R103 A-C).
+    also:
+      - source: {rule: R103, section: "9.1", page: 70}
+        quote: "A. ROBOT BUMPERS,"
+  starting_perimeter_length_max:
+    value: 120
+    unit: in
+    kind: max
+    source: {rule: R104, section: "9.1", page: 70}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. 4 in. (~132 cm) tall."
+  starting_height_max:
+    value: 52
+    unit: in
+    kind: max
+    source: {rule: R104, section: "9.1", page: 70}
+    quote: "A ROBOT’S STARTING CONFIGURATION may not have a FRAME PERIMETER greater than 120 in. (~304 cm) and may not be more than 4 ft. 4 in. (~132 cm) tall."
+  extension_max:
+    value: 16
+    unit: in
+    kind: max
+    source: {rule: R105, section: "9.1", page: 71}
+    quote: "ROBOTS may not extend more than 16 in. (~40 cm) beyond their FRAME PERIMETER."
+    also:
+      - source: {rule: G107, section: "7.1", page: 50}
+        quote: "ROBOTS may not extend more than 16 in. (~40 cm) beyond their FRAME PERIMETER."
+
+  # --- 7.1 In-MATCH height ------------------------------------------------------------------------
+  height_max:
+    value: 52
+    unit: in
+    kind: max
+    source: {rule: G106, section: "7.1", page: 49}
+    quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed the maximum STARTING CONFIGURATION height (4 ft. 4 in. (~132 cm)) unless any part of the ROBOT’S BUMPERS is in its HANGAR ZONE, in which case its height may not exceed 5 ft. 6 in. (~167 cm)."
+    note: >-
+      Checked at 52 in. in every pose. The 66 in. allowance inside the HANGAR ZONE (the same quote) depends on
+      where the robot is, which the rules engine cannot express (I-02; dry-run gap D-03): a climber that
+      reaches above 52 in. in its climb pose fails this check although it is legal in the HANGAR ZONE.
+
+  # --- 6.1.1 / 7.4 CARGO control ------------------------------------------------------------------
+  cargo_controlled_max:
+    value: 2
+    unit: count
+    kind: max
+    piece: cargo
+    measure: controlled
+    source: {rule: G403, section: "7.4", page: 54}
+    quote: "ROBOTS may not have greater-than-MOMENTARY CONTROL of more than 2 CARGO at a time, either directly or transitively through other objects."
+  cargo_preload_max:
+    value: 1
+    unit: count
+    kind: max
+    piece: cargo
+    measure: preload
+    source: {rule: "6.1.1-A", section: "6.1.1", page: 41}
+    quote: "A. Each DRIVE TEAM may pre-load 1 of their CARGO in their ROBOT such that the CARGO is fully supported by their ROBOT."
+
+  # --- 9.4 BUMPERS --------------------------------------------------------------------------------
+  bumper_zone_bottom:
+    value: 0
+    unit: in
+    kind: min
+    source: {rule: R402, section: "9.4", page: 78}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    note: The floor (I-04).
+  bumper_zone_top:
+    value: 7.5
+    unit: in
+    kind: max
+    source: {rule: R402, section: "9.4", page: 78}
+    quote: "BUMPERS must be located entirely within the BUMPER ZONE, which is the volume contained between the floor and a virtual horizontal plane 7½ in. (~19 cm) above the floor in reference to the ROBOT standing normally on a flat floor."
+    also:
+      - source: {rule: G103, section: "7.1", page: 49}
+        quote: "BUMPERS must be in the BUMPER ZONE (see R402) during the MATCH."
+  bumpers_articulated:
+    value: false
+    unit: bool
+    kind: equals
+    source: {rule: R403, section: "9.4", page: 78}
+    quote: "BUMPERS must not be articulated, relative to the FRAME PERIMETER."
+  bumper_logo_width_min:
+    value: 4.75
+    unit: in
+    kind: min
+    source: {rule: R405, section: "9.4", page: 79}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_logo_width_max:
+    value: 5.25
+    unit: in
+    kind: max
+    source: {rule: R405, section: "9.4", page: 79}
+    quote: "C. solid white FIRST logos between 4¾ in. (~12 cm) and 5¼ in. wide (~13 cm)"
+    note: Only if a FIRST logo is displayed on the BUMPERS (optional).
+  bumper_number_height_min:
+    value: 4
+    unit: in
+    kind: min
+    source: {rule: R406, section: "9.4", page: 79}
+    quote: "A. consist of only Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+  bumper_number_stroke_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R406, section: "9.4", page: 79}
+    quote: "A. consist of only Arabic numerals at least 4 in. (~11 cm) high, at least ½ in. (~13 mm) in stroke width,"
+    note: Applies to the majority of the stroke; serifs and small details may be thinner.
+  bumper_weight_max:
+    value: 15
+    unit: lb
+    kind: max
+    source: {rule: R407, section: "9.4", page: 79}
+    quote: "Each set of BUMPERS (including any fasteners and/or structures that attach them to the ROBOT) must weigh no more than 15 lbs. (~6 kg)."
+  bumper_backing_thickness_nominal:
+    value: 0.75
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 79}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Nominal; plywood sold as 23/32 in. also meets R408-A.
+  bumper_backing_height_nominal:
+    value: 5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 79}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Allowed range is nominal ± tolerance, i.e. 4.5 to 5.5 in. (I-05).
+  bumper_backing_height_tolerance:
+    value: 0.5
+    unit: in
+    kind: max
+    source: {rule: R408, section: "9.4", page: 79}
+    quote: "A. be backed by ¾ in. thick (nominal, ~19mm) by 5 in. ± ½ in. (~127 mm ± 12.7 mm) tall plywood, Oriented Strand Board (OSB) or solid wood (with the exception of balsa)."
+    note: Largest allowed deviation of the backing height from 5 in. (I-05).
+  bumper_hard_parts_extension_max:
+    value: 1
+    unit: in
+    kind: max
+    source: {rule: R408, section: "9.4", page: 79}
+    quote: "B. hard BUMPER parts allowed per A, E, F, and G must not extend more than 1 in. (~25 mm) beyond the FRAME PERIMETER (measured as shown in Figure 9-5)."
+  bumper_noodles_stacked:
+    value: 2
+    unit: count
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 80}
+    quote: "C. use a stacked pair of approximately 2½ in. (nominal, ~63mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 9-7)."
+  bumper_noodle_diameter_nominal:
+    value: 2.5
+    unit: in
+    kind: equals
+    source: {rule: R408, section: "9.4", page: 80}
+    quote: "C. use a stacked pair of approximately 2½ in. (nominal, ~63mm) round, petal, or hex “pool noodles” (solid or hollow) as the BUMPER cushion material (see Figure 9-7)."
+    note: The 2022 manual says approximately and nominal, and gives no measured range for the noodle diameter.
+  bumper_support_end_min:
+    value: 0.5
+    unit: in
+    kind: min
+    source: {rule: R410, section: "9.4", page: 82}
+    quote: "To be considered supported, a minimum of ½ in. (~13 mm) at each end of each BUMPER wood segment must be backed by the FRAME PERIMETER (≤¼ in. gap, ~6mm)."
+  bumper_support_gap_depth_max:
+    value: 0.25
+    unit: in
+    kind: max
+    source: {rule: R410, section: "9.4", page: 82}
+    quote: "A. must not be greater than ¼ in. (~6 mm) deep or"
+    note: A gap is allowed if it is either at most this deep or at most 8 in. wide (R410 A or B).
+  bumper_support_gap_width_max:
+    value: 8
+    unit: in
+    kind: max
+    source: {rule: R410, section: "9.4", page: 82}
+    quote: "B. not more than 8 in. (~20 cm) wide"
+    note: Alternative to the depth limit (R410 A or B).
+
+behavioural:
+  - source: {rule: R101, section: "9.1", page: 69}
+    quote: "The ROBOT (excluding BUMPERS) must have a FRAME PERIMETER, contained within the BUMPER ZONE and established while in the ROBOT’S STARTING CONFIGURATION, that is comprised of fixed, non-articulated structural elements of the ROBOT."
+    use: The FRAME PERIMETER is fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
+  - source: {rule: R401, section: "9.4", page: 76}
+    quote: "For adequate protection, at least 6 in. (~16 cm) of BUMPER must be placed on each side of each outside corner (see Figure 9-3) and must extend to within ¼ in. (~6 mm) of the FRAME PERIMETER corner."
+    use: Bumpers are needed only at the corners (6 in. each side), so an intake may pass through a bumper opening along a side. The engine does not build bumper geometry on concepts (engine gap E-16).
+  - source: {rule: G106, section: "7.1", page: 49}
+    quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed the maximum STARTING CONFIGURATION height (4 ft. 4 in. (~132 cm)) unless any part of the ROBOT’S BUMPERS is in its HANGAR ZONE, in which case its height may not exceed 5 ft. 6 in. (~167 cm)."
+    use: 66 in. is allowed only with BUMPERS in the HANGAR ZONE, i.e. while climbing. Checked at 52 in. everywhere (height_max, I-02).
+  - source: {rule: G108, section: "7.1", page: 50}
+    quote: "A ROBOT may not position itself such that any part of its BUMPERS is higher than the HIGH RUNG for a greater than MOMENTARY period of time."
+    use: A TRAVERSAL climb must not lift the BUMPERS above the HIGH RUNG for more than about 3 s.
+  - source: {rule: G109, section: "7.1", page: 50}
+    quote: "ROBOTS may never extend beyond the PURPLE PLANE."
+    use: Robots hand CARGO to HUMAN PLAYERS only through the TERMINAL openings, without reaching past the PURPLE PLANE.
+  - source: {rule: G102, section: "7.1", page: 49}
+    quote: "ROBOTS and anything they control, e.g. CARGO, may not contact anything outside the FIELD except for MOMENTARY incursions into the TERMINAL and MOMENTARY contact with the CHUTE."
+    use: Mechanisms and held CARGO stay over the FIELD.
+  - source: {rule: G301, section: "7.3", page: 54}
+    quote: "Items A-E exclude RUNGS."
+    use: Climbers may grab, grasp and hang from the RUNGS only; nothing may grab the truss, HUB or fenders.
+  - source: {rule: G302, section: "7.3", page: 54}
+    quote: "ROBOTS may not reach into or straddle the LOWER EXIT."
+    use: Robots scoring from the fender keep intakes out of the LOWER EXIT tunnels.
+  - source: {rule: G405, section: "7.4", page: 55}
+    quote: "A ROBOT may not REPEATEDLY score or gain greater-than-MOMENTARY CONTROL of CARGO released by an UPPER EXIT until and unless that CARGO contacts anything else besides that ROBOT or CARGO controlled by that ROBOT."
+    use: No catching CARGO out of the UPPER EXITS; collect it once it has touched the carpet or something else.
+  - source: {rule: G209, section: "7.2", page: 53}
+    quote: "A ROBOT may not be fully supported by a partner ROBOT."
+    use: No buddy climbs.
+  - source: {rule: G210, section: "7.2", page: 53}
+    quote: "During AUTO, a ROBOT with any part of its BUMPERS on the opposite side of the FIELD (i.e. on the other side of the CENTER LINE from its ALLIANCE'S TARMACS) may contact neither CARGO still in its staged location on the opposite side of the FIELD nor an opponent ROBOT."
+    use: AUTO paths collect CARGO on our side of the CENTER LINE.
+  - source: {rule: G207, section: "7.2", page: 53}
+    quote: "A ROBOT may not contact (either directly or transitively through CARGO and regardless of who initiates contact) an opponent ROBOT whose BUMPERS are contacting their LAUNCH PAD."
+    use: A robot shooting with its BUMPERS on its LAUNCH PAD is protected from defence.
+  - source: {rule: R202, section: "9.2", page: 71}
+    quote: "Protrusions from the ROBOT and exposed surfaces on the ROBOT shall not pose hazards to the ARENA elements (including CARGO) or people."
+    use: No sharp edges or pinch points on the CARGO path.
+
+interpretations:
+  - id: I-01
+    text: "Extension (R105/G107) is measured in plan view as the horizontal distance of any non-BUMPER robot point outside the FRAME PERIMETER, the convex hull (taut string) of the fixed frame, in every pose."
+  - id: I-02
+    text: "height_max (G106) is checked at 52 in. in every pose, measured from a flat floor under the robot. G106's 66 in. inside the HANGAR ZONE is not applied: the rules engine has no position-dependent limits. A climb pose taller than 52 in. is therefore reported as a failure although it is legal in the HANGAR ZONE."
+  - id: I-03
+    text: "starting_overhang_max is 0: R102's minor-protrusion exception is not modelled."
+  - id: I-04
+    text: "The BUMPER ZONE is floor to 7.5 in. (R402), measured with the robot on a flat floor."
+  - id: I-05
+    text: "R408-A backing: 5 in. nominal, allowed 4.5 to 5.5 in."
+  - id: I-06
+    text: "There is no propulsion-motor limit in the 2022 manual (R501 allows the listed motors in any quantity), so propulsion_motors_max is absent."
