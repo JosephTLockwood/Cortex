@@ -71,7 +71,8 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
   `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only), `onshape_page.js` (the page helper, `window.cx`).
-- `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `build_guide/` (how strong teams build),
+- `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
+  mechanism is finished, not while building), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes).
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
   FRCDesign (MIT).
