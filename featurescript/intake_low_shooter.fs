@@ -1,9 +1,15 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
+// the shared fastener placer (Feature Studio "Fasteners" in AI Design, featurescript/fasteners.fs)
+Fasteners::import(path : "f868de46b83ab77a397b980f", version : "f5fa91bcf229c7021ef549c5");
+// the shared motor placer (Feature Studio "Motors" in AI Design, featurescript/motors.fs)
+Motors::import(path : "3b7220cbcd13f31015e2ac67", version : "71876f39d43f811e904aa2c1");
 
 // low_shooter's intake (Onshape, COTS-first; 2026-12-03). The custom parts only: everything else
-// (bearings, hex shaft, pulleys, belt, X44, bolts, standoffs) is FRCDesign COTS placed by
-// FRCShaper on these parts' holes, except the roller tube (2 in polycarbonate, cut to length). Use it
+// (bearings, hex shaft, pulleys, belt) is FRCDesign COTS placed by FRCShaper on these parts' holes,
+// except the roller tube (2 in polycarbonate, cut to length). The static hardware is placed here: the
+// X44 (motors.fs: it finds the turn that puts a face hole behind every bolt), the belt-gap spacers (WCP-0204), and every fastener of our
+// #10 holes in the belt gap and the X44 face (fasteners.fs, from fastener_test.fs). Use it
 // in the Part Studio that holds the raised-front frame
 // (frame_26x26.fs, Front "Raised"): the checks read the frame's bodies there.
 //
@@ -43,8 +49,14 @@ const MOTOR_OUTLINE = [[8.25, 2.25], [10.95, 2.25], [10.95, 4.5], [8.25, 4.5]];
 const STANDOFFS = [[8.55, 4.2], [10.6, 4.2], [8.6, 2.65]];
 const COUNTERSUNK = [false, true, false];
 const X44_R = 1.03;
+const SPACER_OD = 0.375;        // WCP-0204
+const SPACER_ID = 0.196;
+const MK5N_Y = 6.75;           // the modules start at |y| 6.75 (information: they're not in this Part Studio)
 const NUT_R = 0.22;
-const CSK_D = 0.40;            // #10 82 deg flat head seat
+const CSK_D = 0.421;           // #10 82 deg flat head seat: FRCDesignLib's head is 0.411 in (0.40 clashed; fastener_test.fs)
+// the X44's face has 11 #10-32 holes 30 deg apart, none on its local +x: "MC X44 face" turns its x
+// 30 deg about the motor axis so the bolts at 0/90/180/270 deg all land in holes (fastener_test.fs)
+const X44_TURN = 30;
 const ANGLE_HOLES_B = [[11.5, 3.0], [11.5, 4.0]];   // (x, z) on the side plate
 const BEAM_BACK = 12.0;
 const BEAM_Z = [2.5, 4.5];
@@ -288,8 +300,9 @@ const MCS = [[sideL, "MC Roller L", ROLLER, SIDE_IN, -1], [sideR, "MC Roller R",
 for (var i = 0; i < size(MCS); i += 1)
 {
 const m = MCS[i];
+const xa = m[1] == "MC X44 face" ? X44_TURN * degree : 0 * degree;
 opMateConnector(context, id + ("mc" ~ i), { "owner" : m[0],
-"coordSystem" : coordSystem(w(m[2][0], m[3], m[2][1]), vector(1, 0, 0), vector(0, m[4], 0)) });
+"coordSystem" : coordSystem(w(m[2][0], m[3], m[2][1]), vector(cos(xa), 0, sin(xa)), vector(0, m[4], 0)) });
 setProperty(context, { "entities" : qCreatedBy(id + ("mc" ~ i), EntityType.BODY), "propertyType" : PropertyType.NAME, "value" : m[1] });
 }
 // the roller tube (and hub inserts when the library has none); "MC Roller tube" sits where
@@ -335,6 +348,61 @@ setProperty(context, { "entities" : p[0], "propertyType" : PropertyType.MATERIAL
 setProperty(context, { "entities" : p[0], "propertyType" : PropertyType.PART_NUMBER, "value" : p[1] });
 setProperty(context, { "entities" : p[0], "propertyType" : PropertyType.DESCRIPTION, "value" : p[2] });
 }
+
+// the X44 on the motor plate's inboard face, shaft through it (+y), turned by the placer so its face
+// holes (11, 30 deg apart, none on its local +x) meet our 0/90/180/270 deg bolts; and the belt-gap
+// spacers: .196 in ID x 3/8 in OD x 1 in aluminum (WCP-0204)
+var motorBolts = [];
+for (var a in [0, 90, 180, 270])
+motorBolts = append(motorBolts, w(MOTOR[0] + BOLT_R * cos(a * degree), yIn, MOTOR[1] + BOLT_R * sin(a * degree)));
+const mot = Motors::cxMotor(context, id + "x44", { "name" : "intake", "kind" : "X44", "origin" : w(MOTOR[0], yIn, MOTOR[1]), "axis" : vector(0, 1, 0), "bolts" : motorBolts });
+const x44 = mot.body;
+var spacers = [];
+for (var i = 0; i < size(STANDOFFS); i += 1)
+{
+const s = STANDOFFS[i];
+const sid = id + ("sp" ~ i);
+fCylinder(context, sid + "o", { "topCenter" : w(s[0], SIDE_IN, s[1]), "bottomCenter" : w(s[0], MP_Y, s[1]), "radius" : SPACER_OD / 2 * inch });
+fCylinder(context, sid + "i", { "topCenter" : w(s[0], SIDE_IN + 0.1, s[1]), "bottomCenter" : w(s[0], MP_Y - 0.1, s[1]), "radius" : SPACER_ID / 2 * inch });
+opBoolean(context, sid + "cut", { "tools" : qCreatedBy(sid + "i", EntityType.BODY), "targets" : qCreatedBy(sid + "o", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
+const sp = qCreatedBy(sid + "o", EntityType.BODY);
+setProperty(context, { "entities" : sp, "propertyType" : PropertyType.NAME, "value" : ".196 in ID x 3/8 in OD x 1 in Aluminum Spacer" });
+setProperty(context, { "entities" : sp, "propertyType" : PropertyType.PART_NUMBER, "value" : "WCP-0204" });
+setProperty(context, { "entities" : sp, "propertyType" : PropertyType.VENDOR, "value" : "West Coast Products" });
+setProperty(context, { "entities" : sp, "propertyType" : PropertyType.MATERIAL, "value" : AL6061 });
+spacers = append(spacers, sp);
+}
+// the joints: standoffs through side plate L, spacer and motor plate with a Nylock (button head on the
+// side plate's outboard face; the countersunk one a flat head flush on the motor plate's inboard face,
+// under the X44), and the X44's face bolts from the belt gap into its tapped holes
+const grip = PT + (SIDE_IN - MP_Y) + PT;
+var joints = [];
+for (var i = 0; i < size(STANDOFFS); i += 1)
+{
+const s = STANDOFFS[i];
+joints = append(joints, COUNTERSUNK[i]
+        ? { "name" : "standoff" ~ (i + 1), "origin" : w(s[0], yIn, s[1]), "axis" : vector(0, 1, 0), "head" : "flat", "grip" : grip }
+        : { "name" : "standoff" ~ (i + 1), "origin" : w(s[0], SIDE_IN + PT, s[1]), "axis" : vector(0, -1, 0), "head" : "button", "grip" : grip });
+}
+for (var a in [0, 90, 180, 270])
+joints = append(joints, { "name" : "x44_" ~ a, "origin" : w(MOTOR[0] + BOLT_R * cos(a * degree), MP_Y, MOTOR[1] + BOLT_R * sin(a * degree)),
+            "axis" : vector(0, -1, 0), "head" : "button", "grip" : PT, "tapped" : x44, "tappedLabel" : "x44" });
+var ftargets = [[sideL, "side_plate_L"], [motorPlate, "motor_plate"], [x44, "x44"], [qUnion(before), "frame"]];
+for (var i = 0; i < size(spacers); i += 1)
+ftargets = append(ftargets, [spacers[i], "spacer" ~ (i + 1)]);
+const fas = Fasteners::cxFasteners(context, id + "fas", joints, ftargets);
+// the hardware against the frame and the plates, and how far out it reaches: the MK5n start at |y| 6.75
+const hw = qUnion([x44, qUnion(spacers)]);
+var hwClash = [];
+for (var t in [[qUnion(before), "frame"], [sideL, "side_plate_L"], [sideR, "side_plate_R"], [angL, "angle_L"], [angR, "angle_R"]])
+for (var c in evCollision(context, { "tools" : hw, "targets" : t[0] }))
+if (!match(toString(c["type"]), "ABUT.*").hasMatch)
+hwClash = append(hwClash, t[1]);
+const hb = evBox3d(context, { "topology" : qUnion([hw, fas.bodies]), "tight" : true });
+const reach = max(hb.maxCorner[1], -hb.minCorner[1]) / inch;
+println("CX intake hardware motor_fit=" ~ (mot.ok ? "OK" : "NO_FIT") ~ " spacers=" ~ toString(size(spacers)) ~ " fasteners=" ~ toString(size(evaluateQuery(context, fas.bodies)))
+        ~ " fastener_check=" ~ (fas.ok ? "PASS" : "FAIL") ~ " hw_clash=" ~ toString(hwClash)
+        ~ " reach_y_in=" ~ toString(roundToPrecision(reach, 4)) ~ (reach > MK5N_Y ? " OVER_MK5N(" ~ toString(MK5N_Y) ~ ")" : " clear_of_MK5N"));
 
 // checks
 const beam = frontBeam(context);
@@ -418,6 +486,7 @@ println("CX intake parts=" ~ toString(size(parts)) ~ " volume_in3=" ~ toString(r
         ~ " bolt_lines=" ~ toString(ok) ~ "/" ~ toString(size(lines)) ~ " clashes=" ~ toString(clashes)
         ~ " note_clear_in=" ~ toString(roundToPrecision(minClear / inch, 3)) ~ " at_x=" ~ toString(minAt)
         ~ " x44_nut_clear_in=" ~ toString(roundToPrecision(x44Clear, 3)) ~ (x44Clear < 0 ? " X44_CLASH" : "")
+        ~ " x44_turn_deg=" ~ toString(X44_TURN) ~ " csk_d_in=" ~ toString(CSK_D)
         ~ " roller=tube od_in=" ~ toString(roundToPrecision((tb.maxCorner[2] - tb.minCorner[2]) / inch, 3))
         ~ " len_in=" ~ toString(roundToPrecision((tb.maxCorner[1] - tb.minCorner[1]) / inch, 4))
         ~ " y_in=" ~ toString(roundToPrecision(tb.minCorner[1] / inch, 4)) ~ ".." ~ toString(roundToPrecision(tb.maxCorner[1] / inch, 4))

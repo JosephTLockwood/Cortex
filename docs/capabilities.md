@@ -222,7 +222,13 @@ Each with the fewest steps found to show it (v0.321.2, 2026-12-04).
    corner gets the card.
 6. **Swerve card Side pill vs SDS convention.** At the back-left corner the card chose Side A; the
    next corner showed the last value (B). Worth asking how it picks A/B.
-7. Known from the bench, seen again: "Not finished" keeps counting parts already placed; the check's
+7. **Kraken X44 mated 30 deg off its bolts.** In Intake Rebuild, FRCShaper mated the X44 (Fastened
+   14, "X44 Mounting Mate") to an unnamed connector on the motor plate with no turn. The plate's
+   bolts sit at 0/90/180/270 deg, the X44's 11 face holes are 30 deg apart with none on its local +x,
+   so every bolt missed a hole. We fixed it with a 30 deg offset on the mate (2026-12-05). Someone
+   else saw it too ("30° off", CD thread, `docs/research/research-frcshaper.md` row 11-15,
+   unanswered). Expected: the motor turned so its holes meet the plate's bolts, or a warning.
+8. Known from the bench, seen again: "Not finished" keeps counting parts already placed; the check's
    Redo on a loose bolt makes duplicates (not used this run).
 
 ## Placer decision (bench test, 2026-12-05)
@@ -361,14 +367,37 @@ What the test found (each is a case in `test_bench.fs`, 18-20):
   from its holes, and check it (`x44 face_holes ... hole_off=0`).
 - **The intake's countersink (0.40 in) is too small** for FRCDesignLib's #10 82 deg flat head
   (0.411 in, the theoretical sharp diameter ANSI gives): the head overlapped the motor plate.
-  0.421 in clears it. `intake_low_shooter.fs` still has 0.40 (not changed by this test).
+  0.421 in clears it. `intake_low_shooter.fs` now has 0.421 and turns "MC X44 face" 30 deg
+  (Part Studio 4: `x44_turn_deg 30 csk_d_in 0.421 bolt_lines 13/13 clashes 0`, 2026-12-05).
+  The Intake Rebuild assembly didn't follow: FRCShaper had fastened the X44's Mounting Mate to an
+  unnamed connector on the motor plate (Fastened 14), not to "MC X44 face". That mate now has a
+  30 deg rotation about Z, and all four bolt positions show an X44 hole. Mate motors to the named
+  connector so the code's turn carries through.
+- **Swap done (2026-12-05)**: Intake Rebuild now takes Part Studio 4's X44, 3 WCP-0204 spacers,
+  2 x 1-7/8 in button heads, the 2 in flat head, 4 x 3/8 in face bolts and 3 Nylocks. They were
+  inserted from the Insert dialog (a click places each at its Part Studio position) and Fixed. The
+  dialog rows answer a JS click: a script that clicks each row inserted all 14, checking
+  "Inserted" each time. FRCShaper's X44, bolts, Nylocks, PLA spacers and its fastener Replicate 2
+  were deleted, and their mates went with them (20 mates down to 13: rollers, bearing, shaft,
+  rivets, shaft-end screw). No mate errors. In the tree, ctrl+click opens the context menu
+  instead of adding to the selection: use shift+click ranges.
+- **Interference after the swap** (all 41 instances, not top level only): 80 pairs.
+  - 64 are inside the MK5n modules (their own motors, screws, turret). None involves an intake part,
+    so the flat head's nut and shank at y 7.125 clear the module.
+  - The other 16 are our hardware: each thread in its own Nylock or the X44's tapped holes, heads,
+    nuts and spacer ends on the plates, and two bolts in their spacer bores (flat head in
+    spacer 2, 1-7/8 in in spacer 3).
+  - Onshape's assembly check lists faces that touch. Part Studio 4's `evCollision` check (ABUT
+    excluded) counts 0 clashes for the same parts, so read the assembly list against it.
 - **WCP sells no #10-32 flat head**: vendor WCP + head FLAT fails ("Invalid enum option"); the flat
   head is McMaster's.
 - **FRCShaper's standoff bolt is short**: it chose #10-32 x 1-3/4 in for the same stack (Intake
   Rebuild), 0.016 in (half a thread) past the Nylock. Ours is 1-7/8 in.
 - The flat head's 2 in shank and its Nylock stick out on the side plate's outboard face to y 7.125
-  (nut to 6.86); the MK5n starts at |y| 6.75. Not checked here (no frame in this Part Studio):
-  check it in the Part Studio with the frame.
+  (nut to 6.86); the MK5n starts at |y| 6.75 somewhere along the side. At this standoff (x 10.6,
+  z 4.2) the Intake Rebuild's top view shows the front-left module's edge about 0.7 in further out
+  (read off the screen, 2026-12-05). Interference after the swap confirms it clears (no intake
+  part against the MK5n).
 - Our feature **can set properties on instantiated parts** (it owns the derived bodies): it wrote a
   marked placeholder ("TBD: McMaster #10-32 x 2 in flat head (FRCDesignLib has none)") into the flat
   head's part number, shown in the Properties dialog. It can't tell whether the library had one
@@ -386,3 +415,33 @@ Nothing to place, so nothing to measure.
 places the bolt, nut and spacer from FRCDesignLib's Fasteners document at V124, with lengths from
 the grip and the checks above on `CX fastener` lines. FRCShaper is not needed for them (it stays for
 belts and what moves). Fill the flat head's part number in our code once a person has looked it up.
+
+**The shared placer (2026-12-05): `featurescript/fasteners.fs`, Feature Studio "Fasteners".** A
+feature imports it and calls `Fasteners::cxFasteners(context, id, joints, targets)` once. A joint is
+the seat point on the hole's axis, the axis (head into the stack), the head (button or flat), the
+grip, and for a motor face the tapped body. It places the Nylocks, measures them and any tapped
+hole (a ray down the axis; no hole on the axis, no bolt), picks stock lengths, places the screws,
+and prints `CX fastener <joint> ...` plus a `summary ... PASS|FAIL` line. First user, the intake
+(Part Studio 4), which now places its X44 (turned 30 deg) and the WCP-0204 spacers too:
+`CX fastener summary joints=7 placed=7 lengths_ok=7/7 worst_err_in=0 clashes=0 PASS`; standoffs
+1-7/8 in button (4.5 threads showing), the countersunk one 2 in flat (8.5), X44 face 3/8 in button
+(engage 0.125, 0.125 short of the bottom). `CX intake hardware ... hw_clash=[] reach_y_in=7.125`.
+
+**The shared motor placer (2026-12-05): `featurescript/motors.fs`, Feature Studio "Motors".**
+`Motors::cxMotor` places an X44 or X60 (pinned) with its face on the plate and turns it about its
+axis until a face hole is behind every bolt, trying each turn that puts a hole on the first bolt
+and keeping the smallest; it reports `NO_FIT` if none does. Bench ("Cortex motor test", Part Studio
+"Motor Test"), bolts at 0/90/180/270 deg: `x44 face_holes=14 turn_deg=30 bolts_on_holes=4/4 OK`,
+`x60 face_holes=13 turn_deg=-30 bolts_on_holes=4/4 OK`. The X60's face is the X44's layout on a
+2.0 in circle: 11 holes, 30 deg apart, none on its local +x (the extra "holes" found are other
+thread-sized cylinders inside 0.76 in, not on either bolt circle). The intake now places its X44
+this way (`CX motor intake X44 ... 4/4 OK`).
+
+**Swappable motor mounts (2026-12-05).** `motorPlateHoles(origin, axis, xRef, ["X44", "X60"])` gives
+a plate one 0.77 in pilot plus both bolt sets: the X44's at 0/90/180/270 deg on 1.375 in, the X60's
+at 45/135/225/315 deg on 2.0 in. `motorBolts(..., kind)` gives the fitted motor's bolts, and
+`cxMotor` turns it onto them. Bench (Part Studio "Motor Test", two 3.5 in plates cut for both): X44
+`turn_deg=30 4/4 OK housing_r_in=0.9739`, X60 `turn_deg=15 4/4 OK housing_r_in=1.3479`,
+`min_web_in=0.202` (pilot to the X44 holes), no motor-plate clash, `fit=2/2`. A design that wants
+the swap clears its other parts by the X60's 1.35 in, not the X44's. The intake keeps X44-only
+holes: its countersunk standoff is 1.05 in from the motor axis, inside the X60's housing.

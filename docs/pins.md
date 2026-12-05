@@ -21,6 +21,12 @@ Imports made (microversions):
 - Kraken X44 (WCP-0941): `import(path : "15710549e439233462c28b22/d30a4e26d86f871b72651e91/a34a21b2bfa0e199c0b98c91", version : "6adf3538bca1b04a38578014")`
 - Screw (Fasteners V124): `Screw::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/33a58862fedc0f265077f7dd", version : "9751848c2174835e93950214")`
 - Nut (Fasteners V124): `Nut::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/7ea1af35e52d2ba86db5870a", version : "c85b276c6012033f00c20052")`
+- Kraken X60 (WCP-0940, "Kraken X60 Part Studio"): `X60::import(path : "15710549e439233462c28b22/d30a4e26d86f871b72651e91/1dc57d78f0c1662b9387c89f", version : "93f98811d4bb92ae23b8a78a")`
+- Our motor placer (Feature Studio "Motors" in AI Design, `featurescript/motors.fs`):
+  `Motors::import(path : "3b7220cbcd13f31015e2ac67", version : "71876f39d43f811e904aa2c1")`
+- Our fastener placer (Feature Studio "Fasteners" in AI Design, `featurescript/fasteners.fs`; same
+  document, so the dialog's "Current document" tab writes it; re-import after changing it):
+  `Fasteners::import(path : "f868de46b83ab77a397b980f", version : "f5fa91bcf229c7021ef549c5")`
 
 Fastener configurations (read from the Part Studio's configuration panel, `data-parameter-id`; the
 option ids are FRCDesign's enum keys, robot-education/robot-code `fastenerTables.py`):
@@ -37,7 +43,10 @@ option ids are FRCDesign's enum keys, robot-education/robot-code `fastenerTables
 Part frames (where each part sits in its own Part Studio, needed for the placer transform):
 
 - Flanged bearing: body z 0..0.25 in, flange face at z 0.25 facing -z, axis z.
-- Kraken X44 / X60: front face at z 0, pilot r 0.375 in, shaft along +z.
+- Kraken X44 / X60: front face at z 0, pilot r 0.375 in, shaft along +z. Face holes (motor test,
+  2026-12-05): both have 11 tapped #10-32 holes 30 deg apart with none on the local +x; the X44's on
+  a 1.375 in circle, the X60's on 2.0 in. Bolts at 0/90/180/270 deg need a 30 deg turn
+  (`cxMotor` finds it).
 - Kraken X44 face holes: 11 x #10-32 on the 1.375 in circle, 30 deg apart, 0.25 in deep, **none on
   its local +x**. A plate with bolts at 0/90/180/270 deg needs the X44 turned 30 deg about its axis
   (`coordSystem(face, vector(cos 30, 0, sin 30), axis)` for a plate in x-z).

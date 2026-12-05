@@ -48,9 +48,26 @@ See `featurescript/placer_test.fs`:
   configuration value is `NS::<input id>_conf.<option id>`; checkboxes are booleans. The part
   frames (where the face and axis are) are in `docs/pins.md`.
 
+## Motors (by code, `featurescript/motors.fs`)
+
+Import the Feature Studio "Motors" as `Motors::` and call `Motors::cxMotor(context, id, { "name",
+"kind" : "X44" | "X60", "origin" (front face on the axis), "axis" (shaft direction), "bolts" (world
+points of your face bolts) })`. It places the pinned model and turns it so a face hole is behind
+every bolt; `CX motor ... OK` or `NO_FIT`. Pass its `body` as the `tapped` body of the face-bolt
+joints.
+- **Default for new mechanisms: cut for both motors.** `Motors::motorPlateHoles(origin, axis, xRef,
+  ["X44", "X60"])` gives the pilot and both bolt sets (they keep 0.2 in of metal apart);
+  `Motors::motorBolts(origin, axis, xRef, kind)` the bolts for the motor fitted. Swapping is then the
+  `kind` alone. Keep other parts clear of the X60's housing (1.35 in from the axis).
+
 ## Fasteners (by code, from `featurescript/fastener_test.fs`)
 
 The feature that makes a hole places its fastener too; FRCShaper isn't needed for them.
+- **How**: import the Feature Studio "Fasteners" (`featurescript/fasteners.fs`; Import, "Current
+  document", Feature Studios) as `Fasteners::`, build a joint for each hole (seat point, axis from
+  the head into the stack, `"button"` or `"flat"`, grip, and `"tapped"` for a motor face) and call
+  `Fasteners::cxFasteners(context, id, joints, targets)` once. Read its `CX fastener` lines; the
+  summary must say PASS. `intake_low_shooter.fs` is the example.
 - **Source**: FRCDesignLib's "Fasteners" document at V124, the generated **Screw** and **Nut** Part
   Studios (import lines and configuration ids in `docs/pins.md`). Not the "FRCDesignLib Test
   Library" FRCShaper uses, and not Onshape's Standard content (a feature can't reach it).
