@@ -47,3 +47,30 @@ See `featurescript/placer_test.fs`:
   "transform" : toWorld(coordSystem(origin, xAxis, zAxis)) })`, then `instantiate` once. A list
   configuration value is `NS::<input id>_conf.<option id>`; checkboxes are booleans. The part
   frames (where the face and axis are) are in `docs/pins.md`.
+
+## Fasteners (by code, from `featurescript/fastener_test.fs`)
+
+The feature that makes a hole places its fastener too; FRCShaper isn't needed for them.
+- **Source**: FRCDesignLib's "Fasteners" document at V124, the generated **Screw** and **Nut** Part
+  Studios (import lines and configuration ids in `docs/pins.md`). Not the "FRCDesignLib Test
+  Library" FRCShaper uses, and not Onshape's Standard content (a feature can't reach it).
+- **Team stock**: #10-32 **button heads from WCP**, black; **Nylock** nuts; a **flat head
+  (McMaster: WCP has none)** only in a countersunk hole. The 1 in belt gap takes a WCP-0204 round
+  spacer on a through bolt (no WCP #10 standoff under 2 in).
+- **Place nuts and motors first, then measure** (Nylock height, tapped-hole depth) and instantiate
+  the screws with lengths from those numbers. Frames: screw axis on its z, button head's underside
+  at z 0, flat head's top at z 0, shank toward -z; nut's bearing face at z 0.
+- **Through bolt length** = grip (plates + spacers) + nut height + at least 2 threads (1/16 in for
+  #10-32), rounded up to a stock length. 1/4 + 1 + 1/4 in with a Nylock: **1-7/8 in** button head
+  (FRCShaper's 1-3/4 in leaves half a thread), 2 in flat head.
+- **Bolt into a tapped hole** (a motor face): the longest stock length that stays 0.03 in short of
+  the hole's bottom. Kraken X44 (0.25 in holes) through a 1/4 in plate: **3/8 in**.
+- **Turn the motor so its holes meet yours**: the X44's face has 11 holes 30 deg apart (none on its
+  local +x); for bolts at 0/90/180/270 deg turn it 30 deg. Check every bolt lands on a hole.
+- **Countersinks**: size them to the library's head (#10 flat head 0.411 in): **0.421 in**, 82 deg.
+- **Check on `CX fastener` lines**: each fastener's axis and seat within 0.001 in, threads showing,
+  no clash except a thread in its own nut or tapped hole, one fastener per hole, a flat head where
+  countersunk. Then the Properties dialog: part number and vendor came along (a gap, like the
+  2 in McMaster flat head's "null", is filled with `setProperty` in our feature once looked up).
+- Watch what sticks out past the plates (heads, nuts, long shanks) against the swerve modules in
+  the Part Studio that holds the frame.

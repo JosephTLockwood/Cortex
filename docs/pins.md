@@ -11,14 +11,36 @@ IDs; a list value is `<NS>::<ID>_conf.<option id>`. Microversions found so far a
 | Kraken X60 | WCP-0940 | `15710549e439233462c28b22` | `d30a4e26d86f871b72651e91` | `1dc57d78f0c1662b9387c89f` | `partstudio` |  |
 | SDS MK5n swerve module, layout A |  | `698e922b5304f1d6a2b06339` | `e135cc530403ab0d63edd718` | `b0de6e64ae93a2d955f5c9a2` | `assembly` |  |
 | SDS MK5n swerve module, layout B |  | `698e922b5304f1d6a2b06339` | `e135cc530403ab0d63edd718` | `b0de6e64ae93a2d955f5c9a2` | `assembly` | `List_wyMvaEnHstXiqn=B` |
+| #10-32 screw (generated: button, flat, socket heads; all lengths) | per configuration, e.g. WCP-0252 (3/8 in button), WCP-2240 (1-7/8 in button) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `33a58862fedc0f265077f7dd` | `partstudio` | `vendor=WCP;size=NO_10_32;head=BUTTON;finish=BLACK;length=IN_1_875` |
+| #10-32 nut (generated) | 90631A411 (Nylock) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `7ea1af35e52d2ba86db5870a` | `partstudio` | `size=NO_10_32;type=NYLOCK` |
 | Flanged bearing, 1/2 in hex bore, 1.125 in OD x 0.313 in WD (WCP) | WCP-0783 | `836cd26e60025118646fa104` | `012dfd9839386d9ff4af51d2` | `9fe8615fbcd734feb310f8f1` | `partstudio` | `List_ov2tlpSsgPV0v3=West_Coast_Products;List_RoqEXBA4BSMIR1=_0_375__ID_x_1_125__OD_x_0_375__WD` |
 
 Imports made (microversions):
 
 - Flanged bearing (WCP-0783): `import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe8615fbcd734feb310f8f1", version : "0eacb182c42f76b9e916c0f1")`
 - Kraken X44 (WCP-0941): `import(path : "15710549e439233462c28b22/d30a4e26d86f871b72651e91/a34a21b2bfa0e199c0b98c91", version : "6adf3538bca1b04a38578014")`
+- Screw (Fasteners V124): `Screw::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/33a58862fedc0f265077f7dd", version : "9751848c2174835e93950214")`
+- Nut (Fasteners V124): `Nut::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/7ea1af35e52d2ba86db5870a", version : "c85b276c6012033f00c20052")`
+
+Fastener configurations (read from the Part Studio's configuration panel, `data-parameter-id`; the
+option ids are FRCDesign's enum keys, robot-education/robot-code `fastenerTables.py`):
+- Screw: `vendor` (`WCP`, `MCMASTER`, `REV`, `ANDYMARK`, `GENERIC`), `size` (`NO_10_32`, ...), `head`
+  (`BUTTON`, `FLAT`, `SOCKET`), `finish` (`BLACK`, `ZINC_PLATED`, `STAINLESS`, ...), `length`
+  (`IN_0_375`, `IN_1_875`, `IN_2`: "IN_" + the length in inches with "." as "_"). A combination the
+  vendor doesn't make fails at regeneration: WCP has no #10-32 flat head ("Invalid enum option: FLAT
+  selected for parameter: head").
+- Nut: `size` (`NO_10_32`), `type` (`NYLOCK`, `THIN_NYLOCK`, `HEX`, `THIN_HEX`, `SQUARE`).
+- The same document holds older per-size studios ("#10-32 Bolt (WCP)", "#10-32 Nut", with `List_...`
+  ids): not used. FRCShaper inserts from "FRCDesignLib Test Library" (`b82fec8aded5d7a705a3d658`,
+  version "Fasteners test - main 6f4ef88"), a test branch: not pinned.
 
 Part frames (where each part sits in its own Part Studio, needed for the placer transform):
 
 - Flanged bearing: body z 0..0.25 in, flange face at z 0.25 facing -z, axis z.
 - Kraken X44 / X60: front face at z 0, pilot r 0.375 in, shaft along +z.
+- Kraken X44 face holes: 11 x #10-32 on the 1.375 in circle, 30 deg apart, 0.25 in deep, **none on
+  its local +x**. A plate with bolts at 0/90/180/270 deg needs the X44 turned 30 deg about its axis
+  (`coordSystem(face, vector(cos 30, 0, sin 30), axis)` for a plate in x-z).
+- Screw: axis on z, shank toward -z; button and socket heads have z 0 under the head (head 0.102 in
+  high, 0.375 in across for #10 button), a flat head has its top at z 0 (0.411 in across, 82 deg).
+- Nut: bearing face at z 0, body toward +z (#10-32 Nylock 0.2344 in high).

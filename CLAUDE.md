@@ -16,6 +16,9 @@ does each job. `SETUP.md` is the same flow for people doing it by hand.
     code sets the WCP part number.
   - Bearings, motors (and pulleys, gears when FRCDesignLib has them): Onshape's instantiator
     places FRCDesignLib Part Studios at the pins in `docs/pins.md`; their part numbers come along.
+  - Fasteners for our holes (bolts, Nylocks, flat heads in countersinks): FRCDesignLib's
+    "Fasteners" Screw / Nut by the instantiator, lengths from the grip (`fastener_test.fs`,
+    "Fastener decision" in `docs/capabilities.md`).
 - **FRCShaper** (Chrome extension): belts, mates for what moves, joining subsystems, its checks.
 - **Onshape built-ins**: assembly, Fix/Group, interference, the import dialog (it writes the
   microversion for a pinned library import).
@@ -58,7 +61,8 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
 
 ## Where things are
 
-- `featurescript/`: `placer_test.fs` (the placer bench: generators + instantiator), `intake_low_shooter.fs`,
+- `featurescript/`: `placer_test.fs` (the placer bench: generators + instantiator), `fastener_test.fs`
+  (the fastener bench: bolts, nuts, standoffs at our holes), `intake_low_shooter.fs`,
   `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only), `onshape_page.js` (the page helper, `window.cx`).
@@ -69,7 +73,8 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
 
 ## Roadmap (2026-12-05)
 
-1. Fasteners by code (bolts, nuts, standoffs where our holes are), bench-tested like the placer.
+1. Fasteners by code (bolts, nuts, standoffs where our holes are), bench-tested like the placer:
+   done 2026-12-05 (Route A passes; the 2 in flat head's part number is still to look up).
 2. A new square chassis with an over-the-bumper intake, built end to end this way.
 3. Concept to CAD in Onshape: block layout (look at KrayonCAD) to detail in one document,
    replacing the Cerebellum concept tool.

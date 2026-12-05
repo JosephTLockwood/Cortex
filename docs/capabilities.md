@@ -317,3 +317,72 @@ connectors and attributes), then for each part 1 call to insert the instance
 (`POST /assemblies/.../instances`) and 1 to add its Fastened mate (`POST /assemblies/.../features`),
 plus 1 call to read back the new instance ids per batch. That is **about 2-3 calls per
 placement**, so 50-70 for a 25-part subsystem: about 40 subsystem runs on the team's 2,500.
+
+## Fastener decision (bench test, 2026-12-05)
+
+Test: `featurescript/fastener_test.fs` = Feature Studio 8 in "AI Design", used in Part Studio
+"Fastener Test" (`e/78ef09a75fd062d1a4f1ee1c`). It builds the intake's motor plate and left side
+plate (numbers copied from `intake_low_shooter.fs`, not imported), the three 1 in belt-gap spacers,
+and places every fastener for their holes: 4 X44 face bolts, and for each standoff a through bolt
+and a Nylock (the countersunk one a flat head). API counter **1,256 / 2,500 before and after**.
+
+**Route A (FRCDesignLib's fastener Part Studios, instantiator): passes**, with one property gap.
+- Source: FRCDesignLib's **"Fasteners"** document, V124 (pins in `docs/pins.md`): the generated
+  **Screw** and **Nut** Part Studios (one configured feature each: vendor, size, head, finish,
+  length; size, type). The configuration and option ids are FRCDesign's own names (`vendor`,
+  `WCP`, `NO_10_32`, `BUTTON`, `IN_1_875`), so a wrong one is a compile error that names it.
+  FRCShaper's bolts come from "FRCDesignLib Test Library" (a test branch): not used.
+- Two instantiators: nuts and the X44 first (their sizes are measured: Nylock 0.2344 in high, X44
+  holes 0.25 in deep), then the screws with lengths from the grip.
+
+```
+CX fastener x44 face_holes_found=15 [0deg hole_off=0 depth=0.25] [90deg ...=0.25] [180deg ...] [270deg ...]
+CX fastener grip standoff=1.5 nylock_h=0.2344 need=1.7969 button=1.875 flat=2 | x44 face: plate=0.25 hole_depth=0.25 button=0.375 engage=0.125 (4 threads)
+CX fastener standoff1_button L=1.875 axis_off=0 tip_err=0 head_above_seat=0.102 head_d=0.375 showing_threads=4.5 LEN_OK clash=[] nominal=[ nut1 ]
+CX fastener standoff2_flat L=2 axis_off=0 tip_err=0 head_above_seat=0 head_d=0.411 showing_threads=8.5 LEN_OK clash=[] nominal=[ nut2 ]
+CX fastener x44_1_button L=0.375 axis_off=0 tip_err=0 engage=0.125 bottom_clear=0.125 LEN_OK clash=[] nominal=[ x44 ]   (x 4)
+CX fastener nut1 h=0.2344 axis_off=0 face_err=0 y=4.8906..5.125 clash=[] nominal=[ standoff1_button ]   (x 3)
+CX fastener summary holes=7/7 fasteners=10 worst_err_in=0 lengths_ok=7/7 clashes=0 outboard_y=7.125 (MK5n at 6.75)
+```
+
+| Check | Result |
+|---|---|
+| Every hole gets the right fastener | **7/7**: button heads in the plain holes, the flat head in the countersunk one (counted from the geometry: one screw coaxial per hole) |
+| Landed within 0.001 in | **0.0000 in** worst: axis offset, shank tip (length + seat) and nut face, all exact |
+| Lengths stock and fit the grip | **7/7**. Standoffs: grip 1/4 + 1 + 1/4 in + Nylock 0.2344 + 2 threads = 1.797 in, so **1-7/8 in** button head (WCP) with 4.5 threads showing, **2 in** flat head (8.5). X44 face: **3/8 in** button head, 1/8 in (4 threads) into the X44's 0.25 in holes, 1/8 in short of the bottom; 1/2 in would bottom |
+| Properties carry over (Properties dialog) | Button heads: "#10-32 x 3/8 in Button Head Screw" **WCP-0252**, "#10-32 x 1-7/8 in Button Head Screw" **WCP-2240**, vendor WCP, steel, WCP link as description. Nylock: "#10-32 Nylock Nut" **90631A411**, McMaster-Carr. **Flat head: part number "null"** (McMaster, black and zinc plated, 2 in) and description `mcmaster.com/null/`: a gap in FRCDesignLib V124 |
+| Clashes | **0** after the countersink fix; contacts left are nominal (thread in its own nut, thread in the X44's tapped hole) |
+| API calls | **0** (1,256 before and after) |
+
+What the test found (each is a case in `test_bench.fs`, 18-20):
+- **The X44's face has 11 holes, not 12**: 30 deg apart on the 1.375 in circle, none on its local
+  +x. Placed as the placer test placed it, the intake's 0 deg bolt had nothing to go into (off by
+  0.0777 in). Turned 30 deg about its axis, all four land. The placer must choose the motor's turn
+  from its holes, and check it (`x44 face_holes ... hole_off=0`).
+- **The intake's countersink (0.40 in) is too small** for FRCDesignLib's #10 82 deg flat head
+  (0.411 in, the theoretical sharp diameter ANSI gives): the head overlapped the motor plate.
+  0.421 in clears it. `intake_low_shooter.fs` still has 0.40 (not changed by this test).
+- **WCP sells no #10-32 flat head**: vendor WCP + head FLAT fails ("Invalid enum option"); the flat
+  head is McMaster's.
+- **FRCShaper's standoff bolt is short**: it chose #10-32 x 1-3/4 in for the same stack (Intake
+  Rebuild), 0.016 in (half a thread) past the Nylock. Ours is 1-7/8 in.
+- The flat head's 2 in shank and its Nylock stick out on the side plate's outboard face to y 7.125
+  (nut to 6.86); the MK5n starts at |y| 6.75. Not checked here (no frame in this Part Studio):
+  check it in the Part Studio with the frame.
+- Our feature **can set properties on instantiated parts** (it owns the derived bodies): it wrote a
+  marked placeholder ("TBD: McMaster #10-32 x 2 in flat head (FRCDesignLib has none)") into the flat
+  head's part number, shown in the Properties dialog. It can't tell whether the library had one
+  (`getProperty` is refused during regeneration), so a fill is per configuration, by hand.
+- Standoffs: WCP-0204 round spacers have no FRCDesignLib Part Studio found here; the test makes them
+  as our own bodies with WCP's name, part number and vendor.
+
+**Route B (Onshape Standard content): no route from a feature.** The Feature Studio's import dialog
+offers only "Current document" and "Other documents" (no Standard content tab), and a search of
+public documents for "Standard Content" lists only users' own documents and copies, not Onshape's
+library. Standard content is inserted in assemblies only (`research-onshape-builtins.md` section 6).
+Nothing to place, so nothing to measure.
+
+**Verdict: fasteners by code, Route A.** For every hole our FeatureScript makes, the same feature
+places the bolt, nut and spacer from FRCDesignLib's Fasteners document at V124, with lengths from
+the grip and the checks above on `CX fastener` lines. FRCShaper is not needed for them (it stays for
+belts and what moves). Fill the flat head's part number in our code once a person has looked it up.

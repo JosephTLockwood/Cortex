@@ -350,6 +350,43 @@ props(context, bm, "Bench Raised Beam", "5712-27-BENCH-15", "2 x 1 x 1/16 in 606
 parts = concatenateArrays([parts, [sx, sy, bm]]);
 lines = append(lines, "raised stub_in=2 beam_bottom_in=2.5 expect=swerve card (or a note why not); seen=silent: MK5n by copy + Fastened to the corner connector");
 }
+// 18 X44 face bolts at 0/90/180/270 deg (the intake's pattern). FRCDesignLib's X44 (pinned V) has 11
+// tapped #10-32 holes on the 1.375 in circle, 30 deg apart, 0.25 in deep, none at its local +x: placed
+// unturned, the 0 deg bolt had nothing to go into (fastener_test.fs, 2026-12-05). Expect: the X44 turned
+// 30 deg about its axis, 4 x #10-32 x 3/8 in button head (WCP-0252), 1/8 in of thread in the motor.
+{
+const o = caseOrigin(18);
+var holes = [[2, 2, X44_PILOT]];
+for (var a in [0, 90, 180, 270])
+holes = append(holes, [2 + X44_BC / 2 * cos(a * degree), 2 + X44_BC / 2 * sin(a * degree), HOLE10]);
+const p = plateY(context, id + "c18", o, 0, 1, 4, 4, PT, holes);
+props(context, p, "Bench X44 Face Plate", "5712-27-BENCH-22", "1/4 in 6061 plate, waterjet (bench; X44 face bolts at 0/90/180/270 deg)");
+parts = append(parts, p);
+lines = append(lines, "x44face holes=0/90/180/270 deg on 1.375 in expect=X44 turned 30 deg, 4/4 bolts in its holes, #10-32 x 3/8 button (WCP-0252), engage 0.125 in; seen=unturned: 3/4 holes (0 deg off by 0.0777 in)");
+}
+// 19 countersunk standoff sized for the library's flat head: FRCDesignLib's #10-32 82 deg flat head is
+// 0.411 in (theoretical sharp) and overlapped the intake's 0.40 in countersink. Plates 1 in apart, the
+// middle hole countersunk 0.421 in on plate R's outer face. Expect, from fastener_test.fs: 2 x #10-32 x
+// 1-7/8 in button head (WCP-2240, 4.5 threads past a 0.2344 in Nylock) and 1 x #10-32 x 2 in flat head
+// (McMaster: WCP sells none; FRCDesignLib V124 gives it part number "null"), round spacers WCP-0204,
+// Nylocks 90631A411, no clash.
+{
+const g = 1.0;
+const o = caseOrigin(19);
+const ps = pair(context, id + "c19", 19, "Csk421", "5712-27-BENCH-23", g, 4, 2.25, [[0.75, 0.75, HOLE10], [2.0, 1.5, HOLE10], [3.25, 0.75, HOLE10]]);
+const cskD = 0.421;
+const depth = (cskD - HOLE10) / 2 / tan(41 * degree);
+const yOut = -g / 2 - PT;
+fCone(context, id + "c19csk", { "topCenter" : o + w(2.0, yOut - 0.02, 1.5), "bottomCenter" : o + w(2.0, yOut + depth, 1.5),
+        "topRadius" : (cskD / 2 + 0.02 * tan(41 * degree)) * inch, "bottomRadius" : HOLE10 / 2 * inch });
+opBoolean(context, id + "c19cut", { "tools" : qCreatedBy(id + "c19csk", EntityType.BODY), "targets" : ps[1], "operationType" : BooleanOperationType.SUBTRACTION });
+parts = concatenateArrays([parts, ps]);
+lines = append(lines, "csk421 gap_in=1 csk_d=0.421 expect=2 x #10-32 x 1-7/8 button WCP-2240 + 1 x #10-32 x 2 flat (McMaster, pn null in FRCDesignLib V124) + WCP-0204 + Nylock 90631A411, clashes=0; seen(0.40 csk)=flat head into the plate");
+}
+// 20 standoff bolt length: grip 1/4 + 1 + 1/4 in plus a 0.2344 in Nylock needs >= 1.797 in for 2 threads
+// past the nut. FRCShaper's shift+A put #10-32 x 1-3/4 in here (Intake Rebuild): 0.016 in, half a
+// thread, past the Nylock. Same plates as case 15 (no new parts); the line is the expectation.
+lines = append(lines, "standoff_len grip_in=1.5 nylock_in=0.2344 need_in=1.797 expect=#10-32 x 1-7/8 button (4.5 threads showing); seen(FRCShaper)=1-3/4 (0.5 thread)");
 
 // self-check: no bench part overlaps another (touching is allowed: gusset on tube, butt corner)
 const all = qUnion(parts);
