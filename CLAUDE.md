@@ -39,8 +39,8 @@ does each job. `SETUP.md` is the same flow for people doing it by hand.
 ## Ground rules
 
 - **No Onshape API calls**, and never call REST with the page's sign-in. The personal budget is
-  half spent; the team allocation (2,500) is unused. Note the counter
-  (cad.onshape.com/user/developer) before and after a session.
+  half spent; the team allocation (2,500) is unused. Driving the page uses no API, so there's no
+  counter to track (2026-12-05).
 - **Downloads need the user's OK**: name, source URL and size first.
 - FeatureScript is source: keep each feature in `featurescript/*.fs`, push it with
   `tools/fs_serve.py` + `cx.ace(src)`, commit with the toolbar's Commit, then `ctrl+s`.
