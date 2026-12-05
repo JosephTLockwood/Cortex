@@ -1,10 +1,12 @@
 """uv run python -m cortex.concept games | brief [--game ID] | validate [--game ID | --all] [--quotes]
 | fetch [--game ID] | field [--game ID | --all] [--force]
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
+| rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
 one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
-from (the reach search). Needs: uv sync --extra concept."""
+from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
+prints only those. Needs: uv sync --extra concept."""
 import argparse
 import re
 import sys
@@ -40,8 +42,9 @@ def _field(args) -> int:
     return 0
 
 
-def judge(text: str, game: str, target: str | None, field, reach_too: bool = True) -> list[str]:
-    """The lines `fly` prints for one set of CX lines."""
+def judge(text: str, game: str, target: str | None, field, reach_too: bool = True,
+          only_rate: bool = False) -> list[str]:
+    """The lines `fly` prints for one set of CX lines (`rate`: only the rate budget and the tests)."""
     from cortex.concept import cx
     from cortex.concept.field import markers
     from cortex.concept.flight import reach
@@ -61,7 +64,7 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
             for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines if ln.startswith("CX arc "))}
     drawn = {s for s, _ in arcs}
     out = []
-    for ex in concept.settings.values():
+    for ex in ([] if only_rate else concept.settings.values()):
         if ex.speed is None:
             continue
         S = np.full(len(ex.p), ex.speed)
@@ -85,9 +88,16 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
         firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ex.d, np.array([ex.speed]), err)[0])
         out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
                    f"{'robust' if firm else 'not robust'} as it stands")
-    if reach_too:
-        ok, line, _ = reach.describe(reach.search(concept, field, mark, game), name)
-        out.append(line)
+    if reach_too or only_rate:
+        from cortex.concept.rate import budget, tests
+        found = reach.search(concept, field, mark, game)
+        _, line, top = reach.describe(found, name)
+        if not only_rate:
+            out.append(line)
+        # the rate budget at the best release's speed (else the concept's own), then a cycle per test
+        speed = top[1] if top else next(ex.speed for ex in concept.settings.values() if ex.speed)
+        out += [text for _, text in budget.Budget(concept, game, pc, name).numbers(speed)["lines"]]
+        out += tests.run(concept, field, marks, game, {name: found})
     return out
 
 
@@ -103,7 +113,8 @@ def _fly(args) -> int:
         if stamp is not None and stamp != seen:
             seen = stamp
             t1 = time.perf_counter()
-            lines = judge(args.file.read_text(encoding="utf-8"), game, args.target, mesh, not args.no_reach)
+            lines = judge(args.file.read_text(encoding="utf-8"), game, args.target, mesh,
+                          not getattr(args, "no_reach", False), args.cmd == "rate")
             print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
                   flush=True)
         if not args.watch:
@@ -137,6 +148,11 @@ def main(argv=None) -> int:
     p.add_argument("--file", type=Path, default=LATEST)
     p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     p.add_argument("--no-reach", action="store_true", help="only the shot as it stands (about 1 s, not 10)")
+    p = sub.add_parser("rate", help="the rate budget (Kraken curves) and a cycle for each of the game's tests")
+    p.add_argument("--game")
+    p.add_argument("--target", help="a target marker (default: the game's first)")
+    p.add_argument("--file", type=Path, default=LATEST)
+    p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
@@ -151,7 +167,7 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "field":
         return _field(args)
-    if args.cmd == "fly":
+    if args.cmd in ("fly", "rate"):
         return _fly(args)
     failed = 0
     for g in pack.game_ids() if args.all else [pack.choose(args.game)]:

@@ -62,6 +62,7 @@ uv run pytest      # the calculators' and the concept checks' fast tests (-m slo
 uv run ruff check .
 uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
 uv run python -m cortex.concept fly --game rebuilt_2026 --target red_hub --watch   # fly the page's CX lines
+uv run python -m cortex.concept rate --game rebuilt_2026 --target red_hub --watch  # rates and cycle times only
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
 ```
 
@@ -85,7 +86,8 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
   `phase_a_results.md`.
 - `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
   field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
-  (`flight/`), the concept read from its CX lines (`cx`). `games/<id>/`: the packs (YAML and Markdown;
+  (`flight/`), the concept read from its CX lines (`cx`), the rate budget and the game's tests on the
+  `CX motor` lines and `cortex/calc`'s Kraken curves (`rate/`, Phase A part 2). `games/<id>/`: the packs (YAML and Markdown;
   manuals and field STEPs are git-ignored, copied from Cerebellum or fetched at their checksum).
   Games are data: no game is named in `cortex/concept` (a test checks it).
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
