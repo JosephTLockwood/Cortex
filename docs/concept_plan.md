@@ -1,6 +1,7 @@
 # Concept to CAD: folding Cerebellum into Cortex (proposal, 2026-12-05)
 
 Status: **proposal, every decision below is the lead's to overturn.** Roadmap item 3 in `CLAUDE.md`.
+Spike C0 (step 1) ran 2026-12-05 and passed: `spike/c0/RESULTS.md`.
 Source read for this: Cerebellum's `CLAUDE.md`, `docs/plan.md`, `docs/morning.md`, `docs/r6_results.md`,
 its starters, and this repo's `decisions.md`, `capabilities.md`, `playbook.md`.
 

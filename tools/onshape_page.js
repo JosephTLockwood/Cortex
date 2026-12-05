@@ -148,6 +148,29 @@ window.cx = {
       el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
     return clean('clicked ' + el.textContent.trim().slice(0, 60));
   },
+  // the live loop: send the CX lines to tools/fs_serve.py (POST /cx, .cache/cx/latest.txt)
+  async post(lines = this.notices()) {
+    const r = await fetch('http://127.0.0.1:8765/cx', { method: 'POST', body: lines.join('\n') });
+    return `posted ${lines.length} ${r.status}`;
+  },
+  // post whenever the notices change after a regeneration (every `ms`); cx.unwatch() stops it
+  watch(ms = 1500) {
+    this.unwatch();
+    let last = '';
+    this._w = setInterval(async () => {
+      const n = this.notices();
+      const s = n.join('\n');
+      if (s !== last && n.some((l) => /^Regeneration/.test(l))) {
+        last = s;
+        try { await this.post(n); } catch (e) { last = ''; }
+      }
+    }, ms);
+    return 'watching';
+  },
+  unwatch() {
+    clearInterval(this._w);
+    return 'stopped';
+  },
   ace(src) {
     document.querySelector('.ace_editor').env.editor.setValue(src, -1);
     return 'set ' + src.length;

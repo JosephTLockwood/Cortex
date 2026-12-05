@@ -97,7 +97,9 @@ then hold the numbers; no screenshot and no API call. The test feature printed
 - `box` is a reserved word (`mismatched input 'box' expecting ID`).
 - Don't name a variable `size`: it hides the `size()` function.
 - To insert a feature in a Part Studio, use **Search tools** (top right, or `alt+c`): type its
-  name, `Return`. No hunting through toolbar icons.
+  name, `Return`. No hunting through toolbar icons. **Exception** (spike C0, 2026-12-05): a feature
+  from a Feature Studio in the *same* document is not found by Search tools in a new document;
+  it is in the toolbar's last menu (the `{⚙}` icon's dropdown, just left of Search tools).
 
 ## Reading source in Onshape
 
