@@ -2,14 +2,14 @@
 
 Prompt: `docs/prompts/phase_a.md`. Parts 0 to 3 done 2026-12-05.
 
-**REBUILT verdict** (red_hub, the 26 x 26 four-lane concept):
+**REBUILT verdict** (red_hub, the 26 x 26 concept; three lanes from part 3 on, the lead's call):
 
 | | Before (parts 1-2) | After calibration and the reach fixes (part 3) |
 |---|---|---|
-| Reach | clean only, 59 to 118 in, best 59 in at 22.1 ft/s (hood_77) | clean 59 to 236 in, still not robust with 4 lanes; **robust 59 to 128 in with the middle lanes** (the outer two, 8.9 in off centre, miss) |
+| Reach | clean only, 59 to 118 in, best 59 in at 22.1 ft/s (hood_77), 4 lanes | **robust 59 to 98 in with 3 lanes** (best 59 in at 21.3 ft/s, hood_75), clean to 236 in. With 4 lanes it was not robust: the outer two, 8.9 in off centre, miss |
 | Height at Score | 29.52 in | 25.32 in |
 | Firing | 20.6 a second (hopper floor X44 8:1) | 43.0 a second (floor X60 3:1, 1678's) |
-| Cycle from the depot | 8.6 s | 8.0 s |
+| Cycle from the depot | 8.6 s | 7.8 s (23 FUEL; 8.0 s with 4 lanes) |
 | 1678 / 1690 | not checked | both robust (1678 59 to 69 in; 1690 59 to 128 in with its hood turning) |
 
 ## Part 0: KrayonCAD decision
@@ -178,6 +178,11 @@ instance in Part Studio 2 keeps its own hood inputs (77, 50..86).
 | Python | 193 passed (4 new), 7 slow passed (3 new, on the real field), ruff clean |
 | Cost | about 25 browser calls (two pushes, commits, reading the bench, posting) and roughly 2 hours, most of it spent reading the two shooters |
 
-**Open, for the lead:** the four-lane concept is not robust because its outer lanes sit 8.9 in off centre. Three
-lanes (1678's) are robust from 59 to 98 in, and two from 59 to 128. The lane count is a concept input, so it stays
-at 4 until you decide.
+**Lanes (the lead chose 3, 2026-12-05).** The four-lane concept was not robust because its outer lanes sit 8.9 in
+off centre. `LANE_BOUNDS` now defaults to 3 and the concept instance in Part Studio 2 is set to 3. Pushed and
+committed in Onshape (one real click on Commit); bench 19/19; hand-offs unchanged (0 in / 0 deg, 0 in / 39 deg);
+height 25.32 in. The shooter is 18.23 in wide (was 24.14), lanes 5.9 in apart, still 4 X60 1.333:1; the hopper holds
+23 (feeder 3); 85.5 lb (99.5 with bumpers). Flown: **robust from 59 to 98 in** at 20.5 to 24.6 ft/s, best 59 in at
+21.3 ft/s (hood_75), clean to 236 in; firing 43 a second (the floor limits it); depot cycle 7.8 s, neutral 8.9 s.
+`archetypes_calibrated_cx.txt` is now the three-lane concept; the four-lane one is kept as
+`archetypes_calibrated_4lane_cx.txt` for the outer-lane test.

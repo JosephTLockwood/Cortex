@@ -758,7 +758,8 @@ const HOOD_STEP_BOUNDS = { (degree) : [1, 5, 30] } as AngleBoundSpec;
 const STOW_BOUNDS = { (degree) : [0, 100, 150] } as AngleBoundSpec;
 const DOWN_BOUNDS = { (degree) : [-90, -20, 45] } as AngleBoundSpec;
 const SPEED_BOUNDS = { (unitless) : [0.5, 6.25, 20] } as RealBoundSpec;
-const LANE_BOUNDS = { (unitless) : [1, 4, 6] } as IntegerBoundSpec;
+// 3 lanes (1678's drum): 4 put the outer lanes 8.9 in off centre, and they missed (Phase A part 3)
+const LANE_BOUNDS = { (unitless) : [1, 3, 6] } as IntegerBoundSpec;
 
 // The concept's game, for the drawn arcs only (Python flies the real checks on the field mesh):
 // REBUILT's FUEL and air as Cerebellum's pack has them, and its red_hub marker (field frame, m).

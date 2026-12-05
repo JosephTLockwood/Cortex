@@ -77,14 +77,21 @@ def test_1690_scores_robustly_with_its_hood_turning(mesh, hub):
 
 
 @pytest.mark.slow
-def test_the_calibrated_concepts_outer_lanes_are_what_miss(mesh, hub):
-    # the calibrated concept (axle 18.8 in, 4 X60 1.333:1, X60 3:1 floor, feeder meeting the shooter) is robust
-    # with its middle lanes; its outer lanes, 8.9 in off centre on a 41.7 in opening, are what fail (1678 runs 3)
-    c = concept("archetypes_calibrated")
+def test_four_lanes_miss_on_their_outer_lanes(mesh, hub):
+    # the calibrated concept (axle 18.8 in, 4 X60 1.333:1, X60 3:1 floor, feeder meeting the shooter) with 4 lanes is
+    # robust with its middle lanes; its outer lanes, 8.9 in off centre on a 41.7 in opening, are what fail
+    c = concept("archetypes_calibrated_4lane")
     assert not reach.describe(reach.search(c, mesh, hub, GAME), "red_hub")[0]
-    mid = concept("archetypes_calibrated", lambda line: not line.startswith("CX exit") or " lane:2 " in line
+    mid = concept("archetypes_calibrated_4lane", lambda line: not line.startswith("CX exit") or " lane:2 " in line
                   or " lane:3 " in line)
     assert reach.describe(reach.search(mid, mesh, hub, GAME), "red_hub")[0]
+
+
+@pytest.mark.slow
+def test_the_calibrated_concept_scores_robustly_with_three_lanes(mesh, hub):
+    # 3 lanes (1678's), 5.9 in apart: the default since 2026-12-05. Robust 59 to 98 in, best at hood_75
+    firm, line, top = reach.describe(reach.search(concept("archetypes_calibrated"), mesh, hub, GAME), "red_hub")
+    assert firm and top[0] < 70 * 0.0254, line
 
 
 def test_the_calibrated_concept_meets_itself():
@@ -93,3 +100,5 @@ def test_the_calibrated_concept_meets_itself():
     assert any("gap_in:0 " in line and "turn_deg:39 " in line for line in lines if "hopper.handoff_out" in line)
     env = next(line for line in lines if line.startswith("CX envelope"))
     assert "height_in:25.3172" in env
+    assert {line.split()[2] for line in lines if line.startswith("CX exit")} == {"lane:1", "lane:2", "lane:3"}
+    assert any("holds:23 " in line for line in lines if line.startswith("CX arch hopper"))
