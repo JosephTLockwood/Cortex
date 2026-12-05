@@ -1,0 +1,76 @@
+# REBUILT design estimates: defaults the concept loader fills in when a student does not give a
+# number. Every value is ESTIMATED (not from the manual, field CAD or a vendor): low / nominal / high
+# and a row in assumptions.md.
+#   A-030..A-077  robot-generic estimates carried over unchanged from crescendo_2024 (same IDs, rows
+#                 copied): chassis, drive, motors, self-clearance... They are not about the game, so
+#                 they belong in a shared file (gap G-10); copied here because the loader reads only
+#                 the game's estimates.yaml.
+#   A-110..       REBUILT-specific (FUEL, HUB shots, TRENCH, bumpers under the 2026 rules).
+# FUEL physical properties are in pieces/pieces.yaml (A-110..A-117).
+
+estimates:
+  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  chassis_fixed_mass:
+    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules; excludes battery and bumpers (R103). Carried over from crescendo_2024."}
+  chassis_perimeter_fraction:
+    {low: 0.3, nominal: 0.4, high: 0.5, unit: "-", assumption: A-031, basis: "Share of chassis mass that scales with frame perimeter. Carried over."}
+  chassis_cg_height:
+    {low: 0.10, nominal: 0.13, high: 0.17, unit: m, assumption: A-032, basis: "Frame, modules, bellypan electronics and battery. Carried over."}
+  bumper_mass_per_m:
+    {low: 1.6, nominal: 2.0, high: 2.6, unit: "kg/m", assumption: A-033, basis: "Backing + padding + cloth per metre of perimeter. Carried over from the 2024 noodle bumper; 2026 allows foam blocks (R402-A), likely lighter."}
+  battery_mass:
+    {low: 5.4, nominal: 5.9, high: 6.4, unit: kg, assumption: A-034, basis: "12 V SLA battery; excluded from R103 weight but counted for CG and acceleration. Carried over."}
+  motor_current_limit:
+    {low: 40, nominal: 60, high: 80, unit: A, assumption: A-035, basis: "Stator current limit for drive and mechanism moves. Carried over."}
+  mechanism_speed_fraction:
+    {low: 0.7, nominal: 0.8, high: 0.9, unit: "-", assumption: A-035, basis: "Fraction of free speed reached under load and battery sag. Carried over."}
+  wheel_carpet_mu:
+    {low: 0.9, nominal: 1.1, high: 1.3, unit: "-", assumption: A-036, basis: "MK5n tread on carpet. Carried over."}
+  drive_accel_cap:
+    {low: 6.0, nominal: 8.0, high: 10.0, unit: "m/s^2", assumption: A-036, basis: "Practical acceleration drivers and controllers use. Carried over."}
+  path_inefficiency:
+    {low: 1.2, nominal: 1.4, high: 1.7, unit: "-", assumption: A-037, basis: "Driven path / straight line. Raised from CRESCENDO's 1.15/1.3/1.5: crossing between ALLIANCE and NEUTRAL ZONES means going over a BUMP or under a TRENCH, and the carpet is strewn with hundreds of FUEL (p.71 blue box: beached on FUEL)."}
+
+  # --- packaging ------------------------------------------------------------------------------------
+  bumper_depth:
+    {low: 0.083, nominal: 0.086, high: 0.091, unit: m, assumption: A-030, basis: "Backing + 2.25 in. minimum padding (R402-A) + cloth; within the 4.0 in. limit (R403). Carried over value (3.25 / 3.4 / 3.6 in.)."}
+  bumper_bottom_height:
+    {low: 0.0508, nominal: 0.0572, high: 0.0635, unit: m, assumption: A-118, basis: "Bottom of the bumper padding above the floor (2.0 / 2.25 / 2.5 in.): R405 needs padding and backing to fill 2.5-5.75 in., so the bottom must be at or below 2.5 in. A 5.91 in. FUEL cannot pass under any legal bumper: intakes go over it or through the one allowed bumper gap (R401)."}
+  bumper_height:
+    {low: 0.1143, nominal: 0.127, high: 0.1397, unit: m, assumption: A-118, basis: "Padding/backing band height (4.5 / 5.0 / 5.5 in.): at least 4.5 in. (R402 A, B) and tall enough to reach 5.75 in. from the bottom above."}
+
+  # --- intake and handling -------------------------------------------------------------------------
+  pickup_time_over_bumper:
+    {low: 0.3, nominal: 0.5, high: 0.9, unit: s, assumption: A-124, basis: "Per FUEL with an over-bumper roller intake already deployed while driving through loose FUEL; no FUEL intake timed. NOTE: the cycle model takes one piece per trip (gap G-01)."}
+  handoff_time:
+    {low: 0.1, nominal: 0.2, high: 0.4, unit: s, assumption: A-048, basis: "Index one FUEL from the intake into the shooter; a ball rolls through an indexer faster than a NOTE is handed off."}
+  reapproach_align_time:
+    {low: 0.2, nominal: 0.4, high: 0.8, unit: s, assumption: A-073, basis: "Re-line-up time after a missed grab. Carried over."}
+
+  # --- HUB shots --------------------------------------------------------------------------------------
+  fuel_per_trip:
+    {low: 20, nominal: 40, high: 60, unit: count, assumption: A-128, basis: "FUEL a hopper carries per trip (no control limit, p.32): about 24 x 24 x 13 in. of hopper over a 27.5 in. frame under the TRENCH (22.25 in.) = 7,500 in^3, x 0.6 random packing / 108 in^3 per 5.91 in. FUEL = 41."}
+  fuel_intake_rate:
+    {low: 3, nominal: 6, high: 12, unit: 1/s, assumption: A-129, basis: "FUEL a full-width over-bumper roller swallows per second while driving through loose FUEL: 1-2 FUEL across a 23 in. mouth every 0.3 s. No FUEL intake timed."}
+  hub_shot_rate:
+    {low: 4, nominal: 10, high: 20, unit: 1/s, assumption: A-130, basis: "FUEL an indexer feeds into spun-up flywheels per second: a belt at about 1.5 m/s with FUEL one diameter (0.15 m) apart. No FUEL shooter timed."}
+  hub_shot_time:
+    {low: 0.15, nominal: 0.3, high: 0.6, unit: s, assumption: A-125, basis: "Time per FUEL once aimed (feed into spun-up flywheels). Real robots fire several FUEL per second from a hopper; the cycle model scores one piece per trip (gap G-01)."}
+  exit_speed_max:
+    {low: 8.0, nominal: 10.0, high: 12.0, unit: "m/s", assumption: A-120, basis: "Exit speed a FUEL flywheel shooter reaches; no FUEL shooter measured (the CRESCENDO value A-054 was for a NOTE)."}
+  shot_exit_efficiency:
+    {low: 0.4, nominal: 0.5, high: 0.6, unit: "-", assumption: A-122, basis: "FUEL exit speed / flywheel surface speed for a ball squeezed between a wheel and a hood or a second wheel; no FUEL measured."}
+  shot_angle_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-121, basis: "Shot-to-shot pitch scatter (1 sigma); a ball is rounder than a NOTE, so the low end of the CRESCENDO range (A-055)."}
+  shot_speed_error:
+    {low: 0.02, nominal: 0.03, high: 0.05, unit: "-", assumption: A-121, basis: "Shot-to-shot exit-speed scatter (1 sigma), as A-055."}
+  shot_yaw_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-121, basis: "Shot-to-shot heading scatter (1 sigma), taken equal to the pitch scatter."}
+  piece_drag_coefficient:
+    {low: 0.4, nominal: 0.5, high: 0.6, unit: "-", assumption: A-117, basis: "Quadratic drag coefficient of a flying FUEL on its frontal disc (pieces.yaml aero_drag)."}
+  air_density:
+    {low: 1.10, nominal: 1.18, high: 1.23, unit: "kg/m^3", assumption: A-060, basis: "Indoor arena air (temperature and altitude). Carried over."}
+
+  # --- endgame ---------------------------------------------------------------------------------------
+  climb_time:
+    {low: 3.0, nominal: 5.0, high: 8.0, unit: s, assumption: A-127, basis: "Align under the LOW RUNG, hook, lift off the carpet (LEVEL 1). As CRESCENDO A-052 for a chain climb."}

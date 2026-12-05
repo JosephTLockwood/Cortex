@@ -1,0 +1,105 @@
+# REBUILT 2026 game pieces. Size and mass are cited from the 2026 Game Manual (PDF page numbers).
+# Physical properties the manual does not print (friction, stiffness, restitution, drag) are
+# ESTIMATED low/nominal/high with assumption IDs (A-110..A-117): no FUEL has been measured.
+pieces:
+  fuel:
+    shape: sphere
+    dimensions:
+      diameter:
+        value: 5.91
+        unit: in
+        source: {page: 32, section: '5.10.1'}
+        quote: A FUEL is a 5.91in (15.0cm) diameter, high density foam ball.
+    properties:
+      mass:
+        value: 0.227
+        unit: kg
+        source: {page: 33, section: '5.10.1'}
+        quote: FUEL has a weight of between 0.448-0.500lb (~0.203-0.227kg).
+        note: >-
+          Printed as a range, 0.448-0.500 lb. The heaviest end is used, in kg as printed in brackets, because
+          the trials convert only oz to kg (any other unit is read as kg: gap G-12). mass_min below keeps the
+          other end (kg as printed: the provenance parser cannot read "0.448-0.500lb", gap G-11).
+      mass_min:
+        value: 0.203
+        unit: kg
+        source: {page: 33, section: '5.10.1'}
+        quote: FUEL has a weight of between 0.448-0.500lb (~0.203-0.227kg).
+      mass_max:
+        value: 0.227
+        unit: kg
+        source: {page: 33, section: '5.10.1'}
+        quote: FUEL has a weight of between 0.448-0.500lb (~0.203-0.227kg).
+      material:
+        value: high density foam
+        unit: text
+        source: {page: 32, section: '5.10.1'}
+        quote: A FUEL is a 5.91in (15.0cm) diameter, high density foam ball.
+      part_number:
+        value: AndyMark am-5801
+        unit: text
+        source: {page: 32, section: '5.10.1'}
+        quote: FUEL is a custom made SCORING ELEMENT available for purchase on the AndyMark website, am-5801.
+      quantity_per_match:
+        value: 504
+        unit: count
+        source: {page: 43, section: '6.3.4'}
+        quote: 504 FUEL are staged for each MATCH as follows (reference Figure 6-2)
+      size_tolerance:
+        low: -0.15
+        nominal: 0
+        high: 0.15
+        unit: in
+        assumption: A-110
+        basis: Manual gives the nominal diameter only, and says used FUEL wears and dents (p.33). ± 0.15 in. assumed.
+      squeeze_stiffness:
+        low: 10
+        nominal: 20
+        high: 40
+        unit: lbf/in
+        assumption: A-111
+        basis: (lbf per in. of squeeze across the ball) "High density foam ball" (p.32); no FUEL measured. Drives
+          intake and shooter compression.
+      impact_stiffness:
+        low: 20000
+        nominal: 40000
+        high: 80000
+        unit: 1/s^2
+        assumption: A-112
+        basis: (MuJoCo direct solref gain) Contact stiffness for bounces off the HUB funnel and the carpet; same
+          order as the CRESCENDO NOTE (A-063) for want of a measurement.
+      friction_vs_wheels:
+        low: 0.7
+        nominal: 0.9
+        high: 1.2
+        unit: '-'
+        assumption: A-113
+        basis: Elastomer tread on foam (CRESCENDO NOTE estimate A-012 reused; no FUEL measured).
+      friction_vs_polycarb:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-114
+        basis: Foam on smooth plastic, dry (as A-013).
+      friction_vs_carpet:
+        low: 0.4
+        nominal: 0.6
+        high: 0.8
+        unit: '-'
+        assumption: A-115
+        basis: Foam on low-pile carpet (as A-014). A ball mostly rolls, so this matters less than for a NOTE.
+      restitution:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-116
+        basis: High-density foam ball; bouncier than a NOTE's soft foam ring. Drop test to replace.
+      aero_drag:
+        low: 0.4
+        nominal: 0.5
+        high: 0.6
+        unit: '-'
+        assumption: A-117
+        basis: (Cd on the ball's frontal disc) Smooth-ish sphere below the drag-crisis speed; no FUEL measured.

@@ -1,0 +1,25 @@
+{
+ "document": {
+  "id": "891cea152ca8ef70b516496a",
+  "name": "FRC 2024 CRESCENDO Field Model - Original Import",
+  "owner": "FIRST @ PTC"
+ },
+ "version": {
+  "id": "2a6fe31673940d9739c0209c",
+  "name": "Start",
+  "created": "2023-12-28T20:54:41.044+00:00",
+  "microversion": "42df0975558849385d74a390"
+ },
+ "element": {
+  "id": "25d21c8c1e35d1553640e533",
+  "name": "FE-2024"
+ },
+ "exported": "2026-11-12T17:34:31+00:00",
+ "step": {
+  "file": "FE-2024.step",
+  "bytes": 41227704,
+  "sha256": "c1047b272301fa3c9f4b4cbc0b22e3cdbe77370eafc4e6162b6e9889a7ffefc1",
+  "format": "STEP AP242"
+ },
+ "translation_id": "6af5f86b3eb01bee9c43b732"
+}

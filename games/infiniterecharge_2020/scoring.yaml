@@ -1,0 +1,86 @@
+# INFINITE RECHARGE 2020 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Point values: Table 4-2 "Point Values" (PDF p.41). Periods: 4.2, 4.3 (p.38-39).
+#
+# Each POWER PORT opening is its own target kind (points differ, p.41). HANG and PARK are assessed 5 s after
+# TELEOP (4.4.4, p.40): credited in TELEOP, the period the cycle model plays the endgame in. ROTATION and
+# POSITION CONTROL are one per ALLIANCE and only once the POWER PORT stage is at CAPACITY (29 / 49 POWER CELLS
+# scored, Table 4-1, p.40): listed as one-offs, read with scoring_notes.md. Not credited (scoring_notes.md): the
+# 15-point LEVEL bonus (per ALLIANCE), the SHIELD GENERATOR OPERATIONAL and ENERGIZED Ranking Points, fouls.
+
+periods:
+  auto:
+    duration:
+      value: 15
+      unit: s
+      source: {page: 38, section: "4.2"}
+      quote: "The first phase of each MATCH is called Autonomous (AUTO) and consists of the first fifteen (0:15) seconds."
+  teleop:
+    duration:
+      value: 135
+      unit: s
+      source: {page: 39, section: "4.3"}
+      quote: "The second phase of each MATCH is called the Teleoperated Period (TELEOP) and consists of the remaining two minutes and fifteen seconds (2:15)."
+      note: "2 min 15 s = 135 s; the last 30 s are the ENDGAME (same page)."
+
+actions:
+  initiation_line:
+    target_kind: initiation_line
+    points: {auto: 5}
+    source: {page: 41, section: "4.4.5"}
+    quote: "exit the infinite vertical volume created by the corresponding ALLIANCE’S INITIATION LINE any time before the end of AUTO (per ROBOT) 5"
+  power_cell_bottom:
+    target_kind: bottom_port
+    piece: power_cell
+    points: {auto: 2, teleop: 1}
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in BOTTOM PORT 2 1"
+  power_cell_outer:
+    target_kind: outer_port
+    piece: power_cell
+    points: {auto: 4, teleop: 2}
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in OUTER PORT 4 2"
+  power_cell_inner:
+    target_kind: inner_port
+    piece: power_cell
+    points: {auto: 6, teleop: 3}
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in INNER PORT 6 3"
+  rotation_control:
+    target_kind: control_panel
+    points: {teleop: 10}
+    source: {page: 41, section: "4.4.5"}
+    quote: "ROTATION CONTROL - 10"
+  position_control:
+    target_kind: control_panel
+    points: {teleop: 20}
+    source: {page: 41, section: "4.4.5"}
+    quote: "POSITION CONTROL 20"
+  hang:
+    target_kind: generator_switch
+    task: climb
+    points: {teleop: 25}
+    source: {page: 41, section: "4.4.5"}
+    quote: "HANG (per ROBOT) - 25"
+  park:
+    target_kind: rendezvous_point
+    points: {teleop: 5}
+    source: {page: 41, section: "4.4.5"}
+    quote: "PARK (per ROBOT) - 5"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks). The quotes
+# are the point-table rows already checked in step 6b; the scoring criteria (passes through and exits the
+# sensors, p.39, targets.yaml notes) were not re-read in step 7b (manual not fetched in that session).
+scored:
+  bottom_port:
+    rule: pass
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in BOTTOM PORT 2 1"
+  outer_port:
+    rule: pass
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in OUTER PORT 4 2"
+  inner_port:
+    rule: pass
+    source: {page: 41, section: "4.4.5"}
+    quote: "scored in INNER PORT 6 3"

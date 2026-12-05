@@ -1,0 +1,25 @@
+{
+ "document": {
+  "id": "91bf8e9fffc4dbc59e403692",
+  "name": "FRC 2023 CHARGED UP Field Model",
+  "owner": "FIRST @ PTC"
+ },
+ "version": {
+  "id": "90d405eba7290ea46ebbf8ff",
+  "name": "Kickoff Release",
+  "created": "2023-01-07T16:59:37.798+00:00",
+  "microversion": "23bdb110204788dff370624c"
+ },
+ "element": {
+  "id": "9c68a0331cef4682a38666a9",
+  "name": "FE-2023"
+ },
+ "exported": "2026-11-13T06:11:12+00:00",
+ "step": {
+  "file": "FE-2023.step",
+  "bytes": 28037442,
+  "sha256": "94a73a27509cf5e95034061d884d072c1f945270881472cd94f635cdab18d584",
+  "format": "STEP AP242"
+ },
+ "translation_id": "6af6a9ebac3e98ec15805ecc"
+}

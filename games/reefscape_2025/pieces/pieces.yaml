@@ -1,0 +1,253 @@
+# REEFSCAPE 2025 game pieces. Every value is cited from the 2025 Game Manual (PDF page numbers).
+# Physical properties the manual does not print (friction, compliance, restitution, the ALGAE mass...)
+# are ESTIMATED low/nominal/high with assumption IDs A-010..A-027 (games/reefscape_2025/assumptions_pieces.md).
+pieces:
+  coral:
+    shape: cylinder
+    dimensions:
+      diameter:
+        value: 4.5
+        unit: in
+        source:
+          page: 33
+          section: 5.7.1
+        quote: CORAL has a 4-in. (~102 mm) inside diameter and a 4½-in. (~11 cm) outside diameter.
+        note: Outside diameter.
+      inner_diameter:
+        value: 4
+        unit: in
+        source:
+          page: 33
+          section: 5.7.1
+        quote: CORAL has a 4-in. (~102 mm) inside diameter
+      length:
+        value: 11.875
+        unit: in
+        source:
+          page: 33
+          section: 5.7.1
+        quote: A CORAL is a 11 ⅞ in. long (~30 cm) piece of 4 in. diameter Schedule 40 Cellular (Foam) Core PVC pipe.
+    properties:
+      mass_range:
+        value:
+          min: 1.1
+          max: 1.8
+        unit: lb
+        source:
+          page: 33
+          section: 5.7.1
+        quote: CORAL in the KOP and at events has a weight of between 1.1-1.8 lbs. (~0.5-0.8 kg)
+        note: Printed as a range only; the manual adds that CORAL from different sources may vary in weight.
+          The single number the trials use is `mass` (A-010).
+      mass:
+        low: 1.1
+        nominal: 1.45
+        high: 1.8
+        unit: lb
+        assumption: A-010
+        basis: Engineering estimate. Low/high are the printed range (p. 33); nominal is its midpoint, not a printed
+          value. Replace by weighing several real CORAL.
+      material:
+        value: Schedule 40 Cellular (Foam) Core PVC pipe
+        unit: text
+        source:
+          page: 33
+          section: 5.7.1
+        quote: piece of 4 in. diameter Schedule 40 Cellular (Foam) Core PVC pipe
+      part_number:
+        value: AndyMark am-5601
+        unit: text
+        source:
+          page: 33
+          section: 5.7.1
+        quote: CORAL is available for purchase from AndyMark, am-5601
+      friction_vs_wheels:
+        low: 0.6
+        nominal: 0.9
+        high: 1.2
+        unit: '-'
+        assumption: A-011
+        basis: Engineering estimate (elastomer roller tread on PVC pipe with printed text). Not measured.
+      friction_vs_polycarb:
+        low: 0.2
+        nominal: 0.3
+        high: 0.45
+        unit: '-'
+        assumption: A-012
+        basis: Engineering estimate (PVC sliding on smooth polycarbonate, dry). Not measured.
+      friction_vs_carpet:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-013
+        basis: Engineering estimate (PVC pipe on low-pile carpet). Not measured.
+      squeeze_stiffness:
+        low: 50
+        nominal: 150
+        high: 400
+        unit: lbf/in
+        assumption: A-014
+        basis: Engineering estimate. The pipe itself barely deflects; this stands for the compliance at the
+          roller contact (tread and pipe wall). Not measured.
+      impact_stiffness:
+        low: 50000
+        nominal: 100000
+        high: 200000
+        unit: 1/s^2
+        assumption: A-015
+        basis: (MuJoCo direct solref gain) Engineering estimate for a rigid PVC pipe hitting plates and the REEF.
+          Not measured.
+      restitution:
+        low: 0.1
+        nominal: 0.25
+        high: 0.4
+        unit: '-'
+        assumption: A-016
+        basis: Engineering estimate (foam-core PVC, low bounce on carpet). Not measured.
+      damping:
+        low: 0.05
+        nominal: 0.15
+        high: 0.3
+        unit: '-'
+        assumption: A-017
+        basis: (fraction of squeeze energy lost) Engineering estimate; mostly roller tread hysteresis. Not measured.
+      aero_drag:
+        low: 0.8
+        nominal: 1.0
+        high: 1.2
+        unit: '-'
+        assumption: A-018
+        basis: (Cd) Engineering estimate for a short tube tumbling in flight. Not measured.
+  algae:
+    shape: sphere
+    dimensions:
+      diameter:
+        value: 16.25
+        unit: in
+        source:
+          page: 34
+          section: 5.7.2
+        quote: Each ALGAE is a 16.25 in. (~413 mm) ± ¼ in. (~6 mm) diameter rubber playground ball.
+      diameter_tolerance:
+        value: 0.25
+        unit: in
+        source:
+          page: 34
+          section: 5.7.2
+        quote: Each ALGAE is a 16.25 in. (~413 mm) ± ¼ in. (~6 mm) diameter rubber playground ball.
+        note: Plus or minus.
+      inflated_diameter_range:
+        value:
+          min: 16
+          max: 16.5
+        unit: in
+        source:
+          page: 34
+          section: 5.7.2
+        quote: At events, ALGAE will be inflated using a sizing gauge so that the diameter measures between 16 in.
+          (~406 mm) and 16.5 in. (~419 mm).
+      inflation_jig_hole_diameter:
+        value: 16.25
+        unit: in
+        source:
+          page: 34
+          section: 5.7.2
+        quote: It will be inflated until the two opposite points along the seam are contacting the top edge of the
+          hole in the jig, which is 16.25 in. (~413 mm) diameter.
+    properties:
+      mass:
+        low: 1.0
+        nominal: 1.5
+        high: 2.5
+        unit: lb
+        assumption: A-019
+        basis: Engineering estimate; the manual prints no ALGAE weight and says overall weight varies (p. 34).
+          Replace by weighing several real ALGAE.
+      material:
+        value: rubber playground ball
+        unit: text
+        source:
+          page: 34
+          section: 5.7.2
+        quote: diameter rubber playground ball
+      part_number:
+        value: AndyMark am-5602
+        unit: text
+        source:
+          page: 34
+          section: 5.7.2
+        quote: The ball is custom made for FIRST by Baden Sports and sold by AndyMark am-5602.
+      inflation_method:
+        value: inflated with a sizing gauge (jig) until the seam touches the top edge of the 16.25 in. hole
+        unit: text
+        source:
+          page: 34
+          section: 5.7.2
+        quote: The ALGAE and the jig will both be placed on a flat surface, and the ALGAE will be inflated with the
+          valve sticking up vertically so that the seam is perpendicular to the large hole in the jig.
+      variability:
+        value: may not be uniformly spherical, roll straight, or bounce as expected
+        unit: text
+        source:
+          page: 34
+          section: 5.7.2
+        quote: They may not always be uniformly spherical, roll straight, or bounce as expected.
+      friction_vs_wheels:
+        low: 0.7
+        nominal: 0.9
+        high: 1.2
+        unit: '-'
+        assumption: A-020
+        basis: Engineering estimate (elastomer roller tread on a rubber ball). Not measured.
+      friction_vs_polycarb:
+        low: 0.4
+        nominal: 0.55
+        high: 0.7
+        unit: '-'
+        assumption: A-021
+        basis: Engineering estimate (rubber on smooth polycarbonate, dry). Not measured.
+      friction_vs_carpet:
+        low: 0.5
+        nominal: 0.7
+        high: 0.9
+        unit: '-'
+        assumption: A-022
+        basis: Engineering estimate (rubber on low-pile carpet). Not measured.
+      squeeze_stiffness:
+        low: 3
+        nominal: 8
+        high: 15
+        unit: lbf/in
+        assumption: A-023
+        basis: Engineering estimate for an inflated 16 in. ball squeezed between rollers; depends on inflation
+          (16-16.5 in. allowed). Not measured.
+      impact_stiffness:
+        low: 5000
+        nominal: 10000
+        high: 20000
+        unit: 1/s^2
+        assumption: A-024
+        basis: (MuJoCo direct solref gain) Engineering estimate for an inflated ball hitting plates. Not measured.
+      restitution:
+        low: 0.5
+        nominal: 0.65
+        high: 0.8
+        unit: '-'
+        assumption: A-025
+        basis: Engineering estimate (inflated rubber ball, bouncy; manual warns it may not bounce as expected).
+          Not measured.
+      damping:
+        low: 0.1
+        nominal: 0.2
+        high: 0.35
+        unit: '-'
+        assumption: A-026
+        basis: (fraction of squeeze energy lost) Engineering estimate for an inflated rubber ball. Not measured.
+      aero_drag:
+        low: 0.4
+        nominal: 0.5
+        high: 0.6
+        unit: '-'
+        assumption: A-027
+        basis: (Cd on the ball's disc) Engineering estimate for a smooth-ish ball at shot speed. Not measured.

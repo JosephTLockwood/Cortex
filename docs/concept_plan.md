@@ -124,7 +124,9 @@ dragged in an Assembly doesn't run FeatureScript, so poses are parameters), and 
    archetype and one flywheel shooter archetype; a concept FeatureScript calling both; `CX` lines posted to
    `fs_serve`; Cerebellum's `fly` run on them; the shot arc drawn. Compare with Cerebellum's `big_shooter`
    numbers. Record tool calls, minutes, and the API counter before and after (should not move).
-2. **Move the engine:** packs, quotes, flight, rate, field mesh, their tests, and the no-game-names test into
+2. **Move the engine** (done 2026-12-05 except the rate budget, which gets its own step on `cortex/calc`'s
+   Kraken curves; the reach search reads exit settings from CX lines; band edges by bisection still to do):
+   packs, quotes, flight, rate, field mesh, their tests, and the no-game-names test into
    `cortex/concept/`. No build123d, no MuJoCo, no web.
 3. **Archetypes:** intake, shooter, elevator, arm, turret, hopper, each with connectors, poses, mass, motors, a
    bench case, and defaults cited from a reference robot.

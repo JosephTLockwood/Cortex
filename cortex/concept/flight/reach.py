@@ -1,0 +1,211 @@
+"""Scoring reach: where can the robot stand and how fast must it release so that the piece, flown from every exit,
+ends up in or on the target, and how forgiving is that. Shooting from 4 m and tossing from 5 cm are the same search.
+
+Moved from Cerebellum's flight/reach.py. The exits now come from the concept's CX lines (cortex.concept.cx), one
+set per joint setting the FeatureScript printed, instead of a robot bundle's joints. Two of Cerebellum's checks are
+not here: the robot's own limits at each joint setting and the robot touching the field where it stands. Both are
+geometry, and the robot's geometry is in Onshape: they move to the concept FeatureScript (CX lines).
+"""
+from pathlib import Path
+
+import numpy as np
+
+from cortex.concept import pack, units
+from cortex.concept.cx import Concept, Exits, _turn
+from cortex.concept.flight.fly import CLEAN, RIM, WHY, fly, piece
+
+# horizontal distances from the first exit to the target that are tried: every inch for a toss, wider for a shot
+DISTANCES_M = (*np.arange(0.0, 0.6, 0.025).round(3), 0.6, 0.7, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5,
+               5.0, 6.0)
+BEARINGS_DEG = (0, 90, 180, 270)   # sides tried when a target can be approached from any side
+SPEED_STEP = 0.25                  # m/s between release speeds tried; a speed window is counted in these steps
+SPEED_MIN = 0.5                    # m/s: slower than this is a drop, not a toss
+CARRY = 3                          # joint settings per place to stand that go on to the real field
+# ESTIMATED shot-to-shot scatter (1 sigma) when the pack's estimates.yaml has none; basis: the two packs that carry
+# shooter estimates use 2.0 to 2.4 degrees and 3 %
+ANGLE_ERROR_DEG, YAW_ERROR_DEG, SPEED_ERROR = 2.0, 2.0, 0.03
+SPEED_MAX = 12.0                   # ESTIMATED m/s when the pack has no estimates.exit_speed_max
+STAND_ERROR_M = 0.02               # ESTIMATED: how far off its standing position a robot may be when it releases
+
+
+def scatter(game: str, root: Path = pack.GAMES) -> dict:
+    """Shot errors and top release speed: the pack's estimates where it has them, else the constants above."""
+    found = {e.where: e for e in pack.entries(game, root)[0]}
+
+    def get(key, default):
+        e = found.get(f"estimates.yaml:estimates.{key}")
+        return e.si if e else default
+    return {"angle": get("shot_angle_error", np.radians(ANGLE_ERROR_DEG)),
+            "speed": get("shot_speed_error", SPEED_ERROR),
+            "yaw": get("shot_yaw_error", np.radians(YAW_ERROR_DEG)), "top": get("exit_speed_max", SPEED_MAX)}
+
+
+def _releases(ex: Exits, mark, bearing, distance, ring=False):
+    """Where the robot stands and what leaves each exit when the first exit is `distance` from the target on this
+    bearing, aimed at it: (stand (x, y, heading), positions, unit directions, piece axes), one row per lane. A ring
+    leaves flat (its hole axis up); any other piece leaves lengthwise along its direction."""
+    pos, way = ex.local_p, ex.local_d
+    axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else way
+    heading = bearing - np.degrees(np.arctan2(way[0, 1], way[0, 0]))
+    r = _turn(heading)
+    b = np.radians(bearing)
+    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ pos[0])[:2]
+    return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T
+
+
+def _fly(field, pc, mark, P, D, A, S, cd=None):
+    """Fly m releases of every lane: P, D, A are (m, lanes, 3) positions, unit directions and piece axes, S the m
+    speeds. Returns the codes (m, lanes) and the raw result."""
+    out = fly(field, pc, P.reshape(-1, 3), (S[:, None, None] * D).reshape(-1, 3), A.reshape(-1, 3), mark, cd)
+    return out["code"].reshape(P.shape[:2]), out
+
+
+def _pitched(d, by):
+    """Unit directions (lanes, 3) tipped up by an angle about the horizontal axis square to the first lane's."""
+    side = np.cross(d[0], [0, 0, 1])
+    side /= max(np.linalg.norm(side), 1e-9)
+    return d * np.cos(by) + np.cross(side, d) * np.sin(by)
+
+
+def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
+    """Which of these release speeds still go in clean with low and high drag, a speed error, a pitch error, a
+    heading error and the robot standing a little short or long. `blame` counts which error broke the others."""
+    side = np.cross(d[0], [0, 0, 1])
+    side /= max(np.linalg.norm(side), 1e-9)
+    fore = np.cross([0, 0, 1], side)
+    signs = [(ds, da) for ds in (-1, 1) for da in (-1, 1)]
+    pitched = [(p, _pitched(d, da * err["angle"]), 1 + ds * err["speed"]) for ds, da in signs]
+    other = [(p, d @ _turn(np.degrees(dy)).T, 1.0) for dy in (-err["yaw"], err["yaw"])] + [
+        (p + s * fore, d, 1.0) for s in (-STAND_ERROR_M, STAND_ERROR_M)]
+    ok = np.ones(len(speeds), bool)
+    names = ["speed, pitch or drag"] * 4, ["speed, pitch or drag"] * 4, ["heading"] * 2 + ["standing position"] * 2
+    for (cd, variants), labels in zip(((pc.cd[0], pitched), (pc.cd[2], pitched), (None, other)), names, strict=True):
+        n = len(speeds)
+        P = np.concatenate([np.repeat(v[0][None], n, axis=0) for v in variants])
+        D = np.concatenate([np.repeat(v[1][None], n, axis=0) for v in variants])
+        S = np.concatenate([speeds * v[2] for v in variants])
+        code, _ = _fly(field, pc, mark, P, D, np.repeat(a[None], len(P), axis=0), S, cd)
+        went = (code == CLEAN).all(1).reshape(len(variants), n)
+        for label, row in zip(labels, went, strict=True):
+            if blame is not None:
+                blame[label] = blame.get(label, 0) + int((~row).sum())
+        ok &= went.all(0)
+    return ok
+
+
+def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAMES, at=None, keep=None) -> dict:
+    """Everything known about the concept's exits against one target marker: {robust: [(distance, speed, where,
+    setting, bearing, setting index)], clean: [...], ...}. Every joint setting the concept printed is tried. `at`
+    replaces the places tried, [(bearing, distance)], and `keep` says which standing places (x, y, heading) are
+    allowed: a game's test fixes where the robot stands."""
+    err = scatter(game, root)
+    pc = piece(game, mark["piece"], root)
+    sets = list(concept.settings.values())
+    flat = np.hypot(*mark["entry"][:2])
+    bearings = [np.degrees(np.arctan2(mark["entry"][1], mark["entry"][0]))] if flat > 0.3 else BEARINGS_DEG
+    speeds = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
+    # first pass, no field: which (setting, bearing, distance, speed) would go in if nothing were in the way
+    pairs = [(b, dist) for b in bearings for dist in DISTANCES_M] if at is None else at
+    cases = [(si, b, dist, *_releases(ex, mark, b, dist, pc.shape == "torus"))
+             for si, ex in enumerate(sets) for b, dist in pairs]
+    cases = [c for c in cases if keep is None or keep(c[3])]
+    out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "nearest": None, "blame": {},
+           "settings": [ex.setting for ex in sets],
+           "slope": f"{abs(np.degrees(np.arcsin(mark['entry'][2]))):.0f} deg "
+                    f"{'below' if mark['entry'][2] < 0 else 'above'} level"}
+    if not cases:
+        return out | {"nowhere": True}
+    lanes = len(cases[0][4])
+    n, m = len(speeds), len(cases)
+    P, D, A = (np.repeat(np.array([c[k] for c in cases]), n, axis=0) for k in (4, 5, 6))
+    code, raw = _fly(None, pc, mark, P, D, A, np.tile(speeds, m))
+    good = (code >= RIM).all(1).reshape(m, n)
+    k = int(raw["closest"].argmin())
+    why = np.bincount(raw["why"], minlength=len(WHY))[1:]
+    out["nearest"] = (float(raw["closest"][k]), raw["off"][k], int(why.argmax()) + 1 if why.any() else 0,
+                      cases[k // (n * lanes)][2], float(speeds[(k // lanes) % n]))
+    out["tried"] = m * n * lanes
+    # which of those also take a pitch error and a speed step either way
+    firm = good & np.roll(good, 1, axis=1) & np.roll(good, -1, axis=1)
+    for sign in (-1, 1):
+        tipped = np.repeat(np.array([_pitched(c[5], sign * err["angle"]) for c in cases]), n, axis=0)
+        firm &= (_fly(None, pc, mark, P, tipped, A, np.tile(speeds, m))[0] >= RIM).all(1).reshape(m, n)
+    # per place to stand, the CARRY settings with the most firm speeds go on to the real field
+    score = firm.sum(1) + good.sum(1) / (n + 1)
+    places = {}
+    for k, case in enumerate(cases):
+        if good[k].any():
+            places.setdefault(case[1:3], []).append(k)
+    cells = {}
+    for place, ks in places.items():
+        for k in sorted(ks, key=lambda k: -score[k])[:CARRY]:
+            cells[(*place, cases[k][0])] = (*cases[k], speeds[good[k]])
+    out["would"] = len(cells)
+    for si, b, dist, where, p, d, a, maybe in cells.values():
+        tile = [np.repeat(v[None], len(maybe), axis=0) for v in (p, d, a)]
+        clean = maybe[(_fly(field, pc, mark, *tile, maybe)[0] == CLEAN).all(1)]
+        firm = robust(field, pc, mark, p, d, a, clean, err, out["blame"]) if len(clean) else []
+        for s, r in zip(clean, firm, strict=False):
+            out["clean"].append((dist, float(s), where, sets[si].setting, b, si))
+            if r:
+                out["robust"].append(out["clean"][-1])
+    return out
+
+
+def _span(values, unit, scale):
+    lo, hi = min(values) / scale, max(values) / scale
+    return f"{lo:.1f} {unit}" if hi - lo < 0.05 else f"{lo:.1f} to {hi:.1f} {unit}"
+
+
+def best(hits):
+    """The distance with the widest run of neighbouring speeds: (hit in the middle of the run, run length)."""
+    top = (0, None)
+    for dist in sorted({h[0] for h in hits}):
+        row = sorted((h for h in hits if h[0] == dist), key=lambda h: (h[5], h[1]))
+        run = [row[0]] if row else []
+        for prev, h in zip(row, row[1:] + [None], strict=True):
+            if h is not None and h[5] == prev[5] and h[1] - prev[1] < 1.5 * SPEED_STEP:
+                run.append(h)
+                continue
+            if len(run) > top[0]:
+                top = (len(run), run[len(run) // 2])
+            run = [h] if h is not None else []
+    return top[1], top[0]
+
+
+def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
+    """One line for a search, and the release to plan a cycle around (None if it scores nowhere)."""
+    head = f"scores {name}: "
+    for key, label in (("robust", "robust"), ("clean", "WARNING scores but not robustly: clean")):
+        hits = found[key]
+        if not hits:
+            continue
+        side = max({h[4] for h in hits}, key=lambda b: sum(h[4] == b for h in hits))
+        hits = [h for h in hits if h[4] == side]
+        top, run = best(hits)
+        setting = f", setting {top[3]}" if len(found["settings"]) > 1 else ""
+        window = (f"{(run - 1) * SPEED_STEP / 0.3048:.1f} ft/s" if run > 1 else
+                  f"under {SPEED_STEP / 0.3048:.1f} ft/s (one speed)")
+        reach_out = max(h[0] for h in found["clean"])
+        tail = (f"; clean but not robust out to {reach_out / units.IN:.0f} in." if reach_out > max(h[0] for h in hits)
+                else "") if key == "robust" else (
+                    f" (it most often fails when {max(found['blame'], key=found['blame'].get)} is off)")
+        return key == "robust", (
+            f"{head}{label} from {_span([h[0] for h in hits], 'in.', units.IN)} at "
+            f"{_span([h[1] for h in hits], 'ft/s', 0.3048)}; best {top[0] / units.IN:.0f} in. at "
+            f"{top[1] / 0.3048:.1f} ft/s{setting}, speed window {window}{tail}"), top
+    if found["nearest"] is None:
+        return False, f"WARNING {head}no allowed place to stand", None
+    gap, off, why, dist, speed = found["nearest"]
+    cures = {1: "come at it from the other side", 3: "release slower or from closer",
+             2: f"the piece's axis must arrive along the peg ({found['slope']}): print the exit setting that gives "
+                "exactly that", 4: "this piece cannot go on a peg"}
+    if found["would"]:
+        fix = "every release that would score hits the field first: release higher or steeper"
+    else:
+        fix = (f"closest is {gap / units.IN:.1f} in. off ({'low' if off[2] < 0 else 'high'}) from "
+               f"{dist / units.IN:.0f} in. at {speed / 0.3048:.1f} ft/s")
+        fix += f", {WHY[why]}" if why else ""
+        fix += ": " + (cures[why] if why else "raise the exit, aim steeper or release faster" if off[2] < 0 else
+                       "lower the exit, aim flatter or print more exit settings")
+    return False, f"WARNING {head}scores nowhere in {found['tried']} releases; {fix}", None

@@ -1,0 +1,16 @@
+# Team priority per game task (frc/game/tasks.py derives the tasks from the pack): must | should | could | skip.
+# Written by the frc-analysis skill from priority.md on 2026-11-14 (step 7b); the team edits it.
+coral_l4: must       # 1: L4 and L3 from the CORAL STATION
+coral_l3: must
+coral_station: must
+deep_cage: must      # 2: deep CAGE
+coral_l2: should     # 1 (one mechanism that reaches every level); the 12-per-level cap
+net_algae: should    # 5: ALGAE in the NET
+floor_coral: should  # 6: floor CORAL pickup
+floor_algae: should  # the NET needs ALGAE
+reef_algae: should   # 4: REEF ALGAE removal (also feeds the NET)
+leave: should        # not ranked; 3 auto points and the AUTO RP
+processor_algae: could  # 7: PROCESSOR
+coral_l1: could      # 8: L1
+shallow_cage: could
+park: could

@@ -1,0 +1,25 @@
+{
+ "document": {
+  "id": "02475035ce593faf13290f7e",
+  "name": "FRC 2025 REEFSCAPE Field Model - Original Import",
+  "owner": "FIRST @ PTC"
+ },
+ "version": {
+  "id": "2a3d0d951a442898f787939a",
+  "name": "Start",
+  "created": "2024-12-20T19:51:13.627+00:00",
+  "microversion": "6e35cc001e98df75cfaf1c26"
+ },
+ "element": {
+  "id": "c09cc77ea2ba7ebcf88550c1",
+  "name": "FE-2025"
+ },
+ "exported": "2026-11-11T22:42:41+00:00",
+ "step": {
+  "file": "FE-2025.step",
+  "bytes": 19267586,
+  "sha256": "2d7879eb837dbbdaedb82ad03c2c15ec1cda756bbbc181516229cb21c357a0bd",
+  "format": "STEP AP242"
+ },
+ "translation_id": "6af4ef3b7ef0291f2c87240c"
+}

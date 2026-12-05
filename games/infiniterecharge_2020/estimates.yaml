@@ -1,0 +1,89 @@
+# INFINITE RECHARGE design estimates. Every value is ESTIMATED (not from the manual or a vendor): low / nominal /
+# high and a row in assumptions.md.
+#   A-030..A-077  robot-generic estimates carried over from rapidreact_2022 / rebuilt_2026 (same IDs, rows copied):
+#                 chassis, drive, motors, bumpers. They belong in a shared file; copied because the loader reads
+#                 only the game's estimates.yaml.
+#   A-160..       INFINITE RECHARGE-specific (POWER CELL, POWER PORT shots, CONTROL PANEL, GENERATOR SWITCH).
+# A POWER CELL is a bulk piece (5 a trip, G6): intake and shot RATES (pieces/s) set the trip, per-piece times are
+# the fallback. POWER CELL physical properties are in pieces/pieces.yaml.
+
+estimates:
+  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  chassis_fixed_mass:
+    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 swerve modules; excludes battery and bumpers (R5). Carried over."}
+  chassis_perimeter_fraction:
+    {low: 0.3, nominal: 0.4, high: 0.5, unit: "-", assumption: A-031, basis: "Share of chassis mass that scales with frame perimeter. Carried over."}
+  chassis_cg_height:
+    {low: 0.10, nominal: 0.13, high: 0.17, unit: m, assumption: A-032, basis: "Frame, modules, bellypan electronics and battery. Carried over."}
+  bumper_mass_per_m:
+    {low: 1.6, nominal: 2.0, high: 2.6, unit: "kg/m", assumption: A-033, basis: "3/4 in. plywood + two 2.5 in. pool noodles + cloth per metre of perimeter (R24, the same construction as 2022/2024). Carried over."}
+  battery_mass:
+    {low: 5.4, nominal: 5.9, high: 6.4, unit: kg, assumption: A-034, basis: "12 V SLA battery; excluded from R5 weight but counted for CG and acceleration. Carried over."}
+  motor_current_limit:
+    {low: 40, nominal: 60, high: 80, unit: A, assumption: A-035, basis: "Stator current limit for drive and mechanism moves. Carried over."}
+  mechanism_speed_fraction:
+    {low: 0.7, nominal: 0.8, high: 0.9, unit: "-", assumption: A-035, basis: "Fraction of free speed reached under load and battery sag. Carried over."}
+  wheel_carpet_mu:
+    {low: 0.9, nominal: 1.1, high: 1.3, unit: "-", assumption: A-036, basis: "Swerve tread on carpet. Carried over."}
+  drive_accel_cap:
+    {low: 6.0, nominal: 8.0, high: 10.0, unit: "m/s^2", assumption: A-036, basis: "Practical acceleration drivers and controllers use. Carried over."}
+  path_inefficiency:
+    {low: 1.15, nominal: 1.3, high: 1.5, unit: "-", assumption: A-037, basis: "Driven path / straight line. Open carpet; the SHIELD GENERATOR in the middle is driven around or through its RENDEZVOUS POINT (1 in. BOUNDARIES), the TRENCH RUN is a straight lane for a short robot. CRESCENDO's values."}
+
+  # --- packaging ------------------------------------------------------------------------------------
+  bumper_depth:
+    {low: 0.083, nominal: 0.086, high: 0.091, unit: m, assumption: A-030, basis: "3/4 in. backing + 2.5 in. pool noodles + cloth (R24 A, C), within the 1 in. hard-part limit (R24-B). Carried over (3.25 / 3.4 / 3.6 in.)."}
+  bumper_bottom_height:
+    {low: 0.0508, nominal: 0.05715, high: 0.0635, unit: m, assumption: A-064, basis: "Bottom of the bumpers above the floor (2.0 / 2.25 / 2.5 in.), carried over. The BUMPER ZONE is the floor to 7.5 in. (R18), so a 7 in. POWER CELL cannot pass under a legal bumper: intakes go over the bumper or through a side left open."}
+  bumper_height:
+    {low: 0.1143, nominal: 0.127, high: 0.1397, unit: m, assumption: A-148, basis: "Backing height 4.5 / 5.0 / 5.5 in.: R24-A's 5 in. +- 0.5 in. plywood."}
+
+  # --- intake and handling -------------------------------------------------------------------------
+  pickup_time_over_bumper:
+    {low: 0.3, nominal: 0.5, high: 0.9, unit: s, assumption: A-167, basis: "Per POWER CELL with a deployed over-bumper roller intake driving over it; used only when the rates below are absent. No POWER CELL intake timed."}
+  pickup_time_station:
+    {low: 0.4, nominal: 0.7, high: 1.2, unit: s, assumption: A-167, basis: "Per POWER CELL fed by the HUMAN PLAYER through a LOADING BAY Chute into a robot parked in the LOADING ZONE; used only when the rates below are absent."}
+  power_cell_intake_rate:
+    {low: 2, nominal: 4, high: 7, unit: 1/s, assumption: A-168, basis: "POWER CELLS a full-width over-bumper roller (or a Chute feed) takes per second: one 7 in. ball every 0.25 s with a 7 in. spacing at about 1.8 m/s roller surface speed, less for chasing loose balls. No POWER CELL intake timed."}
+  handoff_time:
+    {low: 0.1, nominal: 0.2, high: 0.4, unit: s, assumption: A-048, basis: "Index one POWER CELL from the intake into the shooter; a ball rolls through an indexer (as RAPID REACT)."}
+  reapproach_align_time:
+    {low: 0.2, nominal: 0.4, high: 0.8, unit: s, assumption: A-073, basis: "Re-line-up time after a missed grab. Carried over."}
+
+  # --- POWER PORT shots and dumps -------------------------------------------------------------------
+  outer_port_shot_time:
+    {low: 0.2, nominal: 0.3, high: 0.6, unit: s, assumption: A-169, basis: "Per POWER CELL once aimed and spun up (feed into the flywheel); used only without the rate below."}
+  inner_port_shot_time:
+    {low: 0.2, nominal: 0.3, high: 0.6, unit: s, assumption: A-169, basis: "As outer_port_shot_time (the same shot, aimed at the INNER PORT)."}
+  outer_port_shot_rate:
+    {low: 3, nominal: 5, high: 8, unit: 1/s, assumption: A-170, basis: "POWER CELLS an indexer feeds into a spun-up flywheel per second: 5 POWER CELLS in about 1 s. No POWER CELL shooter timed. Excludes aiming and spin-up (not modelled)."}
+  inner_port_shot_rate:
+    {low: 3, nominal: 5, high: 8, unit: 1/s, assumption: A-170, basis: "As outer_port_shot_rate."}
+  bottom_port_place_time:
+    {low: 0.2, nominal: 0.3, high: 0.6, unit: s, assumption: A-173, basis: "Per POWER CELL rolled into the BOTTOM PORT with the robot against the POWER PORT; used only without the rate below."}
+  bottom_port_place_rate:
+    {low: 3, nominal: 6, high: 10, unit: 1/s, assumption: A-173, basis: "POWER CELLS a robot pushed against the wall rolls through the 34 in. wide BOTTOM PORT per second: 5 in under a second."}
+  bottom_port_shot_rate:
+    {low: 3, nominal: 6, high: 10, unit: 1/s, assumption: A-173, basis: "As bottom_port_place_rate, for a robot that pushes the POWER CELLS out with a level shooter (archetype verb shoot)."}
+  exit_speed_max:
+    {low: 10.0, nominal: 13.0, high: 16.0, unit: "m/s", assumption: A-175, basis: "Exit speed a POWER CELL flywheel shooter reaches; a lighter foam ball than CARGO leaves a flywheel faster. No POWER CELL shooter measured."}
+  shot_exit_efficiency:
+    {low: 0.4, nominal: 0.5, high: 0.6, unit: "-", assumption: A-150, basis: "POWER CELL exit speed / flywheel surface speed for a foam ball squeezed between a wheel and a hood (as RAPID REACT A-150)."}
+  shot_angle_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-151, basis: "Shot-to-shot pitch scatter (1 sigma) for a ball, as RAPID REACT A-151."}
+  shot_speed_error:
+    {low: 0.02, nominal: 0.03, high: 0.05, unit: "-", assumption: A-151, basis: "Shot-to-shot exit-speed scatter (1 sigma), as RAPID REACT A-151."}
+  shot_yaw_error:
+    {low: 1.0, nominal: 2.0, high: 3.5, unit: deg, assumption: A-151, basis: "Shot-to-shot heading scatter (1 sigma), equal to the pitch scatter."}
+  piece_drag_coefficient:
+    {low: 0.45, nominal: 0.5, high: 0.6, unit: "-", assumption: A-165, basis: "Quadratic drag coefficient of a flying POWER CELL on its frontal disc (pieces.yaml aero_drag)."}
+  air_density:
+    {low: 1.10, nominal: 1.18, high: 1.23, unit: "kg/m^3", assumption: A-060, basis: "Indoor arena air (temperature and altitude). Carried over."}
+
+  # --- CONTROL PANEL and endgame -------------------------------------------------------------------
+  rotation_control_time:
+    {low: 3.0, nominal: 5.0, high: 8.0, unit: s, assumption: A-176, basis: "Drive into the TRENCH RUN, touch the CONTROL PANEL, spin 3-5 revolutions at up to 60 rpm (p.32: 3-5 s of spinning), stop."}
+  position_control_time:
+    {low: 4.0, nominal: 7.0, high: 10.0, unit: s, assumption: A-176, basis: "Drive in, read the colour sensor, turn to the specified colour and hold it 5 s (p.32)."}
+  climb_time:
+    {low: 4.0, nominal: 6.0, high: 10.0, unit: s, assumption: A-177, basis: "Drive into the RENDEZVOUS POINT across a 1 in. BOUNDARY, raise a hook to the RUNG at 5 ft 3 in., pull up. As the other packs' single-bar climbs (A-052, A-127) plus the BOUNDARY."}

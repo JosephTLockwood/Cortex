@@ -1,0 +1,393 @@
+# CRESCENDO 2024 field. Every dimension is cited from the 2024 Game Manual (PDF page numbers),
+# values as printed (ft + in converted to in). The manual calls its dimensions nominal (p. 21).
+# Positions of structures come from the official field CAD later, not from this file.
+# dimensions: extracted from the manual, every value cited.
+frame:
+  description: Origin at the field centre on the carpet (where the CENTER LINE, which bisects the length of the
+    FIELD, crosses the long axis), +X along the long (54 ft. 3¼ in.) axis of the FIELD, +Y across it, +Z up. The
+    manual does not define coordinate axes; the axis choice and putting the red ALLIANCE WALL at the -X end are
+    ours.
+  red_end: -x
+dimensions:
+  carpet:
+    value:
+      width: 323.25
+      length: 651.25
+    unit: in
+    source:
+      page: 21
+      section: '5.1'
+    quote: Each FIELD for CRESCENDO is an approximately 26 ft. 11¼ in. (~821 cm) by 54 ft. 3¼ in. (~1654 cm) carpeted
+      area
+    note: Printed as approximate. The ALLIANCE AREA width (p. 24) is printed as 26 ft. 11⅛ in., ⅛ in. less.
+  guardrail_height:
+    value: 20
+    unit: in
+    source:
+      page: 22
+      section: '5.1'
+    quote: Guardrails are a 1 ft. 8 in. (~51 cm) tall system of transparent polycarbonate
+  guardrail_gate_width:
+    value: 38
+    unit: in
+    source:
+      page: 22
+      section: '5.1'
+    quote: The gate passthrough, when open, is 3 ft. 2 in. (~97 cm) wide.
+  tape_width:
+    value: 2
+    unit: in
+    source:
+      page: 23
+      section: '5.2'
+    quote: the tape used to mark lines and zones throughout the FIELD is 2-in. (~5 cm)
+  alliance_area:
+    value:
+      width: 323.125
+      depth: 118.25
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'ALLIANCE AREA: a 26 ft. 11⅛ in. wide by 9 ft. 10¼ in. deep (~821 cm by ~300 cm)'
+  amp_zone:
+    value:
+      length: 130
+      width: 17.75
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'AMP ZONE: a 10 ft. 10 in. long by 1 ft. 5¾ in. wide (~330 cm by ~45 cm)'
+  robot_starting_zone_width:
+    value: 76.125
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'ROBOT STARTING ZONE: a 6 ft. 4⅛ in'
+    note: Printed as '6 ft. 4⅛ in.-wide by 23 ft. 8⅛ in.-long'; quote cut before '.-wide' so the number checker
+      can parse it.
+  robot_starting_zone_length:
+    value: 284.125
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'ROBOT STARTING ZONE: a 6 ft. 4⅛ in.-wide by 23 ft. 8⅛ in'
+    note: Printed as '23 ft. 8⅛ in.-long (~721 cm)'; quote cut before '.-long' so the number checker can parse it.
+  source_area:
+    value:
+      width: 60.75
+      length: 190.5
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'SOURCE AREA: a 5 ft. ¾ in. wide by 15 ft. 10½ in. long (~154 cm by ~484 cm)'
+  source_zone_depth:
+    value: 18.75
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: The SOURCE ZONE is 1 ft. 6¾ in. deep (~48 cm) with respect to the SOURCE wall
+    note: Parallelogram; its other dimensions are only in the drawings.
+  spike_mark_length:
+    value: 13
+    unit: in
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'SPIKE MARK: 1 of 11 1 ft. 1 in. (33 cm) marks used to identify placement of NOTES before the MATCH.'
+    note: SPIKE MARK positions are only shown in Figure 6-2 (p. 45), without printed numbers.
+  spike_mark_count:
+    value: 11
+    unit: count
+    source:
+      page: 24
+      section: '5.2'
+    quote: 'SPIKE MARK: 1 of 11 1 ft. 1 in. (33 cm) marks'
+  starting_line_from_alliance_wall:
+    value: 24
+    unit: in
+    source:
+      page: 25
+      section: '5.2'
+    quote: located 2 ft. (~61 cm) from the bottom square tube of the ALLIANCE WALL to the near edge of the tape
+    note: Distance is to the near edge of the 2-in. tape.
+  amp_pocket:
+    value:
+      depth: 3.875
+      height: 18
+      width: 24
+    unit: in
+    source:
+      page: 25
+      section: '5.3'
+    quote: Each AMP has a vertical pocket that is 3⅞ in. deep (~10 cm), 1 ft. 6 in. tall (~46 cm), and 2 ft. wide
+      (~61 cm).
+  amp_pocket_bottom_height:
+    value: 26
+    unit: in
+    source:
+      page: 26
+      section: '5.3'
+    quote: The bottom of the pocket is 2 ft. 2 in. (~66 cm) from the carpet.
+  amp_from_alliance_wall:
+    value: 49.5
+    unit: in
+    source:
+      page: 26
+      section: '5.3'
+    quote: Each AMP is 4 ft. 1½ in. (~126 cm) from the closest ALLIANCE WALL.
+  source_opening:
+    value:
+      width: 75.25
+      height: 6
+    unit: in
+    source:
+      page: 26
+      section: '5.4'
+    quote: Each SOURCE has a 6 ft. 3 ¼ in. wide by 6 in. tall (~191 cm by ~15 cm) opening through which NOTES pass
+      to the FIELD
+  source_opening_bottom_height:
+    value: 36.75
+    unit: in
+    source:
+      page: 27
+      section: '5.4'
+    quote: of the opening is 3 ft. ¾ in. (~93 cm) from the carpet.
+  source_chute_angle:
+    value: 50
+    unit: deg
+    source:
+      page: 27
+      section: '5.4'
+    quote: A 50° sloped tunnel, called the CHUTE, leads to the opening in the SOURCE wall.
+  source_chute_entry_bottom_height:
+    value: 52.75
+    unit: in
+    source:
+      page: 27
+      section: '5.4'
+    quote: the bottom edge of its SOURCE AREA opening is 4 ft. 4¾ in. (~134 cm) above the carpet.
+  stage_from_alliance_wall:
+    value: 121
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: Each STAGE is a 3-legged structure and 10 ft. 1 in. (~307 cm) from its corresponding ALLIANCE WALL.
+    note: The manual does not say which point of the STAGE this is measured to.
+  stage_core_underside_height:
+    value: 28.25
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: The center core of the structure suspends from the truss such that aluminum surfaces are 2 ft. 4¼ in.
+      (~72 cm) above the carpet
+  stage_min_clearance:
+    value: 27.875
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: The least amount of clearance is where polycarbonate gusset plates are above truss feet resulting in
+      an actual clearance of 2 ft. 3⅞ in (~71 cm).
+    note: Use this, not 28.25 in., as the drive-under height limit.
+  stage_chain_mount_height:
+    value: 48
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: Chains attach to each leg via a carabiner, eye bolt, and mounting gusset 4 ft. (~122 cm) above the carpet.
+  stage_chain_low_point:
+    value:
+      height: 28.25
+      from_core_face: 16.625
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: Chains droop such that their lowest points are 2 ft. 4¼ in. (~72 cm) from the carpet, and the chain rests
+      1 ft. 4⅝ in. (~42 cm) from the face of the STAGE core.
+  stage_chain_size:
+    value: 0.25
+    unit: in
+    source:
+      page: 27
+      section: '5.5'
+    quote: The chain is ¼-in. Grade 43 zinc plated chain.
+  trap_opening_bottom_height:
+    value: 56.5
+    unit: in
+    source:
+      page: 28
+      section: '5.5'
+    quote: The bottom of each opening is 4 ft. 8½ in. (~144 cm) above the carpet.
+    note: The opening (covered by a flap) in each of the 3 wider walls of the STAGE core that leads to a TRAP. TRAP
+      size is only in Figure 5-10 / the drawings.
+  microphone_height:
+    value: 1
+    unit: ft
+    source:
+      page: 29
+      section: '5.5'
+    quote: Each MICROPHONE is a 1-ft. tall (~30 cm) piece of 1¼ in. Schedule 40 (1.66 in. (~4 cm) outer diameter)
+      aluminum pipe.
+    note: 'Kept in ft: printed as ''1-ft.'', which the in/lb number checker does not parse.'
+  microphone_pipe:
+    value:
+      nominal_size: 1.25
+      outer_diameter: 1.66
+    unit: in
+    source:
+      page: 29
+      section: '5.5'
+    quote: 1¼ in. Schedule 40 (1.66 in. (~4 cm) outer diameter) aluminum pipe
+  microphone_top_height:
+    value: 88.25
+    unit: in
+    source:
+      page: 29
+      section: '5.5'
+    quote: The top of each MICROPHONE is 7 ft. 4¼ in. (~224 cm) above the carpet.
+  podium:
+    value:
+      height: 17.75
+      width: 10
+    unit: in
+    source:
+      page: 29
+      section: '5.5'
+    quote: Each PODIUM is 1 ft. 5¾ in. tall by 10 in. wide (~45 cm by ~25 cm)
+  speaker_opening:
+    value:
+      low_edge_height: 78
+      high_edge_height: 82.875
+      width: 41.375
+      depth_into_field: 18
+    unit: in
+    source:
+      page: 31
+      section: 5.6.1
+    quote: The lowest edge of the SPEAKER opening is 6 ft. 6 in. (~198 cm) from the carpet, and the highest edge
+      of the opening is 6 ft. 10⅞ in. (~211 cm) above the carpet. The opening is 3 ft. 5⅜ in. (~105 cm) wide and
+      extends 1 ft. 6 in. (~46 cm) into the FIELD.
+  speaker_opening_angle:
+    value: 14
+    unit: deg
+    source:
+      page: 31
+      section: 5.6.1
+    quote: The plane of the opening is at a 14° upward angle relative to the carpet.
+  subwoofer:
+    value:
+      height: 37
+      vertical_panel_height: 8.375
+      depth_from_alliance_wall: 36.125
+    unit: in
+    source:
+      page: 32
+      section: 5.6.1
+    quote: The SUBWOOFER is 3 ft. 1 in. (~94 cm) tall and the vertical panels are 8⅜ in. (~21 cm) tall. The SUBWOOFER
+      extends 3 ft. ⅛ in. (~92 cm) from the ALLIANCE WALL.
+    note: 6-faced element; widths and face angles are only in Figure 5-15 / the drawings.
+  driver_station:
+    value:
+      base_height: 36.75
+      plastic_sheet_height: 42
+    unit: in
+    source:
+      page: 33
+      section: 5.6.2
+    quote: Each DRIVER STATION is made from a 3 ft. ¾ in. (~93 cm) tall diamond plate base topped with a 3 ft. 6
+      in. (~107 cm) tall transparent plastic sheet and a top rail.
+    note: Top rail height not printed, so the total ALLIANCE WALL height is not given in the text.
+  driver_station_shelf:
+    value:
+      width: 69
+      depth: 12.25
+    unit: in
+    source:
+      page: 33
+      section: 5.6.2
+    quote: The shelf is 5 ft. 9 in. (~175 cm) wide and 1 ft. ¼ in. (~31 cm) deep.
+  apriltag_size:
+    value: 8.125
+    unit: in
+    source:
+      page: 35
+      section: '5.8'
+    quote: AprilTags are 8⅛ in. (~20 cm) square targets
+  apriltag_family:
+    value: 36h11, IDs 1-16
+    unit: text
+    source:
+      page: 35
+      section: '5.8'
+    quote: All markers are from the 36h11 tag family, IDs 1-16.
+  apriltag_panel_size:
+    value: 10.5
+    unit: in
+    source:
+      page: 35
+      section: '5.8'
+    quote: AprilTags 1-10 are mounted to and centered on a 10½ in. (~27 cm) square polycarbonate panel
+  apriltag_source:
+    value:
+      panel_bottom_height: 48.125
+      from_source_center: 19.375
+    unit: in
+    source:
+      page: 37
+      section: '5.8'
+    quote: The bottom of each tag's panel is 4 ft. ⅛ in. (~122 cm) above the carpet and 1 ft. 7⅜ in. (~50 cm) from
+      the vertical center of the SOURCE.
+    note: IDs 1, 2, 9, 10. Which point of the panel the 1 ft. 7⅜ in. offset is to is not stated.
+  apriltag_speaker_panel_bottom_height:
+    value: 51.875
+    unit: in
+    source:
+      page: 37
+      section: '5.8'
+    quote: The bottom of each tag's panel is 4 ft. 3⅞ in. (~132 cm) above the carpet.
+    note: IDs 3, 4, 7, 8.
+  apriltag_speaker_offset_tag_edge:
+    value: 17
+    unit: in
+    source:
+      page: 37
+      section: '5.8'
+    quote: the edge of its panel is 1 ft. 5 in. (~43 cm) from the vertical center of the SPEAKER ALLIANCE WALL plastic.
+    note: IDs 3 and 8, shifted toward DRIVER STATION 2; IDs 4 and 7 are centred above the SUBWOOFER.
+  apriltag_amp_panel_height:
+    value: 48.125
+    unit: in
+    source:
+      page: 38
+      section: '5.8'
+    quote: AMP AprilTag panels (IDs 5 and 6) are 4 ft. ⅛ in. (~122 cm) above the carpet and centered vertically
+      above the AMP wall.
+    note: Does not say which edge of the panel; SOURCE and SPEAKER sentences say 'bottom'.
+  apriltag_stage:
+    value:
+      plate_height: 47.5
+      cover_thickness: 0.25
+    unit: in
+    source:
+      page: 39
+      section: '5.8'
+    quote: STAGE AprilTag plates (IDs 11-16) are 3 ft. 11½ in. (~121 cm) above the carpet and centered vertically
+      on each of the 3 wide faces of the STAGE core. These tags are behind ¼-in. (~6 mm) thick polycarbonate.
+    note: Does not say which edge of the plate the height is to.
+
+# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+loading_stations: [red_source, blue_source]
+
+# Field elements a robot drives under or over (cerebellum/game/schema.py Passage): each is a `drive` task (poe tasks).
+passages:
+- {name: stage, kind: under, clearance: stage_min_clearance, element: STAGE}

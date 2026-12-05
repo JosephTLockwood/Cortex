@@ -1,0 +1,12 @@
+# Team priority per game task (frc/game/tasks.py derives the tasks from the pack): must | should | could | skip.
+# Written by the frc-analysis skill from priority.md on 2026-11-14 (step 7b); the team edits it.
+power_cell_outer: must   # 1-2: OUTER PORT from range
+hang: must                # 3: HANG
+floor_power_cell: must    # 4: floor intake and the LOADING BAY
+loading_bay: must
+power_cell_inner: should  # 8: aim for the INNER PORT
+rotation_control: should  # 7: CONTROL PANEL
+position_control: should
+initiation_line: should   # not ranked; 5 auto points
+power_cell_bottom: could  # 9: BOTTOM PORT
+park: could

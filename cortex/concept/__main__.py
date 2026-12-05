@@ -1,0 +1,172 @@
+"""uv run python -m cortex.concept games | brief [--game ID] | validate [--game ID | --all] [--quotes]
+| fetch [--game ID] | field [--game ID | --all] [--force]
+| fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
+
+`fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
+one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
+from (the reach search). Needs: uv sync --extra concept."""
+import argparse
+import re
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from cortex.concept import pack, quotes
+
+LATEST = pack.GAMES.parent / ".cache" / "cx" / "latest.txt"
+CODES = ("MISS", "BLOCKED", "RIM", "CLEAN")
+IN = 0.0254
+
+
+def _field(args) -> int:
+    from cortex.concept import field  # slow imports (CAD kernel, mesh queries): only for these commands
+    for game in pack.game_ids() if args.all else [pack.choose(args.game)]:
+        try:
+            info = field.mesh.build(game, force=args.force)
+        except FileNotFoundError as e:
+            print(f"{game}: no field ({e})")
+            continue
+        mesh, dropped = field.load(game)
+        print(f"{game}: {info['step']} -> {info['triangles']:,} triangles, {info['solids']:,} solids, "
+              + ("cached" if info["cached"] else f"{info['seconds']} s"))
+        print(f"{game}: staged pieces dropped: " + (", ".join(f"{len(v)} {k}" for k, v in dropped.items()) or "none"))
+        marks = field.markers.load(game)
+        lines = field.markers.check(mesh, marks, field.radii(game), field.markers.cited(game, marks))
+        for _, line in lines:
+            print(f"{game}: {line}")
+        print(f"{game}: {len(marks)} markers, {sum(not ok for ok, _ in lines)} warnings")
+    return 0
+
+
+def judge(text: str, game: str, target: str | None, field, reach_too: bool = True) -> list[str]:
+    """The lines `fly` prints for one set of CX lines."""
+    from cortex.concept import cx
+    from cortex.concept.field import markers
+    from cortex.concept.flight import reach
+    from cortex.concept.flight.fly import CLEAN, WHY, fly, piece
+    try:
+        concept = cx.parse(text)
+    except ValueError as e:
+        return [f"no concept: {e}"]
+    marks = markers.load(game)
+    targets = [n for n, m in marks.items() if m["use"] == "target"]
+    name = target or targets[0]
+    mark = marks[name]
+    pc = piece(game, mark["piece"])
+    err = reach.scatter(game)
+    arcs = {int(f["lane"]): f for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines
+                                        if ln.startswith("CX arc"))}
+    out = []
+    for ex in concept.settings.values():
+        if ex.speed is None:
+            continue
+        S = np.full(len(ex.p), ex.speed)
+        free = fly(None, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
+        real = fly(field, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
+        tag = f"{ex.setting} " if len(concept.settings) > 1 else ""
+        for i, lane in enumerate(ex.lanes):
+            line = f"{tag}lane {lane}: {CODES[real['code'][i]]}"
+            line += f" ({WHY[real['why'][i]]})" if real["why"][i] else ""
+            line += f" at {name}, {ex.speed:.2f} m/s as it stands"
+            if lane in arcs and not tag:
+                diff = abs(float(arcs[lane]["closest_m"]) - free["closest"][i]) / IN
+                line += (f"; FeatureScript's flight {'agrees' if diff < 0.5 else 'DISAGREES'} "
+                         f"({diff:.2f} in apart)")
+            out.append(line)
+        clean = bool((real["code"] == CLEAN).all())
+        firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ex.d, np.array([ex.speed]), err)[0])
+        out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
+                   f"{'robust' if firm else 'not robust'} as it stands")
+    if reach_too:
+        ok, line, _ = reach.describe(reach.search(concept, field, mark, game), name)
+        out.append(line)
+    return out
+
+
+def _fly(args) -> int:
+    from cortex.concept import field
+    game = pack.choose(args.game)
+    t0 = time.perf_counter()
+    mesh, _ = field.load(game)
+    print(f"{game}: field loaded in {time.perf_counter() - t0:.1f} s", flush=True)
+    seen = None
+    while True:
+        stamp = args.file.stat().st_mtime if args.file.exists() else None
+        if stamp is not None and stamp != seen:
+            seen = stamp
+            t1 = time.perf_counter()
+            lines = judge(args.file.read_text(encoding="utf-8"), game, args.target, mesh, not args.no_reach)
+            print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
+                  flush=True)
+        if not args.watch:
+            if seen is None:
+                print(f"no {args.file}")
+                return 1
+            return 0
+        time.sleep(0.5)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m cortex.concept")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("games", help="list the game packs")
+    p = sub.add_parser("brief", help="what a design needs from a pack on one screen: rules, pieces, scoring, markers")
+    p.add_argument("--game")
+    for name, text in (("validate", "check a pack: every number cited, estimated or measured"),
+                       ("fetch", "download the manual at its pinned checksum (ask first: it is a download)")):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--game")
+        p.add_argument("--all", action="store_true")
+        if name == "validate":
+            p.add_argument("--quotes", action="store_true", help="also find every quote on its manual page")
+    p = sub.add_parser("field", help="field STEP to mesh, drop the staged pieces, check the markers")
+    p.add_argument("--game")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--force", action="store_true", help="convert even if the STEP is unchanged")
+    p = sub.add_parser("fly", help="fly the concept's CX lines against the field and say where it scores from")
+    p.add_argument("--game")
+    p.add_argument("--target", help="a target marker (default: the game's first)")
+    p.add_argument("--file", type=Path, default=LATEST)
+    p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
+    p.add_argument("--no-reach", action="store_true", help="only the shot as it stands (about 1 s, not 10)")
+    args = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
+
+    if args.cmd == "brief":
+        from cortex.concept import brief
+        print("\n".join(brief.lines(pack.choose(args.game))))
+        return 0
+    if args.cmd == "games":
+        reg = pack.registry()
+        for g in pack.game_ids():
+            print(f"{'*' if g == reg['active'] else ' '} {g}: {reg['games'].get(g, '')}")
+        return 0
+    if args.cmd == "field":
+        return _field(args)
+    if args.cmd == "fly":
+        return _fly(args)
+    failed = 0
+    for g in pack.game_ids() if args.all else [pack.choose(args.game)]:
+        if args.cmd == "fetch":
+            print(f"{g}: {quotes.fetch(g)}")
+            continue
+        found, problems = pack.entries(g)
+        note = ""
+        if args.quotes:
+            if quotes.manual_path(g).exists():
+                problems += quotes.check(g)
+            else:
+                note = " (manual not fetched: quotes skipped)"
+        n = {k: sum(e.kind == k for e in found) for k in ("cited", "estimated", "measured")}
+        print(f"{g}: {n['cited']} cited, {n['estimated']} estimated, {n['measured']} measured, "
+              f"{len(problems)} problems{note}")
+        for line in problems:
+            print(f"  {line}")
+        failed += bool(problems)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

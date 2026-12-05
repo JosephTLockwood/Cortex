@@ -57,9 +57,12 @@ does each job. `SETUP.md` is the same flow for people doing it by hand.
 ## Commands
 
 ```powershell
-uv run pytest      # the calculators' tests
+uv sync --extra concept   # once: the concept checks' dependencies (CAD kernel, mesh queries, PDF)
+uv run pytest      # the calculators' and the concept checks' fast tests (-m slow: real field STEPs)
 uv run ruff check .
 uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
+uv run python -m cortex.concept fly --game rebuilt_2026 --target red_hub --watch   # fly the page's CX lines
+uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
 ```
 
 ## Where things are
@@ -76,6 +79,11 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
 - `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
   mechanism is finished, not while building), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes).
+- `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
+  field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
+  (`flight/`), the concept read from its CX lines (`cx`). `games/<id>/`: the packs (YAML and Markdown;
+  manuals and field STEPs are git-ignored, copied from Cerebellum or fetched at their checksum).
+  Games are data: no game is named in `cortex/concept` (a test checks it).
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
   FRCDesign (MIT).
 

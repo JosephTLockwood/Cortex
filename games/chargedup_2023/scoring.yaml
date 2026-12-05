@@ -1,0 +1,118 @@
+# CHARGED UP 2023 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Every point value is from Table 6-2 "CHARGED UP points" (PDF p. 47, Section 6.4.3).
+# Rules that are not plain points per action (LINK, SUPERCHARGED NODE, COOPERTITION BONUS,
+# Ranking Points, how many robots on the CHARGE STATION, LEVEL) are in scoring_notes.md.
+# ENDGAME is not a separate MATCH period: the manual defines it as "The final thirty (0:30) seconds
+# of the TELEOP stage" (Section 6.3, p. 44), so end-of-MATCH CHARGE STATION and PARK points are
+# under `teleop`.
+
+periods:
+  auto:
+    duration:
+      value: 15
+      unit: s
+      source: {page: 44, section: "6.2"}
+      quote: "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO)."
+  teleop:
+    duration:
+      value: 135
+      unit: s
+      source: {page: 44, section: "6.3"}
+      quote: "The second phase of each MATCH is the remaining two minutes and fifteen seconds (2:15) and called the Teleoperated Period (TELEOP)."
+      note: "2 min 15 s = 135 s. Not counted: the 3 second scoring delay between AUTO and TELEOP (6.2, same page)."
+
+actions:
+  mobility:
+    target_kind: community
+    points: {auto: 3}
+    source: {page: 47, section: "6.4.3"}
+    quote: "MOBILITY each ROBOT whose BUMPERS have completely left its COMMUNITY at any point during AUTO 3"
+  hybrid_cone:
+    target_kind: hybrid_node
+    piece: cone
+    points: {auto: 3, teleop: 2}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a bottom ROW 3 2"
+  hybrid_cube:
+    target_kind: hybrid_node
+    piece: cube
+    points: {auto: 3, teleop: 2}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a bottom ROW 3 2"
+  mid_cone:
+    target_kind: cone_node_mid
+    piece: cone
+    points: {auto: 4, teleop: 3}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a middle ROW 4 3"
+  mid_cube:
+    target_kind: cube_node_mid
+    piece: cube
+    points: {auto: 4, teleop: 3}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a middle ROW 4 3"
+  high_cone:
+    target_kind: cone_node_high
+    piece: cone
+    points: {auto: 6, teleop: 5}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a top ROW 6 5"
+  high_cube:
+    target_kind: cube_node_high
+    piece: cube
+    points: {auto: 6, teleop: 5}
+    source: {page: 47, section: "6.4.3"}
+    quote: "scored on a top ROW 6 5"
+  auto_docked:
+    target_kind: charge_station
+    task: climb
+    points: {auto: 8}
+    source: {page: 47, section: "6.4.3"}
+    quote: "DOCKED and not ENGAGED Each ROBOT (1 ROBOT max in AUTO) 8 6"
+  auto_engaged:
+    target_kind: charge_station
+    task: climb
+    points: {auto: 12}
+    source: {page: 47, section: "6.4.3"}
+    quote: "DOCKED and ENGAGED Each ROBOT (1 ROBOT max in AUTO) 12 10"
+  endgame_docked:
+    target_kind: charge_station
+    task: climb
+    points: {teleop: 6}
+    source: {page: 47, section: "6.4.3"}
+    quote: "DOCKED and not ENGAGED Each ROBOT (1 ROBOT max in AUTO) 8 6"
+  endgame_engaged:
+    target_kind: charge_station
+    task: climb
+    points: {teleop: 10}
+    source: {page: 47, section: "6.4.3"}
+    quote: "DOCKED and ENGAGED Each ROBOT (1 ROBOT max in AUTO) 12 10"
+  park:
+    target_kind: community
+    points: {teleop: 2}
+    source: {page: 47, section: "6.4.3"}
+    quote: "PARK Each ROBOT whose BUMPERS are completely contained within its COMMUNITY but does not meet the criteria for DOCKED. 2"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+scored:
+  hybrid_node:
+    rule: within
+    source: {page: 45, section: "6.4.1"}
+    quote: "Fully contained in GRIDS and touching FIELD carpet, BARRIER in only 1 HYBRID NODE"
+    note: Table 6-1, bottom ROW; the HYBRID NODE box is the target's opening (width x height) around its point.
+  cone_node_mid: &cone
+    rule: inside
+    source: {page: 45, section: "6.4.1"}
+    quote: "The top of the CONE NODE is contained within the volume defined by the conical surface of the CONE"
+    note: Table 6-1, middle or top ROW. The CONE is stored as a cylinder (pieces.yaml), so its volume is overstated.
+    onto:  # the CONE goes down over the pole, open base first
+      lead: either
+      release_in: {low: 0.5, nominal: 1, high: 2, unit: in, assumption: A-227, basis: "CONE let go with its lower end this far above the CONE NODE pole top, lined up with the pole."}
+      note: "The pole is field.yaml blue/red_grid_cone*_pole (vertical in the field CAD; the manual prints no angle). The real CONE must go on base first; the cylinder stand-in has no ends, so `lead: either`."
+  cone_node_high: *cone
+  cube_node_mid: &cube
+    rule: contact
+    source: {page: 45, section: "6.4.1"}
+    quote: "partially or completely (regardless of inflation state) supported by a CUBE NODE"
+    note: Table 6-1, middle or top ROW.
+  cube_node_high: *cube

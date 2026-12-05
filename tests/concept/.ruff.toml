@@ -1,0 +1,5 @@
+extend = "../../pyproject.toml"
+line-length = 120
+
+[lint]
+extend-ignore = ["B905"]   # zip() as Cerebellum wrote it: moved as is

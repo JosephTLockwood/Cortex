@@ -1,0 +1,22 @@
+{
+ "document": {
+  "id": "8a691e28680da30504859fce",
+  "name": "FE-2026: REBUILT\u2122 Playing Field",
+  "owner": "FIRST"
+ },
+ "version": {
+  "id": "firstfrc-2026-01-10",
+  "name": "FIRST published STEP, 2026-01-10 (replaces Onshape V7 pin, 2026-11-20)"
+ },
+ "element": {
+  "name": "FE-2026"
+ },
+ "exported": "2026-11-20T00:12:00+00:00",
+ "step": {
+  "file": "FE-2026.step",
+  "bytes": 35707894,
+  "sha256": "2ad90e42f2c2db0fab5b22bb65aa0851089e414d568d4ebd127624fa230c7671",
+  "format": "STEP AP242"
+ },
+ "source": "https://firstfrc.blob.core.windows.net/frc2026/FieldAssets/FE-2026-rev-rebuilt-playing-field.step"
+}

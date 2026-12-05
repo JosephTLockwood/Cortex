@@ -1,0 +1,182 @@
+# CRESCENDO 2024 game pieces. Every value is cited from the 2024 Game Manual (PDF page numbers).
+# Physical properties the manual does not print (friction, compliance, restitution...) are ESTIMATED
+# low/nominal/high with assumption IDs (A-010..A-017, A-063), carried over from the earlier pack.
+pieces:
+  note:
+    shape: torus
+    dimensions:
+      inner_diameter:
+        value: 10
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: A NOTE is an orange foam torus with a 10 in. (~25 cm) inside diameter
+      outer_diameter:
+        value: 14
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: 1 ft. 2 in. (~36 cm) outside diameter
+      thickness:
+        value: 2
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: and 2-in. (~5 cm) thickness
+    properties:
+      mass:
+        value: 8.3
+        unit: oz
+        source:
+          page: 34
+          section: '5.7'
+        quote: A NOTE weighs 8.3 ± 0.2 oz (~235.3 ± 6g).
+        note: Printed as 8.3 ± 0.2 oz, i.e. 8.1 to 8.5 oz; value is the nominal.
+      material:
+        value: orange foam
+        unit: text
+        source:
+          page: 34
+          section: '5.7'
+        quote: A NOTE is an orange foam torus
+      part_number:
+        value: AndyMark am-4999
+        unit: text
+        source:
+          page: 34
+          section: '5.7'
+        quote: NOTES are available for purchase from AndyMark, am-4999.
+      size_tolerance:
+        low: -0.25
+        nominal: 0
+        high: 0.25
+        unit: in
+        assumption: A-010
+        basis: Manual gives nominal sizes only (mass has a tolerance, geometry does not). Foam part; ± ¼ in. on
+          each dimension assumed.
+      squeeze_stiffness:
+        low: 5
+        nominal: 10
+        high: 20
+        unit: lbf/in
+        assumption: A-011
+        basis: (lbf per in of tube-section squeeze) Soft closed-cell foam tube, 2 in. section. No real NOTE measured.
+          Drives intake and shooter compression.
+      bending_stiffness:
+        low: 0.1
+        nominal: 0.3
+        high: 1.0
+        unit: lbf/in
+        assumption: A-645
+        basis: (lbf per in of edge drop) Half the NOTE held flat, a weight hung from the far edge. Soft foam ring
+          that droops under its own weight when held by one side. No real NOTE measured. Lets a NOTE bend at an
+          intake's turn (cerebellum/sim/pieces.py).
+      impact_stiffness:
+        low: 20000
+        nominal: 40000
+        high: 80000
+        unit: 1/s^2
+        assumption: A-063
+        basis: '(s^-2 (MuJoCo direct solref gain; x 0.235 kg ~ N/m)) Contact stiffness for MuJoCo impacts (shots,
+          bounces). Much stiffer than the slow squeeze (A-011): a NOTE hitting a plate at 2-5 m/s gives a few mm,
+          and a capsule-ring model cannot hold more than its 1 in. tube radius without tunnelling through thin plates
+          (seen in the first AMP trial films).'
+      friction_vs_wheels:
+        low: 0.7
+        nominal: 0.9
+        high: 1.2
+        unit: '-'
+        assumption: A-012
+        basis: Elastomer tread on soft foam.
+      friction_vs_polycarb:
+        low: 0.3
+        nominal: 0.45
+        high: 0.6
+        unit: '-'
+        assumption: A-013
+        basis: Foam sliding on smooth plastic, dry.
+      friction_vs_carpet:
+        low: 0.4
+        nominal: 0.6
+        high: 0.8
+        unit: '-'
+        assumption: A-014
+        basis: Foam on low-pile carpet.
+      restitution:
+        low: 0.2
+        nominal: 0.35
+        high: 0.5
+        unit: '-'
+        assumption: A-015
+        basis: Soft foam; low bounce.
+      aero_drag:
+        low: 0.8
+        nominal: 1.1
+        high: 1.4
+        unit: '-'
+        assumption: A-016
+        basis: (Cd on the ring's frontal area) A 14 in. ring at shot speed is not a point mass; drag and spin effects
+          need a shooting test.
+      damping:
+        low: 0.1
+        nominal: 0.25
+        high: 0.4
+        unit: '-'
+        assumption: A-017
+        basis: (fraction of squeeze energy lost) Open/closed-cell foam hysteresis; sets exit speed vs. wheel surface
+          speed.
+  high_note:
+    shape: torus
+    dimensions:
+      inner_diameter:
+        value: 10
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: A NOTE is an orange foam torus with a 10 in. (~25 cm) inside diameter
+        note: A HIGH NOTE is the same size, shape, and material as a NOTE (p. 34).
+      outer_diameter:
+        value: 14
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: 1 ft. 2 in. (~36 cm) outside diameter
+        note: A HIGH NOTE is the same size, shape, and material as a NOTE (p. 34).
+      thickness:
+        value: 2
+        unit: in
+        source:
+          page: 34
+          section: '5.7'
+        quote: and 2-in. (~5 cm) thickness
+        note: A HIGH NOTE is the same size, shape, and material as a NOTE (p. 34).
+    properties:
+      mass:
+        value: 8.3
+        unit: oz
+        source:
+          page: 34
+          section: '5.7'
+        quote: A NOTE weighs 8.3 ± 0.2 oz (~235.3 ± 6g).
+        note: Mass printed only for a NOTE (8.3 ± 0.2 oz). The manual says a HIGH NOTE is the same size, shape and
+          material but adds 3 pieces of gaffers tape; the tape's mass is not given.
+      same_as_note:
+        value: same size, shape, and material as a NOTE
+        unit: text
+        source:
+          page: 34
+          section: '5.7'
+        quote: A HIGH NOTE is the same size, shape, and material as a NOTE but also has 3 equidistant pieces of
+          white gaffers tape that wrap around the circular cross-section.
+      tape_bands:
+        value: 3
+        unit: count
+        source:
+          page: 34
+          section: '5.7'
+        quote: also has 3 equidistant pieces of white gaffers tape that wrap around the circular cross-section

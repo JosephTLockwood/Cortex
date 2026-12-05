@@ -6,3 +6,7 @@ __pycache__/
 build/
 # reference sources and vendor data (ReCalc, CTRE dyno CSVs, FRCDesign's FeatureScripts): never committed
 .cache/
+# game packs (games/): manuals are fetched at their pinned checksum, field STEPs are copied or fetched
+# at the checksum in field/official/export_record.json; neither is committed
+games/*/manual/*.pdf
+games/*/field/official/*.step

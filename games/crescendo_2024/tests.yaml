@@ -1,0 +1,8 @@
+# Tests: the scoring tasks every robot of this game is compared on (cerebellum/rate/tests.py).
+# One line each: `target` and `pickup` are markers in field/markers.yaml; `place`, when a test has one, is a
+# point marker with `use: place` and every robot stands there, turned to aim. `poe field` checks each test.
+within: {low: 3, nominal: 6, high: 12, unit: in, assumption: A-646, basis: "A bumper is about 3.5 in. thick, so a frame pushed against a field element is that far from it; the rest is how far off the mark a driver stops. None measured."}
+tests:
+  subwoofer: {target: red_speaker, place: place_subwoofer_red, pickup: floor_note_red_b}
+  podium: {target: red_speaker, place: place_podium_red, pickup: floor_note_red_b}
+  amp: {target: red_amp, pickup: floor_note_red_b}

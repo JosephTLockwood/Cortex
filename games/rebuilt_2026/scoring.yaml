@@ -1,0 +1,92 @@
+# REBUILT 2026 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Point values: Table 6-4 "REBUILT point values" (PDF p.47). Periods: Table 6-2 "MATCH SHIFTS" (p.44).
+#
+# HUB status as data: TELEOP is split into the timeframes of Table 6-2 and each is a period here, so a
+# FUEL earns its point only in the periods where our HUB is active. Table 6-3 (p.45): the alliance
+# that scores more FUEL in AUTO has its HUB inactive in SHIFT 1 and SHIFT 3, active in SHIFT 2 and
+# SHIFT 4; the other alliance the reverse. Either way our HUB is active in exactly 2 of the 4 SHIFTS
+# (50 s); the points below assume we won AUTO (I-10, scoring_notes.md). Ranking points (ENERGIZED,
+# SUPERCHARGED, TRAVERSAL), fouls and the 3 s assessment grace are in scoring_notes.md, not credited.
+#
+# TOWER points are assessed after the MATCH (6.5 D, p.46) and each ROBOT earns one LEVEL in TELEOP
+# (6.5.2, p.46), so they are credited in the last period (endgame), where the cycle model plays the
+# concept's `strategy.endgame`.
+
+periods:
+  auto:
+    duration:
+      value: 20
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "The first period of each MATCH is 20 seconds long and called the Autonomous Period (AUTO)."
+  transition:
+    duration:
+      value: 10
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "TRANSITION SHIFT 10 Seconds 2:20 – 2:10"
+  shift1:
+    duration:
+      value: 25
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "SHIFT 1 25 Seconds 2:10 – 1:45"
+  shift2:
+    duration:
+      value: 25
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "SHIFT 2 25 Seconds 1:45 – 1:20"
+  shift3:
+    duration:
+      value: 25
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "SHIFT 3 25 Seconds 1:20 – 0:55"
+  shift4:
+    duration:
+      value: 25
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "SHIFT 4 25 Seconds 0:55 – 0:30"
+  endgame:
+    duration:
+      value: 30
+      unit: s
+      source: {page: 44, section: "6.4"}
+      quote: "END GAME 30 Seconds 0:30 – 0:00"
+      note: "10 + 4 x 25 + 30 = 140 s = the 2:20 TELEOP of p.44. Not counted: the 3 s scoring delay after AUTO."
+
+actions:
+  fuel_active_hub:
+    target_kind: hub
+    piece: fuel
+    # our HUB active: AUTO, TRANSITION, SHIFT 2, SHIFT 4, END GAME (we won AUTO, Table 6-3; I-10)
+    points: {auto: 1, transition: 1, shift1: 0, shift2: 1, shift3: 0, shift4: 1, endgame: 1}
+    source: {page: 47, section: "6.5.3"}
+    quote: "FUEL scored in an active HUB 1 1"
+  tower_level1:
+    target_kind: low_rung
+    task: climb
+    points: {auto: 15, endgame: 10}
+    source: {page: 47, section: "6.5.3"}
+    quote: "Each ROBOT at LEVEL 1 (2 ROBOTS max in AUTO) 15 10"
+  tower_level2:
+    target_kind: mid_rung
+    task: climb
+    points: {endgame: 20}
+    source: {page: 47, section: "6.5.3"}
+    quote: "Each ROBOT at LEVEL 2 - 20"
+  tower_level3:
+    target_kind: high_rung
+    task: climb
+    points: {endgame: 30}
+    source: {page: 47, section: "6.5.3"}
+    quote: "Each ROBOT at LEVEL 3 30"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+scored:
+  hub:
+    rule: pass
+    source: {page: 46, section: "6.5.1"}
+    quote: "A FUEL is scored in the HUB once it passes through the top opening of the HUB and through the sensor array."

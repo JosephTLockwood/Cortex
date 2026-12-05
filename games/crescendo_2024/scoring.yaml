@@ -1,0 +1,94 @@
+# CRESCENDO 2024 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# Every point value is from Table 6-2 "CRESCENDO point values" (PDF p. 49, Section 6.5.6).
+# Rules that are not plain points (AMPLIFICATION window, HARMONY per extra robot, SPOTLIGHT,
+# Coopertition, Ranking Points, end-of-period assessment grace) are in scoring_notes.md.
+# Endgame is not a separate MATCH period: the manual defines only AUTO and TELEOP (Section 6.4).
+
+periods:
+  auto:
+    duration:
+      value: 15
+      unit: s
+      source: {page: 45, section: "6.4"}
+      quote: "The first phase of each MATCH is 15 seconds long and called the Autonomous Period (AUTO)."
+  teleop:
+    duration:
+      value: 135
+      unit: s
+      source: {page: 45, section: "6.4"}
+      quote: "The second phase of each MATCH is the remaining 2 minutes and 15 seconds (2:15) and called the Teleoperated Period (TELEOP)."
+      note: "2 min 15 s = 135 s. Not counted: the 3-second scoring delay between AUTO and TELEOP (same paragraph)."
+
+actions:
+  leave:
+    target_kind: starting_zone
+    points: {auto: 2}
+    source: {page: 49, section: "6.5.6"}
+    quote: "AUTO TELEOP LEAVE 2"
+  amp_note:
+    target_kind: amp
+    piece: note
+    points: {auto: 2, teleop: 1}
+    source: {page: 49, section: "6.5.6"}
+    quote: "AMP NOTE 2 1"
+  speaker_note:
+    target_kind: speaker
+    piece: note
+    points: {auto: 5, teleop: 2}
+    source: {page: 49, section: "6.5.6"}
+    quote: "SPEAKER NOTE (not AMPLIFIED) 5 2"
+  speaker_note_amplified:
+    target_kind: speaker
+    piece: note
+    points: {teleop: 5}
+    source: {page: 49, section: "6.5.6"}
+    quote: "SPEAKER NOTE (AMPLIFIED) 5"
+  park:
+    target_kind: stage
+    points: {teleop: 1}
+    source: {page: 49, section: "6.5.6"}
+    quote: "STAGE PARK 1"
+  onstage:
+    target_kind: stage
+    task: climb
+    points: {teleop: 3}
+    source: {page: 49, section: "6.5.6"}
+    quote: "ONSTAGE (not SPOTLIT) 3"
+  onstage_spotlit:
+    target_kind: stage
+    task: climb
+    points: {teleop: 4}
+    source: {page: 49, section: "6.5.6"}
+    quote: "ONSTAGE (SPOTLIT) 4"
+  harmony:
+    target_kind: stage
+    task: climb
+    points: {teleop: 2}
+    source: {page: 49, section: "6.5.6"}
+    quote: "HARMONY 2 NOTE in TRAP"
+  trap_note:
+    target_kind: trap
+    piece: note
+    points: {teleop: 5}
+    source: {page: 49, section: "6.5.6"}
+    quote: "NOTE in TRAP (max. 1/TRAP) 5"
+
+# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+scored:
+  speaker:
+    rule: pass
+    source: {page: 46, section: "6.5.1"}
+    quote: "A NOTE is scored in a SPEAKER once it passes through the FIELD-facing opening of the SPEAKER and through the sensor array."
+  amp:
+    rule: pass
+    source: {page: 46, section: "6.5.1"}
+    quote: "A NOTE is scored in the AMP once it passes through the FIELD-facing opening of the AMP and through the sensor array."
+  trap:
+    rule: pass
+    source: {page: 46, section: "6.5.1"}
+    quote: "A NOTE is scored in the TRAP if it enters the TRAP from above (i.e. through the cutout above the AprilTag)."
+  stage:
+    rule: hang
+    source: {page: 46, section: "6.5.2"}
+    quote: "To qualify for ONSTAGE points, a ROBOT may only be contacting:"
+    note: The list that follows (truss legs via BUMPERS, GAME PIECES, parts of the core, a single STAGE chain, other ROBOTS) leaves out the carpet, so an ONSTAGE robot hangs off it. Read for the climb tasks only (onstage, harmony); PARK on the same target kind is not checked.

@@ -1,5 +1,8 @@
 # Spike C0 results (2026-12-05)
 
+`spike/c0/fly_cx.py` is superseded by `uv run python -m cortex.concept fly --watch` (step 2, same
+numbers on the same posted lines, plus the reach search). Kept as the spike's record.
+
 The first step of `docs/concept_plan.md`: a concept robot written as FeatureScript in Onshape, on
 the official field, its shots flown by Cerebellum's Python against the real field mesh, with the
 numbers coming back from Onshape through the page and no API calls. **It passed on every check

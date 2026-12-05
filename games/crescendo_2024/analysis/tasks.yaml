@@ -1,0 +1,12 @@
+# Team priority per game task (frc/game/tasks.py derives the tasks from the pack): must | should | could | skip.
+# Written by the frc-analysis skill from priority.md on 2026-11-14 (step 7b); the team edits it.
+speaker_note: must    # 1-2: SPEAKER, from range
+floor_note: must      # 3: fast floor intake
+onstage: must         # 4: climb ONSTAGE
+amp_note: should      # 5: AMP (AMPLIFICATION)
+source: should        # not ranked; the human-fed source
+leave: should         # not ranked; 2 auto points
+trap_note: could      # 7: TRAP
+harmony: could        # 8: HARMONY
+park: could
+under_stage: should    # 6: fit under the STAGE stowed (step 7c task)
