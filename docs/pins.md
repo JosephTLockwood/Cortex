@@ -13,6 +13,7 @@ IDs; a list value is `<NS>::<ID>_conf.<option id>`. Microversions found so far a
 | SDS MK5n swerve module, layout B |  | `698e922b5304f1d6a2b06339` | `e135cc530403ab0d63edd718` | `b0de6e64ae93a2d955f5c9a2` | `assembly` | `List_wyMvaEnHstXiqn=B` |
 | #10-32 screw (generated: button, flat, socket heads; all lengths) | per configuration, e.g. WCP-0252 (3/8 in button), WCP-2240 (1-7/8 in button) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `33a58862fedc0f265077f7dd` | `partstudio` | `vendor=WCP;size=NO_10_32;head=BUTTON;finish=BLACK;length=IN_1_875` |
 | #10-32 nut (generated) | 90631A411 (Nylock) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `7ea1af35e52d2ba86db5870a` | `partstudio` | `size=NO_10_32;type=NYLOCK` |
+| REBUILT 2026 official field, "FE-2026: REBUILT Playing Field" top-level assembly (V7, 2026-02-26; same pin as Cerebellum's `game.yaml`; origin = field centre on the carpet) |  | `8a691e28680da30504859fce` | `889972710f0061d31c1296df` | `f4e47c668796f504844c94a0` | `assembly` |  |
 | Flanged bearing, 1/2 in hex bore, 1.125 in OD x 0.313 in WD (WCP) | WCP-0783 | `836cd26e60025118646fa104` | `012dfd9839386d9ff4af51d2` | `9fe8615fbcd734feb310f8f1` | `partstudio` | `List_ov2tlpSsgPV0v3=West_Coast_Products;List_RoqEXBA4BSMIR1=_0_375__ID_x_1_125__OD_x_0_375__WD` |
 
 Imports made (microversions):
