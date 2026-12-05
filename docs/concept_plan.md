@@ -129,7 +129,12 @@ dragged in an Assembly doesn't run FeatureScript, so poses are parameters), and 
    packs, quotes, flight, rate, field mesh, their tests, and the no-game-names test into
    `cortex/concept/`. No build123d, no MuJoCo, no web.
 3. **Archetypes:** intake, shooter, elevator, arm, turret, hopper, each with connectors, poses, mass, motors, a
-   bench case, and defaults cited from a reference robot.
+   bench case, and defaults cited from a reference robot. **First three done 2026-12-05**
+   (`docs/archetypes_results.md`): frame, over-the-bumper intake, hooded shooter in
+   `featurescript/archetypes/archetypes.fs`, with the concept feature, the hand-off check (pulled forward from
+   step 4) and a 13-case bench; the reach search tries every hood setting and stands the robot's box on the
+   field. Next: hopper / indexer (it closes the 25 in hand-off gap), elevator, arm, turret; calibrate the
+   ESTIMATED defaults and masses on the reference robots.
 4. **Inside-the-robot checks:** hand-off connectors and the piece sweep.
 5. **Write-up and comparison page** from the posted `CX` lines and Python results.
 6. **Dry runs:** a REBUILT concept from one sentence, then the held-out DEEP SPACE run, blind.

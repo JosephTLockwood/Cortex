@@ -184,3 +184,49 @@ def test_more_exit_settings_score_from_no_fewer_places(monkeypatch):
     swept = reach.search(cx.parse(shooter_lines(hood_deg=(45, 60, 75))), field, mark, REG["reference"])
     places = lambda f: {h[0] for h in f["clean"]}  # noqa: E731
     assert places(one_hood) <= places(swept) and len(swept["settings"]) == 3
+
+
+DATA = __import__("pathlib").Path(__file__).parent / "data"
+
+
+def test_the_archetype_concepts_lines_give_one_set_of_exits_per_allowed_hood_setting():
+    # posted from Onshape (Cortex Concept Spike C0, Part Studio 2, 2026-12-05): "Cortex concept" at spike C0's stand
+    c = cx.parse((DATA / "archetypes_concept_cx.txt").read_text(encoding="utf-8"))
+    assert sorted(c.settings, key=lambda s: float(s[5:])) == ["hood_70", "hood_75", "hood_77", "hood_80", "hood_85",
+                                                              "hood_86"]  # 50 to 65 make it taller than 30 in
+    ex = c.settings["hood_77"]
+    assert ex.p[0] == pytest.approx([-4.8896, 0, 0.672], abs=1e-4)            # spike C0's lane 1, same hood
+    assert np.array(c.box) / 0.0254 == pytest.approx([-16.41, -16.25, 1, 16.25, 16.25, 29.5172], abs=1e-3)
+    assert any(ln.startswith("CX handoff") and "WARNING" in ln for ln in c.lines)
+
+
+def test_the_robot_box_touches_a_wall_but_not_the_carpet():
+    field = floor(((1.0, -2, 0), (1.2, 2, 1)))                      # a wall 1 m ahead
+    c = cx.parse("CX concept stand:0,0 heading_deg:0\nCX exit lane:1 p:0,0,1 d:1,0,0 speed:5\n"
+                 "CX footprint box_in:-16,-16,1,16,16,30")
+    assert not reach.touches(field, c, (0.0, 0.0, 0.0))             # 0.4 m short of the wall, on the floor slab
+    assert reach.touches(field, c, (0.7, 0.0, 0.0))                 # front face 0.1 m into it
+    assert not reach.touches(None, c, (0.7, 0.0, 0.0))              # no field: nothing to touch
+
+
+def test_reach_never_stands_the_robot_in_the_field(monkeypatch):
+    field, mark = goal()
+    monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())
+    # a robot 3 m square whose top is in the plate: from up to 1.5 m out it is always under the plate's edge (a box
+    # is sampled on its faces, so one that swallowed the whole plate would not see it)
+    big = shooter_lines(hood_deg=(60,)) + "\nCX footprint box_in:-60,-60,1,60,60,39"
+    found = reach.search(cx.parse(big), field, mark, REG["reference"], at=[(0, d) for d in (0.6, 1.0, 1.5)])
+    assert found["would"] and not found["stood"] and not found["clean"]
+    ok, line, _ = reach.describe(found, "goal")
+    assert not ok and "against the field" in line
+
+
+@pytest.mark.slow
+def test_cerebellums_best_stand_puts_our_bumpers_in_the_hub():
+    # Cerebellum's big_shooter scored best from 49 in (stand -4.645, 0.2252, spike C0's); its base had no bumpers.
+    # With the archetype frame's 3.25 in bumpers the robot's box overlaps the HUB's front panel there (2026-12-05).
+    from cortex.concept import field
+    mesh, _ = field.load("rebuilt_2026")
+    c = cx.parse((DATA / "archetypes_concept_cx.txt").read_text(encoding="utf-8"))
+    assert reach.touches(mesh, c, (-4.645, 0.2252, 0.0))
+    assert not reach.touches(mesh, c, (-4.9, 0.2252, 0.0))      # 10 in further back: clear (the 59 in band edge)

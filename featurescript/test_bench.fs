@@ -388,6 +388,14 @@ lines = append(lines, "csk421 gap_in=1 csk_d=0.421 expect=2 x #10-32 x 1-7/8 but
 // thread, past the Nylock. Same plates as case 15 (no new parts); the line is the expectation.
 lines = append(lines, "standoff_len grip_in=1.5 nylock_in=0.2344 need_in=1.797 expect=#10-32 x 1-7/8 button (4.5 threads showing); seen(FRCShaper)=1-3/4 (0.5 thread)");
 
+// 21-24 concept archetypes (featurescript/archetypes/archetypes.fs, 2026-12-05). Their geometry is
+// built and checked by "Cortex archetype bench" (13 cases, PASS/FAIL lines) in "Cortex Concept Spike
+// C0", Part Studio 2; these lines keep the surprises with the other benches. No parts here.
+lines = append(lines, "arch_stow_hood hood 50..86 deg, plate 7 in from 1.5 in behind the axle expect=stowed at the setting with the lowest top (86 deg: 28.85 in); seen(stow at the flattest, 50 deg)=30.52 in, over the 30 in start height");
+lines = append(lines, "arch_hood_settings 50..65 deg make the robot 30.16..30.52 in tall expect=no exits printed for them (Cerebellum never offered a setting the robot may not take); seen(first run)=all 10 offered, the reach search used 50 deg");
+lines = append(lines, "arch_overhang big_shooter axle 8 in back, piece path R + piece behind it expect=stow WARNING 3.41 in past a 26 in frame (2.41 past 28); seen=Cerebellum's big_shooter never checked it");
+lines = append(lines, "arch_handoff_limit a 45 deg turn against a 45 deg limit expect=OK; seen=acos gave 45.000001 and warned (0.01 deg slack now)");
+
 // self-check: no bench part overlaps another (touching is allowed: gusset on tube, butt corner)
 const all = qUnion(parts);
 const nb = size(evaluateQuery(context, all));
