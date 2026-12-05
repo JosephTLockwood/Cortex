@@ -104,6 +104,9 @@ then hold the numbers; no screenshot and no API call. The test feature printed
 - The same-document custom-feature menu (`{⚙}` dropdown) reorders by last use: find the item by
   name (`find`) rather than by position.
 - Don't name a variable `size`: it hides the `size()` function.
+- After `cx.commit()`, check the tab name: a leading `*` means it did not commit (Phase A, 2026-12-05: the
+  first call reported "clicked Commit" and nothing happened; clicking Commit again worked).
+- `cx.notices()` reads the notices **panel**: closed, it returns nothing and `cx.post` sends 0 lines (400).
 - To insert a feature in a Part Studio, use **Search tools** (top right, or `alt+c`): type its
   name, `Return`. No hunting through toolbar icons. **Exception** (spike C0, 2026-12-05): a feature
   from a Feature Studio in the *same* document is not found by Search tools in a new document;

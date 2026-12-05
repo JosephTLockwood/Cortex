@@ -133,8 +133,10 @@ dragged in an Assembly doesn't run FeatureScript, so poses are parameters), and 
    (`docs/archetypes_results.md`): frame, over-the-bumper intake, hooded shooter in
    `featurescript/archetypes/archetypes.fs`, with the concept feature, the hand-off check (pulled forward from
    step 4) and a 13-case bench; the reach search tries every hood setting and stands the robot's box on the
-   field. Next: hopper / indexer (it closes the 25 in hand-off gap), elevator, arm, turret; calibrate the
-   ESTIMATED defaults and masses on the reference robots.
+   field. **Hopper / indexer done 2026-12-05** (Phase A part 1, `docs/phase_a_results.md`): `cxHopper`, the
+   concept goes intake -> hopper -> shooter with both hand-offs OK, holds 24 FUEL, bench 19/19. KrayonCAD
+   was explored and not used (`docs/krayoncad.md`). Next: elevator, arm, turret; calibrate the ESTIMATED
+   defaults and masses on the reference robots (Phase A part 3).
 4. **Inside-the-robot checks:** hand-off connectors and the piece sweep.
 5. **Write-up and comparison page** from the posted `CX` lines and Python results.
 6. **Dry runs:** a REBUILT concept from one sentence, then the held-out DEEP SPACE run, blind.
