@@ -5,6 +5,7 @@ Lines read (any other CX line is kept as text):
 
     CX concept stand:<x>,<y> heading_deg:<deg> ...            where the robot stands, field frame, metres
     CX exit lane:<n> p:<x>,<y>,<z> d:<dx>,<dy>,<dz> speed:<m/s> [setting:<label>]
+    CX footprint box_in:<xmin>,<ymin>,<zmin>,<xmax>,<ymax>,<zmax>   the robot with bumpers, its own frame, inches
 
 `setting` names one joint setting of a pose (for example `hood_77`) when the feature prints the exits for several:
 the reach search tries each, as Cerebellum tried a free joint across its range. No setting: one, `nominal`.
@@ -35,6 +36,7 @@ class Concept:
     stand: tuple[float, float, float]          # x, y (m), heading (deg)
     settings: dict[str, Exits]
     lines: list[str]
+    box: tuple[float, ...] | None = None       # robot box with bumpers, robot frame, metres (CX footprint)
 
 
 def _turn(deg: float) -> np.ndarray:
@@ -45,12 +47,14 @@ def _turn(deg: float) -> np.ndarray:
 def parse(text: str) -> Concept:
     """The concept in a page's CX lines. Raises ValueError when there is no stand or no exit."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("CX ")]
-    stand, rows = None, {}
+    stand, rows, box = None, {}, None
     for line in lines:
         f = dict(PAIR.findall(line))
         if line.startswith("CX concept") and "stand" in f:
             x, y = (float(v) for v in f["stand"].split(","))
             stand = (x, y, float(f.get("heading_deg", 0)))
+        elif line.startswith("CX footprint") and "box_in" in f:
+            box = tuple(float(v) * 0.0254 for v in f["box_in"].split(","))
         elif line.startswith("CX exit"):
             rows.setdefault(f.get("setting", "nominal"), []).append(
                 (int(f["lane"]), [float(v) for v in f["p"].split(",")], [float(v) for v in f["d"].split(",")],
@@ -68,4 +72,4 @@ def parse(text: str) -> Concept:
         d /= np.linalg.norm(d, axis=1, keepdims=True)
         settings[name] = Exits(name, [g[0] for g in got], p, d, got[0][3],
                                (p - [stand[0], stand[1], 0]) @ back.T, d @ back.T)
-    return Concept(stand, settings, lines)
+    return Concept(stand, settings, lines, box)

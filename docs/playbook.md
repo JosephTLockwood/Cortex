@@ -94,7 +94,15 @@ then hold the numbers; no screenshot and no API call. The test feature printed
 
 ## FeatureScript traps found
 
-- `box` is a reserved word (`mismatched input 'box' expecting ID`).
+- `box` is a reserved word (`mismatched input 'box' expecting ID`). So is `is`, also as a variable
+  or a map key read with a dot (`r.is` gives `missing ID at 'is'`, reported at the enclosing
+  `defineFeature` line first; archetypes, 2026-12-05).
+- No string `indexOf`: return numbers and booleans from helpers and test those, not their text.
+- The FeatureScript notices panel holds **every** studio's lines: `cx.notices()` and `cx.watch()`
+  read the spike's Part Studio 1 too (two `CX concept stand` lines). Use
+  `cx.notices('Part Studio 2')` / `cx.watch(1500, 'Part Studio 2')`.
+- The same-document custom-feature menu (`{⚙}` dropdown) reorders by last use: find the item by
+  name (`find`) rather than by position.
 - Don't name a variable `size`: it hides the `size()` function.
 - To insert a feature in a Part Studio, use **Search tools** (top right, or `alt+c`): type its
   name, `Return`. No hunting through toolbar icons. **Exception** (spike C0, 2026-12-05): a feature

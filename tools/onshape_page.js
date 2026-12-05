@@ -6,7 +6,8 @@
 //       .replace(/^export default.*$/m, ''))   // tools/fs_serve.py must be running; Onshape's CSP
 //                                               // blocks import() from localhost, fetch+eval works
 //   cx.tree()        -> instance/part rows: "name @x,y" (screen coords for clicks)
-//   cx.notices()     -> CX lines + regeneration result
+//   cx.notices()     -> CX lines + regeneration result; cx.notices('Part Studio 2') -> that studio's only
+//                       (the panel holds every studio's notices: spike C0's lines came along, 2026-12-05)
 //   cx.text(/re/)    -> lines of page text matching re, shadow DOMs included (FRCShaper's cards)
 //   cx.click(/re/)   -> clicks the smallest visible element whose text matches; returns its text
 //   cx.mates()       -> "Mate features (N)"
@@ -56,8 +57,15 @@ window.cx = {
   text(re) {
     return allText().split('\n').map((l) => l.trim()).filter((l) => l && (!re || re.test(l))).map(clean).slice(0, 60);
   },
-  notices() {
-    const t = allText();
+  notices(studio) {
+    let t = allText();
+    if (studio) {
+      const f = t.indexOf('FeatureScript notices');
+      const i = t.indexOf(studio + '\n', f);
+      if (i < 0) return [];
+      const end = t.indexOf('Result: ', i);
+      t = t.slice(i, end < 0 ? undefined : t.indexOf('\n', end) + 1 || undefined);
+    }
     return [...(t.match(/CX [^\n]*/g) || []), ...(t.match(/Regeneration[^\n]*/g) || []).slice(-1)].map(clean);
   },
   // screenshot frame width / CSS width: the click tools use the screenshot's frame, not CSS px
@@ -153,12 +161,13 @@ window.cx = {
     const r = await fetch('http://127.0.0.1:8765/cx', { method: 'POST', body: lines.join('\n') });
     return `posted ${lines.length} ${r.status}`;
   },
-  // post whenever the notices change after a regeneration (every `ms`); cx.unwatch() stops it
-  watch(ms = 1500) {
+  // post whenever the notices change after a regeneration (every `ms`); cx.unwatch() stops it.
+  // studio: post only that element's lines (e.g. 'Part Studio 2')
+  watch(ms = 1500, studio) {
     this.unwatch();
     let last = '';
     this._w = setInterval(async () => {
-      const n = this.notices();
+      const n = this.notices(studio);
       const s = n.join('\n');
       if (s !== last && n.some((l) => /^Regeneration/.test(l))) {
         last = s;

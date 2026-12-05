@@ -56,8 +56,10 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
     mark = marks[name]
     pc = piece(game, mark["piece"])
     err = reach.scatter(game)
-    arcs = {int(f["lane"]): f for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines
-                                        if ln.startswith("CX arc"))}
+    # the FeatureScript's own drawn arcs, by (setting, lane); "CX arch ..." lines are not arcs
+    arcs = {(f.get("setting", "nominal"), int(f["lane"])): f
+            for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines if ln.startswith("CX arc "))}
+    drawn = {s for s, _ in arcs}
     out = []
     for ex in concept.settings.values():
         if ex.speed is None:
@@ -65,16 +67,20 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
         S = np.full(len(ex.p), ex.speed)
         free = fly(None, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
         real = fly(field, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
-        tag = f"{ex.setting} " if len(concept.settings) > 1 else ""
-        for i, lane in enumerate(ex.lanes):
-            line = f"{tag}lane {lane}: {CODES[real['code'][i]]}"
-            line += f" ({WHY[real['why'][i]]})" if real["why"][i] else ""
-            line += f" at {name}, {ex.speed:.2f} m/s as it stands"
-            if lane in arcs and not tag:
-                diff = abs(float(arcs[lane]["closest_m"]) - free["closest"][i]) / IN
-                line += (f"; FeatureScript's flight {'agrees' if diff < 0.5 else 'DISAGREES'} "
-                         f"({diff:.2f} in apart)")
-            out.append(line)
+        many = len(concept.settings) > 1
+        tag = f"{ex.setting} " if many else ""
+        # with many settings, every lane only for the one the FeatureScript drew (the pose's); one line for the rest
+        if not many or ex.setting in drawn or (not drawn and ex.setting == "nominal"):
+            for i, lane in enumerate(ex.lanes):
+                line = f"{tag}lane {lane}: {CODES[real['code'][i]]}"
+                line += f" ({WHY[real['why'][i]]})" if real["why"][i] else ""
+                line += f" at {name}, {ex.speed:.2f} m/s as it stands"
+                arc = arcs.get((ex.setting, lane)) or (None if many else arcs.get(("nominal", lane)))
+                if arc:
+                    diff = abs(float(arc["closest_m"]) - free["closest"][i]) / IN
+                    line += (f"; FeatureScript's flight {'agrees' if diff < 0.5 else 'DISAGREES'} "
+                             f"({diff:.2f} in apart)")
+                out.append(line)
         clean = bool((real["code"] == CLEAN).all())
         firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ex.d, np.array([ex.speed]), err)[0])
         out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "

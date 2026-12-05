@@ -2,9 +2,11 @@
 ends up in or on the target, and how forgiving is that. Shooting from 4 m and tossing from 5 cm are the same search.
 
 Moved from Cerebellum's flight/reach.py. The exits now come from the concept's CX lines (cortex.concept.cx), one
-set per joint setting the FeatureScript printed, instead of a robot bundle's joints. Two of Cerebellum's checks are
-not here: the robot's own limits at each joint setting and the robot touching the field where it stands. Both are
-geometry, and the robot's geometry is in Onshape: they move to the concept FeatureScript (CX lines).
+set per joint setting the FeatureScript printed, instead of a robot bundle's joints. Cerebellum's two robot checks
+are split: the robot's own limits at each joint setting are the FeatureScript's (it prints no exits for a setting
+the robot may not take), and the robot touching the field where it stands uses the box the FeatureScript prints
+(`CX footprint`), standing in for Cerebellum's per-link sample points. The box is sampled on its faces, so a field
+part entirely inside it is not seen; what a robot stands next to (HUB, walls, bumps) is larger than it.
 """
 from pathlib import Path
 
@@ -26,6 +28,36 @@ CARRY = 3                          # joint settings per place to stand that go o
 ANGLE_ERROR_DEG, YAW_ERROR_DEG, SPEED_ERROR = 2.0, 2.0, 0.03
 SPEED_MAX = 12.0                   # ESTIMATED m/s when the pack has no estimates.exit_speed_max
 STAND_ERROR_M = 0.02               # ESTIMATED: how far off its standing position a robot may be when it releases
+BOX_STEP_M = 0.04                  # sample spacing on the robot box's faces
+BOX_SKIN_M = 0.03                  # a sample this close to the field touches it (a field face between samples is
+                                   # at most BOX_STEP_M / sqrt(2) from one: 0.028 m)
+FLOOR_SKIN_M = 0.035               # samples this low are not tested: the robot stands on the carpet, and the skin
+                                   # round a sample 1 in up (the frame's bottom) reaches it
+
+
+def box_points(box) -> np.ndarray:
+    """Points every BOX_STEP_M on the faces of an axis-aligned box (xmin, ymin, zmin, xmax, ymax, zmax)."""
+    lo, hi = np.array(box[:3]), np.array(box[3:])
+    axes = [np.linspace(lo[k], hi[k], max(2, int(np.ceil((hi[k] - lo[k]) / BOX_STEP_M)) + 1)) for k in range(3)]
+    out = []
+    for k in range(3):
+        a, b = [axes[j] for j in range(3) if j != k]
+        A, B = np.meshgrid(a, b, indexing="ij")
+        for v in (lo[k], hi[k]):
+            pts = np.empty((A.size, 3))
+            pts[:, k] = v
+            pts[:, [j for j in range(3) if j != k]] = np.c_[A.ravel(), B.ravel()]
+            out.append(pts)
+    return np.unique(np.vstack(out).round(6), axis=0)
+
+
+def touches(field, concept: Concept, where) -> bool:
+    """Does the robot's box (CX footprint) touch the field with the robot standing at where = (x, y, heading)?"""
+    if field is None or concept.box is None:
+        return False
+    pts = box_points(concept.box) @ _turn(where[2]).T + [where[0], where[1], 0]
+    pts = pts[pts[:, 2] > FLOOR_SKIN_M]
+    return bool(len(pts) and field.touching(pts, BOX_SKIN_M).any())
 
 
 def scatter(game: str, root: Path = pack.GAMES) -> dict:
@@ -109,7 +141,7 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     cases = [(si, b, dist, *_releases(ex, mark, b, dist, pc.shape == "torus"))
              for si, ex in enumerate(sets) for b, dist in pairs]
     cases = [c for c in cases if keep is None or keep(c[3])]
-    out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "nearest": None, "blame": {},
+    out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "stood": 0, "nearest": None, "blame": {},
            "settings": [ex.setting for ex in sets],
            "slope": f"{abs(np.degrees(np.arcsin(mark['entry'][2]))):.0f} deg "
                     f"{'below' if mark['entry'][2] < 0 else 'above'} level"}
@@ -141,7 +173,13 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
         for k in sorted(ks, key=lambda k: -score[k])[:CARRY]:
             cells[(*place, cases[k][0])] = (*cases[k], speeds[good[k]])
     out["would"] = len(cells)
+    clear = {}
     for si, b, dist, where, p, d, a, maybe in cells.values():
+        if where not in clear:
+            clear[where] = not touches(field, concept, where)
+        if not clear[where]:
+            continue
+        out["stood"] += 1
         tile = [np.repeat(v[None], len(maybe), axis=0) for v in (p, d, a)]
         clean = maybe[(_fly(field, pc, mark, *tile, maybe)[0] == CLEAN).all(1)]
         firm = robust(field, pc, mark, p, d, a, clean, err, out["blame"]) if len(clean) else []
@@ -200,7 +238,10 @@ def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
     cures = {1: "come at it from the other side", 3: "release slower or from closer",
              2: f"the piece's axis must arrive along the peg ({found['slope']}): print the exit setting that gives "
                 "exactly that", 4: "this piece cannot go on a peg"}
-    if found["would"]:
+    if found["would"] and not found.get("stood", 1):
+        fix = ("every place it would score from puts the robot against the field: reach further or release from "
+               "further out")
+    elif found["would"]:
         fix = "every release that would score hits the field first: release higher or steeper"
     else:
         fix = (f"closest is {gap / units.IN:.1f} in. off ({'low' if off[2] < 0 else 'high'}) from "
