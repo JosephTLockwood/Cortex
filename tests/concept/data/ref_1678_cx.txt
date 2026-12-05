@@ -1,0 +1,11 @@
+# 1678-26c-0000.step (2026, Onshape export 2026-11-22), measured with OCP; see docs/phase_a_results.md part 3
+CX concept stand:0,0 heading_deg:0 pose:SCORE lanes:3
+CX arch frame size_in:27.8x27.5 outside_bumpers_in:32.4x32.6
+CX arch hopper lanes:3 bin_in:15.3x27.1x13.6 holds:37
+CX arch shooter lanes:3 width_in:22.16 axle_in:-11.34,0.4,18.77 wheel_d_in:3.63 hood_deg:72.6
+CX motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_d_in:2
+CX motor arch:shooter role:flywheel kind:X60 count:4 reduction:1.333 out_d_in:3.63
+CX footprint box_in:-16.39,-16.32,1,16.02,16.34,21.9
+CX exit lane:1 p:-0.1834,-0.1778,0.5103 d:-0.2990,0.0000,0.9542 speed:6.25 setting:as_built
+CX exit lane:2 p:-0.1834,0.0102,0.5103 d:-0.2990,0.0000,0.9542 speed:6.25 setting:as_built
+CX exit lane:3 p:-0.1834,0.1981,0.5103 d:-0.2990,0.0000,0.9542 speed:6.25 setting:as_built

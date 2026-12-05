@@ -89,7 +89,9 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
   (`flight/`), the concept read from its CX lines (`cx`), the rate budget and the game's tests on the
   `CX motor` lines and `cortex/calc`'s Kraken curves (`rate/`, Phase A part 2). `games/<id>/`: the packs (YAML and Markdown;
   manuals and field STEPs are git-ignored, copied from Cerebellum or fetched at their checksum).
-  Games are data: no game is named in `cortex/concept` (a test checks it).
+  Games are data: no game is named in `cortex/concept` (a test checks it). The reference robots 1678 and 1690
+  (2026, measured from their STEPs in Downloads) are CX lines in `tests/concept/data/ref_*_cx.txt`, checked by
+  `tests/concept/test_reference_robots.py`.
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
   FRCDesign (MIT).
 

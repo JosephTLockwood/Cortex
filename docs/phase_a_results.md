@@ -1,7 +1,16 @@
 # Phase A results (in progress, branch `phase-a`)
 
-Prompt: `docs/prompts/phase_a.md`. Parts 0, 1 and 2 done 2026-12-05; part 3 (calibrate on 1678 / 1690)
-to come.
+Prompt: `docs/prompts/phase_a.md`. Parts 0 to 3 done 2026-12-05.
+
+**REBUILT verdict** (red_hub, the 26 x 26 four-lane concept):
+
+| | Before (parts 1-2) | After calibration and the reach fixes (part 3) |
+|---|---|---|
+| Reach | clean only, 59 to 118 in, best 59 in at 22.1 ft/s (hood_77) | clean 59 to 236 in, still not robust with 4 lanes; **robust 59 to 128 in with the middle lanes** (the outer two, 8.9 in off centre, miss) |
+| Height at Score | 29.52 in | 25.32 in |
+| Firing | 20.6 a second (hopper floor X44 8:1) | 43.0 a second (floor X60 3:1, 1678's) |
+| Cycle from the depot | 8.6 s | 8.0 s |
+| 1678 / 1690 | not checked | both robust (1678 59 to 69 in; 1690 59 to 128 in with its hood turning) |
 
 ## Part 0: KrayonCAD decision
 
@@ -99,3 +108,76 @@ Cerebellum's `rate/budget.py` and `rate/tests.py` moved over. What they read cha
   carried over from Cerebellum. Part 3 should calibrate the flywheel and floor numbers on 1678 / 1690.
 - The cycle is still "fill to holds, drive, empty": no shooting on the move and no partial loads.
 - Tests with a `place` are listed but not run (no pack marks one).
+
+## Part 3: calibrate and validate on 1678 and 1690
+
+Measured locally with OCP (no downloads, no Onshape import): `1678-26c-0000.step` (82 MB, 893 solids, read in
+32 s) and `1690-26-Top Level.step` (127 MB, 1203 solids, 49 s). For each: every solid's box, volume and centre;
+side sections through each shooter; a section along 1690's turret shot plane; and cylinder axes read from the
+B-rep. The scripts were throwaway (in the scratchpad). The robots as CX lines are `tests/concept/data/ref_1678_cx.txt`
+and `ref_1690_cx.txt`. **Neither STEP carries a mass or a material**, so every mass stays ESTIMATED.
+
+**What they are**
+
+| | 1678 (2026c) | 1690 (2026) |
+|---|---|---|
+| Frame / bumpers | 27.8 x 27.5 in / 32.4 x 32.6 | 29 x 25 in / 36 x 31.7 |
+| Height | **21.9 in** (fits under the 22.25 in TRENCH) | 29.75 in (climber); turret top 26.1 |
+| Intake | single roller, stowed in this CAD | slide, roller 9.5 in past the frame, 6.4 in up (ours: 8.9 / 5.6, unchanged) |
+| Hopper | bin 27.1 x 15.3 x 13.6 in over a roller floor (1300: X60 12T:36T = 3:1, 2 in flex wheels, continuous across 19.6 in); about 37 FUEL by the pack's method | sloped floor of 1.3 in rollers, then a cross belt to one lane and a vertical chute; about 35 FUEL |
+| Feed | a U-shaped ball tunnel into the drum; its hood-roller column leans 6.5 deg | vertical chute into the turret |
+| Shooter | full-width drum, 3.63 in, 22.2 in wide, axle 18.77 in up and 2.6 in inside the back; **4 X60, 18T:24T belts = 1.333:1**; a fixed, powered hood-roller column (X44 8T:48T, then 15T and a 140T belt). Fires **backwards at 72.6 deg** from 20.1 in up (the pinch between the drum and the top hood roller), 3 lanes | turret (8 in bearing, 10 in ring), 3.95 in flywheel, axle 18.27 in up; **2 X60, 28T:42T = 1.5:1**; the hood turns on the flywheel axle (annular side plates r 5.96 to 7.8 in, X44 + VersaPlanetary + 12T pinion), with powered 2 in hood rollers. **46.5 deg as modelled** (the CAD has a FUEL in the shooter), 21.4 in up, 1 lane |
+| Motors | 20: drive 4 X60 + 4 X44 (MK5n), shooter 7 X60 + 1 X44, intake 3 X60, floor 1 X60, climber 1 X60 | 18: drive 4 X60 + 4 X44, intake X60 + X44, hopper and feed 2 X60 + 3 X44, turret 3 X60 + 1 X44, climber 1 X60 |
+
+**Validation: the tool called both proven robots bad, and it was wrong in three ways.** Each is now a case in
+`tests/concept/test_reference_robots.py`.
+
+1. *Scatter tried at the box corners.* Speed (3%) and pitch (2 deg) errors are independent 1-sigma scatter, but
+   `reach.robust` tried both together at (+-1, +-1) sigma, which is 1.41 sigma out. It now uses the 1-sigma
+   ellipse (each error alone, and both at 0.707). 1678 went from not robust to robust from 59 to 69 in.
+2. *Drag treated as shot-to-shot scatter.* The pack's drag (Cd 0.4 to 0.6) is a model uncertainty, but one
+   release speed had to work at both ends. A team tunes its speeds on real FUEL, so now each drag needs *some*
+   robust speed of its own. At long range they differ: 1690 at 4.5 m needs 7.75 m/s at Cd 0.4 and 8.0 at 0.6.
+3. *A coarse long-range grid.* Beyond 2 m only 0.5 m and then 1 m steps were tried; now every 0.25 m out to 6 m.
+
+There was also one measurement surprise: **at the one hood angle the CAD shows (46.5 deg), 1690 only goes in from
+5 m and is never robust.** Its hood turns on the flywheel axle, so I gave it settings of 46.5 to 76.5 deg about
+the axle. With those it is robust from 59 to 128 in (best at 76.5 deg). The range isn't in the CAD: I inferred it.
+
+| Robot | Before the fixes | After |
+|---|---|---|
+| 1678 (fixed 72.6 deg, 3 lanes) | clean 59 to 98 in, not robust | **robust 59 to 69 in**, clean to 187 in; cycle from the depot 10.7 s (37 FUEL at the pack's 6 a second pickup) |
+| 1690 (hood turned 46.5 to 76.5) | (46.5 only) clean 197 to 236 in, not robust | **robust 59 to 128 in**; cycle 12.9 s (one lane at the pack's 10 a second) |
+
+A note on 1678 and distance (the lead asked, 2026-12-05): its hood doesn't move. It changes distance with the
+drum's and the powered hood rollers' speed, which the search sweeps. What isn't modelled is the spin those powered
+rollers set (the flight has no Magnus lift). That is the likely reason a fixed steep shot looks tighter here than
+it does for a team that shoots from almost anywhere.
+
+**Calibrated** (`featurescript/archetypes/archetypes.fs`, cited in the specs):
+
+| Default | Was | Now | From |
+|---|---|---|---|
+| Shooter axle height | 23 in | **18.8 in** | 1678 drum 18.77, 1690 flywheel 18.27 |
+| Wheel | 4 in ESTIMATED | 4 in | 1690 3.95 (1678 3.63) |
+| Flywheel drive | 2 X60 1:1 ESTIMATED | **3 or more lanes: 4 X60 1.333:1; fewer: 2 X60 1.5:1** | 1678 18T:24T; 1690 28T:42T |
+| Hopper floor | X44 8:1 | **X60 3:1 on 2 in** | 1678 Roller Floor |
+| Feeder lean | 20 deg | **6 deg** | 1678 tunnel 6.5, 1690 vertical |
+| Feeder length and foot | 12.25 in, 5.75 in from the back | **placed to meet the shooter's handoff_in** (`cxHopperMeet`) | - |
+| Hood defaults (new instances) | 77, 50..86 | 73, 45..86 | 1678 72.6, 1690 46.5 |
+
+Still ESTIMATED: every mass; the axle 8 in behind centre (both robots lay out differently: 1678 feeds its drum from
+the front and fires back, 1690 is a turret); the feeder X60 3:1; the exit point 3 in along the hood. The concept
+instance in Part Studio 2 keeps its own hood inputs (77, 50..86).
+
+| Check | Result |
+|---|---|
+| Push | One push, compiled clean. The first two Commits (scripted clicks) left the tab with its `*`; a real click committed (playbook) |
+| Bench | **19/19 PASS** after updating five expectations to the new values, which I had calculated by hand first: the exit 4.2 in lower (`exit_vs_spike`), the feeder meeting the shooter (0 in, 39 deg), `hopper_far` 3.3817 in, capacity 22 = bin 19 + feeder 3, the low hopper 2 |
+| Concept | hand-offs 0 in / 0 deg and 0 in / 39 deg, both OK; height 25.32 in at Score; 88 lb (102 with bumpers); posted as `tests/concept/data/archetypes_calibrated_cx.txt` |
+| Python | 193 passed (4 new), 7 slow passed (3 new, on the real field), ruff clean |
+| Cost | about 25 browser calls (two pushes, commits, reading the bench, posting) and roughly 2 hours, most of it spent reading the two shooters |
+
+**Open, for the lead:** the four-lane concept is not robust because its outer lanes sit 8.9 in off centre. Three
+lanes (1678's) are robust from 59 to 98 in, and two from 59 to 128. The lane count is a concept input, so it stays
+at 4 until you decide.

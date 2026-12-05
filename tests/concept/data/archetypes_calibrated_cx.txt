@@ -1,0 +1,79 @@
+CX concept stand:-4.645,0.2252 heading_deg:0 pose:SCORE hood_deg:77 speed:6.25 lanes:4
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch intake pose:SCORE width_in:24 reach_in:10 pivot_in:11.5,0,9 travel_deg:100..-20 roller_at_intake_in:20.8969,0,5.5798 beyond_frame_in:8.8969 top_in:19.8481 mass_lb:9
+CX check intake bumper_clear_in:0.799 at_deg:-20 OK
+CX check intake stow_beyond_frame_in:-2.2365 OK
+CX motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2 surface_free_ftps:36.1
+CX motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
+CX arch hopper lanes:4 bin_in:18.2771x19.8x10 inlet_in:11,0,7.955 feeder_foot_in:-10.7321,0,7.955 lean_deg:6 feeder_len_in:7.3817 top_in:15.6574 holds:24 bin_holds:20 feeder_holds:4 facing:1 mass_lb:8
+CX motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX motor arch:hopper role:feeder kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX arch shooter lanes:4 width_in:24.14 axle_in:-8,0,18.8 wheel_d_in:4 hood_deg:77 hood_range_deg:50..86 settings:10 hood_top_in:24.6457..26.3226 mass_lb:16
+CX motor arch:shooter role:flywheel kind:X60 count:4 reduction:1.333 out_free_rpm:4549.89 out_d_in:4 surface_free_ftps:79.41
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:SCORE
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:SCORE
+CX conn intake.handoff_out p_in:11,0,7.955 d:-1,0,0 pose:SCORE
+CX conn intake.mount p_in:11.5,0,5 d:0,0,1 pose:SCORE
+CX conn intake.mouth p_in:12.0367,0,20.1605 d:0.5,0,-0.866 pose:SCORE
+CX conn intake.pivot p_in:11.5,0,9 d:0,-1,0 pose:SCORE
+CX conn hopper.feeder p_in:-10.7321,0,7.955 d:-0.1045,0,0.9945 pose:SCORE
+CX conn hopper.handoff_in p_in:11,0,7.955 d:-1,0,0 pose:SCORE
+CX conn hopper.handoff_out p_in:-11.5037,0,15.2963 d:-0.1045,0,0.9945 pose:SCORE
+CX conn hopper.mount p_in:1.8614,0,5 d:0,0,1 pose:SCORE
+CX conn shooter.exit1 p_in:-9.6286,-8.865,22.2549 d:0.225,0,0.9744 pose:SCORE
+CX conn shooter.exit2 p_in:-9.6286,-2.955,22.2549 d:0.225,0,0.9744 pose:SCORE
+CX conn shooter.exit3 p_in:-9.6286,2.955,22.2549 d:0.225,0,0.9744 pose:SCORE
+CX conn shooter.exit4 p_in:-9.6286,8.865,22.2549 d:0.225,0,0.9744 pose:SCORE
+CX conn shooter.handoff_in p_in:-11.5037,0,15.2963 d:-0.7071,0,0.7071 pose:SCORE
+CX conn shooter.mount p_in:-8,0,5 d:0,0,1 pose:SCORE
+CX conn shooter.pivot p_in:-8,0,18.8 d:0,-1,0 pose:SCORE
+CX handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
+CX handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK
+CX check hopper holds:24 preload:8 OK
+CX mass total_lb:88 with_bumpers_lb:102 cg_in:-1.01,0.2092,6.8915 pose:SCORE
+CX envelope pose:SCORE height_in:25.3172 front_past_frame_in:0 back_past_frame_in:3.41 side_past_frame_in:0 extension OK
+CX footprint box_in:-16.41,-16.25,1,16.25,16.25,25.3172 pose:SCORE
+CX exit lane:1 p:-4.8452,0,0.5745 d:0.6428,0,0.766 speed:6.25 setting:hood_50
+CX exit lane:2 p:-4.8452,0.1501,0.5745 d:0.6428,0,0.766 speed:6.25 setting:hood_50
+CX exit lane:3 p:-4.8452,0.3003,0.5745 d:0.6428,0,0.766 speed:6.25 setting:hood_50
+CX exit lane:4 p:-4.8452,0.4504,0.5745 d:0.6428,0,0.766 speed:6.25 setting:hood_50
+CX exit lane:1 p:-4.8537,0,0.5744 d:0.5736,0,0.8192 speed:6.25 setting:hood_55
+CX exit lane:2 p:-4.8537,0.1501,0.5744 d:0.5736,0,0.8192 speed:6.25 setting:hood_55
+CX exit lane:3 p:-4.8537,0.3003,0.5744 d:0.5736,0,0.8192 speed:6.25 setting:hood_55
+CX exit lane:4 p:-4.8537,0.4504,0.5744 d:0.5736,0,0.8192 speed:6.25 setting:hood_55
+CX exit lane:1 p:-4.8621,0,0.5735 d:0.5,0,0.866 speed:6.25 setting:hood_60
+CX exit lane:2 p:-4.8621,0.1501,0.5735 d:0.5,0,0.866 speed:6.25 setting:hood_60
+CX exit lane:3 p:-4.8621,0.3003,0.5735 d:0.5,0,0.866 speed:6.25 setting:hood_60
+CX exit lane:4 p:-4.8621,0.4504,0.5735 d:0.5,0,0.866 speed:6.25 setting:hood_60
+CX exit lane:1 p:-4.8704,0,0.572 d:0.4226,0,0.9063 speed:6.25 setting:hood_65
+CX exit lane:2 p:-4.8704,0.1501,0.572 d:0.4226,0,0.9063 speed:6.25 setting:hood_65
+CX exit lane:3 p:-4.8704,0.3003,0.572 d:0.4226,0,0.9063 speed:6.25 setting:hood_65
+CX exit lane:4 p:-4.8704,0.4504,0.572 d:0.4226,0,0.9063 speed:6.25 setting:hood_65
+CX exit lane:1 p:-4.8786,0,0.5697 d:0.342,0,0.9397 speed:6.25 setting:hood_70
+CX exit lane:2 p:-4.8786,0.1501,0.5697 d:0.342,0,0.9397 speed:6.25 setting:hood_70
+CX exit lane:3 p:-4.8786,0.3003,0.5697 d:0.342,0,0.9397 speed:6.25 setting:hood_70
+CX exit lane:4 p:-4.8786,0.4504,0.5697 d:0.342,0,0.9397 speed:6.25 setting:hood_70
+CX exit lane:1 p:-4.8865,0,0.5667 d:0.2588,0,0.9659 speed:6.25 setting:hood_75
+CX exit lane:2 p:-4.8865,0.1501,0.5667 d:0.2588,0,0.9659 speed:6.25 setting:hood_75
+CX exit lane:3 p:-4.8865,0.3003,0.5667 d:0.2588,0,0.9659 speed:6.25 setting:hood_75
+CX exit lane:4 p:-4.8865,0.4504,0.5667 d:0.2588,0,0.9659 speed:6.25 setting:hood_75
+CX exit lane:1 p:-4.8896,0,0.5653 d:0.225,0,0.9744 speed:6.25 setting:hood_77
+CX exit lane:2 p:-4.8896,0.1501,0.5653 d:0.225,0,0.9744 speed:6.25 setting:hood_77
+CX exit lane:3 p:-4.8896,0.3003,0.5653 d:0.225,0,0.9744 speed:6.25 setting:hood_77
+CX exit lane:4 p:-4.8896,0.4504,0.5653 d:0.225,0,0.9744 speed:6.25 setting:hood_77
+CX exit lane:1 p:-4.8941,0,0.563 d:0.1736,0,0.9848 speed:6.25 setting:hood_80
+CX exit lane:2 p:-4.8941,0.1501,0.563 d:0.1736,0,0.9848 speed:6.25 setting:hood_80
+CX exit lane:3 p:-4.8941,0.3003,0.563 d:0.1736,0,0.9848 speed:6.25 setting:hood_80
+CX exit lane:4 p:-4.8941,0.4504,0.563 d:0.1736,0,0.9848 speed:6.25 setting:hood_80
+CX exit lane:1 p:-4.9014,0,0.5587 d:0.0872,0,0.9962 speed:6.25 setting:hood_85
+CX exit lane:2 p:-4.9014,0.1501,0.5587 d:0.0872,0,0.9962 speed:6.25 setting:hood_85
+CX exit lane:3 p:-4.9014,0.3003,0.5587 d:0.0872,0,0.9962 speed:6.25 setting:hood_85
+CX exit lane:4 p:-4.9014,0.4504,0.5587 d:0.0872,0,0.9962 speed:6.25 setting:hood_85
+CX exit lane:1 p:-4.9028,0,0.5577 d:0.0698,0,0.9976 speed:6.25 setting:hood_86
+CX exit lane:2 p:-4.9028,0.1501,0.5577 d:0.0698,0,0.9976 speed:6.25 setting:hood_86
+CX exit lane:3 p:-4.9028,0.3003,0.5577 d:0.0698,0,0.9976 speed:6.25 setting:hood_86
+CX exit lane:4 p:-4.9028,0.4504,0.5577 d:0.0698,0,0.9976 speed:6.25 setting:hood_86
+CX arc lane:1 closest_m:0.0285 apex_m:2.3713 t_s:0.94 points:48 setting:hood_77
+CX arc lane:2 closest_m:0.1528 apex_m:2.3713 t_s:0.94 points:48 setting:hood_77
+CX arc lane:3 closest_m:0.3016 apex_m:2.3713 t_s:0.94 points:48 setting:hood_77
+CX arc lane:4 closest_m:0.4513 apex_m:2.3713 t_s:0.94 points:48 setting:hood_77

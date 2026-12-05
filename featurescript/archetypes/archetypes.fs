@@ -6,7 +6,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 //   cxIntake    - over-the-bumper roller intake on a pivot, poses stow / intake, Kraken X44 roller
 //   cxShooter   - hooded flywheel, `lanes` pieces wide, Kraken X60 slot(s), its exits at every hood
 //                 setting across its range
-//   cxHopper    - hopper / indexer: bin, floor belt (X44), leaning feeder (X60) into the shooter;
+//   cxHopper    - hopper / indexer: bin, floor rollers (X60), near-upright feeder (X60) into the shooter;
 //                 pieces held (Phase A part 1)
 //   cxHandoff   - does one archetype's handoff_out meet the next one's handoff_in (a warning)
 // and two features: "Cortex concept" (the robot at a stand in the FIELD FRAME, its CX lines read by
@@ -24,7 +24,10 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 //   - "CX ..." report lines (returned as text; the feature prints them);
 //   - a detail recipe in its header: how the real one is built (placer, fasteners, FRCShaper).
 // Every number marked ESTIMATED is a placeholder until it is calibrated on the reference robots
-// in Downloads (1678 / 1690 / 3005, concept_plan.md "Calibrate on real robots").
+// in Downloads (1678 / 1690 / 3005, concept_plan.md "Calibrate on real robots"). Phase A part 3
+// (2026-12-05) measured 1678-26c-0000.step and 1690-26-Top Level.step with OCP: numbers cited
+// "1678 <part>" / "1690 <part>" are measured there (docs/phase_a_results.md). Their STEPs carry no
+// mass and no materials, so every mass stays ESTIMATED.
 
 // --- Krakens (team rule: X60 and X44 only) ----------------------------------------------------
 // free_rpm: cortex/calc/motors.py (ReCalc Motor.ts L326-339, L396-409). r: housing radius measured
@@ -332,13 +335,18 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
 // =============================================================================================
 export function cxShooterSpec(frame is map, lanes is number) returns map
 {
-    // big_shooter's numbers (Cerebellum robots/big_shooter/robot.py: axle 8 in behind centre and
-    // 23 in up, hood 50 to 86 deg, exit 3 in out along the hood and 0.4 piece above it, 2 in wheel)
-    // so the reach search can be compared with Cerebellum's. Mass ESTIMATED 6 lb + 2.5 lb a lane
-    // with motors; 2 X60 at 1:1 ESTIMATED.
-    return { "lanes" : lanes, "piece" : 5.91 * inch, "axle" : vector(-8 * inch, 0 * inch, 23 * inch), "wheelR" : 2 * inch,
+    // Measured (Phase A part 3): axle 18.8 in up (1678-26c-1607 drum axle 18.77 in; 1690-26-432-03A
+    // flywheel axle 18.27 in); 4 in wheel (1690-26-432-03A 3.95 in; 1678's drum 3.63 in). Flywheel
+    // drive: 3 lanes or more, 1678's drum (22 in wide): 4 X60, 18T:24T belts = 1.333:1; fewer lanes,
+    // 1690's turret: 2 X60, 28T:42T gears = 1.5:1. Hood range: 1678 fires at 72.6 deg (fixed, powered
+    // hood rollers), 1690 at 46.5 deg as modelled (its hood turns on the flywheel axle): the concept's
+    // inputs. Still big_shooter's (Cerebellum robots/big_shooter/robot.py): the axle 8 in behind
+    // centre (both robots lay out differently: 1678 feeds the drum from the front and fires back,
+    // 1690 is a turret), the exit 3 in out along the hood and 0.4 piece above it. Mass ESTIMATED
+    // 6 lb + 2.5 lb a lane with motors.
+    return { "lanes" : lanes, "piece" : 5.91 * inch, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
             "hood" : 77 * degree, "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree,
-            "deck" : frame.deck, "motors" : 2, "reduction" : 1.0, "lb" : 6 + 2.5 * lanes };
+            "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes };
 }
 
 // hood settings: from hoodMin every hoodStep, hoodMax, and the pose's own setting
@@ -469,14 +477,26 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 export function cxHopperSpec(frame is map, lanes is number) returns map
 {
-    // ESTIMATED until calibrated: inlet 2 in behind the frame front (the intake's handoff_out);
-    // bin as wide as the frame less an X44 and 1/2 in each side, 10 in walls; feeder foot 5.75 in
-    // in from the back, 20 deg back, 12.25 in long (it then reaches the default shooter's
-    // handoff_in); 2 in rollers; floor X44 8:1 (8.5 ft/s), feeder X60 3:1 (17.6 ft/s); 8 lb.
+    // Measured (Phase A part 3): floor 1678-26c-1300 Roller Floor, an X60 12T:36T (3:1) belted 1:1
+    // to 2 in flex wheels (17.6 ft/s free); the feeder near upright, 6 deg (1678's ball tunnel: its
+    // hood rollers lean 6.5 deg; 1690's chute is vertical). cxRobot places the feeder so its top
+    // meets the shooter's handoff_in (feederX, feederLen below are for a hopper on its own).
+    // ESTIMATED: inlet 2 in behind the frame front (the intake's handoff_out); bin as wide as the
+    // frame less the floor X60 and 1/2 in each side, 10 in walls; feeder X60 3:1; 8 lb.
     return { "piece" : 5.91 * inch, "lanes" : lanes, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck,
-            "binW" : frame.width - 2 * (0.5 + KRAKEN.X44.len) * inch, "wall" : 10 * inch,
-            "feederX" : -frame.length / 2 + 5.75 * inch, "lean" : 20 * degree, "feederLen" : 12.25 * inch,
-            "rollerD" : 2 * inch, "floorReduction" : 8, "feederReduction" : 3, "lb" : 8, "facing" : 1 };
+            "binW" : frame.width - 2 * (0.5 + KRAKEN.X60.len) * inch, "wall" : 10 * inch,
+            "feederX" : -frame.length / 2 + 5.75 * inch, "lean" : 6 * degree, "feederLen" : 7.38 * inch,
+            "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1 };
+}
+
+// the feeder placed so its top is the shooter's handoff_in (robot frame, hopper facing forward)
+export function cxHopperMeet(s is map, handoffIn is Vector) returns map
+{
+    var out = s;
+    const zc = s.deck + s.piece / 2;
+    out.feederLen = (handoffIn[2] - zc) / cos(s.lean);
+    out.feederX = handoffIn[0] + sin(s.lean) * out.feederLen;
+    return out;
 }
 
 function hopperTurn(s is map) returns Transform
@@ -549,8 +569,8 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
         walls = append(walls, qCreatedBy(id + sid, EntityType.BODY));
         cxName(context, walls[size(walls) - 1], "Concept hopper wall " ~ (side > 0 ? "L" : "R"));
     }
-    // floor X44 outside the left wall near the back, face on the wall, body outward
-    const mFloor = cxMotorBody(context, id + "mFloor", "X44", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
+    // floor X60 outside the left wall near the back, face on the wall, body outward
+    const mFloor = cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
     // the feeder, built upright about its foot and leaned back; its X60 inside it, near the foot
     fCuboid(context, id + "feeder", { "corner1" : vector(s.feederX - dep / 2, -across / 2, s.deck), "corner2" : vector(s.feederX + dep / 2, across / 2, zc + s.feederLen) });
     const feeder = qCreatedBy(id + "feeder", EntityType.BODY);
@@ -560,7 +580,7 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     const own = concatenateArrays([[floorQ], walls, [feeder]]);
     if (s.facing < 0)
         opTransform(context, id + "face", { "bodies" : qUnion(concatenateArrays([own, [mFloor.q, mFeeder.q]])), "transform" : hopperTurn(s) });
-    const parts = concatenateArrays([cxMass(context, own, s.lb - KRAKEN.X44.lb - KRAKEN.X60.lb, "hopper"), [mFloor, mFeeder]]);
+    const parts = concatenateArrays([cxMass(context, own, s.lb - 2 * KRAKEN.X60.lb, "hopper"), [mFloor, mFeeder]]);
 
     const c = cxHopperConn(s);
     const h = cxHopperHolds(s);
@@ -569,7 +589,7 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
             ~ " inlet_in:" ~ inV(c.handoff_in.p) ~ " feeder_foot_in:" ~ inV(c.feeder.p) ~ " lean_deg:" ~ r2(s.lean / degree)
             ~ " feeder_len_in:" ~ r4(s.feederLen / inch) ~ " top_in:" ~ r4(bb.maxCorner[2] / inch)
             ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)];
-    lines = append(lines, motorLine("hopper", "floor", "X44", 1, s.floorReduction, s.rollerD / inch));
+    lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
     return { "name" : "hopper", "parts" : parts, "owner" : floorQ, "conn" : c, "lines" : lines, "holds" : h };
 }
@@ -634,7 +654,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
 
     const frame = cxFrame(context, id + "frame", fs);
     const intake = cxIntake(context, id + "intake", ins, d.pose);
-    var hs = cxHopperSpec(fs, d.lanes);
+    var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
     const hopper = cxHopper(context, id + "hopper", hs);
@@ -730,8 +750,9 @@ const X_BOUNDS = { (meter) : [-8.2, -4.645, 8.2] } as LengthBoundSpec;
 const Y_BOUNDS = { (meter) : [-4.0, 0.2252, 4.0] } as LengthBoundSpec;
 const HEADING_BOUNDS = { (degree) : [-180, 0, 180] } as AngleBoundSpec;
 const FRAME_BOUNDS = { (inch) : [15, 26, 40] } as LengthBoundSpec;
-const HOOD_BOUNDS = { (degree) : [10, 77, 89] } as AngleBoundSpec;
-const HOOD_MIN_BOUNDS = { (degree) : [10, 50, 89] } as AngleBoundSpec;
+// defaults: 1678 fires at 72.6 deg, 1690 at 46.5 deg as modelled (Phase A part 3)
+const HOOD_BOUNDS = { (degree) : [10, 73, 89] } as AngleBoundSpec;
+const HOOD_MIN_BOUNDS = { (degree) : [10, 45, 89] } as AngleBoundSpec;
 const HOOD_MAX_BOUNDS = { (degree) : [10, 86, 89] } as AngleBoundSpec;
 const HOOD_STEP_BOUNDS = { (degree) : [1, 5, 30] } as AngleBoundSpec;
 const STOW_BOUNDS = { (degree) : [0, 100, 150] } as AngleBoundSpec;
@@ -897,12 +918,13 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         for (var a in st)
             sl ~= r2(a / degree) ~ "/";
         cases = append(cases, ["hood_settings", sl, size(st) == 10, "50/55/60/65/70/75/77/80/85/86/"]);
-        // 5 the exit at hood 77 is spike C0's (field lane 1 -4.8896,0,0.672 m at stand -4.645,0.2252)
+        // 5 the exit at hood 77 is spike C0's (field lane 1 -4.8896,0,0.672 m at stand -4.645,0.2252),
+        // 4.2 in (0.10668 m) lower since the axle went from 23 to 18.8 in (Phase A part 3)
         var s4 = r.ss;
         s4.lanes = 4;
         const e = cxShooterExits(s4, 77 * degree)[0];
-        const spike = vector(-4.8896 + 4.645, -0.2252, 0.672) * meter;
-        cases = append(cases, ["exit_vs_spike", "p_m:" ~ mV(e.p) ~ " d:" ~ dV(e.d), norm(e.p - spike) < 0.0002 * meter, "-0.2446,-0.2252,0.672 within 0.2 mm"]);
+        const spike = vector(-4.8896 + 4.645, -0.2252, 0.672 - 0.10668) * meter;
+        cases = append(cases, ["exit_vs_spike", "p_m:" ~ mV(e.p) ~ " d:" ~ dV(e.d), norm(e.p - spike) < 0.0002 * meter, "-0.2446,-0.2252,0.5653 within 0.2 mm"]);
         // 6 hand-off: meets, too far, turned round
         const o = conn(w(0, 0, 0), vector(0, 1, 0), vector(-1, 0, 0));
         const h1 = cxHandoff("near", o, conn(w(-1, 0, 0.5), vector(0, 1, 0), vector(-1, 0, 0.3)), 3 * inch, 45 * degree);
@@ -917,9 +939,10 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             lb += b.lb;
         cases = append(cases, ["mass_table", r2(lb) ~ " lb", abs(lb - 99.5) < 0.01, "99.5 lb with bumpers"]);
         // 8 stowed, the hood goes to its lowest top (86 deg here), and the robot stays under 30 in.
-        // Surprise 2026-12-05: stowing at the flattest setting (50 deg) left it 30.52 in tall
+        // Surprise 2026-12-05: stowing at the flattest setting (50 deg) left it 30.52 in tall (26.32
+        // since the axle came down 4.2 in, Phase A part 3)
         cases = append(cases, ["stow_hood", "hood_deg:" ~ r2(r.stowHood / degree) ~ " height_in:" ~ r4(r.height / inch) ~ " top_at_50_in:" ~ r4(hoodTop(r.ss, 50 * degree) / inch),
-                    abs(r.stowHood / degree - 86) < 1e-6 && r.height <= 30 * inch, "86 deg, height <= 30 (50 deg: 30.52)"]);
+                    abs(r.stowHood / degree - 86) < 1e-6 && r.height <= 30 * inch, "86 deg, height <= 30 (50 deg: 26.32)"]);
         // 10 stowed overhang: the shooter's back plates (axle 8 in back, path R + piece behind it)
         // reach 16.41 in back of centre, 2.41 in past a 28 in frame: the stow check must warn
         cases = append(cases, ["stow_overhang", "over_in:" ~ r4(r.over / inch), abs(r.over / inch - 2.41) < 0.001, "2.41 (a WARNING in the concept)"]);
@@ -927,31 +950,32 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         const h4 = cxHandoff("at_limit", o, conn(w(-1, 0, 1), vector(0, 1, 0), vector(-1, 0, 1)), 3 * inch, 45 * degree);
         cases = append(cases, ["handoff_at_limit", h4.line, h4.ok, "OK (45 deg allowed)"]);
         // 11 hopper / indexer (Phase A part 1). Near: on the bench robot the intake's handoff_out is
-        // the hopper's inlet, and the feeder's top is 0.94 in from the shooter's handoff_in, 25 deg off
+        // the hopper's inlet, and (since Phase A part 3, cxHopperMeet) the feeder's top is the
+        // shooter's handoff_in: 0 in, the 6 deg feeder turning 39 deg into the 45 deg entry
         cases = append(cases, ["hopper_in_near", r.handoff.line, r.handoff.ok && r.handoff.dist < 0.001 * inch, "OK (0 in, 0 deg)"]);
-        cases = append(cases, ["hopper_out_near", r.handoff2.line, r.handoff2.ok && abs(r.handoff2.dist / inch - 0.9365) < 0.001 && abs(r.handoff2.turn / degree - 25) < 0.01,
-                    "OK (0.9365 in, 25 deg)"]);
-        // far: a feeder 4 in long stops 8.0 in short of the shooter
+        cases = append(cases, ["hopper_out_near", r.handoff2.line, r.handoff2.ok && r.handoff2.dist < 0.001 * inch && abs(r.handoff2.turn / degree - 39) < 0.01,
+                    "OK (0 in, 39 deg)"]);
+        // far: a feeder 4 in long (7.38 placed) stops 3.38 in short of the shooter
         var hsFar = r.hs;
         hsFar.feederLen = 4 * inch;
         const hf = cxHandoff("hopper_far", cxHopperConn(hsFar).handoff_out, r.shooter.conn.handoff_in, 0.5 * hsFar.piece, 45 * degree);
-        cases = append(cases, ["hopper_far", hf.line, !hf.ok && hf.far && !hf.turned && abs(hf.dist / inch - 8.0077) < 0.001, "WARNING apart (8.0077 in)"]);
+        cases = append(cases, ["hopper_far", hf.line, !hf.ok && hf.far && !hf.turned && abs(hf.dist / inch - 3.3817) < 0.001, "WARNING apart (3.3817 in)"]);
         // reversed: the hopper turned round (inlet at the back) meets the intake 24 in away, facing it
         var hsRev = r.hs;
         hsRev.facing = -1;
         const hr = cxHandoff("hopper_reversed", cxIntakeConn(r.ins, r.ins.intakeDeg).handoff_out, cxHopperConn(hsRev).handoff_in, 0.5 * hsRev.piece, 45 * degree);
         cases = append(cases, ["hopper_reversed", hr.line, !hr.ok && hr.far && hr.turned && abs(hr.dist / inch - 24) < 0.001, "WARNING 24 in apart, turns 180"]);
-        // capacity: 28 x 24 frame, 3 lanes: bin 16.795 x 18.4 x 10 in, 0.6 x 3090.28 / 108.08 = 17.2 -> 17;
-        // the feeder 12.25 in long holds 2 a lane x 3 = 6
+        // capacity: 28 x 24 frame, 3 lanes: bin 19.2771 x 17.8 x 10 in (feeder foot -10.7321, X60
+        // floor slot), 0.6 x 3431.3 / 108.08 = 19.05 -> 19; the feeder 7.38 in long holds 1 a lane x 3
         const hh = r.hopper.holds;
         cases = append(cases, ["hopper_capacity", "holds:" ~ hh.total ~ " bin:" ~ hh.bin ~ " feeder:" ~ hh.feeder ~ " " ~ r.holdsCheck.line,
-                    hh.bin == 17 && hh.feeder == 6 && r.holdsCheck.ok, "23 (bin 17 + feeder 6), >= preload 8"]);
-        // capacity below the preload: a 1 in wall and one lane hold 1 + 2 = 3: the check must warn
+                    hh.bin == 19 && hh.feeder == 3 && r.holdsCheck.ok, "22 (bin 19 + feeder 3), >= preload 8"]);
+        // capacity below the preload: a 1 in wall and one lane hold 1 + 1 = 2: the check must warn
         var hsLow = r.hs;
         hsLow.wall = 1 * inch;
         hsLow.lanes = 1;
         const hl = cxHopperCheck(cxHopperHolds(hsLow), PRELOAD);
-        cases = append(cases, ["hopper_below_preload", hl.line, !hl.ok && cxHopperHolds(hsLow).total == 3, "3, WARNING under 8"]);
+        cases = append(cases, ["hopper_below_preload", hl.line, !hl.ok && cxHopperHolds(hsLow).total == 2, "2, WARNING under 8"]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));

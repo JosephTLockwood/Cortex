@@ -16,9 +16,9 @@ from cortex.concept import pack, units
 from cortex.concept.cx import Concept, Exits, _turn
 from cortex.concept.flight.fly import CLEAN, RIM, WHY, fly, piece
 
-# horizontal distances from the first exit to the target that are tried: every inch for a toss, wider for a shot
-DISTANCES_M = (*np.arange(0.0, 0.6, 0.025).round(3), 0.6, 0.7, 0.8, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5,
-               5.0, 6.0)
+# horizontal distances from the first exit to the target that are tried: every inch for a toss, every 0.25 m for a
+# shot (the 0.5 m steps beyond 2 m hid a long shot's band: 1690, Phase A part 3)
+DISTANCES_M = (*np.arange(0.0, 0.6, 0.025).round(3), 0.6, 0.7, 0.8, *np.arange(1.0, 6.01, 0.25).round(3))
 BEARINGS_DEG = (0, 90, 180, 270)   # sides tried when a target can be approached from any side
 SPEED_STEP = 0.25                  # m/s between release speeds tried; a speed window is counted in these steps
 SPEED_MIN = 0.5                    # m/s: slower than this is a drop, not a toss
@@ -99,29 +99,48 @@ def _pitched(d, by):
     return d * np.cos(by) + np.cross(side, d) * np.sin(by)
 
 
-def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
-    """Which of these release speeds still go in clean with low and high drag, a speed error, a pitch error, a
-    heading error and the robot standing a little short or long. `blame` counts which error broke the others."""
+# the speed and pitch errors are independent, each 1 sigma: they are tried on their 1-sigma ellipse (each alone, and
+# both at 0.707), not at the corners of the box (both at 1 sigma together is 1.4 sigma, which called 1678 bad)
+SCATTER = ((1, 0), (-1, 0), (0, 1), (0, -1), *((a * 0.7071, b * 0.7071) for a in (-1, 1) for b in (-1, 1)))
+
+
+def _survives(field, pc, mark, p, d, a, speeds, err, cd, blame=None) -> np.ndarray:
+    """Which of these speeds go in clean at drag `cd` with every speed / pitch error on the ellipse, a heading error
+    either way and the robot standing a little short or long."""
     side = np.cross(d[0], [0, 0, 1])
     side /= max(np.linalg.norm(side), 1e-9)
     fore = np.cross([0, 0, 1], side)
-    signs = [(ds, da) for ds in (-1, 1) for da in (-1, 1)]
-    pitched = [(p, _pitched(d, da * err["angle"]), 1 + ds * err["speed"]) for ds, da in signs]
-    other = [(p, d @ _turn(np.degrees(dy)).T, 1.0) for dy in (-err["yaw"], err["yaw"])] + [
-        (p + s * fore, d, 1.0) for s in (-STAND_ERROR_M, STAND_ERROR_M)]
-    ok = np.ones(len(speeds), bool)
-    names = ["speed, pitch or drag"] * 4, ["speed, pitch or drag"] * 4, ["heading"] * 2 + ["standing position"] * 2
-    for (cd, variants), labels in zip(((pc.cd[0], pitched), (pc.cd[2], pitched), (None, other)), names, strict=True):
-        n = len(speeds)
-        P = np.concatenate([np.repeat(v[0][None], n, axis=0) for v in variants])
-        D = np.concatenate([np.repeat(v[1][None], n, axis=0) for v in variants])
-        S = np.concatenate([speeds * v[2] for v in variants])
-        code, _ = _fly(field, pc, mark, P, D, np.repeat(a[None], len(P), axis=0), S, cd)
-        went = (code == CLEAN).all(1).reshape(len(variants), n)
+    variants = [(p, _pitched(d, da * err["angle"]), 1 + ds * err["speed"]) for ds, da in SCATTER]
+    variants += [(p, d @ _turn(np.degrees(dy)).T, 1.0) for dy in (-err["yaw"], err["yaw"])]
+    variants += [(p + s * fore, d, 1.0) for s in (-STAND_ERROR_M, STAND_ERROR_M)]
+    labels = ["speed or pitch"] * len(SCATTER) + ["heading"] * 2 + ["standing position"] * 2
+    n = len(speeds)
+    P = np.concatenate([np.repeat(v[0][None], n, axis=0) for v in variants])
+    D = np.concatenate([np.repeat(v[1][None], n, axis=0) for v in variants])
+    S = np.concatenate([speeds * v[2] for v in variants])
+    code, _ = _fly(field, pc, mark, P, D, np.repeat(a[None], len(P), axis=0), S, cd)
+    went = (code == CLEAN).all(1).reshape(len(variants), n)
+    if blame is not None:
         for label, row in zip(labels, went, strict=True):
+            blame[label] = blame.get(label, 0) + int((~row).sum())
+    return went.all(0)
+
+
+def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
+    """Which of these release speeds (at nominal drag) still go in clean with shot-to-shot scatter: a speed and pitch
+    error, a heading error, the robot standing a little short or long. Drag is not scatter: a team tunes its speeds
+    on real pieces, so the drag the pack is unsure of (low, high) must each leave *some* speed that survives the
+    scatter, not the same one (one speed for both called long shots bad: 1690, Phase A part 3). `blame` counts which
+    error broke the others."""
+    ok = _survives(field, pc, mark, p, d, a, speeds, err, None, blame)
+    if not ok.any():
+        return ok
+    grid = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
+    for cd in (pc.cd[0], pc.cd[2]):
+        if not _survives(field, pc, mark, p, d, a, grid, err, cd).any():
             if blame is not None:
-                blame[label] = blame.get(label, 0) + int((~row).sum())
-        ok &= went.all(0)
+                blame["drag (no speed tunes it out)"] = blame.get("drag (no speed tunes it out)", 0) + len(speeds)
+            return np.zeros(len(speeds), bool)
     return ok
 
 
