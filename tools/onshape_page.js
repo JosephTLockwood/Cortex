@@ -180,15 +180,176 @@ window.cx = {
     clearInterval(this._w);
     return 'stopped';
   },
+  // the open Feature Studio's editor: each studio keeps its own .ace_editor in the page, so take the visible one
+  editor() {
+    const e = [...document.querySelectorAll('.ace_editor')].find(visible);
+    return e ? e.env.editor : null;
+  },
   ace(src) {
-    document.querySelector('.ace_editor').env.editor.setValue(src, -1);
+    this.editor().setValue(src, -1);
     return 'set ' + src.length;
   },
   commit() {
     return this.click(/^Commit$/);
   },
   errors() {
-    return document.querySelector('.ace_editor').env.editor.getSession().getAnnotations().map((a) => `${a.row + 1}: ${a.text}`);
+    return this.editor().getSession().getAnnotations().map((a) => `${a.row + 1}: ${a.text}`);
+  },
+
+  // ---- Phase C part 0: whole steps in one call (tabs, menus and the rename box all take
+  // synthetic events; checked 2026-12-06 in "Cortex Library") ----
+  fire(el) {
+    for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+      el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+  },
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  async until(f, ms = 20000, step = 300) {
+    for (let t = 0; t < ms; t += step) {
+      const v = f();
+      if (v) return v;
+      await this.sleep(step);
+    }
+    return null;
+  },
+  tabs() {
+    return [...document.querySelectorAll('tab-list-item .os-tab-name')].map((e) => e.textContent.trim());
+  },
+  // open the tab named `name`; true if it exists
+  async tab(name) {
+    const n = [...document.querySelectorAll('tab-list-item .os-tab-name')].find((e) => e.textContent.trim() === name);
+    if (!n) return false;
+    if (!n.closest('tab-list-item').classList.contains('active')) {
+      this.fire(n);
+      await this.until(() => n.closest('tab-list-item').classList.contains('active'), 8000);
+      await this.sleep(800);
+    }
+    return true;
+  },
+  // create a tab (kind: 'Part Studio' | 'Feature Studio' | 'Assembly') and rename it; reuses one by name
+  async create(kind, name) {
+    if (await this.tab(name)) return `reused ${name}`;
+    const before = new Set(this.tabs());
+    this.fire(document.querySelector('.btn-add-element'));
+    const item = await this.until(() => [...document.querySelectorAll('a.dropdown-item')].find((e) => e.textContent.trim() === `Create ${kind}`), 4000);
+    if (!item) return `no menu item Create ${kind}`;
+    this.fire(item);
+    // the new tab is the name that wasn't there; Onshape doesn't always open it (Phase B surprise), so open it
+    const made = await this.until(() => this.tabs().find((t) => !before.has(t)), 10000);
+    if (!made) return 'no new tab';
+    await this.tab(made);
+    await this.sleep(1500);
+    const r = await this.rename(name);
+    return r === 'renamed' ? `created ${name} ${location.pathname.split('/e/')[1]}` : `created, ${r}`;
+  },
+  // rename the active tab (its context menu's Rename, then the box)
+  async rename(name) {
+    const n = [...document.querySelectorAll('tab-list-item.active .os-tab-name')][0];
+    const r = n.getBoundingClientRect();
+    n.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, button: 2, clientX: r.x + 10, clientY: r.y + 5 }));
+    const ren = await this.until(() => [...document.querySelectorAll('li.context-menu-item')].find((e) => e.textContent.trim() === 'Rename'), 3000);
+    if (!ren) return `no Rename for ${n.textContent.trim()}`;
+    this.fire(ren);
+    const inp = await this.until(() => (document.activeElement.classList.contains('rename-tab-input') ? document.activeElement : null), 3000);
+    if (!inp) return `no rename box for ${n.textContent.trim()}`;
+    inp.value = name;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    for (const t of ['keydown', 'keypress', 'keyup']) inp.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+    await this.sleep(800);
+    return this.tabs().includes(name) ? 'renamed' : 'rename failed';
+  },
+  // the notices panel: open it (found by its tooltip, not its position: the top bar shifts)
+  async openNotices() {
+    if (/FeatureScript notices/.test(document.body.innerText)) return true;
+    const b = document.querySelector('.notice-pane-toggle-button');
+    if (!b) return false;
+    this.fire(b);
+    return !!(await this.until(() => /FeatureScript notices/.test(document.body.innerText), 4000));
+  },
+  // the active tab is unsaved while its '*' shows (the span is always there, hidden by ng-hide)
+  dirty() {
+    const t = document.querySelector('tab-list-item.active');
+    if (!t) return null;
+    return [...t.querySelectorAll('span')].some((e) => e.textContent.trim() === '*' && visible(e));
+  },
+  // the toolbar's Commit: a script click doesn't commit, so this returns where to click for real
+  commitAt() {
+    const b = [...document.querySelectorAll('.tool.is-button')].find((e) => e.textContent.trim() === 'Commit' && visible(e));
+    return b ? this.at(b, b.getBoundingClientRect().width / 2) : null;
+  },
+  // fetch featurescript/<file> from fs_serve, put it in Feature Studio `studio` (created if missing),
+  // commit, and return a one-line summary: dirty mark, editor errors, the studio's notices
+  async push(file, studio) {
+    // the editor keeps LF only: compare and set without the file's CR
+    const src = (await (await fetch('http://127.0.0.1:8765/' + file)).text()).replace(/\r\n/g, '\n');
+    if (!/^FeatureScript/.test(src)) return `no file ${file}`;
+    const made = await this.create('Feature Studio', studio);
+    if (!(await this.until(() => this.editor(), 8000))) return `${made} | no editor`;
+    if (this.editor().getValue() === src && !this.dirty()) return clean(`${made} | unchanged`);
+    this.ace(src);
+    this.editor().focus();
+    await this.sleep(500);
+    const errs = this.errors();
+    // a script can't commit: the next step is a real ctrl+s (the editor has focus) or a real click
+    // on Commit, which moves with the studio's toolbar (575,51 empty; 421,51 with custom features)
+    return clean(`${made} | ${src.length} chars | errors ${errs.length}${errs.length ? ': ' + errs.slice(0, 3).join('; ') : ''} | now ctrl+s (or Commit @${this.commitAt()}), then cx.pushed('${studio}')`);
+  },
+  // run a custom feature of this workspace in Part Studio `studio` (made or reused by name): the custom
+  // features menu, its OK, the rebuild, the notices; posts the CX lines to fs_serve and returns a summary.
+  // A studio that already holds the feature is just read (no second copy).
+  async run(feature, studio, { post = true, ms = 25000, from = null } = {}) {
+    const made = await this.create('Part Studio', studio);
+    if (/^(no|created,)/.test(made)) return made;
+    await this.sleep(1000);
+    // other studios' feature lists stay in the page, hidden: only this one's rows are visible
+    const inTree = () => [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && e.textContent.trim().startsWith(feature));
+    if (!inTree()) {
+      const b = [...document.querySelectorAll('.tool.is-button')].find((e) => e.getAttribute('data-bs-original-title') === 'Custom features in this workspace');
+      if (!b) return `${made} | no custom features menu`;
+      this.fire(b);
+      // two studios can define the same name (a concept and its superseded copy): each menu item's
+      // context-menu-details is "e<element>::m<microversion>::<function>"; take `from` (an element id),
+      // else the studio cx.pushed last, else the only match
+      const hits = await this.until(() => {
+        const h = [...document.querySelectorAll('span.tool-label')].filter((e) => e.textContent.trim() === feature && visible(e));
+        return h.length ? h : null;
+      }, 4000);
+      if (!hits) return `${made} | no feature ${feature} in the menu (a precondition error hides it: read its Feature Studio's notices)`;
+      const el = (e) => ((e.closest('.tool') || e).getAttribute('context-menu-details') || '').split('::')[0].slice(1);
+      const want = from || this._pushed;
+      let l = hits.length === 1 ? hits[0] : hits.find((e) => el(e) === want);
+      if (!l) return `${made} | ${hits.length} features named ${feature}, from elements ${hits.map(el).join(', ')}: pass { from }`;
+      this.fire(l.closest('.tool') || l);
+      if (!(await this.until(() => [...document.querySelectorAll('.feature-dialog .button-ok')].find(visible), 8000))) return `${made} | no dialog`;
+    }
+    // OK fired while the preview is still computing is ignored: press it again until the dialog closes.
+    // Keep the whole call under the extension's 45 s; if it is still open, call cx.run again.
+    const t0 = Date.now();
+    while ([...document.querySelectorAll('.feature-dialog')].some(visible)) {
+      if (Date.now() - t0 > ms) return `${made} | dialog still open after ${ms / 1000} s: call cx.run again`;
+      const ok = [...document.querySelectorAll('.feature-dialog .button-ok')].find(visible);
+      if (ok) this.fire(ok);
+      await this.until(() => ![...document.querySelectorAll('.feature-dialog')].some(visible), 3000);
+    }
+    await this.sleep(2000);
+    await this.openNotices();
+    const n = (await this.until(() => { const x = this.notices(studio); return x.some((l) => /^Regeneration/.test(l)) ? x : null; }, 8000)) || this.notices(studio);
+    const cxl = n.filter((l) => /^CX /.test(l));
+    const parts = this.text(/^Parts \(\d+\)/)[0] || '';
+    let posted = '';
+    if (post && cxl.length) posted = ' | ' + (await this.post(n));
+    const count = (re) => cxl.filter((l) => re.test(l)).length;
+    return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${posted}`);
+  },
+  // after the real click on Commit: the dirty mark and the studio's notices
+  async pushed(studio) {
+    await this.until(() => this.dirty() === false, 10000);
+    await this.sleep(1500);
+    await this.openNotices();
+    const n = this.notices(studio).filter((l) => !/^Regeneration/.test(l));
+    const errs = this.errors();
+    const id = location.pathname.split('/e/')[1];
+    this._pushed = id;
+    return clean(`${studio} ${id} | ${this.dirty() ? 'UNSAVED *' : 'committed'} | errors ${errs.length}${errs.length ? ': ' + errs.slice(0, 3).join('; ') : ''}${n.length ? ' | ' + n.slice(0, 6).join(' / ') : ''}`);
   },
 };
 export default window.cx;

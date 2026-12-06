@@ -85,7 +85,7 @@ logic) and import std at **2960.0**.
 | Robot shaft | COTS or custom hex / spline shaft, ends | **yes, tested** (`frcdesign_shaft_test.fs`) |
 | Robot spacer | hex / round / spline spacer (printed, no part number) | yes (pass `holeDiameter` etc.) |
 | Robot pulley | printable pulley / idler | yes (Manual mode) |
-| Robot belt (`frcBeltCalculator`) | belt round 2+ pulleys, centre from tooth count | yes (pass the selection types and `beltTeeth`) |
+| Robot belt (`frcBeltCalculator`) | belt round 2+ pulleys, centre from tooth count | yes: `cxBelt` (`belts.fs`) calls it in Simple mode from two mate connectors on the belt's mid-plane; the published version also needs `isCustomBeltWidth : false` |
 | Robot spline profile | spline bores/bosses with fit | yes |
 | Robot lighten | pockets a face | possible (face + sketch edges) |
 | Quick rib | rib sketches | UI-only (manipulators) |
@@ -238,6 +238,8 @@ Each with the fewest steps found to show it (v0.321.2, 2026-12-04).
    Rebuild, library pulleys inserted from FRCDesignLib got "50T belt, 16T to 30T". Expected: the same
    card, or a note that it only knows inserted library pulleys. Until then the belt is a
    `cortex/calc` number on the `CX` line and not modelled.
+   **Worked around (Phase C part 0):** `cxBelt` (`belts.fs`) models the belt from code with FRCDesign's
+   Robot belt, so the card isn't needed for our generated pulleys.
 
 ## Placer decision (bench test, 2026-12-05)
 

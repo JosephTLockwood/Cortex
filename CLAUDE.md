@@ -43,7 +43,8 @@ does each job. `SETUP.md` is the same flow for people doing it by hand.
   counter to track (2026-12-05).
 - **Downloads need the user's OK**: name, source URL and size first.
 - FeatureScript is source: keep each feature in `featurescript/*.fs`, push it with
-  `tools/fs_serve.py` + `cx.ace(src)`, commit with the toolbar's Commit, then `ctrl+s`.
+  `tools/fs_serve.py` + `cx.push(file, studio)`, commit with a real `ctrl+s` in the focused editor (or a real click
+  on Commit: a script can't commit), then check with `cx.pushed(studio)`.
 - Pin every library import to a version (the import dialog: "Other documents", paste the version
   URL). Add new pins to `docs/pins.md`.
 - **Every surprise becomes a case** in `featurescript/test_bench.fs` with its expected `CX` line.
@@ -81,15 +82,21 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
   `intake_otb.fs` (Phase B part 3: the detailed over-the-bumper intake, `cxIntakeDetail`, same connectors as
   `cxIntake`; Feature Studio 5, alone in Part Studio 6, in the trench concept in Part Studio 7, Assembly 3). Spike C0
   also holds copies of `motors.fs` and `fasteners.fs` (Feature Studios 6, 7): "AI Design" has no version to import
-  from (`docs/pins.md`).
+  from (`docs/pins.md`). **Those Spike C0 copies (Feature Studios 2, 5, 6, 7) are superseded** by "Cortex Library".
+  `belts.fs` (Phase C part 0): `cxBelt`, a WCP HTD belt between two mate connectors by FRCDesign's Robot belt, its
+  `CX belt` line, and "Cortex belt bench".
+- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`, Phase C part 0): the shared FeatureScript as Feature
+  Studios "Archetypes", "Motors", "Fasteners", "Belts", "Intake OTB", with an Onshape version per release (C0.1,
+  C0.2). Concepts and robots in other documents import it at a version; the lines are in `docs/pins.md`.
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each
-  rebuild).
+  rebuild; `cx.push(file, studio)` + a real ctrl+s + `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a
+  whole round in one browser call: `docs/playbook.md`, "One round").
 - `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
   mechanism is finished, not while building), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes), `krayoncad.md` (KrayonCAD explored: not used, 2026-12-05),
-  `phase_a_results.md`, `phase_b_results.md`.
+  `phase_a_results.md`, `phase_b_results.md`, `phase_c_results.md`, `prompts/phase_c.md` (the Phase C plan).
 - `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
   field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
   (`flight/`), the concept read from its CX lines (`cx`), the comparison page (`report`, Phase B part 2), the rate budget and the game's tests on the

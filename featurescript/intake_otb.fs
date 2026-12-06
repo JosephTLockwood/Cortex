@@ -1,11 +1,13 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
-// the archetypes (Feature Studio 2 of "Cortex Concept Spike C0"): cxIntakeSpec, cxIntakeConn, the concept
-export import(path : "7faf499f2b6f53874ade25c5", version : "fd84fe1539595249b3aae123");
-// the shared placers: motors.fs and fasteners.fs pushed to Feature Studios 6 and 7 here (AI Design has no
-// version since "Start", so its studios cannot be imported from another document)
-Motors::import(path : "5734e6955f1b17982df84492", version : "482e5f0dfd1f6e56d9f33ce4");
-Fasteners::import(path : "5bbabaae7d9bdb5a45daaa1e", version : "61f229e65e53a8de1b9b3946");
+// the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxIntakeSpec, cxIntakeConn, the concept
+export import(path : "2e201f2b15e0fabe47e264e4", version : "f0143a97a4feccd79717980c");
+// the shared placers: motors.fs and fasteners.fs, Feature Studios "Motors" and "Fasteners" of "Cortex Library"
+// (Phase C part 0; the Spike C0 copies, Feature Studios 6 and 7, are superseded)
+Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");
+Fasteners::import(path : "147e5dedb68e9fff69d618c1", version : "8d4f38ac6b94f46fad327043");
+// cxBelt (belts.fs, Feature Studio "Belts", same document)
+Belts::import(path : "5ef4f66bb9639f0138a34c45", version : "1065054c74915d0955540a48");
 // FRCDesign's generators (Robot shaft v3.0.1, Robot spacer v0.4.0, Robot pulley v1.1.1) and the pinned
 // flanged bearing (WCP-0783), as placer_test.fs has them
 Shaft::import(path : "00dd11dabe44da2db458f898/48772b4e7edf451f48ee2031/b1351a2be9415e873eb0b5a8", version : "6fde858300af0c352e3c04f4");
@@ -328,6 +330,15 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
         spacers = append(spacers, sp);
     }
 
+    // --- the belt (cxBelt, belts.fs): 50T HTD 9 mm round the 30T and 16T, on their shared mid-plane -----------
+    const beltY = pulleyIn + W_PULLEY / 2;
+    fCuboid(context, id + "beltAnchor", { "corner1" : w(roller[0] - 0.1, beltY - 0.1, roller[1] - 0.1), "corner2" : w(roller[0], beltY, roller[1]) });
+    const bAnchor = qCreatedBy(id + "beltAnchor", EntityType.BODY);
+    const mcBA = axisMc(context, id + "mcBeltA", bAnchor, roller[0], beltY, roller[1], 1);
+    const mcBB = axisMc(context, id + "mcBeltB", bAnchor, motor[0], mpOut + PINION_SPACER + W_PULLEY / 2, motor[1], 1);
+    const belt = Belts::cxBelt(context, id + "belt", { "name" : "intake_roller", "a" : mcBA, "b" : mcBB, "teethA" : 30, "teethB" : 16, "beltTeeth" : 50 });
+    opDeleteBodies(context, id + "beltAnchorDel", { "entities" : qUnion([bAnchor, mcBA, mcBB]) });
+
     // --- fasteners: the arm's joints and the tower's -----------------------------------------------
     const grip = PT + BELT_GAP + PT;
     var jm = [];
@@ -350,7 +361,8 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
     const fasS = Fasteners::cxFasteners(context, id + "fasS", js, [[towerL, "tower_L"], [m60.body, "x60"]]);
 
     // --- move: stowed, then swept down to intake past a bumper and deck stand-in, then the pose -----
-    const moving = qUnion([armL, armR, mp, tube, hubL, hubR, rollerShaft, pivotShaft, spL, spR, spPL, spPR, p30, p16, bearRoll, m44.body, qUnion(spacers), fasM.bodies]);
+    const beltClear = evDistance(context, { "side0" : belt.body, "side1" : qUnion(spacers) }).distance;
+    const moving = qUnion([armL, armR, mp, tube, hubL, hubR, rollerShaft, pivotShaft, spL, spR, spPL, spPR, p30, p16, bearRoll, m44.body, qUnion(spacers), fasM.bodies, belt.body]);
     const statics = qUnion([towerL, towerR, bearPiv, m60.body, fasS.bodies]);
     const b = s.bumper;
     const yb = s.width / 2 + 4.25 * inch;
@@ -426,7 +438,8 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
             ~ " belt_planes_y:" ~ r4(pulleyIn + W_PULLEY / 2) ~ "/" ~ r4(mpOut + PINION_SPACER + W_PULLEY / 2));
     lines = append(lines, "intake_detail gap pivot_drive: the X60 is placed and bolted; its 45:1 to the pivot shaft is not (no planetary or sprocket in the pins)");
     lines = append(lines, "intake_detail gap mounting: the towers' feet on the frame are not detailed (the concept frame is an envelope)");
-    lines = append(lines, "intake_detail gap small: shaft collars, the 16T's SplineXS spacer, the belt (FRCShaper, in the assembly)");
+    lines = append(lines, belt.line ~ " standoff_clear_in:" ~ r4(beltClear / inch) ~ (beltClear < 0.03 * inch ? " WARNING the belt runs on a belt-gap standoff" : ""));
+    lines = append(lines, "intake_detail gap small: shaft collars, the 16T's SplineXS spacer");
 
     // parts with their masses, for the robot's mass and centre of mass
     const parts = [{ "q" : qUnion([moving, statics]), "lb" : lb }];

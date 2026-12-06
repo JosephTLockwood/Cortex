@@ -34,7 +34,51 @@ Imports made (microversions):
   - Robot spacer v0.4.0: `Spacer::import(path : "00dd11dabe44da2db458f898/7a9ea83c213dbac23f1b3651/18825381b1e4a193b5448a79", version : "15d0ef12158c58ca43e46a89")`
   - Robot pulley v1.1.1: `Pulley::import(path : "00dd11dabe44da2db458f898/7a861538f7c1a0fb91068b76/6ee1babe7f56dc1439271f45", version : "ec2d8e8f66f35503a8487821")`
 
-In "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`; same document, so "Current document" writes them):
+- FRCDesign's Robot belt (`frcBeltCalculator`, called by `belts.fs`): the import dialog took the backend document's
+  version "Retainers - v1.0.1" (`7f2dddafcafb4b68dc203f99`), not the pulley's `7a861538...`; two versions of one
+  document import side by side. `Belt::import(path : "00dd11dabe44da2db458f898/7f2dddafcafb4b68dc203f99/8fce00629c71b941d2d87732", version : "916503bd82be603e21704257")`.
+  The published `robotBeltUi.fs` is newer than `.cache`'s: it requires a hidden `isCustomBeltWidth` (pass false);
+  its text is in `.cache/frcdesign_published/`.
+
+## Cortex Library (Phase C part 0, 2026-12-06)
+
+"Cortex Library" (`8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`, FRC Team 5712) holds the shared
+FeatureScript, one Onshape version per release. Concepts and robots in other documents import it **at a version**
+(the import dialog: Other documents, paste `https://cad.onshape.com/documents/8fa6f01de0a747cbdbdb4ad9/v/<version>`,
+Feature Studios, click each). An element's microversion is the same in the workspace and in a version made from it.
+
+| Feature Studio | Source | Element |
+|---|---|---|
+| Archetypes | `archetypes/archetypes.fs` | `2e201f2b15e0fabe47e264e4` |
+| Motors | `motors.fs` | `da7368015b88f1621cad03fe` |
+| Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
+| Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
+| Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
+
+Part Studios: "Bench" (archetype bench, 31/31), "Belt Bench" (5/5), "Intake Detail", "Trench Detail".
+
+Versions:
+
+  `export import(path : "8fa6f01de0a747cbdbdb4ad9/1ec803c40f03fe0a91b3009d/2e201f2b15e0fabe47e264e4", version : "f0143a97a4feccd79717980c")`.
+  Intake OTB at C0.1: `bdb9ada2e85f8cbcdf4a6d44` (no belt).
+- **C0.2** `0e6700cc0ad2b90b879c7e8b` (adds Belts; Intake OTB with its belt). Import lines:
+  - Archetypes `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/2e201f2b15e0fabe47e264e4"` @ `f0143a97a4feccd79717980c`
+  - Motors `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/da7368015b88f1621cad03fe"` @ `f929807614bd232e9d09cb9e`
+  - Fasteners `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/147e5dedb68e9fff69d618c1"` @ `8d4f38ac6b94f46fad327043`
+  - Belts `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/5ef4f66bb9639f0138a34c45"` @ `1065054c74915d0955540a48`
+  - Intake OTB `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/2d783ceed3edb51b1aec2f6d"` @ `60168c97265f116e0a783d3b`
+
+Inside the library (same document, "Current document" writes them; re-import after changing the imported studio):
+`intake_otb.fs` imports Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
+`da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`, Fasteners `147e5dedb68e9fff69d618c1` @
+`8d4f38ac6b94f46fad327043`, Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`.
+
+Releasing: push the changed files (`cx.push`), re-import any studio that imports a changed one, run the benches
+(`cx.run`), then "Create version" (C0.n) and add its lines here.
+
+In "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`; same document, so "Current document" writes them).
+**Superseded by the library** (Phase C part 0): Feature Studios 2, 5, 6, 7 are Phase B's copies, kept so Phase B's Part
+importing the library; its runs are Part Studios "Trench C0.1 run", "Trench timed run", "Trench timed run 2".
 
 - The archetypes (Feature Studio 2, `archetypes/archetypes.fs`): `7faf499f2b6f53874ade25c5` at
   `fd84fe1539595249b3aae123` (Phase B part 3, `intakeBuild`; `intake_otb.fs`), `aec8833a7a5305f499b05043`

@@ -1,0 +1,7 @@
+CX bench belt intake_16_30_50T teeth:50 pulleys:16T/30T centre_in:2.6208 ideal_in:2.6208 off_in:0 plane_off_in:0 pn:WCP-0615 OK expect:OK PASS
+CX bench belt off_0.05 teeth:50 pulleys:16T/30T centre_in:2.6708 ideal_in:2.6208 off_in:0.05 plane_off_in:0 pn:WCP-0615 WARNING the centres aren't the belt's (2.6208 in) expect:WARNING PASS
+CX bench belt not_coplanar teeth:50 pulleys:16T/30T centre_in:2.6208 ideal_in:2.6208 off_in:0 plane_off_in:0.1 pn:WCP-0615 WARNING the pulleys aren't in one plane expect:WARNING PASS
+CX bench belt no_wcp_51T teeth:51 pulleys:16T/30T centre_in:2.7205 ideal_in:2.7205 off_in:0 plane_off_in:0 pn:none WARNING no WCP belt of that size expect:WARNING PASS
+CX bench belt equal_24_24_70T teeth:70 pulleys:24T/24T centre_in:4.5276 ideal_in:4.5276 off_in:0 plane_off_in:0 pn:WCP-0619 OK expect:OK PASS
+CX bench belt cases_pass:5/5
+Regeneration complete

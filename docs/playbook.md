@@ -74,16 +74,28 @@ API counter before and after, 3 pictures with mate connectors hidden.
 3. Open the **FeatureScript notices** panel once: the `{ }` icon in the top bar (about x 472,
    y 11 in the 800 x 514 frame). It stays open.
 
-## One round (about 15 s, one `browser_batch`)
+## One round (about 12 s, one `browser_batch`; Phase C part 0, 2026-12-06)
 
-1. Click in the editor (about 400, 200), `ctrl+a`, `type` the whole file. The editor does not
-   auto-close brackets or re-indent typed text; long lines only wrap on screen.
-2. Click **Commit** (about 206, 33). `ctrl+s` does **not** commit.
-3. Wait 3 s, then read the notices as text, not a screenshot:
-   `const t = document.body.innerText; t.slice(t.indexOf('FeatureScript notices'))`
-   - In the Feature Studio tab: compile errors with `line:column`, e.g.
-     `Variable inchh not found. 14:20`.
-   - In the Part Studio tab: the feature's `println` output and `Result: Regeneration complete`.
+Load the helper (`fetch` + `(0, eval)`, `cx.k = 1488 / innerWidth`), then in **one** batch:
+
+1. `await cx.push('<file>.fs', '<Feature Studio name>')`: fetches the file from `fs_serve`, opens the studio
+   (makes and renames it if missing), sets the editor, focuses it. A script can't commit, so:
+2. a real `key ctrl+s` (the editor has focus; without focus ctrl+s does nothing). Or a real click on Commit,
+   which moves with the toolbar (575, 51 in an empty studio, 421, 51 with custom-feature buttons).
+3. `await cx.pushed('<studio>')`: the `*` gone, editor errors, the studio's notices (a precondition error shows here).
+4. `await cx.run('<feature name>', '<Part Studio name>')`: makes or opens the Part Studio, inserts the feature from
+   "Custom features in this workspace" (its OK pressed until the preview finishes), reads the notices, posts the
+   `CX` lines to `fs_serve` and returns `Parts (n) | CX n: OK n PASS n FAIL n WARNING n | Regeneration complete`.
+   A studio that already has the feature is only read. Two studios defining the same name: it takes the one
+   `cx.pushed` last, or `{ from: '<element id>' }`.
+
+`fly` (one more). Limits: a javascript call gets 45 s (`cx.run` returns before that: call it again if the dialog
+is still open); the tab bar holds every tab's DOM, so the helper looks only at what's visible.
+
+What the page takes from a script (checked 2026-12-06): tab clicks, the `+` menu, the tab's context menu and its
+rename box, the custom-features menu, a feature dialog's OK, the notices toggle (`.notice-pane-toggle-button`).
+What it doesn't: Commit (button or ctrl+s), so that one step stays a real key press. Onshape doesn't always open a
+tab it just made: `cx.create` finds it by name and opens it.
 
 ## Make features report on themselves
 
