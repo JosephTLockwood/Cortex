@@ -227,16 +227,26 @@ def best(hits):
     return top[1], top[0]
 
 
-def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
-    """One line for a search, and the release to plan a cycle around (None if it scores nowhere)."""
-    head = f"scores {name}: "
-    for key, label in (("robust", "robust"), ("clean", "WARNING scores but not robustly: clean")):
+def band(found: dict) -> tuple[str, list, tuple, int] | None:
+    """What a search is summed up by: ("robust" or "clean", the hits on the side most of them are on, the best
+    release, its run of speeds); None when it scores nowhere. `describe` and the report both read it."""
+    for key in ("robust", "clean"):
         hits = found[key]
         if not hits:
             continue
         side = max({h[4] for h in hits}, key=lambda b: sum(h[4] == b for h in hits))
         hits = [h for h in hits if h[4] == side]
-        top, run = best(hits)
+        return (key, hits, *best(hits))
+    return None
+
+
+def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
+    """One line for a search, and the release to plan a cycle around (None if it scores nowhere)."""
+    head = f"scores {name}: "
+    summed = band(found)
+    if summed:
+        key, hits, top, run = summed
+        label = "robust" if key == "robust" else "WARNING scores but not robustly: clean"
         setting = f", setting {top[3]}" if len(found["settings"]) > 1 else ""
         window = (f"{(run - 1) * SPEED_STEP / 0.3048:.1f} ft/s" if run > 1 else
                   f"under {SPEED_STEP / 0.3048:.1f} ft/s (one speed)")

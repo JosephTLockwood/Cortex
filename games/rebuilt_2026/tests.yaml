@@ -1,7 +1,9 @@
 # Tests: the scoring tasks every robot of this game is compared on (cerebellum/rate/tests.py).
 # One line each: `target` and `pickup` are markers in field/markers.yaml; `place`, when a test has one, is a
 # point marker with `use: place` and every robot stands there, turned to aim. `poe field` checks each test.
-# No standing place is marked for this game yet, so each robot stands where its own pose scores best.
+# A test with no place lets each robot stand where its own pose scores best. red_trench: against the red TRENCH's
+# alliance face, mid-arm (Phase B), where a robot that drives under the TRENCH would shoot from.
 tests:
   hub_from_depot: {target: red_hub, pickup: red_depot}
   hub_from_neutral: {target: red_hub, pickup: neutral_floor}
+  hub_from_depot_at_trench: {target: red_hub, pickup: red_depot, place: red_trench}

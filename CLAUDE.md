@@ -64,6 +64,7 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
 uv run python -m cortex.concept fly --game rebuilt_2026 --target red_hub --watch   # fly the page's CX lines
 uv run python -m cortex.concept rate --game rebuilt_2026 --target red_hub --watch  # rates and cycle times only
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
+uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx.txt "b_cx.txt=Label"  # comparison page, .cache/report/
 ```
 
 ## Where things are
@@ -86,7 +87,7 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
   `phase_a_results.md`.
 - `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
   field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
-  (`flight/`), the concept read from its CX lines (`cx`), the rate budget and the game's tests on the
+  (`flight/`), the concept read from its CX lines (`cx`), the comparison page (`report`, Phase B part 2), the rate budget and the game's tests on the
   `CX motor` lines and `cortex/calc`'s Kraken curves (`rate/`, Phase A part 2). `games/<id>/`: the packs (YAML and Markdown;
   manuals and field STEPs are git-ignored, copied from Cerebellum or fetched at their checksum).
   (2026, measured from their STEPs in Downloads) are CX lines in `tests/concept/data/ref_*_cx.txt`, checked by

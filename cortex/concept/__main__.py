@@ -2,11 +2,13 @@
 | fetch [--game ID] | field [--game ID | --all] [--force]
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
 | rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
+| report [--game ID] [--target NAME] CX_FILE[=LABEL]...
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
 one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
 from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
-prints only those. Needs: uv sync --extra concept."""
+prints only those; `report` writes one HTML page comparing several CX files on the same numbers
+(.cache/report/). Needs: uv sync --extra concept."""
 import argparse
 import re
 import sys
@@ -89,15 +91,14 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
         out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
                    f"{'robust' if firm else 'not robust'} as it stands")
     if reach_too or only_rate:
-        from cortex.concept.rate import budget, tests
-        found = reach.search(concept, field, mark, game)
-        _, line, top = reach.describe(found, name)
+        from cortex.concept.rate import tests
+        from cortex.concept.report import assess
+        # the reach search, the rate budget at the best release's speed (else the concept's own), a cycle per test
+        a = assess(concept, field, marks, name, game)
         if not only_rate:
-            out.append(line)
-        # the rate budget at the best release's speed (else the concept's own), then a cycle per test
-        speed = top[1] if top else next(ex.speed for ex in concept.settings.values() if ex.speed)
-        out += [text for _, text in budget.Budget(concept, game, pc, name).numbers(speed)["lines"]]
-        out += tests.run(concept, field, marks, game, {name: found})
+            out.append(a["line"])
+        out += [text for _, text in a["numbers"]["lines"]]
+        out += tests.lines(a["tests"], a["problems"])
     return out
 
 
@@ -153,6 +154,10 @@ def main(argv=None) -> int:
     p.add_argument("--target", help="a target marker (default: the game's first)")
     p.add_argument("--file", type=Path, default=LATEST)
     p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
+    p = sub.add_parser("report", help="compare several concepts' CX files on the game's tests: one HTML page")
+    p.add_argument("--game")
+    p.add_argument("--target", help="a target marker (default: the game's first)")
+    p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
@@ -169,6 +174,14 @@ def main(argv=None) -> int:
         return _field(args)
     if args.cmd in ("fly", "rate"):
         return _fly(args)
+    if args.cmd == "report":
+        from cortex.concept import field, report
+        game = pack.choose(args.game)
+        dest, rows = report.write(args.files, game, args.target, field.load(game)[0])
+        for r in rows:
+            print(f"{r['label']}: {r['assess']['line']}")
+        print(f"wrote {dest}")
+        return 0
     failed = 0
     for g in pack.game_ids() if args.all else [pack.choose(args.game)]:
         if args.cmd == "fetch":
