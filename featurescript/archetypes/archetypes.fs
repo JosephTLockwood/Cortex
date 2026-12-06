@@ -581,6 +581,42 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
 }
 
 // =============================================================================================
+// WEIGHT CHECK (Phase B part 1). The game's limits, as games/rebuilt_2026/rules.yaml quotes them
+// (tests/concept/test_archetype_constants.py checks these numbers against the pack):
+//   weight_max (R103): "The ROBOT weight must not exceed 115.0lb", without BUMPERS and the battery
+//   with its half of the Anderson connector (R103 A-B);
+//   weight_with_bumpers_max (R408): the ROBOT "(as described in R103) with BUMPERS must not exceed
+//   135.0lb", so still without the battery.
+// The frame's 55 lb estimate carries the battery: estimates.yaml battery_mass 5.9 kg = 13.01 lb.
+// A warning when either margin is under 10 lb (the concept's masses are ESTIMATED).
+// =============================================================================================
+const WEIGHT_MAX_LB = 115.0;
+const WEIGHT_WITH_BUMPERS_MAX_LB = 135.0;
+const BATTERY_LB = 13.01;
+const WEIGHT_MARGIN_LB = 10;
+
+// lb: everything the concept carries, bumpers and battery included; bumperLb: the bumpers' share
+export function cxMassCheck(lb is number, bumperLb is number) returns map
+{
+    const robot = lb - bumperLb - BATTERY_LB;
+    const withB = robot + bumperLb;
+    const m1 = WEIGHT_MAX_LB - robot;
+    const m2 = WEIGHT_WITH_BUMPERS_MAX_LB - withB;
+    const s = "check mass r103_lb:" ~ r2(robot) ~ " limit_lb:" ~ r2(WEIGHT_MAX_LB) ~ " margin_lb:" ~ r2(m1)
+            ~ " r408_lb:" ~ r2(withB) ~ " r408_limit_lb:" ~ r2(WEIGHT_WITH_BUMPERS_MAX_LB) ~ " r408_margin_lb:" ~ r2(m2)
+            ~ " battery_lb:" ~ r2(BATTERY_LB) ~ " (left out, R103 B)";
+    var why = [];
+    if (m1 < WEIGHT_MARGIN_LB)
+        why = append(why, "within " ~ r2(WEIGHT_MARGIN_LB) ~ " lb of the " ~ r2(WEIGHT_MAX_LB) ~ " lb robot limit (R103)");
+    if (m2 < WEIGHT_MARGIN_LB)
+        why = append(why, "within " ~ r2(WEIGHT_MARGIN_LB) ~ " lb of the " ~ r2(WEIGHT_WITH_BUMPERS_MAX_LB) ~ " lb limit with bumpers (R408)");
+    var t = "";
+    for (var i = 0; i < size(why); i += 1)
+        t ~= (i > 0 ? "; " : "") ~ why[i];
+    return { "ok" : size(why) == 0, "robot" : robot, "margin" : m1, "line" : s ~ (size(why) == 0 ? " OK" : " WARNING " ~ t) };
+}
+
+// =============================================================================================
 // HAND-OFF CHECK: a piece leaving `out` should arrive at `inn`: their points within `gap`, their
 // directions within `turn`. Geometry only, a warning, never a gate (decisions.md).
 // =============================================================================================
@@ -625,6 +661,9 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     ss.hoodMin = d.hoodMin;
     ss.hoodMax = d.hoodMax;
     ss.hoodStep = d.hoodStep;
+    // the axle height as a concept input (Phase B part 1: a robot that drives under the TRENCH)
+    if (d.axleZ != undefined)
+        ss.axle = vector(ss.axle[0], ss.axle[1], d.axleZ);
     // stowed, the hood sits at the setting with the lowest top. Not the flattest: the plate reaches
     // back past the axle, so a flat hood lifts its far end highest (bench, 2026-12-05)
     var shooterHood = ss.hood;
@@ -693,6 +732,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     }
     const cg = inverse(T) * (m / lb);
     lines = append(lines, "mass total_lb:" ~ r2(lb - fs.bumperLb) ~ " with_bumpers_lb:" ~ r2(lb) ~ " cg_in:" ~ inV(cg) ~ " pose:" ~ toString(d.pose));
+    lines = append(lines, cxMassCheck(lb, fs.bumperLb).line);
     // envelope at this pose, robot frame: height and how far past the frame perimeter
     // envelope at this pose without the bumpers, measured in the robot's own axes at its stand
     const robotOnly = qSubtraction(qUnion(bodies), frame.bumper);
@@ -795,7 +835,50 @@ function robotInputs(definition is map) returns map
     return { "pose" : definition.pose, "length" : definition.length, "width" : definition.width, "lanes" : definition.lanes,
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
-            "hopperWall" : definition.hopperWall, "preload" : PRELOAD };
+            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ };
+}
+
+// A concept's inputs: the calibrated defaults (the bounds' defaults above; Phase A part 3). A short
+// concept file (featurescript/concepts/*.fs) merges its own numbers over these and calls cxConceptBuild.
+// axleZ undefined: the shooter spec's measured 18.8 in.
+export function cxConceptDefaults() returns map
+{
+    return { "pose" : CxPose.SCORE, "standX" : -4.645 * meter, "standY" : 0.2252 * meter, "heading" : 0 * degree,
+            "length" : 26 * inch, "width" : 26 * inch, "lanes" : 3, "hood" : 73 * degree, "hoodMin" : 45 * degree,
+            "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
+            "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined };
+}
+
+// The robot at its stand in the field frame, its CX lines printed, the shot drawn. `name` goes on the
+// first line.
+export function cxConceptBuild(context is Context, id is Id, definition is map, name is string)
+{
+    const at = vector(definition.standX, definition.standY, 0 * meter);
+    const fwd = vector(cos(definition.heading), sin(definition.heading), 0);
+    const T = toWorld(coordSystem(at, fwd, vector(0, 0, 1)));
+    const r = cxRobot(context, id + "robot", robotInputs(definition), T);
+    println("CX concept stand:" ~ r4(definition.standX / meter) ~ "," ~ r4(definition.standY / meter) ~ " heading_deg:" ~ r4(definition.heading / degree)
+            ~ " pose:" ~ toString(definition.pose) ~ " hood_deg:" ~ r4(definition.hood / degree) ~ " speed:" ~ r4(definition.speed) ~ " lanes:" ~ definition.lanes
+            ~ " name:" ~ name);
+    for (var l in r.lines)
+        println("CX " ~ l);
+    // the exits at every hood setting, field frame (m): what the reach search tries
+    for (var a in r.allowed)
+    {
+        const ex = cxShooterExits(r.ss, a);
+        for (var k = 0; k < size(ex); k += 1)
+            println("CX exit lane:" ~ (k + 1) ~ " p:" ~ mV(T * ex[k].p) ~ " d:" ~ dV(T.linear * ex[k].d) ~ " speed:" ~ r4(definition.speed) ~ " setting:hood_" ~ r2(a / degree));
+    }
+    // the shot as set (score hood, this speed) drawn as 3D curves
+    const shot = cxShooterExits(r.ss, definition.hood);
+    for (var k = 0; k < size(shot); k += 1)
+    {
+        const p = (T * shot[k].p) / meter;
+        const dd = T.linear * shot[k].d;
+        const f = fly(p, dd * definition.speed);
+        opFitSpline(context, id + ("arc" ~ k), { "points" : f.pts });
+        println("CX arc lane:" ~ (k + 1) ~ " closest_m:" ~ r4(f.closest) ~ " apex_m:" ~ r4(f.apex) ~ " t_s:" ~ r4(f.t) ~ " points:" ~ size(f.pts) ~ " setting:hood_" ~ r2(definition.hood / degree));
+    }
 }
 
 annotation { "Feature Type Name" : "Cortex concept" }
@@ -834,31 +917,7 @@ export const cxConcept = defineFeature(function(context is Context, id is Id, de
         isLength(definition.hopperWall, WALL_BOUNDS);
     }
     {
-        const at = vector(definition.standX, definition.standY, 0 * meter);
-        const fwd = vector(cos(definition.heading), sin(definition.heading), 0);
-        const T = toWorld(coordSystem(at, fwd, vector(0, 0, 1)));
-        const r = cxRobot(context, id + "robot", robotInputs(definition), T);
-        println("CX concept stand:" ~ r4(definition.standX / meter) ~ "," ~ r4(definition.standY / meter) ~ " heading_deg:" ~ r4(definition.heading / degree)
-                ~ " pose:" ~ toString(definition.pose) ~ " hood_deg:" ~ r4(definition.hood / degree) ~ " speed:" ~ r4(definition.speed) ~ " lanes:" ~ definition.lanes);
-        for (var l in r.lines)
-            println("CX " ~ l);
-        // the exits at every hood setting, field frame (m): what the reach search tries
-        for (var a in r.allowed)
-        {
-            const ex = cxShooterExits(r.ss, a);
-            for (var k = 0; k < size(ex); k += 1)
-                println("CX exit lane:" ~ (k + 1) ~ " p:" ~ mV(T * ex[k].p) ~ " d:" ~ dV(T.linear * ex[k].d) ~ " speed:" ~ r4(definition.speed) ~ " setting:hood_" ~ r2(a / degree));
-        }
-        // the shot as set (score hood, this speed) drawn as 3D curves
-        const shot = cxShooterExits(r.ss, definition.hood);
-        for (var k = 0; k < size(shot); k += 1)
-        {
-            const p = (T * shot[k].p) / meter;
-            const dd = T.linear * shot[k].d;
-            const f = fly(p, dd * definition.speed);
-            opFitSpline(context, id + ("arc" ~ k), { "points" : f.pts });
-            println("CX arc lane:" ~ (k + 1) ~ " closest_m:" ~ r4(f.closest) ~ " apex_m:" ~ r4(f.apex) ~ " t_s:" ~ r4(f.t) ~ " points:" ~ size(f.pts) ~ " setting:hood_" ~ r2(definition.hood / degree));
-        }
+        cxConceptBuild(context, id, definition, "Cortex concept");
     });
 
 // =============================================================================================
@@ -961,6 +1020,12 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         hsLow.lanes = 1;
         const hl = cxHopperCheck(cxHopperHolds(hsLow), PRELOAD);
         cases = append(cases, ["hopper_below_preload", hl.line, !hl.ok && cxHopperHolds(hsLow).total == 2, "2, WARNING under 8"]);
+        // 12 weight (Phase B part 1): the bench robot, 99.5 lb with bumpers, weighs 99.5 - 14 - 13.01 = 72.49
+        // by R103 (margin 42.51), OK; 133 lb with 14 of bumpers weighs 105.99, 9.01 under 115: a WARNING
+        const mOk = cxMassCheck(lb, r.fs.bumperLb);
+        cases = append(cases, ["mass_check", mOk.line, mOk.ok && abs(mOk.robot - 72.49) < 0.01, "OK (72.49 lb, 42.51 under 115)"]);
+        const mNear = cxMassCheck(133, 14);
+        cases = append(cases, ["mass_check_near", mNear.line, !mNear.ok && abs(mNear.margin - 9.01) < 0.01, "WARNING (105.99 lb, 9.01 under 115)"]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));

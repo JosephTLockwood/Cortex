@@ -75,7 +75,7 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
   `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
   `archetypes/archetypes.fs`: the concept archetypes (`cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`), the
   hand-off check, "Cortex concept" and "Cortex archetype bench" (Feature Studio 2 / Part Studio 2 of "Cortex
-  Concept Spike C0").
+  Concept Spike C0"). `cxConceptDefaults()` + `cxConceptBuild()` make a concept file short:
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each

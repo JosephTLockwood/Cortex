@@ -12,7 +12,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CX_DIR = ROOT / ".cache" / "cx"
 def allowed():
-    dirs = ("featurescript", "featurescript/archetypes", "tools")
+    dirs = ("featurescript", "featurescript/archetypes", "featurescript/concepts", "tools")
     files = [p for d in dirs for p in (ROOT / d).glob("*")]
     return {p.name: p for p in files if p.suffix in (".fs", ".js")}
 

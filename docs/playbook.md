@@ -109,6 +109,14 @@ then hold the numbers; no screenshot and no API call. The test feature printed
   `cx.commit()` calls in a row both failed; a real `computer` click on Commit (toolbar, about 588, 50 in a
   1528-wide window) worked first time. Read the `*` from a screenshot zoom of the tab bar: the DOM text omits it.
 - `cx.notices()` reads the notices **panel**: closed, it returns nothing and `cx.post` sends 0 lines (400).
+  It only holds studios that have regenerated since the page loaded: open a studio's tab to get its lines.
+- **An enum used as a feature input must be exported from that feature's studio** (Phase B, 2026-12-06): importing the
+  archetypes with `import(...)` and declaring `definition.pose is CxPose` failed with "Enum used as parameter type must
+  be exported" / "precondition analysis failed", and the feature vanished from the custom-feature menu and Search
+  tools. Use `export import(...)`. `cx.errors()` (editor annotations) stayed empty: read the Feature Studio's
+  notices after each commit.
+- `tools/fs_serve.py` serves files by **bare name** (`/archetypes.fs`), from `featurescript/`, `featurescript/archetypes/`,
+  `featurescript/concepts/` and `tools/`. A wrong path returns "Not Found", which `cx.ace` will happily set as the source.
 - To insert a feature in a Part Studio, use **Search tools** (top right, or `alt+c`): type its
   name, `Return`. No hunting through toolbar icons. **Exception** (spike C0, 2026-12-05): a feature
   from a Feature Studio in the *same* document is not found by Search tools in a new document;
