@@ -130,7 +130,7 @@ function cxMotorBody(context is Context, id is Id, kind is string, role is strin
 
 // One line per motor role: what the rate budget (cortex/calc's Kraken curves) and the detail stage read.
 // outD: the driven roller's or wheel's diameter (in), or 0.
-function motorLine(arch is string, role is string, kind is string, count is number, reduction is number, outD is number) returns string
+export function motorLine(arch is string, role is string, kind is string, count is number, reduction is number, outD is number) returns string
 {
     const rpm = KRAKEN[kind].free_rpm / reduction;
     var s = "motor arch:" ~ arch ~ " role:" ~ role ~ " kind:" ~ kind ~ " count:" ~ count ~ " reduction:" ~ r4(reduction) ~ " out_free_rpm:" ~ r2(rpm);
@@ -1054,7 +1054,8 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     const shooterHood = ssPose.hood;
 
     const frame = cxFrame(context, id + "frame", fs);
-    const intake = cxIntake(context, id + "intake", ins, d.pose);
+    // the intake: the archetype, or a detailed one with the same connectors (d.intakeBuild, Phase B part 3)
+    const intake = d.intakeBuild != undefined ? d.intakeBuild(context, id + "intake", ins, d.pose) : cxIntake(context, id + "intake", ins, d.pose);
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
@@ -1105,7 +1106,8 @@ function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) r
     const yw = cxTurretYaw(t, d.yawWant);
 
     const frame = cxFrame(context, id + "frame", fs);
-    const intake = cxIntake(context, id + "intake", ins, d.pose);
+    // the intake: the archetype, or a detailed one with the same connectors (d.intakeBuild, Phase B part 3)
+    const intake = d.intakeBuild != undefined ? d.intakeBuild(context, id + "intake", ins, d.pose) : cxIntake(context, id + "intake", ins, d.pose);
     // storage: its top under the ring unless the concept says otherwise
     const top = d.storeTop != undefined ? d.storeTop : t.ringZ - 0.25 * inch;
     var store;
@@ -1195,7 +1197,8 @@ function robotInputs(definition is map) returns map
     return { "pose" : definition.pose, "length" : definition.length, "width" : definition.width, "lanes" : definition.lanes,
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
-            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ };
+            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ,
+            "intakeBuild" : definition.intakeBuild };
 }
 
 // A concept's inputs: the calibrated defaults (the bounds' defaults above; Phase A part 3). A short

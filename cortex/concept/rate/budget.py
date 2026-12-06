@@ -71,7 +71,8 @@ def slots(concept: Concept) -> dict[tuple[str, str], Slot]:
     """{(arch, role): Slot} from the concept's own `CX motor` lines (not the bench's)."""
     out = {}
     for line in concept.lines:
-        if line.startswith("CX motor "):
+        # an archetype's slot line; a placed motor (motors.fs's `CX motor <name> X44 face_holes=...`) is not one
+        if line.startswith("CX motor ") and " arch:" in line:
             f = dict(PAIR.findall(line))
             out[(f["arch"], f["role"])] = Slot(f["arch"], f["role"], f["kind"], int(f["count"]), float(f["reduction"]),
                                                float(f["out_d_in"]) * IN if "out_d_in" in f else None)

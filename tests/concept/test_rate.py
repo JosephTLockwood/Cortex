@@ -97,3 +97,12 @@ def test_tests_yaml_loads_and_a_bad_test_is_reported(tmp_path):
     got, problems = tests.load("g", marks, tmp_path)
     assert list(got) == ["ok"] and "missing marker" in problems[0]
 
+
+
+def test_a_placed_motors_own_line_is_not_a_slot():
+    # Phase B part 3: the detailed intake's cxMotor prints `CX motor <name> X44 face_holes=...` among the concept's
+    # lines; only the archetype's `CX motor arch:... role:...` lines are slots
+    c = cx.parse("CX concept stand:0,0 heading_deg:0\nCX exit lane:1 p:0,0,1 d:1,0,0 speed:5\n"
+                 "CX motor intake_roller X44 face_holes=11 turn_deg:30 bolts_on_holes=4/4 OK\n"
+                 "CX motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2\n")
+    assert list(slots(c)) == [("intake", "roller")]
