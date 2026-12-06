@@ -1,0 +1,52 @@
+CX concept stand:-4.8,3.2 heading_deg:0 pose:SCORE hood_deg:60 speed:7.6 lanes:1 name:turret spindexer
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch intake pose:SCORE width_in:24 reach_in:10 pivot_in:11.5,0,9 travel_deg:100..-20 roller_at_intake_in:20.8969,0,5.5798 beyond_frame_in:8.8969 top_in:19.8481 mass_lb:9
+CX check intake bumper_clear_in:0.799 at_deg:-20 OK
+CX check intake stow_beyond_frame_in:-2.2365 OK
+CX motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2 surface_free_ftps:36.1
+CX motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
+CX arch spindexer centre_in:0,0,0 drum_d_in:21.5 floor_in:1.5 top_in:8.5413 layer_in:6.7913 column_d_in:6.91 holds:13 drum_holds:12 column_holds:1 mass_lb:7
+CX motor arch:spindexer role:drum kind:X44 count:1 reduction:25 out_free_rpm:310.28 out_d_in:12.82 surface_free_ftps:17.36
+CX motor arch:spindexer role:lifter kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX check spindexer layer_in:6.7913 piece_in:5.91 OK
+CX check spindexer turret_clear_in:0 OK
+CX arch turret axis_in:0,0,8.7913 ring_d_in:10 yaw_deg:-70.15 travel_deg:-200..200 feed_in:0,0,11.9963 swing_r_in:9.2938 mass_lb:3
+CX motor arch:turret role:yaw kind:X44 count:1 reduction:100 out_free_rpm:77.57
+CX arch shooter lanes:1 width_in:6.41 axle_in:3.5037,0,15.5 wheel_d_in:4 hood_deg:60 hood_range_deg:45..86 settings:10 hood_top_in:21.3457..23.0296 mass_lb:8.5
+CX motor arch:shooter role:flywheel kind:X60 count:2 reduction:1.5 out_free_rpm:4043.33 out_d_in:4 surface_free_ftps:70.57
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:SCORE
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:SCORE
+CX conn intake.handoff_out p_in:11,0,7.955 d:-1,0,0 pose:SCORE
+CX conn intake.mount p_in:11.5,0,5 d:0,0,1 pose:SCORE
+CX conn intake.mouth p_in:12.0367,0,20.1605 d:0.5,0,-0.866 pose:SCORE
+CX conn intake.pivot p_in:11.5,0,9 d:0,-1,0 pose:SCORE
+CX conn spindexer.handoff_in p_in:11,0,7.955 d:-1,0,0 pose:SCORE
+CX conn spindexer.handoff_out p_in:0,0,11.9963 d:0,0,1 pose:SCORE
+CX conn spindexer.lifter p_in:0,0,4.705 d:0,0,1 pose:SCORE
+CX conn spindexer.mount p_in:0,0,1.75 d:0,0,1 pose:SCORE
+CX conn turret.axis p_in:0,0,11.9963 d:0,0,1 pose:SCORE
+CX conn turret.mount p_in:0,0,8.7913 d:0,0,1 pose:SCORE
+CX conn shooter.exit1 p_in:1.0038,-2.7808,19.2801 d:0.1698,-0.4703,0.866 pose:SCORE
+CX conn shooter.handoff_in p_in:0,0,11.9963 d:-0.2401,0.6651,0.7071 pose:SCORE
+CX conn shooter.mount p_in:1.1896,-3.2956,8.7913 d:0,0,1 pose:SCORE
+CX conn shooter.pivot p_in:1.1896,-3.2956,15.5 d:-0.9406,-0.3395,0 pose:SCORE
+CX check turret yaw_deg:-70.15 travel_deg:-200..200 OK
+CX handoff intake.handoff_out->spindexer.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
+CX handoff spindexer.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:45 OK
+CX check hopper holds:13 preload:8 OK
+CX mass total_lb:82.5 with_bumpers_lb:96.5 cg_in:1.0581,-0.0013,5.6171 pose:SCORE
+CX check mass r103_lb:69.49 limit_lb:115 margin_lb:45.51 r408_lb:83.49 r408_limit_lb:135 r408_margin_lb:51.51 battery_lb:13.01 (left out, R103 B) OK
+CX envelope pose:SCORE height_in:22.8374 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX footprint box_in:-16.25,-16.25,1,16.25,16.25,22.8374 pose:SCORE
+CX exit lane:1 p:-4.7659,3.1055,0.49 d:0.2401,-0.6651,0.7071 speed:7.6 setting:hood_45
+CX exit lane:1 p:-4.7688,3.1135,0.4907 d:0.2182,-0.6046,0.766 speed:7.6 setting:hood_50
+CX exit lane:1 p:-4.7716,3.1214,0.4906 d:0.1947,-0.5395,0.8192 speed:7.6 setting:hood_55
+CX exit lane:1 p:-4.7745,3.1294,0.4897 d:0.1698,-0.4703,0.866 speed:7.6 setting:hood_60
+CX exit lane:1 p:-4.7773,3.1372,0.4881 d:0.1435,-0.3975,0.9063 speed:7.6 setting:hood_65
+CX exit lane:1 p:-4.7801,3.1449,0.4858 d:0.1161,-0.3217,0.9397 speed:7.6 setting:hood_70
+CX exit lane:1 p:-4.7828,3.1523,0.4828 d:0.0879,-0.2434,0.9659 speed:7.6 setting:hood_75
+CX exit lane:1 p:-4.7854,3.1595,0.4792 d:0.059,-0.1633,0.9848 speed:7.6 setting:hood_80
+CX exit lane:1 p:-4.7878,3.1663,0.4748 d:0.0296,-0.082,0.9962 speed:7.6 setting:hood_85
+CX exit lane:1 p:-4.7883,3.1676,0.4739 d:0.0237,-0.0656,0.9976 speed:7.6 setting:hood_86
+CX arc lane:1 closest_m:0.2583 apex_m:2.5627 t_s:1.04 points:53 setting:hood_60
+Regeneration complete

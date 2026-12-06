@@ -14,7 +14,9 @@ Driving is not simulated. Every number is the pack's (estimates, rules), a CX li
 ESTIMATED constant below with its basis.
 
 CX lines read: `CX motor arch:<a> role:<r> kind:X60|X44 count:<n> reduction:<g> [out_d_in:<d>]` and
-`CX arch <name> ...` (intake `width_in`, hopper `bin_in`, `lanes`, `holds`, shooter `lanes`)."""
+`CX arch <name> ...` (intake `width_in`, hopper `bin_in`, `lanes`, `holds`, spindexer `holds`, shooter `lanes`).
+Stages: hopper floor (across the bin), hopper cross and spindexer drum (one at a time), hopper feeder or spindexer
+lifter (one a lane)."""
 import math
 from dataclasses import dataclass
 
@@ -167,8 +169,9 @@ class Budget:
             lines.append((True, f"intake: no roller motor line; the pack's {key_in or 'ESTIMATED'}: "
                                 f"{pack_in:.1f} a second"))
 
-        # through the hopper: its floor belt across the bin, its feeder one lane per shooter lane
-        hop = arch(self.concept, "hopper")
+        # through the storage: a hopper's floor belt across the bin; one at a time through a cross belt or a
+        # spindexer's drum (pieces reach the column at the drum's speed one piece out from it)
+        hop = arch(self.concept, "hopper") or arch(self.concept, "spindexer")
         limits = {}
         floor = self.slots.get(("hopper", "floor"))
         if floor and floor.out_d and "bin_in" in hop:
@@ -177,8 +180,16 @@ class Budget:
             limits["hopper floor"] = n * v / d
             lines.append((True, f"hopper floor: {floor.says()} moves them at {v / FT:.1f} ft/s, {n} across the bin = "
                           f"{limits['hopper floor']:.1f} a second"))
+        for key, what in ((("hopper", "cross"), "a cross belt"), (("spindexer", "drum"), "the drum")):
+            stage = self.slots.get(key)
+            if stage and stage.out_d:
+                v = stage.surface(fraction) * grip
+                name = " ".join(key)
+                limits[name] = v / d
+                lines.append((True, f"{name}: {stage.says()} moves them at {v / FT:.1f} ft/s, one at a time through "
+                              f"{what} = {limits[name]:.1f} a second"))
         lanes = int(arch(self.concept, "shooter").get("lanes") or len(next(iter(self.concept.settings.values())).lanes))
-        feeder = self.slots.get(("hopper", "feeder"))
+        feeder = self.slots.get(("hopper", "feeder")) or self.slots.get(("spindexer", "lifter"))
         per_lane_pack, key_feed = self._shot_rate_pack()
         if feeder and feeder.out_d:
             v = feeder.surface(fraction) * grip
@@ -226,7 +237,7 @@ class Budget:
         binding = min(limits, key=limits.get)
         firing = limits[binding]
         holds = int(hop["holds"]) if "holds" in hop else 1
-        lines.append((True, f"hopper: holds {holds} {pc.name} ({'CX arch hopper' if 'holds' in hop else 'no hopper'}); "
+        lines.append((True, f"hopper: holds {holds} {pc.name} ({'CX arch' if 'holds' in hop else 'no hopper'}); "
                       f"empties in {holds / firing:.1f} s"))
         lines.append((True, f"firing rate {firing:.1f} a second at {speed / FT:.1f} ft/s: {binding} is the limit"))
         return out | {"lines": lines, "firing": firing, "binding": binding, "holds": holds, "lanes": lanes} | {
@@ -245,4 +256,5 @@ class Budget:
         text = (f"from {pickup}: drive 2 x {leg:.1f} s ({line / IN:.0f} in. x {factor:g} path factor), pick "
                 f"{n['holds']} in {pick:.1f} s, release in {release:.1f} s ({n['firing']:.1f} a second, {n['binding']} "
                 f"limits it){f', waits {late:.1f} s for the wheel' if late else ''} = {total:.1f} s")
-        return {"pickup": pickup, "leg": leg, "pick_s": pick, "release_s": release, "total": total}, text
+        return {"pickup": pickup, "leg": leg, "pick_s": pick, "release_s": release, "total": total,
+                "pieces": n["holds"], "per_s": n["holds"] / total}, text

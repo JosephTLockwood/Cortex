@@ -48,7 +48,7 @@ def place_search(concept, field, mark: dict, place: dict, game: str, root: Path 
     for d in np.arange(max(far - PLACE_REACH_M, PLACE_STEP_M), far + PLACE_REACH_M, PLACE_STEP_M):
         b = bearing
         for _ in range(4):   # turn the bearing until the stand is on the line from the place to the target
-            x, y, _h = reach._releases(ex, mark, b, float(d))[0]
+            x, y, _h = reach._releases(ex, mark, b, float(d), turret=reach.turret_of(concept))[0]
             u = np.radians(b)
             side = -(x - px) * np.sin(u) + (y - py) * np.cos(u)
             b += float(np.degrees(np.arcsin(np.clip(side / max(d, 1e-6), -1, 1))))

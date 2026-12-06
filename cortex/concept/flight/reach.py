@@ -71,17 +71,43 @@ def scatter(game: str, root: Path = pack.GAMES) -> dict:
             "yaw": get("shot_yaw_error", np.radians(YAW_ERROR_DEG)), "top": get("exit_speed_max", SPEED_MAX)}
 
 
-def _releases(ex: Exits, mark, bearing, distance, ring=False):
+def _releases(ex: Exits, mark, bearing, distance, ring=False, turret=None):
     """Where the robot stands and what leaves each exit when the first exit is `distance` from the target on this
     bearing, aimed at it: (stand (x, y, heading), positions, unit directions, piece axes), one row per lane. A ring
-    leaves flat (its hole axis up); any other piece leaves lengthwise along its direction."""
+    leaves flat (its hole axis up); any other piece leaves lengthwise along its direction.
+    turret = (axis (x, y) robot frame, body heading deg, turn deg): the exits turn about the turret's axis to aim and
+    the body keeps its heading; `turn` is how far the turret turned from its posted yaw (None without a turret)."""
     pos, way = ex.local_p, ex.local_d
     axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else way
     heading = bearing - np.degrees(np.arctan2(way[0, 1], way[0, 0]))
     r = _turn(heading)
     b = np.radians(bearing)
+    if turret is not None:
+        a = np.array([*turret[0], 0.0])
+        rel = pos - a
+        ax, ay = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ rel[0])[:2]
+        x, y = np.array([ax, ay]) - (_turn(turret[1]) @ a)[:2]
+        return ((float(x), float(y), float(turret[1] % 360)), rel @ r.T + [ax, ay, 0], way @ r.T, axis @ r.T,
+                float(heading - turret[1]))
     x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ pos[0])[:2]
-    return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T
+    return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T, None
+
+
+def turret_of(concept: Concept):
+    """(axis, body heading) for _releases when the concept has a turret, else None: the body keeps the heading it
+    was posted at, the turret aims."""
+    if concept.turret is None:
+        return None
+    return concept.turret["axis"], concept.stand[2]
+
+
+def within_travel(concept: Concept, turn: float | None) -> bool:
+    """Can the turret reach this yaw (its posted yaw turned by `turn` deg)? True without a turret."""
+    if turn is None or concept.turret is None:
+        return True
+    lo, hi = concept.turret["travel"]
+    yaw = concept.turret["yaw"] + turn
+    return any(lo - 1e-6 <= yaw + k * 360 <= hi + 1e-6 for k in (-2, -1, 0, 1, 2))
 
 
 def _fly(field, pc, mark, P, D, A, S, cd=None):
@@ -154,9 +180,10 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     speeds = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
     # first pass, no field: which (setting, bearing, distance, speed) would go in if nothing were in the way
     pairs = [(b, dist) for b in bearings for dist in DISTANCES_M] if at is None else at
-    cases = [(si, b, dist, *_releases(ex, mark, b, dist, pc.shape == "torus"))
+    tur = turret_of(concept)
+    cases = [(si, b, dist, *_releases(ex, mark, b, dist, pc.shape == "torus", tur))
              for si, ex in enumerate(sets) for b, dist in pairs]
-    cases = [c for c in cases if keep is None or keep(c[3])]
+    cases = [c[:7] for c in cases if within_travel(concept, c[7]) and (keep is None or keep(c[3]))]
     out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "stood": 0, "nearest": None, "blame": {},
            "settings": [ex.setting for ex in sets],
            "slope": f"{abs(np.degrees(np.arcsin(mark['entry'][2]))):.0f} deg "

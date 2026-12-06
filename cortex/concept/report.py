@@ -123,16 +123,19 @@ def _cell(key: str, r: dict) -> str:
 
 
 def _test_cell(t: dict | None) -> str:
+    """FUEL a second over the test's cycle (what it carries / the cycle's time): a small hopper's short cycle is not a
+    fast one. The cycle and its parts are the hover text."""
     if t is None:
         return NONE
     if t["cycle"] is None:
         return f"<span class=bad{_tip(t['text'])}>&times;</span>"
     c = t["cycle"]
-    tip = (f"from {t['distance'] / IN:.0f} in at {t['speed'] / FT:.1f} ft/s: drive 2 x {c['leg']:.1f} s, "
-           f"pick {c['pick_s']:.1f} s, release {c['release_s']:.1f} s")
+    tip = (f"{c['pieces']} a trip in a {c['total']:.1f} s cycle, from {t['distance'] / IN:.0f} in at "
+           f"{t['speed'] / FT:.1f} ft/s: drive 2 x {c['leg']:.1f} s, pick {c['pick_s']:.1f} s, "
+           f"release {c['release_s']:.1f} s")
     if not t["firm"]:
-        return f"<span class=soft{_tip('clean, not robust; ' + tip)}>{c['total']:.1f}*</span>"
-    return f"<span{_tip(tip)}>{c['total']:.1f}</span>"
+        return f"<span class=soft{_tip('clean, not robust; ' + tip)}>{c['per_s']:.2f}*</span>"
+    return f"<span{_tip(tip)}>{c['per_s']:.2f}</span>"
 
 
 def _best(values: list, better) -> set[int]:
@@ -144,8 +147,8 @@ def _best(values: list, better) -> set[int]:
 
 
 def decides(rows: list[dict], test_names: list[str]) -> list[str]:
-    """Two short lines on what decides between the concepts: a test only some complete robustly, then the fastest
-    cycle on the first test and the part of the cycle that wins it."""
+    """Two short lines on what decides between the concepts: a test only some complete robustly, then the most FUEL a
+    second on the first test, and why."""
     out = []
     firm = {n: [r["label"] for r in rows if (t := r["tests"].get(n)) and t["cycle"] and t["firm"]] for n in test_names}
     split = [n for n in test_names if 0 < len(firm[n]) < len(rows)]
@@ -158,15 +161,15 @@ def decides(rows: list[dict], test_names: list[str]) -> list[str]:
             out.append(f"All but {_and(rest)} score robustly on {_short(name)}.")
     for name in test_names:
         got = sorted(((r, t) for r in rows if (t := r["tests"].get(name)) and t["cycle"] and t["firm"]),
-                     key=lambda g: g[1]["cycle"]["total"])
+                     key=lambda g: -g[1]["cycle"]["per_s"])
         if len(got) > 1:
             (a, ta), (b, tb) = got[0], got[1]
             ca, cb = ta["cycle"], tb["cycle"]
-            parts = {"drives": 2 * (cb["leg"] - ca["leg"]), "picks up": cb["pick_s"] - ca["pick_s"],
-                     "fires": cb["release_s"] - ca["release_s"]}
-            why = max(parts, key=parts.get)
-            out.append(f"Fastest {_short(name)} cycle: {a['label']}, {ca['total']:.1f} s "
-                       f"({b['label']} {cb['total']:.1f} s); it {why} {parts[why]:.1f} s quicker.")
+            why = (f"it carries {ca['pieces']} a trip against {cb['pieces']}" if ca["pieces"] > cb["pieces"] else
+                   f"its cycle is {cb['total'] - ca['total']:.1f} s shorter" if ca["total"] < cb["total"] else
+                   "it fires faster")
+            out.append(f"Most FUEL a second on {_short(name)}: {a['label']}, {ca['per_s']:.2f} "
+                       f"({b['label']} {cb['per_s']:.2f}); {why}.")
             break
     return out or ["No test is completed robustly by two concepts."]
 
@@ -217,12 +220,12 @@ details li { margin: 4px 0; font-size: 13px; }
 def page(rows: list[dict], game: str, target: str) -> str:
     test_names = list(dict.fromkeys(n for r in rows for n in r["tests"]))
     marks = {k: _best([c[3](r) for r in rows], c[4]) for k, c in COLUMNS.items() if c[3]}
-    marks |= {n: _best([(t := r["tests"].get(n)) and t["cycle"] and t["firm"] and t["cycle"]["total"] or None
-                        for r in rows], min) for n in test_names}
-    names = [c[0] for c in COLUMNS.values()] + ["Cycle"] * len(test_names)
+    marks |= {n: _best([(t := r["tests"].get(n)) and t["cycle"] and t["firm"] and t["cycle"]["per_s"] or None
+                        for r in rows], max) for n in test_names}
+    names = [c[0] for c in COLUMNS.values()] + ["FUEL a second over a cycle"] * len(test_names)
     groups = "<th></th>" + "".join(f"<th colspan={len(list(n))}>{g}</th>" for g, n in groupby(names))
     heads = "".join(f"<th>{h}<small>{u or '&nbsp;'}</small></th>" for _, h, u, _, _ in COLUMNS.values())
-    heads += "".join(f"<th{_tip(n)}>{html.escape(_short(n))}<small>s</small></th>" for n in test_names)
+    heads += "".join(f"<th{_tip(n)}>{html.escape(_short(n))}<small>per s</small></th>" for n in test_names)
     body = []
     for i, r in enumerate(rows):
         cells = [f"<th scope=row>{html.escape(r['label'])}</th>"]
