@@ -29,6 +29,20 @@ Imports made (microversions):
 - Our fastener placer (Feature Studio "Fasteners" in AI Design, `featurescript/fasteners.fs`; same
   document, so the dialog's "Current document" tab writes it; re-import after changing it):
   `Fasteners::import(path : "f868de46b83ab77a397b980f", version : "f5fa91bcf229c7021ef549c5")`
+- FRCDesign's generators (as `placer_test.fs` and `intake_otb.fs` call them):
+  - Robot shaft v3.0.1: `Shaft::import(path : "00dd11dabe44da2db458f898/48772b4e7edf451f48ee2031/b1351a2be9415e873eb0b5a8", version : "6fde858300af0c352e3c04f4")`
+  - Robot spacer v0.4.0: `Spacer::import(path : "00dd11dabe44da2db458f898/7a9ea83c213dbac23f1b3651/18825381b1e4a193b5448a79", version : "15d0ef12158c58ca43e46a89")`
+  - Robot pulley v1.1.1: `Pulley::import(path : "00dd11dabe44da2db458f898/7a861538f7c1a0fb91068b76/6ee1babe7f56dc1439271f45", version : "ec2d8e8f66f35503a8487821")`
+
+In "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`; same document, so "Current document" writes them):
+
+- The archetypes (Feature Studio 2, `archetypes/archetypes.fs`): `7faf499f2b6f53874ade25c5` at
+  `fd84fe1539595249b3aae123` (Phase B part 3, `intakeBuild`; `intake_otb.fs`), `aec8833a7a5305f499b05043`
+- The shared placers, pushed here because "AI Design" has no version since "Start" and a Feature Studio can only
+  be imported from another document at a version (Phase B part 3, 2026-12-06): `motors.fs` as Feature Studio 6,
+  `Motors::import(path : "5734e6955f1b17982df84492", version : "482e5f0dfd1f6e56d9f33ce4")`; `fasteners.fs` as
+  Feature Studio 7, `Fasteners::import(path : "5bbabaae7d9bdb5a45daaa1e", version : "61f229e65e53a8de1b9b3946")`.
+  Same source as AI Design's; push both places after a change. `tests/test_pins.py` checks every import is here.
 
 Fastener configurations (read from the Part Studio's configuration panel, `data-parameter-id`; the
 option ids are FRCDesign's enum keys, robot-education/robot-code `fastenerTables.py`):
@@ -51,7 +65,9 @@ Part frames (where each part sits in its own Part Studio, needed for the placer 
   (`cxMotor` finds it).
 - Kraken X44 face holes: 11 x #10-32 on the 1.375 in circle, 30 deg apart, 0.25 in deep, **none on
   its local +x**. A plate with bolts at 0/90/180/270 deg needs the X44 turned 30 deg about its axis
-  (`coordSystem(face, vector(cos 30, 0, sin 30), axis)` for a plate in x-z).
+  (`coordSystem(face, vector(cos 30, 0, sin 30), axis)` for a plate in x-z). `cxMotor` prints
+  `face_holes 14` for the X44 and 13 for the X60: the 11 on the bolt circle plus the cylindrical faces
+  near the pilot (r 0.61 and 0.62 in on the X44, 0.75 in on the X60); only the bolt circle is used.
 - Screw: axis on z, shank toward -z; button and socket heads have z 0 under the head (head 0.102 in
   high, 0.375 in across for #10 button), a flat head has its top at z 0 (0.411 in across, 82 deg).
 - Nut: bearing face at z 0, body toward +z (#10-32 Nylock 0.2344 in high).

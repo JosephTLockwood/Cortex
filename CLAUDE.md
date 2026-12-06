@@ -78,6 +78,10 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
   hand-off check, "Cortex concept" and "Cortex archetype bench" (Feature Studio 2 / Part Studio 2 of "Cortex
   Concept Spike C0"). `cxConceptDefaults()` + `cxConceptBuild()` make a concept file short:
   `concepts/turrets.fs` (Phase B part 2b: turret + spindexer, corner turret; Feature Studio 4 / Part Studios 4, 5).
+  `intake_otb.fs` (Phase B part 3: the detailed over-the-bumper intake, `cxIntakeDetail`, same connectors as
+  `cxIntake`; Feature Studio 5, alone in Part Studio 6, in the trench concept in Part Studio 7, Assembly 3). Spike C0
+  also holds copies of `motors.fs` and `fasteners.fs` (Feature Studios 6, 7): "AI Design" has no version to import
+  from (`docs/pins.md`).
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each
@@ -85,7 +89,7 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
 - `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
   mechanism is finished, not while building), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes), `krayoncad.md` (KrayonCAD explored: not used, 2026-12-05),
-  `phase_a_results.md`.
+  `phase_a_results.md`, `phase_b_results.md`.
 - `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
   field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
   (`flight/`), the concept read from its CX lines (`cx`), the comparison page (`report`, Phase B part 2), the rate budget and the game's tests on the

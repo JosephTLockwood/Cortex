@@ -230,6 +230,14 @@ Each with the fewest steps found to show it (v0.321.2, 2026-12-04).
    unanswered). Expected: the motor turned so its holes meet the plate's bolts, or a warning.
 8. Known from the bench, seen again: "Not finished" keeps counting parts already placed; the check's
    Redo on a loose bolt makes duplicates (not used this run).
+9. **No belt card for pulleys made by FRCDesign's Robot pulley generator in our Part Studio**
+   (Phase B part 3, 2026-12-06; may be by design). Part Studio 6 of "Cortex Concept Spike C0" (the
+   detailed intake: a 16T and a 30T HTD from Robot pulley v1.1.1, 2.6207 in apart, same plane)
+   inserted whole into Assembly 3, all fixed, everything but the two pulleys hidden; click the 16T,
+   shift-click the 30T in the canvas: no card (Onshape shows "Parallel dist 0.563 in"). In Intake
+   Rebuild, library pulleys inserted from FRCDesignLib got "50T belt, 16T to 30T". Expected: the same
+   card, or a note that it only knows inserted library pulleys. Until then the belt is a
+   `cortex/calc` number on the `CX` line and not modelled.
 
 ## Placer decision (bench test, 2026-12-05)
 
