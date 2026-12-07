@@ -87,7 +87,7 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
   `CX belt` line, and "Cortex belt bench".
 - **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`, Phase C part 0): the shared FeatureScript as Feature
   Studios "Archetypes", "Motors", "Fasteners", "Belts", "Intake OTB", with an Onshape version per release (C0.1,
-  C0.2). Concepts and robots in other documents import it at a version; the lines are in `docs/pins.md`.
+  C0.2, C0.3: the archetype looks, Phase C part 1). Concepts and robots in other documents import it at a version; the lines are in `docs/pins.md`.
   The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each

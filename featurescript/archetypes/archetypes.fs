@@ -124,8 +124,119 @@ function cxMotorBody(context is Context, id is Id, kind is string, role is strin
     const k = KRAKEN[kind];
     fCylinder(context, id, { "bottomCenter" : face, "topCenter" : face + normalize(axis) * k.len * inch, "radius" : k.r * inch });
     const q = qCreatedBy(id, EntityType.BODY);
-    cxName(context, q, "Kraken " ~ kind ~ " slot (" ~ role ~ ")");
+    cxLook(context, q, "Kraken " ~ kind ~ " slot (" ~ role ~ ")", "motor");
     return cxMass(context, [q], k.lb, "Kraken " ~ kind)[0];
+}
+
+// --- looks (Phase C part 1, 2026-12-07) -------------------------------------------------------
+// What each archetype is drawn as, KrayonCAD's way: rails, modules, rollers, see-through walls,
+// flywheels, a hood arc. The envelope bodies still carry every number (mass, centre of mass, boxes,
+// connectors are pure math); an archetype returns the envelope bodies its look replaces as `ghost`,
+// and the concept deletes them once its lines are printed (cxDropGhosts). Its `look` is everything
+// left to see; the concept moves it with the envelope. One appearance per subsystem, in every concept.
+// Proportions of the MK5n, battery and roboRIO are ESTIMATED (drawn only; the numbers are the frame's).
+const LOOK = {
+        "frame" : { "rgb" : [0.74, 0.76, 0.80], "a" : 1, "name" : "silver" },
+        "wheel" : { "rgb" : [0.10, 0.10, 0.11], "a" : 1, "name" : "black" },
+        "bumper_red" : { "rgb" : [0.85, 0.12, 0.12], "a" : 1, "name" : "red" },
+        "bumper_blue" : { "rgb" : [0.12, 0.32, 0.85], "a" : 1, "name" : "blue" },
+        "battery" : { "rgb" : [0.25, 0.25, 0.27], "a" : 1, "name" : "dark_grey" },
+        "electronics" : { "rgb" : [0.15, 0.55, 0.30], "a" : 1, "name" : "green" },
+        "intake" : { "rgb" : [1.00, 0.55, 0.10], "a" : 1, "name" : "orange" },
+        "storage" : { "rgb" : [0.20, 0.70, 0.85], "a" : 1, "name" : "teal" },
+        "storageWall" : { "rgb" : [0.20, 0.70, 0.85], "a" : 0.25, "name" : "teal_see_through" },
+        "shooter" : { "rgb" : [0.55, 0.35, 0.85], "a" : 1, "name" : "violet" },
+        "turret" : { "rgb" : [0.95, 0.78, 0.15], "a" : 1, "name" : "yellow" },
+        "motor" : { "rgb" : [0.22, 0.22, 0.24], "a" : 1, "name" : "charcoal" }
+    };
+
+// the legend, printed once per concept ("CX look ...")
+export function cxLookLine(alliance is string) returns string
+{
+    return "look frame:" ~ LOOK.frame.name ~ " wheels:" ~ LOOK.wheel.name ~ " bumpers:" ~ LOOK["bumper_" ~ alliance].name
+        ~ " battery:" ~ LOOK.battery.name ~ " electronics:" ~ LOOK.electronics.name ~ " intake:" ~ LOOK.intake.name
+        ~ " storage:" ~ LOOK.storage.name ~ " storage_walls:" ~ LOOK.storageWall.name ~ " shooter:" ~ LOOK.shooter.name
+        ~ " turret:" ~ LOOK.turret.name ~ " motors:" ~ LOOK.motor.name;
+}
+
+function cxLook(context is Context, q is Query, n is string, kind is string) returns Query
+{
+    cxName(context, q, n);
+    const c = LOOK[kind];
+    setProperty(context, { "entities" : q, "propertyType" : PropertyType.APPEARANCE, "value" : color(c.rgb[0], c.rgb[1], c.rgb[2], c.a) });
+    return q;
+}
+
+function lBox(context is Context, id is Id, c1 is Vector, c2 is Vector, n is string, kind is string) returns Query
+{
+    fCuboid(context, id, { "corner1" : c1, "corner2" : c2 });
+    return cxLook(context, qCreatedBy(id, EntityType.BODY), n, kind);
+}
+
+function lCyl(context is Context, id is Id, a is Vector, b is Vector, r is ValueWithUnits, n is string, kind is string) returns Query
+{
+    fCylinder(context, id, { "bottomCenter" : a, "topCenter" : b, "radius" : r });
+    return cxLook(context, qCreatedBy(id, EntityType.BODY), n, kind);
+}
+
+// a tube from a to b, radii ro (outside) and ri (inside)
+function lTube(context is Context, id is Id, a is Vector, b is Vector, ro is ValueWithUnits, ri is ValueWithUnits, n is string, kind is string) returns Query
+{
+    const d = normalize(b - a) * 0.1 * inch;
+    fCylinder(context, id + "o", { "bottomCenter" : a, "topCenter" : b, "radius" : ro });
+    fCylinder(context, id + "i", { "bottomCenter" : a - d, "topCenter" : b + d, "radius" : ri });
+    opBoolean(context, id + "cut", { "tools" : qCreatedBy(id + "i", EntityType.BODY), "targets" : qCreatedBy(id + "o", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
+    return cxLook(context, qCreatedBy(id + "o", EntityType.BODY), n, kind);
+}
+
+// an annular sector, radii r0..r1, angles a0..a1 in the plane (from xDir toward normal x xDir), centred
+// on `origin` and `t` thick along `normal`; a whole ring when it spans 360 deg or more
+function lSector(context is Context, id is Id, origin is Vector, normal is Vector, xDir is Vector, r0 is ValueWithUnits, r1 is ValueWithUnits,
+    a0 is ValueWithUnits, a1 is ValueWithUnits, t is ValueWithUnits, n is string, kind is string) returns Query
+{
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(origin, normal, xDir) });
+    const zero = vector(0, 0) * inch;
+    if (abs(a1 - a0) >= 359.99 * degree)
+    {
+        skCircle(sk, "o", { "center" : zero, "radius" : r1 });
+        skCircle(sk, "i", { "center" : zero, "radius" : r0 });
+    }
+    else
+    {
+        const am = (a0 + a1) / 2;
+        skArc(sk, "o", { "start" : vector(r1 * cos(a0), r1 * sin(a0)), "mid" : vector(r1 * cos(am), r1 * sin(am)), "end" : vector(r1 * cos(a1), r1 * sin(a1)) });
+        skLineSegment(sk, "e1", { "start" : vector(r1 * cos(a1), r1 * sin(a1)), "end" : vector(r0 * cos(a1), r0 * sin(a1)) });
+        skArc(sk, "i", { "start" : vector(r0 * cos(a1), r0 * sin(a1)), "mid" : vector(r0 * cos(am), r0 * sin(am)), "end" : vector(r0 * cos(a0), r0 * sin(a0)) });
+        skLineSegment(sk, "e0", { "start" : vector(r0 * cos(a0), r0 * sin(a0)), "end" : vector(r1 * cos(a0), r1 * sin(a0)) });
+    }
+    skSolve(sk);
+    opExtrude(context, id + "x", { "entities" : qSketchRegion(id + "sk", true), "direction" : normal, "endBound" : BoundingType.BLIND, "endDepth" : t });
+    opDeleteBodies(context, id + "del", { "entities" : qCreatedBy(id + "sk", EntityType.BODY) });
+    return cxLook(context, qCreatedBy(id + "x", EntityType.BODY), n, kind);
+}
+
+// the look's own material: `lb` spread over its bodies (the motors keep theirs), so Onshape's mass
+// properties still read the estimate once the envelope is gone
+function lookMass(context is Context, bodies is array, lb is number, label is string)
+{
+    if (size(bodies) > 0 && lb > 0)
+        cxMass(context, bodies, lb, label);
+}
+
+// the envelope bodies a look replaces, deleted once every line is printed
+export function cxDropGhosts(context is Context, id is Id, archs is array)
+{
+    var g = [];
+    for (var a in archs)
+        if (a.ghost != undefined)
+            g = concatenateArrays([g, a.ghost]);
+    if (size(g) > 0)
+        opDeleteBodies(context, id, { "entities" : qUnion(g) });
+}
+
+function lookOf(a is map) returns array
+{
+    return a.look == undefined ? [] : a.look;
 }
 
 // One line per motor role: what the rate budget (cortex/calc's Kraken curves) and the detail stage read.
@@ -154,7 +265,67 @@ export function cxFrameSpec(length, width) returns map
     // electronics 55 lb, bumpers 14 lb.
     return { "length" : length, "width" : width, "bottom" : 1 * inch, "deck" : 5 * inch,
             "bumperDepth" : 3.25 * inch, "bumperBottom" : 1.5 * inch, "bumperHeight" : 4.5 * inch,
-            "lb" : 55, "bumperLb" : 14 };
+            "lb" : 55, "bumperLb" : 14, "alliance" : "red" };
+}
+
+// The frame drawn: four 2x1 rails on edge (frame_26x26.fs: centre lines 0.5 in in, 8.5 in short, not
+// joined), a belly pan with the corners cut for the modules, an MK5n block at each corner (top plate on
+// the rails, a housing up to the deck, a 4 in wheel), two 2x1 deck rails on the side rails (the level
+// the mechanisms stand on), the battery lying flat at the back and the roboRIO at the front on the
+// belly pan. ESTIMATED: MK5n wheel 2.625 in in from each frame edge, plate 5.25 in square, housing
+// 2 in radius; battery 7.13 x 6.57 x 3.01 in (a 12 V 18 Ah SLA); roboRIO 5.9 x 5.75 x 1.4 in.
+function frameLook(context is Context, id is Id, s is map) returns map
+{
+    const L = s.length;
+    const W = s.width;
+    const b = s.bottom;
+    const top = b + 2 * inch;
+    const gap = 4.25 * inch;
+    var metal = [];
+    var wheels = [];
+    for (var sx in [-1, 1])
+        metal = append(metal, lBox(context, id + ("railX" ~ (sx > 0 ? "F" : "B")), vector(sx * L / 2, -(W / 2 - gap), b), vector(sx * (L / 2 - inch), W / 2 - gap, top),
+                    "Concept frame rail " ~ (sx > 0 ? "front" : "back"), "frame"));
+    for (var sy in [-1, 1])
+    {
+        metal = append(metal, lBox(context, id + ("railY" ~ (sy > 0 ? "L" : "R")), vector(-(L / 2 - gap), sy * W / 2, b), vector(L / 2 - gap, sy * (W / 2 - inch), top),
+                    "Concept frame rail " ~ (sy > 0 ? "left" : "right"), "frame"));
+        metal = append(metal, lBox(context, id + ("deck" ~ (sy > 0 ? "L" : "R")), vector(-(L / 2 - 5.5 * inch), sy * W / 2, top), vector(L / 2 - 5.5 * inch, sy * (W / 2 - inch), s.deck),
+                    "Concept deck rail " ~ (sy > 0 ? "left" : "right"), "frame"));
+    }
+    // belly pan inside the rails, the module corners cut out
+    fCuboid(context, id + "pan", { "corner1" : vector(-(L / 2 - inch), -(W / 2 - inch), b), "corner2" : vector(L / 2 - inch, W / 2 - inch, b + 0.125 * inch) });
+    var cuts = [];
+    for (var sx in [-1, 1])
+        for (var sy in [-1, 1])
+        {
+            const cid = id + ("panCut" ~ (sx > 0 ? "F" : "B") ~ (sy > 0 ? "L" : "R"));
+            fCuboid(context, cid, { "corner1" : vector(sx * L / 2, sy * W / 2, b - inch), "corner2" : vector(sx * (L / 2 - 5.5 * inch), sy * (W / 2 - 5.5 * inch), b + inch) });
+            cuts = append(cuts, qCreatedBy(cid, EntityType.BODY));
+        }
+    opBoolean(context, id + "panCut", { "tools" : qUnion(cuts), "targets" : qCreatedBy(id + "pan", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
+    metal = append(metal, cxLook(context, qCreatedBy(id + "pan", EntityType.BODY), "Concept belly pan", "frame"));
+    // MK5n at the corners
+    for (var sx in [-1, 1])
+        for (var sy in [-1, 1])
+        {
+            const tag = (sx > 0 ? "F" : "B") ~ (sy > 0 ? "L" : "R");
+            const wc = vector(sx * (L / 2 - 2.625 * inch), sy * (W / 2 - 2.625 * inch), 2 * inch);
+            metal = append(metal, lBox(context, id + ("plate" ~ tag), vector(sx * L / 2, sy * W / 2, top), vector(sx * (L / 2 - 5.25 * inch), sy * (W / 2 - 5.25 * inch), top + 0.25 * inch),
+                        "Concept MK5n " ~ tag ~ " plate", "frame"));
+            metal = append(metal, lCyl(context, id + ("housing" ~ tag), vector(wc[0], wc[1], top + 0.25 * inch), vector(wc[0], wc[1], s.deck), 2 * inch,
+                        "Concept MK5n " ~ tag ~ " housing", "frame"));
+            wheels = append(wheels, lCyl(context, id + ("wheel" ~ tag), wc - vector(0 * inch, 0.75 * inch, 0 * inch), wc + vector(0 * inch, 0.75 * inch, 0 * inch), 2 * inch,
+                        "Concept MK5n " ~ tag ~ " wheel", "wheel"));
+        }
+    const z = b + 0.125 * inch;
+    const battery = lBox(context, id + "battery", vector(-L / 2 + 1.25 * inch, -3.565 * inch, z), vector(-L / 2 + 7.82 * inch, 3.565 * inch, z + 3.01 * inch),
+        "Concept battery (12 V)", "battery");
+    const rio = lBox(context, id + "rio", vector(L / 2 - 7.15 * inch, -2.875 * inch, z), vector(L / 2 - 1.25 * inch, 2.875 * inch, z + 1.4 * inch),
+        "Concept roboRIO", "electronics");
+    lookMass(context, concatenateArrays([metal, wheels, [rio]]), s.lb - BATTERY_LB, "frame");
+    lookMass(context, [battery], BATTERY_LB, "battery");
+    return { "owner" : metal[0], "bodies" : concatenateArrays([metal, wheels, [battery, rio]]) };
 }
 
 export function cxFrame(context is Context, id is Id, s is map) returns map
@@ -173,13 +344,16 @@ export function cxFrame(context is Context, id is Id, s is map) returns map
     cxName(context, drive, "Concept frame (" ~ r2(L / inch) ~ " x " ~ r2(W / inch) ~ " in, MK5n)");
     cxName(context, bumper, "Concept bumpers");
     const parts = concatenateArrays([cxMass(context, [drive], s.lb, "frame"), cxMass(context, [bumper], s.bumperLb, "bumpers")]);
+    cxLook(context, bumper, "Concept bumpers", "bumper_" ~ s.alliance);
+    const lk = frameLook(context, id + "look", s);
     const X = vector(1, 0, 0);
     const Z = vector(0, 0, 1);
     const c = { "mount" : conn(vector(0 * inch, 0 * inch, s.deck), X, Z), "front" : conn(vector(L / 2, 0 * inch, s.deck), X, Z) };
     const lines = ["arch frame size_in:" ~ r4(L / inch) ~ "x" ~ r4(W / inch) ~ " perimeter_in:" ~ r4(2 * (L + W) / inch)
             ~ " deck_in:" ~ r4(s.deck / inch) ~ " bumper_in:" ~ r4(bd / inch) ~ " bumper_z_in:" ~ r4(z0 / inch) ~ ".." ~ r4(z1 / inch)
             ~ " outside_bumpers_in:" ~ r4((L + 2 * bd) / inch) ~ "x" ~ r4((W + 2 * bd) / inch) ~ " mass_lb:" ~ r2(s.lb) ~ " bumpers_lb:" ~ r2(s.bumperLb)];
-    return { "name" : "frame", "parts" : parts, "owner" : drive, "bumper" : bumper, "conn" : c, "lines" : lines,
+    return { "name" : "frame", "parts" : parts, "owner" : lk.owner, "bumper" : bumper, "conn" : c, "lines" : lines,
+            "ghost" : [drive], "look" : append(lk.bodies, bumper),
             "perimeter" : 2 * (L + W), "outside" : [L + 2 * bd, W + 2 * bd] };
 }
 
@@ -283,7 +457,14 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
     moving = append(moving, roller);
     // roller X44 on the left arm's inside face, 40 % out from the pivot, turning with the arm
     const mRoller = cxMotorBody(context, id + "mRoller", "X44", "intake roller", P + vector(0.4 * s.reach, hw - inch, 0 * inch), vector(0, -1, 0));
-    opTransform(context, id + "turn", { "bodies" : qUnion(concatenateArrays([moving, [mRoller.q]])), "transform" : armTurn(s, a) });
+    // the look: two 1/4 in arm plates (the X44 on the left one's inside face) and the roller as a tube
+    var lookMoving = [];
+    for (var side in [-1, 1])
+        lookMoving = append(lookMoving, lBox(context, id + ("lookArm" ~ (side > 0 ? "L" : "R")), P + vector(-0.75 * inch, side * (hw - inch), -0.75 * inch),
+                    P + vector(s.reach + 0.75 * inch, side * (hw - 0.75 * inch), 0.75 * inch), "Concept intake arm plate " ~ (side > 0 ? "L" : "R"), "intake"));
+    lookMoving = append(lookMoving, lTube(context, id + "lookRoller", P + vector(s.reach, -hw + inch, 0 * inch), P + vector(s.reach, hw - inch, 0 * inch),
+                s.rollerD / 2, s.rollerD / 2 - 0.0625 * inch, "Concept intake roller tube (" ~ r2(s.rollerD / inch) ~ " in)", "intake"));
+    opTransform(context, id + "turn", { "bodies" : qUnion(concatenateArrays([moving, [mRoller.q], lookMoving])), "transform" : armTurn(s, a) });
     // fixed towers carry the pivot; the pivot X60 on the left tower's inside face, below the pivot
     var towers = [];
     for (var side in [-1, 1])
@@ -296,6 +477,12 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
     const mPivot = cxMotorBody(context, id + "mPivot", "X60", "intake pivot", vector(P[0] - 0.25 * inch, hw, P[2] - 2.5 * inch), vector(0, -1, 0));
     const motorLb = KRAKEN.X44.lb + KRAKEN.X60.lb;
     const parts = concatenateArrays([cxMass(context, concatenateArrays([moving, towers]), s.lb - motorLb, "intake"), [mRoller, mPivot]]);
+    // the towers are plates already: they stay, coloured; the pivot axle (1/2 in) through them
+    for (var i = 0; i < 2; i += 1)
+        cxLook(context, towers[i], "Concept intake tower " ~ (i > 0 ? "L" : "R"), "intake");
+    const axle = lCyl(context, id + "lookAxle", P + vector(0 * inch, -hw - 0.25 * inch, 0 * inch), P + vector(0 * inch, hw + 0.25 * inch, 0 * inch), 0.25 * inch,
+        "Concept intake pivot axle", "intake");
+    lookMass(context, concatenateArrays([lookMoving, towers, [axle]]), s.lb - motorLb, "intake");
 
     const c = cxIntakeConn(s, a);
     const all = qUnion(concatenateArrays([moving, towers, [mRoller.q, mPivot.q]]));
@@ -313,7 +500,8 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
     lines = append(lines, "check intake stow_beyond_frame_in:" ~ r4(stowOut) ~ (stowOut > 0 ? " WARNING stowed roller outside the frame perimeter" : " OK"));
     lines = append(lines, motorLine("intake", "roller", "X44", 1, s.rollerReduction, s.rollerD / inch));
     lines = append(lines, motorLine("intake", "pivot", "X60", 1, s.pivotReduction, 0));
-    return { "name" : "intake", "parts" : parts, "owner" : towers[1], "conn" : c, "lines" : lines, "clear" : sweep.clear, "stowOut" : stowOut };
+    return { "name" : "intake", "parts" : parts, "owner" : towers[1], "conn" : c, "lines" : lines, "clear" : sweep.clear, "stowOut" : stowOut,
+            "ghost" : moving, "look" : concatenateArrays([lookMoving, towers, [axle, mRoller.q, mPivot.q]]) };
 }
 
 // =============================================================================================
@@ -430,6 +618,32 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
         motors = append(motors, cxMotorBody(context, id + ("m" ~ i), "X60", "flywheel " ~ (i + 1), A + vector(R + 1.5 * inch, y, -(R + 1.5 * inch)), ax));
     }
     const parts = concatenateArrays([cxMass(context, concatenateArrays([[wheel, hood], plates]), s.lb - s.motors * KRAKEN.X60.lb, "shooter"), motors]);
+    // the look: the side plates stay; a 2 in wide flywheel per lane on a 1/2 in axle; the hood as an arc
+    // about the axle at the envelope plate's radius (0.85 piece), from its exit tangent (hood + 90 deg)
+    // back round to 212 deg, and its flat lip 5.5 in along the hood; a 1.5 in feeder roller at the
+    // handoff_in, behind and below the wheel (225 deg)
+    var lk = [];
+    for (var i = 0; i < 2; i += 1)
+        lk = append(lk, cxLook(context, plates[i], "Concept shooter side plate " ~ (i > 0 ? "L" : "R"), "shooter"));
+    for (var k = 0; k < s.lanes; k += 1)
+    {
+        const y = (k - (s.lanes - 1) / 2) * s.piece;
+        lk = append(lk, lCyl(context, id + ("lookWheel" ~ k), A + vector(0 * inch, y - inch, 0 * inch), A + vector(0 * inch, y + inch, 0 * inch), R,
+                    "Concept shooter flywheel lane " ~ (k + 1), "shooter"));
+    }
+    lk = append(lk, lCyl(context, id + "lookAxle", A + vector(0 * inch, -across / 2 - 0.25 * inch, 0 * inch), A + vector(0 * inch, across / 2 + 0.25 * inch, 0 * inch), 0.25 * inch,
+                "Concept shooter axle", "shooter"));
+    const hr = 0.85 * s.piece;
+    lk = append(lk, lSector(context, id + "lookHood", vector(A[0], across / 2, A[2]), vector(0, -1, 0), vector(1, 0, 0), hr - 0.125 * inch, hr + 0.125 * inch,
+                s.hood + 90 * degree, 212 * degree, across, "Concept shooter hood arc (" ~ r2(s.hood / degree) ~ " deg)", "shooter"));
+    const lip = lBox(context, id + "lookLip", A + vector(0 * inch, -across / 2, hr - 0.125 * inch), A + vector(5.5 * inch, across / 2, hr + 0.125 * inch), "Concept shooter hood lip", "shooter");
+    opTransform(context, id + "lipTurn", { "bodies" : lip, "transform" : rotationAround(line(A, vector(0, -1, 0)), s.hood) });
+    lk = append(lk, lip);
+    const fr = (hr + 0.75 * inch) * sqrt(0.5);
+    lk = append(lk, lCyl(context, id + "lookFeed", A + vector(-fr, -across / 2, -fr), A + vector(-fr, across / 2, -fr), 0.75 * inch, "Concept shooter feeder roller", "shooter"));
+    lookMass(context, lk, s.lb - s.motors * KRAKEN.X60.lb, "shooter");
+    for (var m in motors)
+        lk = append(lk, m.q);
 
     var sc = s;
     if (s.scoreHood != undefined)
@@ -442,7 +656,8 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
             ~ " wheel_d_in:" ~ r4(2 * R / inch) ~ " hood_deg:" ~ r2(s.hood / degree) ~ " hood_range_deg:" ~ r2(s.hoodMin / degree) ~ ".." ~ r2(s.hoodMax / degree)
             ~ " settings:" ~ size(settings) ~ " hood_top_in:" ~ r4(min(tops)) ~ ".." ~ r4(max(tops)) ~ " mass_lb:" ~ r2(s.lb)];
     lines = append(lines, motorLine("shooter", "flywheel", "X60", s.motors, s.reduction, 2 * R / inch));
-    return { "name" : "shooter", "parts" : parts, "owner" : wheel, "hood" : hood, "conn" : cxShooterConn(s), "lines" : lines, "settings" : settings };
+    return { "name" : "shooter", "parts" : parts, "owner" : plates[0], "hood" : hood, "conn" : cxShooterConn(s), "lines" : lines, "settings" : settings,
+            "ghost" : [wheel, hood], "look" : lk };
 }
 
 // =============================================================================================
@@ -562,11 +777,36 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     const feeder = qCreatedBy(id + "feeder", EntityType.BODY);
     cxName(context, feeder, "Concept hopper feeder (" ~ s.lanes ~ " lanes)");
     const mFeeder = cxMotorBody(context, id + "mFeeder", "X60", "hopper feeder", vector(s.feederX, -across / 2, zc + 2 * inch), vector(0, 1, 0));
-    opTransform(context, id + "lean", { "bodies" : qUnion([feeder, mFeeder.q]), "transform" : rotationAround(line(vector(s.feederX, 0 * inch, zc), vector(0, -1, 0)), s.lean) });
+    // the look: the walls stay, see-through; floor rollers (rollerD, every 2.5 in, their axes at the floor's
+    // top); the feeder as two see-through plates with a roller every 3 in up its back
+    var lk = [];
+    for (var i = 0; i < 2; i += 1)
+        lk = append(lk, cxLook(context, walls[i], "Concept hopper wall " ~ (i > 0 ? "L" : "R"), "storageWall"));
+    var n = 0;
+    for (var x = back + 1.25 * inch; x <= s.inletX - 1.25 * inch + 1e-6 * inch; x += 2.5 * inch)
+    {
+        lk = append(lk, lCyl(context, id + ("lookFloor" ~ n), vector(x, -hw, s.deck + t), vector(x, hw, s.deck + t), s.rollerD / 2, "Concept hopper floor roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    var feedLook = [];
+    for (var side in [-1, 1])
+        feedLook = append(feedLook, lBox(context, id + ("lookFeedPlate" ~ (side > 0 ? "L" : "R")), vector(s.feederX - dep / 2, side * across / 2, s.deck),
+                    vector(s.feederX + dep / 2, side * (across / 2 + t), zc + s.feederLen), "Concept hopper feeder plate " ~ (side > 0 ? "L" : "R"), "storageWall"));
+    n = 0;
+    for (var z = zc; z <= zc + s.feederLen - s.rollerD / 2 + 1e-6 * inch; z += 3 * inch)
+    {
+        feedLook = append(feedLook, lCyl(context, id + ("lookFeedRoller" ~ n), vector(s.feederX + dep / 2 - s.rollerD / 2, -across / 2, z),
+                    vector(s.feederX + dep / 2 - s.rollerD / 2, across / 2, z), s.rollerD / 2, "Concept hopper feeder roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    opTransform(context, id + "lean", { "bodies" : qUnion(concatenateArrays([[feeder, mFeeder.q], feedLook])), "transform" : rotationAround(line(vector(s.feederX, 0 * inch, zc), vector(0, -1, 0)), s.lean) });
+    lk = concatenateArrays([lk, feedLook]);
     const own = concatenateArrays([[floorQ], walls, [feeder]]);
     if (s.facing < 0)
-        opTransform(context, id + "face", { "bodies" : qUnion(concatenateArrays([own, [mFloor.q, mFeeder.q]])), "transform" : hopperTurn(s) });
+        opTransform(context, id + "face", { "bodies" : qUnion(concatenateArrays([own, [mFloor.q, mFeeder.q], lk])), "transform" : hopperTurn(s) });
     const parts = concatenateArrays([cxMass(context, own, s.lb - 2 * KRAKEN.X60.lb, "hopper"), [mFloor, mFeeder]]);
+    lookMass(context, lk, s.lb - 2 * KRAKEN.X60.lb, "hopper");
+    lk = concatenateArrays([lk, [mFloor.q, mFeeder.q]]);
 
     const c = cxHopperConn(s);
     const h = cxHopperHolds(s);
@@ -577,7 +817,8 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
             ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)];
     lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
-    return { "name" : "hopper", "parts" : parts, "owner" : floorQ, "conn" : c, "lines" : lines, "holds" : h };
+    return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
+            "ghost" : [floorQ, feeder], "look" : lk };
 }
 
 // =============================================================================================
@@ -655,7 +896,7 @@ export function cxTurret(context is Context, id is Id, t is map, ssPose is map, 
         for (var y in [bb.minCorner[1], bb.maxCorner[1]])
             swing = max(swing, sqrt(x * x + y * y));
     const Tt = transform(t.axis) * rotationAround(line(vector(0, 0, 0) * inch, vector(0, 0, 1)), yaw);
-    opTransform(context, id + "yaw", { "bodies" : qUnion(shBodies), "transform" : Tt });
+    opTransform(context, id + "yaw", { "bodies" : qUnion(concatenateArrays([shBodies, lookOf(sh)])), "transform" : Tt });
     const ax = vector(t.axis[0], t.axis[1], t.ringZ);
     fCylinder(context, id + "ring", { "bottomCenter" : ax - vector(0 * inch, 0 * inch, t.ringT), "topCenter" : ax, "radius" : t.ringR + 0.5 * inch });
     const ring = qCreatedBy(id + "ring", EntityType.BODY);
@@ -665,6 +906,32 @@ export function cxTurret(context is Context, id is Id, t is map, ssPose is map, 
     inward = norm(inward) < 1e-6 ? vector(1, 0, 0) : normalize(inward);
     const mYaw = cxMotorBody(context, id + "mYaw", "X44", "turret yaw", ax - vector(0 * inch, 0 * inch, t.ringT) + inward * (t.ringR + 1.5 * inch), vector(0, 0, -1));
     const parts = concatenateArrays([cxMass(context, [ring], t.lb - KRAKEN.X44.lb, "turret"), [mYaw]]);
+    // the look: the ring (an annulus under the plate), the 1/4 in plate the shooter stands on, the
+    // travel drawn as a thin arc on the ring's rim (a whole ring with a tick at each end when it spans
+    // 360 deg or more) and a pointer on the plate along the turret's yaw
+    const up = vector(0, 0, 1);
+    const X = vector(1, 0, 0);
+    var lk = [];
+    lk = append(lk, lTube(context, id + "lookRing", ax - vector(0 * inch, 0 * inch, t.ringT), ax - vector(0 * inch, 0 * inch, 0.25 * inch), t.ringR + 0.5 * inch, t.ringR - inch,
+                "Concept turret ring", "turret"));
+    const plateQ = lCyl(context, id + "lookPlate", ax - vector(0 * inch, 0 * inch, 0.25 * inch), ax, t.ringR, "Concept turret plate", "turret");
+    lk = append(lk, plateQ);
+    const rimZ = ax - vector(0 * inch, 0 * inch, 0.25 * inch);
+    lk = append(lk, lSector(context, id + "lookTravel", rimZ, up, X, t.ringR + 0.1 * inch, t.ringR + 0.5 * inch, t.travelMin, t.travelMax, 0.0625 * inch,
+                "Concept turret travel " ~ r2(t.travelMin / degree) ~ ".." ~ r2(t.travelMax / degree) ~ " deg", "motor"));
+    var ends = [["Min", t.travelMin], ["Max", t.travelMax]];
+    for (var e in ends)
+    {
+        const tq = lBox(context, id + ("lookTick" ~ e[0]), rimZ + vector(t.ringR, -0.125 * inch, 0 * inch), rimZ + vector(t.ringR + 0.5 * inch, 0.125 * inch, 0.25 * inch),
+            "Concept turret travel end " ~ r2(e[1] / degree) ~ " deg", "motor");
+        opTransform(context, id + ("lookTickTurn" ~ e[0]), { "bodies" : tq, "transform" : rotationAround(line(ax, up), e[1]) });
+        lk = append(lk, tq);
+    }
+    const ptr = lBox(context, id + "lookPointer", ax + vector(0 * inch, -0.125 * inch, 0 * inch), ax + vector(t.ringR, 0.125 * inch, 0.0625 * inch), "Concept turret yaw pointer", "motor");
+    opTransform(context, id + "lookPointerTurn", { "bodies" : ptr, "transform" : rotationAround(line(ax, up), yaw) });
+    lk = append(lk, ptr);
+    lookMass(context, lk, t.lb - KRAKEN.X44.lb, "turret");
+    lk = append(lk, mYaw.q);
     var shConn = {};
     for (var n in keys(sh.conn))
         shConn[n] = connAt(Tt, sh.conn[n]);
@@ -673,7 +940,8 @@ export function cxTurret(context is Context, id is Id, t is map, ssPose is map, 
             ~ " swing_r_in:" ~ r4(swing / inch) ~ " mass_lb:" ~ r2(t.lb)];
     lines = append(lines, motorLine("turret", "yaw", "X44", 1, t.yawReduction, 0));
     const shooter = mergeMaps(sh, { "conn" : shConn });
-    return { "name" : "turret", "parts" : parts, "owner" : ring, "lines" : lines, "shooter" : shooter, "T" : Tt, "swing" : swing,
+    return { "name" : "turret", "parts" : parts, "owner" : plateQ, "lines" : lines, "shooter" : shooter, "T" : Tt, "swing" : swing,
+            "ghost" : [ring], "look" : lk,
             "conn" : { "mount" : conn(ax, vector(1, 0, 0), vector(0, 0, 1)), "axis" : conn(vector(t.axis[0], t.axis[1], t.feedZ), vector(1, 0, 0), vector(0, 0, 1)) } };
 }
 
@@ -752,6 +1020,28 @@ export function cxSpindexer(context is Context, id is Id, s is map, ringZ is Val
     const mLift = cxMotorBody(context, id + "mLift", "X60", "spindexer lifter", c + vector(-s.colR - 0.125 * inch, 0 * inch, s.feedZ - 3 * inch), vector(-1, 0, 0));
     const own = [floorQ, wall, column];
     const parts = concatenateArrays([cxMass(context, own, s.lb - KRAKEN.X44.lb - KRAKEN.X60.lb, "spindexer"), [mDrum, mLift]]);
+    // the look: the drum's floor and see-through wall stay; four 1.5 in vanes from the column to the
+    // wall; the column as a see-through tube with the lifter's rollers (rollerD, every 3 in) up its back
+    var lk = [cxLook(context, floorQ, "Concept spindexer drum floor", "storage"), cxLook(context, wall, "Concept spindexer wall", "storageWall")];
+    const z0 = s.floor + s.plate;
+    for (var k = 0; k < 4; k += 1)
+    {
+        const vq = lBox(context, id + ("lookVane" ~ k), c + vector(s.colR + 0.125 * inch, -0.125 * inch, z0), c + vector(s.R, 0.125 * inch, z0 + 1.5 * inch),
+            "Concept spindexer vane " ~ (k + 1), "storage");
+        opTransform(context, id + ("lookVaneTurn" ~ k), { "bodies" : vq, "transform" : rotationAround(line(c, vector(0, 0, 1)), (45 + 90 * k) * degree) });
+        lk = append(lk, vq);
+    }
+    lk = append(lk, lTube(context, id + "lookColumn", c + vector(0 * inch, 0 * inch, z0), c + vector(0 * inch, 0 * inch, s.feedZ), s.colR + 0.125 * inch, s.colR,
+                "Concept spindexer lifter column", "storageWall"));
+    var n = 0;
+    for (var z = z0 + s.piece / 2; z <= s.feedZ - s.rollerD / 2 + 1e-6 * inch; z += 3 * inch)
+    {
+        lk = append(lk, lCyl(context, id + ("lookLift" ~ n), c + vector(-s.colR + s.rollerD / 2, -s.piece / 2 + inch, z - c[2]), c + vector(-s.colR + s.rollerD / 2, s.piece / 2 - inch, z - c[2]),
+                    s.rollerD / 2, "Concept spindexer lifter roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    lookMass(context, lk, s.lb - KRAKEN.X44.lb - KRAKEN.X60.lb, "spindexer");
+    lk = concatenateArrays([lk, [mDrum.q, mLift.q]]);
     const h = cxSpindexerHolds(s);
     const deep = h.layer * inch >= s.piece;
     var lines = ["arch spindexer centre_in:" ~ inV(c) ~ " drum_d_in:" ~ r4(2 * s.R / inch) ~ " floor_in:" ~ r4(s.floor / inch) ~ " top_in:" ~ r4(s.top / inch)
@@ -763,7 +1053,8 @@ export function cxSpindexer(context is Context, id is Id, s is map, ringZ is Val
                 ~ (deep ? " OK" : " WARNING less than one piece deep: the drum holds none"));
     const clear = underRing("spindexer", s.top, ringZ);
     lines = append(lines, clear.line);
-    return { "name" : "spindexer", "parts" : parts, "owner" : floorQ, "conn" : cxSpindexerConn(s), "lines" : lines, "holds" : h, "deep" : deep, "clear" : clear };
+    return { "name" : "spindexer", "parts" : parts, "owner" : floorQ, "conn" : cxSpindexerConn(s), "lines" : lines, "holds" : h, "deep" : deep, "clear" : clear,
+            "ghost" : [column], "look" : lk };
 }
 
 // =============================================================================================
@@ -843,6 +1134,38 @@ export function cxCrossHopper(context is Context, id is Id, s is map, ringZ is V
     const mFeed = cxMotorBody(context, id + "mFeed", "X60", "hopper feeder", vector(s.crossX + dep / 2, s.feedY, s.feedZ - 3 * inch), vector(1, 0, 0));
     const own = concatenateArrays([[floorQ, cross, chute], walls]);
     const parts = concatenateArrays([cxMass(context, own, s.lb - 2 * KRAKEN.X60.lb - KRAKEN.X44.lb, "hopper"), [mFloor, mCross, mFeed]]);
+    // the look: see-through walls; floor rollers across the bin and cross rollers along the belt (rollerD,
+    // every 2.5 in, standing on the belly pan: axes at the floor's top would put them 0.75 in through it, bench
+    // 2026-12-07); the chute as two see-through plates with a roller every 3 in
+    var lk = [];
+    for (var i = 0; i < 2; i += 1)
+        lk = append(lk, cxLook(context, walls[i], "Concept hopper wall " ~ (i > 0 ? "L" : "R"), "storageWall"));
+    const zr = s.floor + s.rollerD / 2;
+    var n = 0;
+    for (var x = back + 1.25 * inch; x <= s.inletX - 1.25 * inch + 1e-6 * inch; x += 2.5 * inch)
+    {
+        lk = append(lk, lCyl(context, id + ("lookFloor" ~ n), vector(x, -hw, zr), vector(x, hw, zr), s.rollerD / 2, "Concept hopper floor roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    n = 0;
+    for (var y = min(y0, y1) + 1.25 * inch; y <= max(y0, y1) - 1.25 * inch + 1e-6 * inch; y += 2.5 * inch)
+    {
+        lk = append(lk, lCyl(context, id + ("lookCross" ~ n), vector(s.crossX - dep / 2, y, zr), vector(s.crossX + dep / 2, y, zr), s.rollerD / 2,
+                    "Concept hopper cross roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    for (var e in [-1, 1])
+        lk = append(lk, lBox(context, id + ("lookChute" ~ (e > 0 ? "F" : "B")), vector(s.crossX + e * dep / 2, s.feedY - dep / 2, s.floor),
+                    vector(s.crossX + e * (dep / 2 - t), s.feedY + dep / 2, s.feedZ), "Concept hopper chute plate " ~ (e > 0 ? "front" : "back"), "storageWall"));
+    n = 0;
+    for (var z = s.floor + s.plate + s.piece / 2; z <= s.feedZ - s.rollerD / 2 + 1e-6 * inch; z += 3 * inch)
+    {
+        lk = append(lk, lCyl(context, id + ("lookLift" ~ n), vector(s.crossX - dep / 2 + t + s.rollerD / 2, s.feedY - dep / 2, z),
+                    vector(s.crossX - dep / 2 + t + s.rollerD / 2, s.feedY + dep / 2, z), s.rollerD / 2, "Concept hopper chute roller " ~ (n + 1), "storage"));
+        n += 1;
+    }
+    lookMass(context, lk, s.lb - 2 * KRAKEN.X60.lb - KRAKEN.X44.lb, "hopper");
+    lk = concatenateArrays([lk, [mFloor.q, mCross.q, mFeed.q]]);
     const c = cxCrossConn(s);
     const h = cxCrossHolds(s);
     var lines = ["arch hopper lanes:1 bin_in:" ~ r4(h.binLen) ~ "x" ~ r4(s.binW / inch) ~ "x" ~ r4(h.layer) ~ " inlet_in:" ~ inV(c.handoff_in.p)
@@ -856,7 +1179,8 @@ export function cxCrossHopper(context is Context, id is Id, s is map, ringZ is V
     lines = concatenateArrays([lines, [h1.line, h2.line]]);
     const clear = underRing("hopper", s.top, ringZ);
     lines = append(lines, clear.line);
-    return { "name" : "hopper", "parts" : parts, "owner" : floorQ, "conn" : c, "lines" : lines, "holds" : h, "inner" : [h1, h2], "clear" : clear };
+    return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h, "inner" : [h1, h2], "clear" : clear,
+            "ghost" : [floorQ, cross, chute], "look" : lk };
 }
 
 // =============================================================================================
@@ -934,8 +1258,11 @@ function cxRobotConns(context is Context, id is Id, d is map, T is Transform, ar
 {
     var bodies = [];
     for (var a in archs)
+    {
         for (var p in a.parts)
             bodies = append(bodies, p.q);
+        bodies = concatenateArrays([bodies, lookOf(a)]);
+    }
     opTransform(context, id + "stand", { "bodies" : qUnion(bodies), "transform" : T });
 
     var lines = [];
@@ -1081,7 +1408,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     const over = tail.over;
     const allowed = tail.allowed;
     return { "lines" : lines, "bodies" : bodies, "height" : height, "over" : over, "allowed" : allowed, "stowHood" : shooterHood, "frame" : frame, "intake" : intake, "hopper" : hopper, "shooter" : shooter, "ins" : ins, "hs" : hs, "ss" : ss,
-            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "shooterT" : identityTransform() };
+            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "shooterT" : identityTransform(), "archs" : archs };
 }
 
 // A TURRET ROBOT (Phase B part 2b): frame, intake, storage (d.storage: "spindexer" under a turret at
@@ -1131,7 +1458,7 @@ function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) r
     lines = concatenateArrays([lines, tail.lines]);
     return { "lines" : lines, "bodies" : tail.bodies, "height" : tail.height, "over" : tail.over, "allowed" : tail.allowed, "stowHood" : ssPose.hood,
             "frame" : frame, "intake" : intake, "store" : store, "turret" : turret, "shooter" : shooter, "ins" : ins, "ss" : ss, "t" : t, "yaw" : yw,
-            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "lb" : tail.lb, "shooterT" : turret.T };
+            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "lb" : tail.lb, "shooterT" : turret.T, "archs" : archs };
 }
 
 const X_BOUNDS = { (meter) : [-8.2, -4.645, 8.2] } as LengthBoundSpec;
@@ -1250,6 +1577,9 @@ export function cxConceptBuild(context is Context, id is Id, definition is map, 
             ~ " name:" ~ name);
     for (var l in r.lines)
         println("CX " ~ l);
+    println("CX " ~ cxLookLine(r.fs.alliance));
+    // every line is printed: the envelope bodies the looks replace go (Phase C part 1)
+    cxDropGhosts(context, id + "ghosts", r.archs);
     // the exits at every hood setting, field frame (m): what the reach search tries
     for (var a in r.allowed)
     {
@@ -1312,6 +1642,25 @@ export const cxConcept = defineFeature(function(context is Context, id is Id, de
 // BENCH: the archetypes on cases with known answers, each printed "CX bench <case> ... PASS|FAIL".
 // Builds one robot at a non-default size (28 x 24 in, 3 lanes) at STOW, 6 m off the field's side.
 // =============================================================================================
+// how far an archetype's look reaches past its envelope's box (0 or less: on it); `carpet`: the box
+// may reach down to z 0 (the frame's wheels)
+function lookOut(context is Context, a is map, carpet is boolean) returns ValueWithUnits
+{
+    var env = [];
+    for (var p in a.parts)
+        env = append(env, p.q);
+    const e = evBox3d(context, { "topology" : qUnion(env), "tight" : true });
+    const l = evBox3d(context, { "topology" : qUnion(lookOf(a)), "tight" : true });
+    var out = -inf * inch;
+    for (var i = 0; i < 3; i += 1)
+    {
+        out = max(out, l.maxCorner[i] - e.maxCorner[i]);
+        if (!(carpet && i == 2))
+            out = max(out, e.minCorner[i] - l.minCorner[i]);
+    }
+    return out;
+}
+
 function benchLine(name is string, got is string, ok is boolean, expect is string) returns string
 {
     return "bench " ~ name ~ " got:" ~ got ~ " expect:" ~ expect ~ (ok ? " PASS" : " FAIL");
@@ -1462,6 +1811,37 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         // walls 12 in tall reach 3.4587 in into the turret's sweep (ring 8.7913, 1/4 in clear)
         const tall = underRing("hopper", 12 * inch, tr.t.ringZ);
         cases = append(cases, ["turret_clear", tall.line, !tall.ok, "WARNING 3.4587 in into the sweep"]);
+        // 14 looks (Phase C part 1): each archetype's look stays on its envelope (within 0.5 in; the
+        // frame's wheels reach the carpet), and no connector is owned by a body the concept deletes, so
+        // every connector is still there once the envelopes are gone
+        const crossA = cxCrossHopper(context, id + "cross", cs, tr.t.ringZ);
+        const lookArchs = [[r.frame, "frame"], [r.intake, "intake"], [r.hopper, "hopper"], [r.shooter, "shooter"], [tr.turret, "turret"],
+                [tr.shooter, "turret_shooter"], [tr.store, "spindexer"], [crossA, "cross_hopper"]];
+        for (var la in lookArchs)
+        {
+            const lo = lookOut(context, la[0], la[1] == "frame");
+            cases = append(cases, ["look_on_envelope_" ~ la[1], "out_in:" ~ r4(lo / inch), lo <= 0.5 * inch, "<= 0.5"]);
+        }
+        const robots = [[r, id + "robot", "ghostsRobot"], [tr, id + "turretRobot", "ghostsTurret"]];
+        var onGhost = 0;
+        var connLines = 0;
+        for (var rb in robots)
+        {
+            var g = [];
+            for (var a in rb[0].archs)
+                g = concatenateArrays([g, a.ghost == undefined ? [] : a.ghost]);
+            onGhost += size(evaluateQuery(context, qMateConnectorsOfParts(qUnion(g))));
+            for (var l in rb[0].lines)
+                if (match(l, "conn .*").hasMatch)
+                    connLines += 1;
+            cxDropGhosts(context, id + rb[2], rb[0].archs);
+        }
+        cxDropGhosts(context, id + "crossGhosts", [crossA]);
+        var left = 0;
+        for (var rb in robots)
+            left += size(evaluateQuery(context, qBodyType(qCreatedBy(rb[1], EntityType.BODY), BodyType.MATE_CONNECTOR)));
+        cases = append(cases, ["look_connectors_kept", "on_deleted:" ~ onGhost ~ " connectors:" ~ left ~ " conn_lines:" ~ connLines,
+                    onGhost == 0 && left == connLines && connLines > 0, "0 on deleted bodies, one per conn line"]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));

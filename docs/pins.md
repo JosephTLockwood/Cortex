@@ -55,7 +55,7 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
 | Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
 
-Part Studios: "Bench" (archetype bench, 31/31), "Belt Bench" (5/5), "Intake Detail", "Trench Detail".
+Part Studios: "Bench" (archetype bench, 31/31 at C0.2), "Bench C1" (40/40 at C0.3), "Belt Bench" (5/5), "Intake Detail", "Trench Detail".
 
 Versions:
 
@@ -67,6 +67,9 @@ Versions:
   - Fasteners `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/147e5dedb68e9fff69d618c1"` @ `8d4f38ac6b94f46fad327043`
   - Belts `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/5ef4f66bb9639f0138a34c45"` @ `1065054c74915d0955540a48`
   - Intake OTB `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/2d783ceed3edb51b1aec2f6d"` @ `60168c97265f116e0a783d3b`
+- **C0.3** `50e5db989ad1d9c37cda8a66` (Phase C part 1, 2026-12-07: the archetype looks; Archetypes changed, the rest
+  `concepts/turrets.fs` (Spike C0 Feature Studio 4, moved off Spike C0's copy):
+  - Archetypes `"8fa6f01de0a747cbdbdb4ad9/50e5db989ad1d9c37cda8a66/2e201f2b15e0fabe47e264e4"` @ `2c3d85b132f9d9ce664d102c`
 
 Inside the library (same document, "Current document" writes them; re-import after changing the imported studio):
 `intake_otb.fs` imports Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
