@@ -283,7 +283,10 @@ window.cx = {
     const src = (await (await fetch('http://127.0.0.1:8765/' + file)).text()).replace(/\r\n/g, '\n');
     if (!/^FeatureScript/.test(src)) return `no file ${file}`;
     const made = await this.create('Feature Studio', studio);
-    if (!(await this.until(() => this.editor(), 8000))) return `${made} | no editor`;
+    // a new studio's editor and its new name can take 10 s or more to show; calling push again before the
+    // name shows makes a second studio (2026-12-07): wait for both
+    if (/^created /.test(made)) await this.until(() => this.tabs().includes(studio), 15000);
+    if (!(await this.until(() => this.editor(), 20000))) return `${made} | no editor yet: wait, then cx.push again (the studio is there)`;
     if (this.editor().getValue() === src && !this.dirty()) return clean(`${made} | unchanged`);
     this.ace(src);
     this.editor().focus();
@@ -325,7 +328,12 @@ window.cx = {
     // Keep the whole call under the extension's 45 s; if it is still open, call cx.run again.
     const t0 = Date.now();
     while ([...document.querySelectorAll('.feature-dialog')].some(visible)) {
-      if (Date.now() - t0 > ms) return `${made} | dialog still open after ${ms / 1000} s: call cx.run again`;
+      if (Date.now() - t0 > ms) {
+        // 2026-12-07: right after a Feature Studio commit the menu can still hold the feature's previous
+        // microversion; its dialog's OK stays disabled for good. Cancel, reload the page, run again.
+        const stuck = [...document.querySelectorAll('.feature-dialog .button-ok')].some((e) => visible(e) && e.classList.contains('disabled'));
+        return `${made} | dialog still open after ${ms / 1000} s: ${stuck ? 'OK is disabled (a stale menu entry?): cancel, reload the page, cx.run again' : 'call cx.run again'}`;
+      }
       const ok = [...document.querySelectorAll('.feature-dialog .button-ok')].find(visible);
       if (ok) this.fire(ok);
       await this.until(() => ![...document.querySelectorAll('.feature-dialog')].some(visible), 3000);
@@ -339,6 +347,25 @@ window.cx = {
     if (post && cxl.length) posted = ' | ' + (await this.post(n));
     const count = (re) => cxl.filter((l) => re.test(l)).length;
     return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${posted}`);
+  },
+  // from a Part Studio: { element id: microversion } of every Feature Studio in the custom features menu
+  // (the version to pin a same-document import at, after a commit); closes the menu again
+  async microversions() {
+    const b = [...document.querySelectorAll('.tool.is-button')].find((e) => e.getAttribute('data-bs-original-title') === 'Custom features in this workspace');
+    if (!b) return 'no custom features menu (open a Part Studio)';
+    this.fire(b);
+    const items = await this.until(() => {
+      const h = [...document.querySelectorAll('span.tool-label')].filter(visible)
+        .map((e) => (e.closest('.tool') || e).getAttribute('context-menu-details')).filter(Boolean);
+      return h.length ? h : null;
+    }, 4000);
+    const out = {};
+    for (const d of items || []) {
+      const [el, mv] = d.split('::');
+      if (el && mv) out[el.slice(1)] = mv.slice(1);
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return out;
   },
   // after the real click on Commit: the dirty mark and the studio's notices
   async pushed(studio) {

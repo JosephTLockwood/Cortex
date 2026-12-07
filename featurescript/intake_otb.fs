@@ -1,7 +1,7 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxIntakeSpec, cxIntakeConn, the concept
-export import(path : "2e201f2b15e0fabe47e264e4", version : "f0143a97a4feccd79717980c");
+export import(path : "2e201f2b15e0fabe47e264e4", version : "34286740c4f04a52b3b7da9f");
 // the shared placers: motors.fs and fasteners.fs, Feature Studios "Motors" and "Fasteners" of "Cortex Library"
 // (Phase C part 0; the Spike C0 copies, Feature Studios 6 and 7, are superseded)
 Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");
@@ -65,6 +65,37 @@ const X60_AT = [-2.0, -2.4];    // from the pivot (u, v), level
 // masses: our parts by volume and density; motors from the catalog (archetypes.fs KRAKEN)
 const RHO = { "al" : 2.70, "pc" : 1.20, "petg" : 1.27, "steel" : 7.85 };   // g/cm^3
 const MOTOR_LB = { "X44" : 0.75, "X60" : 1.2 };
+// the towers' feet (Phase C part 2): along the side rail from FOOT_BACK to FOOT_FRONT (the rail's end is at
+// 8.75 on a 26 in frame), bolted at FOOT_BOLTS (on the rail's MAX pitch from its end: 8.5 - 0.5 k)
+const FOOT_BACK = 3.25;
+const FOOT_FRONT = 8.75;
+const FOOT_BOLTS = [4.0, 7.5];
+const ANGLE_T = 0.125;
+const ANGLE_LEG = 0.75;
+const BRACKET_Z = 0.45;         // the side bolt's height above the rail top
+const RAIL_H = 2.0;
+
+// an angle bracket (ANGLE_LEG legs) 1 in long centred on x: one leg up the tower's outboard face (at y yo), one on the rail top,
+// a #10 hole in each (the side bolt at BRACKET_Z, the down bolt at holeY: see the feet below)
+function bracket(context is Context, id is Id, x is number, yo is number, sd is number, railTop is number, holeY is number) returns Query
+{
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(w(x - 0.5, 0, 0), vector(1, 0, 0), vector(0, 1, 0)) });
+    const pts = [[yo, railTop], [yo + sd * ANGLE_LEG, railTop], [yo + sd * ANGLE_LEG, railTop + ANGLE_T], [yo + sd * ANGLE_T, railTop + ANGLE_T],
+            [yo + sd * ANGLE_T, railTop + ANGLE_LEG], [yo, railTop + ANGLE_LEG], [yo, railTop]];
+    var v = [];
+    for (var p in pts)
+        v = append(v, vector(p[0], p[1]) * inch);
+    skPolyline(sk, "l", { "points" : v });
+    skSolve(sk);
+    opExtrude(context, id + "ex", { "entities" : qSketchRegion(id + "sk"), "direction" : vector(1, 0, 0), "endBound" : BoundingType.BLIND, "endDepth" : inch });
+    opDeleteBodies(context, id + "del", { "entities" : qCreatedBy(id + "sk", EntityType.BODY) });
+    const b = qCreatedBy(id + "ex", EntityType.BODY);
+    fCylinder(context, id + "h1", { "topCenter" : w(x, yo - sd * 0.1, railTop + BRACKET_Z), "bottomCenter" : w(x, yo + sd * (ANGLE_T + 0.1), railTop + BRACKET_Z), "radius" : HOLE10 / 2 * inch });
+    fCylinder(context, id + "h2", { "topCenter" : w(x, sd * holeY, railTop + ANGLE_T + 0.1), "bottomCenter" : w(x, sd * holeY, railTop - 0.1), "radius" : HOLE10 / 2 * inch });
+    opBoolean(context, id + "holes", { "tools" : qUnion([qCreatedBy(id + "h1", EntityType.BODY), qCreatedBy(id + "h2", EntityType.BODY)]), "targets" : b,
+                "operationType" : BooleanOperationType.SUBTRACTION });
+    return b;
+}
 
 function w(x is number, y is number, z is number) returns Vector
 {
@@ -81,7 +112,7 @@ function r2(v) returns string
     return toString(roundToPrecision(v, 2));
 }
 
-function named(context is Context, q is Query, name is string, pn is string, desc is string, mat)
+export function named(context is Context, q is Query, name is string, pn is string, desc is string, mat)
 {
     setProperty(context, { "entities" : q, "propertyType" : PropertyType.NAME, "value" : name });
     if (pn != "")
@@ -94,7 +125,7 @@ function named(context is Context, q is Query, name is string, pn is string, des
 
 // A plate in the x-z plane: outline and holes in (x, z) inches, outer face at y = yOuter, PT toward -y.
 // holes: [[[x, z], diameter], ...] round, or [[x, z], "hex"] a 1/2 in hex.
-function plateXZ(context is Context, id is Id, yOuter is number, outline is array, holes is array) returns Query
+export function plateXZ(context is Context, id is Id, yOuter is number, outline is array, holes is array) returns Query
 {
     const pl = plane(w(0, yOuter, 0), vector(0, -1, 0), vector(1, 0, 0));
     const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : pl });
@@ -123,13 +154,13 @@ function plateXZ(context is Context, id is Id, yOuter is number, outline is arra
 }
 
 // a location connector on the line through (x, z) along y, at y, z along +y (s 1) or -y (s -1)
-function axisMc(context is Context, id is Id, owner is Query, x is number, y is number, z is number, s is number) returns Query
+export function axisMc(context is Context, id is Id, owner is Query, x is number, y is number, z is number, s is number) returns Query
 {
     opMateConnector(context, id, { "coordSystem" : coordSystem(w(x, y, z), vector(1, 0, 0), vector(0, s, 0)), "owner" : owner });
     return qCreatedBy(id, EntityType.BODY);
 }
 
-function hexSpacer(context is Context, id is Id, loc is Query, len is number) returns Query
+export function hexSpacer(context is Context, id is Id, loc is Query, len is number) returns Query
 {
     Spacer::robotSpacer(context, id, {
                 "unitSystem" : Spacer::UnitSystem.IMPERIAL, "location" : loc,
@@ -141,7 +172,7 @@ function hexSpacer(context is Context, id is Id, loc is Query, len is number) re
     return qCreatedBy(id, EntityType.BODY)->qBodyType(BodyType.SOLID);
 }
 
-function hexShaft(context is Context, id is Id, loc is Query, len is number) returns Query
+export function hexShaft(context is Context, id is Id, loc is Query, len is number) returns Query
 {
     Shaft::robotShaft(context, id, {
                 "program" : Shaft::Program.FRC, "shaftSource" : Shaft::ShaftSource.CUSTOM,
@@ -154,7 +185,7 @@ function hexShaft(context is Context, id is Id, loc is Query, len is number) ret
     return qCreatedBy(id, EntityType.BODY)->qBodyType(BodyType.SOLID);
 }
 
-function pulley(context is Context, id is Id, loc is Query, teeth is number, hexBore is boolean) returns Query
+export function pulley(context is Context, id is Id, loc is Query, teeth is number, hexBore is boolean) returns Query
 {
     Pulley::robotPulley(context, id, {
                 "unitSystem" : Pulley::UnitSystem.IMPERIAL, "creationMethod" : Pulley::CreationMethod.MANUAL,
@@ -194,14 +225,14 @@ function hubInsert(context is Context, id is Id, x is number, z is number, y0 is
 }
 
 // lb of bodies at a density (g/cm^3)
-function lbOf(context is Context, q is Query, rho is number) returns number
+export function lbOf(context is Context, q is Query, rho is number) returns number
 {
     if (size(evaluateQuery(context, q)) == 0)
         return 0;
     return (evVolume(context, { "entities" : q }) * rho * gram / centimeter ^ 3) / pound;
 }
 
-function hard(context is Context, tools is Query, targets is Query) returns number
+export function hard(context is Context, tools is Query, targets is Query) returns number
 {
     var n = 0;
     for (var c in evCollision(context, { "tools" : tools, "targets" : targets }))
@@ -263,8 +294,15 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
             opBoolean(context, id + ("cskCut" ~ i), { "tools" : qCreatedBy(id + ("csk" ~ i), EntityType.BODY), "targets" : mp, "operationType" : BooleanOperationType.SUBTRACTION });
         }
     named(context, mp, "Intake Motor Plate", "5712-27-OTB-02", "1/4 in 6061 plate, waterjet; one countersink", AL);
-    const towerOutline = [[P[0] - 3.5, deck], [P[0] + 1.25, deck], [P[0] + 1.25, P[1] + 1.25], [P[0] - 3.5, P[1] + 1.25]];
+    // the tower and its foot (Phase C part 2): the corner under the tower is the MK5n's, so the foot runs back
+    // along the side rail's top to FOOT_BACK and a gusset edge climbs to the tower; two angle brackets on its
+    // outboard face bolt it to the rail through the rail's MAX holes (centre line, every 0.5 in)
+    const railTop = s.railTop / inch;
+    const towerOutline = [[FOOT_BACK, railTop], [FOOT_FRONT, railTop], [FOOT_FRONT, deck], [P[0] + 1.25, deck], [P[0] + 1.25, P[1] + 1.25],
+            [P[0] - 3.5, P[1] + 1.25], [FOOT_BACK, deck]];
     var towerHoles = [[P, BEARING_D]];
+    for (var bx in FOOT_BOLTS)
+        towerHoles = append(towerHoles, [[bx, railTop + BRACKET_Z], HOLE10]);
     for (var h in Motors::motorPlateHoles(w(x60[0], towerIn, x60[1]), vector(0, 1, 0), vector(1, 0, 0), ["X44", "X60"]))
         towerHoles = append(towerHoles, [[h[0][0] / inch, h[0][2] / inch], h[1]]);
     const towerL = plateXZ(context, id + "towerL", towerIn + PT, towerOutline, towerHoles);
@@ -358,12 +396,35 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
     var js = [];
     for (var k = 0; k < size(x60Bolts); k += 1)
         js = append(js, { "name" : "x60_" ~ k, "origin" : x60Bolts[k] + w(0, PT, 0), "axis" : vector(0, -1, 0), "head" : "button", "grip" : PT, "tapped" : m60.body, "tappedLabel" : "x60" });
-    const fasS = Fasteners::cxFasteners(context, id + "fasS", js, [[towerL, "tower_L"], [m60.body, "x60"]]);
+    // the feet: per tower and bolt, an angle bracket (3/4 x 3/4 x 1/8 in) outboard; a bolt through bracket and
+    // tower (Nylock inboard) and one down through bracket and rail (Nylock under the rail)
+    // the towers stand over the side rail (outer face towerIn + PT, rail 1 in wide on railY): a bolt on the MAX
+    // hole line would put its head in the bracket's upright, so the down bolt goes halfway between the upright
+    // and the rail's outer edge, in a hole drilled in the rail top
+    const uprightOut = towerIn + PT + ANGLE_T;
+    const railOut = s.railY / inch + 0.5;
+    const holeY = (uprightOut + railOut) / 2;
+    var brackets = [];
+    var railBolt = [];
+    for (var sd in [1, -1])
+        for (var bx in FOOT_BOLTS)
+        {
+            const yo = sd * (towerIn + PT);
+            const br = bracket(context, id + ("br" ~ (sd > 0 ? "L" : "R") ~ round(bx * 10)), bx, yo, sd, railTop, holeY);
+            named(context, br, "Intake Foot Bracket", "5712-27-OTB-06", "3/4 x 3/4 x 1/8 in 6061 angle, 1 in long, two #10 holes", AL);
+            brackets = append(brackets, br);
+            js = append(js, { "name" : "foot_side" ~ (sd > 0 ? "L" : "R") ~ round(bx * 10), "origin" : w(bx, yo + sd * ANGLE_T, railTop + BRACKET_Z),
+                        "axis" : vector(0, -sd, 0), "head" : "button", "grip" : ANGLE_T + PT });
+            js = append(js, { "name" : "foot_down" ~ (sd > 0 ? "L" : "R") ~ round(bx * 10), "origin" : w(bx, sd * holeY, railTop + ANGLE_T),
+                        "axis" : vector(0, 0, -1), "head" : "button", "grip" : ANGLE_T + RAIL_H });
+        }
+    const fasS = Fasteners::cxFasteners(context, id + "fasS", js, concatenateArrays([[[towerL, "tower_L"], [towerR, "tower_R"], [m60.body, "x60"]],
+                    mapArray(brackets, function(b) { return [b, "bracket"]; })]));
 
     // --- move: stowed, then swept down to intake past a bumper and deck stand-in, then the pose -----
     const beltClear = evDistance(context, { "side0" : belt.body, "side1" : qUnion(spacers) }).distance;
     const moving = qUnion([armL, armR, mp, tube, hubL, hubR, rollerShaft, pivotShaft, spL, spR, spPL, spPR, p30, p16, bearRoll, m44.body, qUnion(spacers), fasM.bodies, belt.body]);
-    const statics = qUnion([towerL, towerR, bearPiv, m60.body, fasS.bodies]);
+    const statics = qUnion([towerL, towerR, bearPiv, m60.body, fasS.bodies, qUnion(brackets)]);
     const b = s.bumper;
     const yb = s.width / 2 + 4.25 * inch;
     fCuboid(context, id + "tmpB", { "corner1" : vector(b.x0, -yb, b.z0), "corner2" : vector(b.x1, yb, b.z1) });
@@ -413,7 +474,7 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
     // inside the robot, between the arms: the hardware's reach inward (a 2-lane path is |y| < 5.91)
     const inner = evBox3d(context, { "topology" : qUnion([m44.body, m60.body]), "tight" : true });
     // mass
-    const lbAl = lbOf(context, qUnion([armL, armR, mp, towerL, towerR, qUnion(spacers), spL, spR, spPL, spPR, p30, p16, rollerShaft, pivotShaft]), RHO.al);
+    const lbAl = lbOf(context, qUnion([armL, armR, mp, towerL, towerR, qUnion(brackets), qUnion(spacers), spL, spR, spPL, spPR, p30, p16, rollerShaft, pivotShaft]), RHO.al);
     const lbPlastic = lbOf(context, tube, RHO.pc) + lbOf(context, qUnion([hubL, hubR]), RHO.petg);
     const lbSteel = lbOf(context, qUnion([bearRoll, bearPiv, fasM.bodies, fasS.bodies]), RHO.steel);
     const lb = lbAl + lbPlastic + lbSteel + MOTOR_LB.X44 + MOTOR_LB.X60;
@@ -437,7 +498,17 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
     lines = append(lines, "check intake_detail stack tube_in:" ~ r4(width) ~ " y:" ~ r4(tubeY1) ~ ".." ~ r4(tubeY0) ~ " end_play_in:" ~ r4(END_PLAY)
             ~ " belt_planes_y:" ~ r4(pulleyIn + W_PULLEY / 2) ~ "/" ~ r4(mpOut + PINION_SPACER + W_PULLEY / 2));
     lines = append(lines, "intake_detail gap pivot_drive: the X60 is placed and bolted; its 45:1 to the pivot shaft is not (no planetary or sprocket in the pins)");
-    lines = append(lines, "intake_detail gap mounting: the towers' feet on the frame are not detailed (the concept frame is an envelope)");
+    // the down bolt must clear the upright and the rail's edge by a #10 head's radius (0.19 in), on the leg
+    const legEnd = towerIn + PT + ANGLE_LEG;
+    const holeEdge = min(holeY - uprightOut, railOut - holeY);
+    const onMax = abs(holeY - s.railY / inch) < 0.01;
+    const feetOk = holeEdge >= 0.19 && holeY <= legEnd - 0.19;
+    lines = append(lines, "check intake_detail feet brackets:" ~ size(brackets) ~ " rail_bolts:" ~ (2 * size(FOOT_BOLTS)) ~ " foot_x_in:" ~ r4(FOOT_BACK) ~ ".." ~ r4(FOOT_FRONT)
+            ~ " rail_top_in:" ~ r4(railTop) ~ " upright_y_in:" ~ r4(towerIn + PT) ~ ".." ~ r4(uprightOut) ~ " leg_end_y_in:" ~ r4(legEnd)
+            ~ " rail_hole_y_in:" ~ r4(holeY) ~ (onMax ? " (MAX line)" : " (drilled: MAX line " ~ r4(s.railY / inch) ~ ")") ~ " hole_edge_in:" ~ r4(holeEdge)
+            ~ (feetOk ? " OK the towers bolt to the side rails (the corners are the MK5n's)" : " FAIL the rail bolt has no room between the upright and the rail's edge"));
+    if (!onMax)
+        lines = append(lines, "intake_detail gap rail_holes: drill 4 #10 holes in the side rails' tops at y +-" ~ r4(holeY) ~ ", x " ~ r4(FOOT_BOLTS[0]) ~ " and " ~ r4(FOOT_BOLTS[1]) ~ " (the frame feature doesn't drill them)");
     lines = append(lines, belt.line ~ " standoff_clear_in:" ~ r4(beltClear / inch) ~ (beltClear < 0.03 * inch ? " WARNING the belt runs on a belt-gap standoff" : ""));
     lines = append(lines, "intake_detail gap small: shaft collars, the 16T's SplineXS spacer");
 

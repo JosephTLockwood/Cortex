@@ -87,7 +87,7 @@ function cxName(context is Context, q is Query, n is string)
 
 // One material for these bodies: the density that spreads `lb` over their volume. Returns
 // [{ q, lb }] per body (for the centre of mass).
-function cxMass(context is Context, bodies is array, lb is number, label is string) returns array
+export function cxMass(context is Context, bodies is array, lb is number, label is string) returns array
 {
     var vol = 0 * meter ^ 3;
     var vols = [];
@@ -108,12 +108,12 @@ function cxMass(context is Context, bodies is array, lb is number, label is stri
     return out;
 }
 
-function conn(p is Vector, x is Vector, z is Vector) returns map
+export function conn(p is Vector, x is Vector, z is Vector) returns map
 {
     return { "p" : p, "x" : normalize(x), "z" : normalize(z) };
 }
 
-function connLine(arch is string, n is string, c is map) returns string
+export function connLine(arch is string, n is string, c is map) returns string
 {
     return "conn " ~ arch ~ "." ~ n ~ " p_in:" ~ inV(c.p) ~ " d:" ~ dV(c.z);
 }
@@ -234,7 +234,7 @@ export function cxDropGhosts(context is Context, id is Id, archs is array)
         opDeleteBodies(context, id, { "entities" : qUnion(g) });
 }
 
-function lookOf(a is map) returns array
+export function lookOf(a is map) returns array
 {
     return a.look == undefined ? [] : a.look;
 }
@@ -379,6 +379,8 @@ export function cxIntakeSpec(frame is map) returns map
             "reach" : 10 * inch, "rollerD" : 2 * inch, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
             "deck" : frame.deck, "piece" : 5.91 * inch, "handoffBack" : 2 * inch, "lb" : 9,
             "rollerReduction" : 1.875, "pivotReduction" : 45,
+            // the side rails under the towers' feet (2x1 on edge, centre lines 0.5 in in: frame_26x26.fs), Phase C part 2
+            "railTop" : frame.bottom + 2 * inch, "railY" : frame.width / 2 - 0.5 * inch,
             "bumper" : { "x0" : frame.length / 2, "x1" : frame.length / 2 + frame.bumperDepth, "z0" : frame.bumperBottom, "z1" : frame.bumperBottom + frame.bumperHeight } };
 }
 
@@ -574,7 +576,7 @@ export function cxShooterConn(s is map) returns map
 }
 
 // the hood plate's corners (x-z, robot frame) at angle a: its top for the height check
-function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
+export function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
 {
     var top = -inf * inch;
     for (var hx in [-1.5, 5.5])
@@ -1336,7 +1338,10 @@ function cxRobotTail(context is Context, d is map, T is Transform, fs is map, fr
     var allowed = [];
     for (var a in cxHoodSettings(ss))
     {
-        const top = max(rest.maxCorner[2], hoodTop(ss, a));
+        // a detailed shooter measures its own hood at each setting (shooter.topAt, keyed by r2 deg: Phase C part 2)
+        const key = r2(a / degree);
+        const hTop = (shooter.topAt != undefined && shooter.topAt[key] != undefined) ? shooter.topAt[key] : hoodTop(ss, a);
+        const top = max(rest.maxCorner[2], hTop);
         if (top > d.heightMax + 0.001 * inch)
             lines = append(lines, "setting hood_" ~ r2(a / degree) ~ " height_in:" ~ r4(top / inch) ~ " WARNING taller than " ~ r2(d.heightMax / inch) ~ " in: no exits printed");
         else
@@ -1380,14 +1385,14 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     const ssPose = cxShooterAtPose(ss, d.pose);
     const shooterHood = ssPose.hood;
 
-    const frame = cxFrame(context, id + "frame", fs);
-    // the intake: the archetype, or a detailed one with the same connectors (d.intakeBuild, Phase B part 3)
+    // each block, or a detailed build with the same connectors (d.<name>Build: Phase B part 3, Phase C part 2)
+    const frame = d.frameBuild != undefined ? d.frameBuild(context, id + "frame", fs) : cxFrame(context, id + "frame", fs);
     const intake = d.intakeBuild != undefined ? d.intakeBuild(context, id + "intake", ins, d.pose) : cxIntake(context, id + "intake", ins, d.pose);
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
-    const hopper = cxHopper(context, id + "hopper", hs);
-    const shooter = cxShooter(context, id + "shooter", ssPose);
+    const hopper = d.hopperBuild != undefined ? d.hopperBuild(context, id + "hopper", hs) : cxHopper(context, id + "hopper", hs);
+    const shooter = d.shooterBuild != undefined ? d.shooterBuild(context, id + "shooter", ssPose) : cxShooter(context, id + "shooter", ssPose);
     const archs = [frame, intake, hopper, shooter];
 
     var lines = cxRobotConns(context, id, d, T, archs);
@@ -1525,7 +1530,8 @@ function robotInputs(definition is map) returns map
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
             "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ,
-            "intakeBuild" : definition.intakeBuild };
+            "intakeBuild" : definition.intakeBuild, "frameBuild" : definition.frameBuild, "hopperBuild" : definition.hopperBuild,
+            "shooterBuild" : definition.shooterBuild };
 }
 
 // A concept's inputs: the calibrated defaults (the bounds' defaults above; Phase A part 3). A short

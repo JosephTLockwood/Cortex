@@ -54,8 +54,11 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
 | Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
+| Robot Detail | `robot_detail.fs` | `3743a297f0f3fd70848e541f` |
+| Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
 
-Part Studios: "Bench" (archetype bench, 31/31 at C0.2), "Bench C1" (40/40 at C0.3), "Belt Bench" (5/5), "Intake Detail", "Trench Detail".
+Part Studios: "Bench" (archetype bench, 31/31 at C0.2), "Bench C1" (40/40 at C0.3), "Belt Bench" (5/5), "Intake Detail", "Trench Detail",
+and Phase C part 2's "Frame Detail", "Shooter Bench", "Trench Robot" (stage FRAME), "Trench Robot Shooter" (stage SHOOTER).
 
 Versions:
 
@@ -75,6 +78,14 @@ Inside the library (same document, "Current document" writes them; re-import aft
 `intake_otb.fs` imports Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
 `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`, Fasteners `147e5dedb68e9fff69d618c1` @
 `8d4f38ac6b94f46fad327043`, Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`.
+
+Phase C part 2 (2026-12-07, workspace, no version yet): `intake_otb.fs` imports Archetypes @ `34286740c4f04a52b3b7da9f`;
+`shooter_detail.fs` and `robot_detail.fs` import Archetypes @ `34286740c4f04a52b3b7da9f` and Intake OTB
+`2d783ceed3edb51b1aec2f6d` @ `c07d113113a8603fad794791`; `robot_detail.fs` imports Shooter Detail
+`ca937c01b7385f0d92eb95c8` @ `a5bb7da4bdb920c392912601`. **Onshape moves these by itself**: committing a Feature
+Studio rewrites the same-document imports of it in the other Feature Studios to its new microversion (seen on every
+commit, 2026-12-07), so read the page's import lines back into the files after a commit (`cx.microversions()` from a
+Part Studio, once it has rebuilt).
 
 Releasing: push the changed files (`cx.push`), re-import any studio that imports a changed one, run the benches
 (`cx.run`), then "Create version" (C0.n) and add its lines here.

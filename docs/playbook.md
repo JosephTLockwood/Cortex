@@ -133,6 +133,20 @@ then hold the numbers; no screenshot and no API call. The test feature printed
   name, `Return`. No hunting through toolbar icons. **Exception** (spike C0, 2026-12-05): a feature
   from a Feature Studio in the *same* document is not found by Search tools in a new document;
   it is in the toolbar's last menu (the `{⚙}` icon's dropdown, just left of Search tools).
+- (2026-12-07) **Committing a Feature Studio rewrites the same-document imports of it** in the document's other
+  Feature Studios to its new microversion, and they rebuild. The files then lag the page: read the pins back
+  (`cx.microversions()` from a Part Studio, after it rebuilds: before that the menu lists the old ones) and keep
+  `docs/pins.md` in step.
+- (2026-12-07) Right after a commit the custom-feature menu may still offer the feature's **previous** microversion
+  (its dialog shows the old defaults). Its OK then stays disabled for good: cancel, reload the page, `cx.run` again
+  (`cx.run` says so).
+- (2026-12-07) A new Feature Studio's editor and its new name can take over 10 s to appear. A second `cx.push`
+  before the name shows makes a second studio. `cx.push` now waits for both; if it still says "no editor yet",
+  wait and push again. Delete a stray studio from its tab's right-click menu (find the "Delete" `li.context-menu-item`
+  by text when screenshots time out).
+- (2026-12-07) `cxFasteners` tapped joints need a **blind** hole: the ray from the grip looks for the hole's
+  bottom, so a hole bored right through gives NO_FASTENER. And a tapped body's label in the targets must equal the
+  joint's `tappedLabel`, or the thread reads as a clash.
 
 ## Reading source in Onshape
 
