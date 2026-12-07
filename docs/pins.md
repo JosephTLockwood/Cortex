@@ -14,7 +14,7 @@ IDs; a list value is `<NS>::<ID>_conf.<option id>`. Microversions found so far a
 | #10-32 screw (generated: button, flat, socket heads; all lengths) | per configuration, e.g. WCP-0252 (3/8 in button), WCP-2240 (1-7/8 in button) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `33a58862fedc0f265077f7dd` | `partstudio` | `vendor=WCP;size=NO_10_32;head=BUTTON;finish=BLACK;length=IN_1_875` |
 | #10-32 nut (generated) | 90631A411 (Nylock) | `77461d97ef7c9d816f0c7351` ("Fasteners", V124) | `9dc50e5092e6c52392b34c02` | `7ea1af35e52d2ba86db5870a` | `partstudio` | `size=NO_10_32;type=NYLOCK` |
 | REBUILT 2026 official field, "FE-2026: REBUILT Playing Field" top-level assembly (V7, 2026-02-26; same pin as Cerebellum's `game.yaml`; origin = field centre on the carpet) |  | `8a691e28680da30504859fce` | `889972710f0061d31c1296df` | `f4e47c668796f504844c94a0` | `assembly` |  |
-| KrayonCAD (V108, 2026; the concept library, Assemblies only, inserted through FRCDesignApp; its Part Studios are in a document we can't open, so FeatureScript can't import it: `docs/krayoncad.md`). Element: Variable Hood Shooter |  | `3b1327a7833c100083f0c653` | `1d3f1baa433a509f7f53e673` | `e5a44e147d6c62f3150fdc90` | `assembly` | `Flywheel_Diameter=4 in;Ball_Diameter=7 in;Ball_Compression=0.5 in;MaxAngle=60 deg;MinAngle=15 deg;Shooter_Width=7 in;Hood_Roller_Diameter=1 in` |
+| KrayonCAD (V108, 2026; the concept library, Assemblies only, inserted through FRCDesignApp; its Part Studios are in a document we can't open, so FeatureScript can't import it: `docs/decisions.md`, "Block CAD"). Element: Variable Hood Shooter |  | `3b1327a7833c100083f0c653` | `1d3f1baa433a509f7f53e673` | `e5a44e147d6c62f3150fdc90` | `assembly` | `Flywheel_Diameter=4 in;Ball_Diameter=7 in;Ball_Compression=0.5 in;MaxAngle=60 deg;MinAngle=15 deg;Shooter_Width=7 in;Hood_Roller_Diameter=1 in` |
 | Flanged bearing, 1/2 in hex bore, 1.125 in OD x 0.313 in WD (WCP) | WCP-0783 | `836cd26e60025118646fa104` | `012dfd9839386d9ff4af51d2` | `9fe8615fbcd734feb310f8f1` | `partstudio` | `List_ov2tlpSsgPV0v3=West_Coast_Products;List_RoqEXBA4BSMIR1=_0_375__ID_x_1_125__OD_x_0_375__WD` |
 
 Imports made (microversions):
@@ -54,7 +54,7 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
 | Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
-| Robot Detail | `robot_detail.fs` | `3743a297f0f3fd70848e541f` |
+| Robot Detail | removed from the repo 2026-12-07 (the staged robot; still in the library workspace) | `3743a297f0f3fd70848e541f` |
 | Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
 
 Part Studios: "Bench" (archetype bench, 31/31 at C0.2), "Bench C1" (40/40 at C0.3), "Belt Bench" (5/5), "Intake Detail", "Trench Detail",
@@ -79,10 +79,10 @@ Inside the library (same document, "Current document" writes them; re-import aft
 `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`, Fasteners `147e5dedb68e9fff69d618c1` @
 `8d4f38ac6b94f46fad327043`, Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`.
 
-Phase C part 2 (2026-12-07, workspace, no version yet; moved again after the generic block and the block fixes): `intake_otb.fs` imports Archetypes @ `d021ab347051ad0206535a87`;
-`shooter_detail.fs` and `robot_detail.fs` import Archetypes @ `d021ab347051ad0206535a87` and Intake OTB
-`2d783ceed3edb51b1aec2f6d` @ `d24c38cb6a8c20207061fb20`; `robot_detail.fs` imports Shooter Detail
-`ca937c01b7385f0d92eb95c8` @ `3edc0957e85de285d138f642`. **Onshape moves these by itself**: committing a Feature
+Workspace, no version yet (2026-12-07): `intake_otb.fs` imports Archetypes @ `d021ab347051ad0206535a87`;
+`shooter_detail.fs` imports Archetypes @ `d021ab347051ad0206535a87` and Intake OTB
+`2d783ceed3edb51b1aec2f6d` @ `d24c38cb6a8c20207061fb20`. The workspace is ahead of the repo (the staged robot and
+the generic block are still there); pushing this branch's files moves these again. **Onshape moves these by itself**: committing a Feature
 Studio rewrites the same-document imports of it in the other Feature Studios to its new microversion (seen on every
 commit, 2026-12-07), so read the page's import lines back into the files after a commit (`cx.microversions()` from a
 Part Studio, once it has rebuilt).

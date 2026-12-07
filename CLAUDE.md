@@ -70,49 +70,34 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
 
 ## Where things are
 
-- `featurescript/`: `fasteners.fs` (the shared fastener placer, `cxFasteners`), `motors.fs` (the
-  shared motor placer, `cxMotor`, and its bench "Cortex motor test" in Part Studio "Motor Test"), `placer_test.fs`
-  (the placer bench: generators + instantiator), `fastener_test.fs` (the fastener bench: bolts,
-  nuts, standoffs at our holes), `intake_low_shooter.fs` (places its X44, spacers and fasteners),
-  `frame_26x26.fs`, `test_bench.fs`, small tests (`box_tube`, `gearbox_test`, `frcdesign_shaft_test`).
-  `archetypes/archetypes.fs`: the concept archetypes (`cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`, and Phase B 2b's `cxTurret`, `cxSpindexer`, `cxCrossHopper`), the
-  hand-off check, "Cortex concept" and "Cortex archetype bench" (Feature Studio 2 / Part Studio 2 of "Cortex
-  Concept Spike C0"). `cxConceptDefaults()` + `cxConceptBuild()` make a concept file short:
-  `concepts/turrets.fs` (Phase B part 2b: turret + spindexer, corner turret; Feature Studio 4 / Part Studios 4, 5).
-  `intake_otb.fs` (Phase B part 3: the detailed over-the-bumper intake, `cxIntakeDetail`, same connectors as
-  `cxIntake`; Feature Studio 5, alone in Part Studio 6, in the trench concept in Part Studio 7, Assembly 3). Spike C0
-  also holds copies of `motors.fs` and `fasteners.fs` (Feature Studios 6, 7): "AI Design" has no version to import
-  from (`docs/pins.md`). **Those Spike C0 copies (Feature Studios 2, 5, 6, 7) are superseded** by "Cortex Library".
-  `belts.fs` (Phase C part 0): `cxBelt`, a WCP HTD belt between two mate connectors by FRCDesign's Robot belt, its
-  `CX belt` line, and "Cortex belt bench".
-- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`, Phase C part 0): the shared FeatureScript as Feature
-  Studios "Archetypes", "Motors", "Fasteners", "Belts", "Intake OTB", with an Onshape version per release (C0.1,
-  C0.2, C0.3: the archetype looks, Phase C part 1). Concepts and robots in other documents import it at a version; the lines are in `docs/pins.md`.
-  The old Feature Studios in "AI Design" still hold the earlier export names (`axon...`).
+- `featurescript/`:
+  - The hardware helpers: `motors.fs` (`cxMotor`, its bench "Cortex motor test"), `fasteners.fs`
+    (`cxFasteners`), `belts.fs` (`cxBelt`, a WCP HTD belt by FRCDesign's Robot belt, its `CX belt` line,
+    "Cortex belt bench"), `frame_26x26.fs`. Their benches: `placer_test.fs`, `fastener_test.fs`, `test_bench.fs`.
+  - Block CAD: `archetypes/archetypes.fs` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`, `cxTurret`,
+    `cxSpindexer`, `cxCrossHopper`; the hand-off check; "Cortex concept" and "Cortex archetype bench").
+    `concepts/turrets.fs`.
+  - Worked examples of detail built with the helpers: `intake_otb.fs` (`cxIntakeDetail`, the over-the-bumper
+    intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
+    to the block any more (`docs/decisions.md`, "Block CAD").
+- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`): the shared Feature Studios at versions C0.1 to C0.3
+  (`docs/pins.md`). Its workspace is ahead of this branch. "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`)
+  holds older copies and the concept runs. The old Feature Studios in "AI Design" export `axon...` names.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
-  `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.watch()` posts `CX` lines after each
-  rebuild; `cx.push(file, studio)` + a real ctrl+s + `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a
-  whole round in one browser call: `docs/playbook.md`, "One round").
-- `docs/`: `playbook.md`, `capabilities.md`, `pins.md`, `mechanism_checklist.md` (run once when a
-  mechanism is finished, not while building), `build_guide/` (how strong teams build),
-  `research/` (2026-12-04 research notes), `krayoncad.md` (KrayonCAD explored: not used, 2026-12-05),
-  `phase_a_results.md`, `phase_b_results.md`, `phase_c_results.md`, `prompts/phase_c.md` (the Phase C plan).
-- `cortex/concept/` (moved from Cerebellum, 2026-12-05): game packs (`pack`, `quotes`, `brief`), the
-  field STEP as a mesh with its markers (`field/`), pieces flown against it and the reach search
-  (`flight/`), the concept read from its CX lines (`cx`), the comparison page (`report`, Phase B part 2), the rate budget and the game's tests on the
-  `CX motor` lines and `cortex/calc`'s Kraken curves (`rate/`, Phase A part 2). `games/<id>/`: the packs (YAML and Markdown;
-  manuals and field STEPs are git-ignored, copied from Cerebellum or fetched at their checksum).
-  (2026, measured from their STEPs in Downloads) are CX lines in `tests/concept/data/ref_*_cx.txt`, checked by
-- `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0),
-  FRCDesign (MIT).
+  `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.push(file, studio)` + a real ctrl+s +
+  `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a whole round: `docs/playbook.md`, "One round").
+- `cortex/concept/`: game packs (`pack`, `quotes`, `brief`), the field STEP as a mesh with its markers (`field/`),
+  pieces flown against it and the reach search (`flight/`), the concept read from its CX lines (`cx`), the
+  comparison page (`report`), the rate budget on the `CX motor` lines and the Kraken curves (`rate/`).
+  `games/<id>/`: the packs (manuals and field STEPs are git-ignored). Games are data: no game is named in
+- `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0), FRCDesign (MIT).
+  `mechanism_checklist.md` (run once when a mechanism is finished), `build_guide/` (how strong teams build),
+  `research/` (2026-12-04 research notes).
 
-## Roadmap (2026-12-05)
+## Where we are (2026-12-07)
 
-1. Fasteners by code (bolts, nuts, standoffs where our holes are), bench-tested like the placer:
-   done 2026-12-05 (Route A passes). `fasteners.fs` is the shared placer; the intake uses it
-   (7/7 joints PASS), and the Intake Rebuild assembly now takes them (FRCShaper's copies deleted,
-   mates solve, nothing against the MK5n). Still open: the 2 in flat head's part number.
-2. A new square chassis with an over-the-bumper intake, built end to end this way.
-3. Concept to CAD in Onshape: block layout (look at KrayonCAD) to detail in one document,
-   replacing the Cerebellum concept tool. Proposal: `docs/concept_plan.md` (archetypes, the official
-   field, Cerebellum's packs / flight / rate moved over, the live `CX` loop).
+The plans and phases were cleared out on 2026-12-07 (branch `lean`; the old ones are in git history on `phase-c`).
+A new plan is being written. Settled so far (`docs/decisions.md`, "Block CAD"):
+- Block CAD stays, for comparing ideas fast; the hardware helpers do the detail; no contract between them.
+- Open: arm and elevator blocks with angle and reach checks; bringing back a physics replay like Cerebellum's;
+  whether "Cortex Library" keeps versioned imports; which blocks earn their upkeep.

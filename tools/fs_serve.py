@@ -33,7 +33,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         # The one write: the page's CX lines (cx.post / cx.watch) to .cache/cx/latest.txt, plus a
-        # timestamped log, for spike/c0/fly_cx.py. Nothing else is accepted.
+        # timestamped log, for `cortex.concept fly/rate --watch`. Nothing else is accepted.
         n = int(self.headers.get("Content-Length") or 0)
         ok = self.path.split("?")[0] == "/cx" and 0 < n <= 1_000_000
         if ok:

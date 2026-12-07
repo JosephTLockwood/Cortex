@@ -34,17 +34,10 @@ const KRAKEN = {
         "X44" : { "free_rpm" : 7757, "r" : 0.9739, "len" : 2.3, "lb" : 0.75 }
     };
 
-// a motor beside a wall, as the detail builds it (Phase C part 2): the wall's 1/4 in plate, a 1 in belt gap, a
-// 1/4 in motor plate, the motor, and 1/4 in to the frame perimeter. The bins were sized for a motor flat on
-// the wall (0.5 in), which leaves no belt gap: the detailed hopper couldn't fit in 26 in.
+// a motor beside a bin wall: the wall's 1/4 in plate, a 1 in belt gap, a 1/4 in motor plate, the motor, and
+// 1/4 in to the frame perimeter (2026-12-07; the bins were sized for a motor flat on the wall, 0.5 in, which
+// leaves no belt gap)
 const SIDE_DRIVE = 0.25 + 1.0 + 0.25 + 0.25;
-
-// the hood's inside radius from the axle: the wheel's radius plus what is left of the piece after the squeeze
-// (Phase C part 2: the archetype had 0.85 piece, a 49 % squeeze on a 4 in wheel; the detail warned)
-export function cxHoodR(s is map) returns ValueWithUnits
-{
-    return s.wheelR + (1 - (s.squeeze == undefined ? 0.2 : s.squeeze)) * s.piece;
-}
 
 export enum CxPose
 {
@@ -159,8 +152,7 @@ const LOOK = {
         "storageWall" : { "rgb" : [0.20, 0.70, 0.85], "a" : 0.25, "name" : "teal_see_through" },
         "shooter" : { "rgb" : [0.55, 0.35, 0.85], "a" : 1, "name" : "violet" },
         "turret" : { "rgb" : [0.95, 0.78, 0.15], "a" : 1, "name" : "yellow" },
-        "motor" : { "rgb" : [0.22, 0.22, 0.24], "a" : 1, "name" : "charcoal" },
-        "generic" : { "rgb" : [0.95, 0.45, 0.70], "a" : 0.6, "name" : "pink_see_through" }
+        "motor" : { "rgb" : [0.22, 0.22, 0.24], "a" : 1, "name" : "charcoal" }
     };
 
 // the legend, printed once per concept ("CX look ...")
@@ -373,7 +365,7 @@ export function cxFrame(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 // OVER-THE-BUMPER ROLLER INTAKE. Two arms on a pivot carry a roller across the front; in `intake`
 // the roller is out past the bumper near the floor, in `stow` it is folded inside the frame.
-// Detail recipe: intake_low_shooter.fs is the pattern (side plates with 1.125 in bearing holes,
+// Detail recipe: intake_otb.fs is the worked example; the low_shooter intake (git history) was the pattern (side plates with 1.125 in bearing holes,
 // 1/2 in hex shaft and 2 in roller tube, stack-up filled with stock spacers); cxMotor (motors.fs)
 // places the X44 at the motor plate's pilot; cxFasteners (fasteners.fs) bolts every joint;
 // FRCShaper: belt card for the roller drive, a revolute for the pivot, shift+L to check.
@@ -528,7 +520,7 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
 // dead axle with the flywheel stack (stock spacers, the bench's stack-up), cxMotor for the X60s at
 // their pilots, a hood plate on a pivot at the axle with its own X44 and sector (later archetype
 // "pivot"), cxFasteners for the plate joints; FRCShaper belt cards, shift+L.
-// s: lanes, piece, axle (Vector, y 0), wheelR, squeeze (fraction of the piece; the hood at cxHoodR), hood (pose setting), hoodMin, hoodMax, hoodStep,
+// s: lanes, piece, axle (Vector, y 0), wheelR, hood (pose setting), hoodMin, hoodMax, hoodStep,
 //    deck, motors (X60 count), reduction (motor : wheel), lb
 // Connectors: mount (on the deck under the axle), pivot (the hood's axis), handoff_in, exit1..n.
 // =============================================================================================
@@ -538,8 +530,7 @@ export function cxShooterSpec(frame is map, lanes is number) returns map
     // 6 lb + 2.5 lb a lane with motors.
     return { "lanes" : lanes, "piece" : 5.91 * inch, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
             "hood" : 77 * degree, "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree,
-            "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes,
-            "squeeze" : 0.2 };
+            "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes };
 }
 
 // hood settings: from hoodMin every hoodStep, hoodMax, and the pose's own setting
@@ -597,7 +588,7 @@ export function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
         for (var cz in [-0.125, 0.125])
         {
             const x = hx * inch;
-            const z = cxHoodR(s) + cz * inch;
+            const z = 0.85 * s.piece + cz * inch;
             top = max(top, s.axle[2] + x * sin(a) + z * cos(a));
         }
     return top;
@@ -609,7 +600,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     const A = s.axle;
     const R = s.wheelR;
     fCylinder(context, id + "wheel", { "bottomCenter" : A + vector(0 * inch, -across / 2, 0 * inch), "topCenter" : A + vector(0 * inch, across / 2, 0 * inch), "radius" : R });
-    const plate = vector(2 * inch, 0 * inch, cxHoodR(s));
+    const plate = vector(2 * inch, 0 * inch, 0.85 * s.piece);
     fCuboid(context, id + "hood", { "corner1" : A + plate + vector(-3.5 * inch, -across / 2, -0.125 * inch), "corner2" : A + plate + vector(3.5 * inch, across / 2, 0.125 * inch) });
     opTransform(context, id + "turn", { "bodies" : qCreatedBy(id + "hood", EntityType.BODY), "transform" : rotationAround(line(A, vector(0, -1, 0)), s.hood) });
     const wheel = qCreatedBy(id + "wheel", EntityType.BODY);
@@ -635,7 +626,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     }
     const parts = concatenateArrays([cxMass(context, concatenateArrays([[wheel, hood], plates]), s.lb - s.motors * KRAKEN.X60.lb, "shooter"), motors]);
     // the look: the side plates stay; a 2 in wide flywheel per lane on a 1/2 in axle; the hood as an arc
-    // about the axle at the envelope plate's radius (cxHoodR), from its exit tangent (hood + 90 deg)
+    // about the axle at the envelope plate's radius (0.85 piece), from its exit tangent (hood + 90 deg)
     // back round to 212 deg, and its flat lip 5.5 in along the hood; a 1.5 in feeder roller at the
     // handoff_in, behind and below the wheel (225 deg)
     var lk = [];
@@ -649,7 +640,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     }
     lk = append(lk, lCyl(context, id + "lookAxle", A + vector(0 * inch, -across / 2 - 0.25 * inch, 0 * inch), A + vector(0 * inch, across / 2 + 0.25 * inch, 0 * inch), 0.25 * inch,
                 "Concept shooter axle", "shooter"));
-    const hr = cxHoodR(s);
+    const hr = 0.85 * s.piece;
     lk = append(lk, lSector(context, id + "lookHood", vector(A[0], across / 2, A[2]), vector(0, -1, 0), vector(1, 0, 0), hr - 0.125 * inch, hr + 0.125 * inch,
                 s.hood + 90 * degree, 212 * degree, across, "Concept shooter hood arc (" ~ r2(s.hood / degree) ~ " deg)", "shooter"));
     const lip = lBox(context, id + "lookLip", A + vector(0 * inch, -across / 2, hr - 0.125 * inch), A + vector(5.5 * inch, across / 2, hr + 0.125 * inch), "Concept shooter hood lip", "shooter");
@@ -835,75 +826,6 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
     return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
             "ghost" : [floorQ, feeder], "look" : lk };
-}
-
-// =============================================================================================
-// GENERIC BLOCK (Phase C part 2, 2026-12-07): any mechanism the library has no archetype for yet (an
-// arm, an elevator, a climber, a second intake...). A box per pose and connectors per pose, its mass
-// and its motors, so the concept's checks (envelope, mass, centre of mass, hand-offs, rate's motor
-// lines, the field flight on the footprint) run on day one; then it becomes an archetype (the guide's
-// "add a block": a spec function, a build returning this same map, CX lines, a bench case).
-// s: name (one word, its CX name), box ([min, max] robot frame, in), boxAt ({ "SCORE" : [min, max],
-//    "STOW" : ..., "INTAKE" : ... }: a moving block's box per pose, falling back to box),
-//    conn ({ name : conn(p, x, z) }), connAt ({ pose : { name : conn } }, falling back to conn),
-//    lb (ESTIMATED unless said), motors ([{ "role", "kind", "count", "reduction", "outD" }]),
-//    travel (optional text: what moves and how far, e.g. "pivot 0..110 deg" or "lift 0..30 in"),
-//    note (optional: what it stands for)
-// Connectors: whatever s gives; hand-offs to and from them through the concept's `handoffs`.
-// =============================================================================================
-export function cxEnvelope(context is Context, id is Id, s is map, pose is CxPose) returns map
-{
-    const key = toString(pose);
-    const bx = (s.boxAt != undefined && s.boxAt[key] != undefined) ? s.boxAt[key] : s["box"];
-    if (bx == undefined)
-        throw regenError("cxEnvelope " ~ s.name ~ ": give box or boxAt." ~ key);
-    const cn = (s.connAt != undefined && s.connAt[key] != undefined) ? s.connAt[key] : (s.conn == undefined ? {} : s.conn);
-    fCuboid(context, id + "box", { "corner1" : bx[0], "corner2" : bx[1] });
-    const q = cxLook(context, qCreatedBy(id + "box", EntityType.BODY), "Generic block " ~ s.name ~ (s.note == undefined ? "" : " (" ~ s.note ~ ")"), "generic");
-    const motors = s.motors == undefined ? [] : s.motors;
-    var motorLb = 0;
-    for (var m in motors)
-        motorLb += m.count * KRAKEN[m.kind].lb;
-    const parts = cxMass(context, [q], s.lb, s.name);
-    var lines = ["arch " ~ s.name ~ " generic:yes pose:" ~ key ~ " box_in:" ~ inV(bx[0]) ~ "," ~ inV(bx[1])
-            ~ " size_in:" ~ r4((bx[1][0] - bx[0][0]) / inch) ~ "x" ~ r4((bx[1][1] - bx[0][1]) / inch) ~ "x" ~ r4((bx[1][2] - bx[0][2]) / inch)
-            ~ (s.travel == undefined ? "" : " travel:" ~ replace(s.travel, " ", "_"))
-            ~ " mass_lb:" ~ r2(s.lb) ~ " (motors " ~ r2(motorLb) ~ " in it) look:" ~ LOOK.generic.name ~ " ESTIMATED"];
-    for (var m in motors)
-        lines = append(lines, motorLine(s.name, m.role, m.kind, m.count, m.reduction, m.outD == undefined ? 0 : m.outD));
-    lines = append(lines, s.name ~ " gap archetype: a generic block (a box, its connectors and its motors); make it an archetype to detail it");
-    return { "name" : s.name, "parts" : parts, "owner" : q, "conn" : cn, "lines" : lines, "generic" : true };
-}
-
-// the concept's generic blocks and the hand-offs that name them: d.extras ([spec, ...]) built at the pose,
-// d.handoffs ([[label, "arch.conn", "arch.conn"], ...]) checked as the archetypes' own (gap half a piece, 45 deg)
-function cxExtras(context is Context, id is Id, d is map, archs is array, piece is ValueWithUnits) returns map
-{
-    var all = archs;
-    if (d.extras != undefined)
-        for (var i = 0; i < size(d.extras); i += 1)
-            all = append(all, cxEnvelope(context, id + ("extra" ~ i), d.extras[i], d.pose));
-    var lines = [];
-    if (d.handoffs != undefined)
-    {
-        var byName = {};
-        for (var a in all)
-            byName[a.name] = a;
-        for (var h in d.handoffs)
-        {
-            const ends = [h[1], h[2]];
-            var cs = [];
-            for (var e in ends)
-            {
-                const dot = match(e, "([^.]+)\\.(.+)");
-                if (!dot.hasMatch || byName[dot.captures[1]] == undefined || byName[dot.captures[1]].conn[dot.captures[2]] == undefined)
-                    throw regenError("handoff " ~ h[0] ~ ": no connector " ~ e);
-                cs = append(cs, byName[dot.captures[1]].conn[dot.captures[2]]);
-            }
-            lines = append(lines, cxHandoff(h[0], cs[0], cs[1], 0.5 * piece, 45 * degree).line);
-        }
-    }
-    return { "archs" : all, "lines" : lines };
 }
 
 // =============================================================================================
@@ -1421,10 +1343,7 @@ function cxRobotTail(context is Context, d is map, T is Transform, fs is map, fr
     var allowed = [];
     for (var a in cxHoodSettings(ss))
     {
-        // a detailed shooter measures its own hood at each setting (shooter.topAt, keyed by r2 deg: Phase C part 2)
-        const key = r2(a / degree);
-        const hTop = (shooter.topAt != undefined && shooter.topAt[key] != undefined) ? shooter.topAt[key] : hoodTop(ss, a);
-        const top = max(rest.maxCorner[2], hTop);
+        const top = max(rest.maxCorner[2], hoodTop(ss, a));
         if (top > d.heightMax + 0.001 * inch)
             lines = append(lines, "setting hood_" ~ r2(a / degree) ~ " height_in:" ~ r4(top / inch) ~ " WARNING taller than " ~ r2(d.heightMax / inch) ~ " in: no exits printed");
         else
@@ -1465,22 +1384,17 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     // the axle height as a concept input (Phase B part 1: a robot that drives under the TRENCH)
     if (d.axleZ != undefined)
         ss.axle = vector(ss.axle[0], ss.axle[1], d.axleZ);
-    if (d.squeeze != undefined)
-        ss.squeeze = d.squeeze;
     const ssPose = cxShooterAtPose(ss, d.pose);
     const shooterHood = ssPose.hood;
 
-    // each block, or a detailed build with the same connectors (d.<name>Build: Phase B part 3, Phase C part 2)
-    const frame = d.frameBuild != undefined ? d.frameBuild(context, id + "frame", fs) : cxFrame(context, id + "frame", fs);
-    const intake = d.intakeBuild != undefined ? d.intakeBuild(context, id + "intake", ins, d.pose) : cxIntake(context, id + "intake", ins, d.pose);
+    const frame = cxFrame(context, id + "frame", fs);
+    const intake = cxIntake(context, id + "intake", ins, d.pose);
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
-    const hopper = d.hopperBuild != undefined ? d.hopperBuild(context, id + "hopper", hs) : cxHopper(context, id + "hopper", hs);
-    const shooter = d.shooterBuild != undefined ? d.shooterBuild(context, id + "shooter", ssPose) : cxShooter(context, id + "shooter", ssPose);
-    // and the concept's generic blocks (d.extras, Phase C part 2)
-    const ex = cxExtras(context, id, d, [frame, intake, hopper, shooter], ins.piece);
-    const archs = ex.archs;
+    const hopper = cxHopper(context, id + "hopper", hs);
+    const shooter = cxShooter(context, id + "shooter", ssPose);
+    const archs = [frame, intake, hopper, shooter];
 
     var lines = cxRobotConns(context, id, d, T, archs);
     // the hand-offs along the piece's path, the intake at its intake pose whatever pose is shown:
@@ -1492,7 +1406,6 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     lines = append(lines, ho2.line);
     const hk = cxHopperCheck(hopper.holds, d.preload);
     lines = append(lines, hk.line);
-    lines = concatenateArrays([lines, ex.lines]);
 
     const tail = cxRobotTail(context, d, T, fs, frame, archs, shooter, ss);
     lines = concatenateArrays([lines, tail.lines]);
@@ -1526,8 +1439,7 @@ function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) r
     const yw = cxTurretYaw(t, d.yawWant);
 
     const frame = cxFrame(context, id + "frame", fs);
-    // the intake: the archetype, or a detailed one with the same connectors (d.intakeBuild, Phase B part 3)
-    const intake = d.intakeBuild != undefined ? d.intakeBuild(context, id + "intake", ins, d.pose) : cxIntake(context, id + "intake", ins, d.pose);
+    const intake = cxIntake(context, id + "intake", ins, d.pose);
     // storage: its top under the ring unless the concept says otherwise
     const top = d.storeTop != undefined ? d.storeTop : t.ringZ - 0.25 * inch;
     var store;
@@ -1537,8 +1449,7 @@ function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) r
         store = cxCrossHopper(context, id + "hopper", cxCrossSpec(fs, t.axis, t.feedZ, top), t.ringZ);
     const turret = cxTurret(context, id + "turret", t, ssPose, yw.yaw);
     const shooter = turret.shooter;
-    const ex = cxExtras(context, id, d, [frame, intake, store, turret, shooter], ins.piece);
-    const archs = ex.archs;
+    const archs = [frame, intake, store, turret, shooter];
 
     var lines = cxRobotConns(context, id, d, T, archs);
     lines = append(lines, yw.line);
@@ -1548,7 +1459,6 @@ function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) r
     lines = concatenateArrays([lines, [ho.line, ho2.line]]);
     const hk = cxHopperCheck(store.holds, d.preload);
     lines = append(lines, hk.line);
-    lines = concatenateArrays([lines, ex.lines]);
     const tail = cxRobotTail(context, d, T, fs, frame, archs, shooter, ss);
     lines = concatenateArrays([lines, tail.lines]);
     return { "lines" : lines, "bodies" : tail.bodies, "height" : tail.height, "over" : tail.over, "allowed" : tail.allowed, "stowHood" : ssPose.hood,
@@ -1586,7 +1496,7 @@ const EXT_MAX = 12 * inch;
 const PRELOAD = 8;
 const WALL_BOUNDS = { (inch) : [1, 10, 20] } as LengthBoundSpec;
 
-// spike_concept.fs's flight (Cerebellum's update, 0.02 s): metres and m/s in, points out
+// Spike C0's flight (git history) (Cerebellum's update, 0.02 s): metres and m/s in, points out
 function fly(p0 is Vector, v0 is Vector) returns map
 {
     const dd = BALL / meter;
@@ -1619,10 +1529,7 @@ function robotInputs(definition is map) returns map
     return { "pose" : definition.pose, "length" : definition.length, "width" : definition.width, "lanes" : definition.lanes,
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
-            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ,
-            "intakeBuild" : definition.intakeBuild, "frameBuild" : definition.frameBuild, "hopperBuild" : definition.hopperBuild,
-            "shooterBuild" : definition.shooterBuild, "extras" : definition.extras, "handoffs" : definition.handoffs,
-            "squeeze" : definition.squeeze };
+            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ };
 }
 
 // A concept's inputs: the calibrated defaults (the bounds' defaults above; Phase A part 3). A short
@@ -1844,7 +1751,7 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         const hr = cxHandoff("hopper_reversed", cxIntakeConn(r.ins, r.ins.intakeDeg).handoff_out, cxHopperConn(hsRev).handoff_in, 0.5 * hsRev.piece, 45 * degree);
         cases = append(cases, ["hopper_reversed", hr.line, !hr.ok && hr.far && hr.turned && abs(hr.dist / inch - 24) < 0.001, "WARNING 24 in apart, turns 180"]);
         // capacity: 28 x 24 frame, 3 lanes: bin 19.2771 x 17.8 x 10 in (feeder foot -10.7321, X60
-        // floor slot), 0.6 x 3431.3 / 108.08 = 19.05 -> 19 at the old 19.8 in bin, 16 at 17.3 in (the side drives, Phase C part 2); the feeder 7.38 in long holds 1 a lane x 3
+        // floor slot), 0.6 x 3431.3 / 108.08 = 19.05 -> 19 at a 19.8 in bin, 16 at 17.3 in (the side drives); the feeder 7.38 in long holds 1 a lane x 3
         const hh = r.hopper.holds;
         cases = append(cases, ["hopper_capacity", "holds:" ~ hh.total ~ " bin:" ~ hh.bin ~ " feeder:" ~ hh.feeder ~ " " ~ r.holdsCheck.line,
                     hh.bin == 16 && hh.feeder == 3 && r.holdsCheck.ok, "19 (bin 16 + feeder 3), >= preload 8"]);
@@ -1892,11 +1799,11 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         var spLow = cxSpindexerSpec(tr.fs, tr.t.axis, 6 * inch, tr.t.feedZ);
         const hLow = cxSpindexerHolds(spLow);
         cases = append(cases, ["spindexer_shallow", "drum:" ~ hLow.drum ~ " layer_in:" ~ r4(hLow.layer), hLow.drum == 0 && hLow.layer < 5.91, "0 (4.25 in: less than one piece)"]);
-        // under the TRENCH (field.yaml trench_clearance 22.25 in) stowed: the hood at 86, 21.4646 in (21.3457 before the hood squeezed 20 %, Phase C part 2)
+        // under the TRENCH (field.yaml trench_clearance 22.25 in) stowed: the hood at 86, 21.3457 in
         cases = append(cases, ["turret_trench_fit", "hood_deg:" ~ r2(tr.stowHood / degree) ~ " height_in:" ~ r4(tr.height / inch),
-                    abs(tr.stowHood / degree - 86) < 1e-6 && abs(tr.height / inch - 21.4646) < 0.001, "86 deg, 21.4646 in (< 22.25)"]);
+                    abs(tr.stowHood / degree - 86) < 1e-6 && abs(tr.height / inch - 21.3457) < 0.001, "86 deg, 21.3457 in (< 22.25)"]);
         // the corner turret's cross hopper at back-left (-7.5, 7.5): bin 15.045 x 17.3 (the side drives) x 6.7913 x 0.6 /
-        // 108.084 = 9.8 -> 9 (11 at the old 19.8), 2 on the belt, 1 in the chute; the two inner hand-offs turn 90, allowed
+        // 108.084 = 9.8 -> 9, 2 on the belt, 1 in the chute; the two inner hand-offs turn 90, allowed
         const cs = cxCrossSpec(tr.fs, vector(-7.5, 7.5, 0) * inch, tr.t.feedZ, tr.t.ringZ - 0.25 * inch);
         const ch = cxCrossHolds(cs);
         const cc = cxCrossConn(cs);
@@ -1939,39 +1846,6 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             left += size(evaluateQuery(context, qBodyType(qCreatedBy(rb[1], EntityType.BODY), BodyType.MATE_CONNECTOR)));
         cases = append(cases, ["look_connectors_kept", "on_deleted:" ~ onGhost ~ " connectors:" ~ left ~ " conn_lines:" ~ connLines,
                     onGhost == 0 && left == connLines && connLines > 0, "0 on deleted bodies, one per conn line"]);
-        // Phase C part 2: the block fixes. The hood squeezes the piece by 20 % by default; a bin leaves room
-        // for a wall plate, a belt gap, a motor plate and an X60 on each side, inside the frame
-        const sq = (cxHoodR(r.ss) - r.ss.wheelR) / r.ss.piece;
-        cases = append(cases, ["hood_squeeze", "hood_r_in:" ~ r4(cxHoodR(r.ss) / inch) ~ " left_of_piece:" ~ r4(sq), abs(sq - 0.8) < 1e-9, "0.8 (20 % squeeze)"]);
-        const sideOut = r.hs.binW / 2 + (SIDE_DRIVE + KRAKEN.X60.len) * inch;
-        cases = append(cases, ["hopper_side_drive", "bin_w_in:" ~ r4(r.hs.binW / inch) ~ " drive_out_to_in:" ~ r4(sideOut / inch),
-                    abs(sideOut - d.width / 2) < 1e-6 * inch, "drive ends at the frame side (12)"]);
-        // the generic block: its box at each pose, its connectors at each pose, a hand-off through it
-        const arm = { "name" : "arm", "lb" : 9, "travel" : "pivot 0..110 deg", "note" : "bench arm",
-                "boxAt" : { "STOW" : [w(-6, -3, 5), w(6, 3, 20)], "SCORE" : [w(-6, -3, 5), w(20, 3, 30)] },
-                "connAt" : { "STOW" : { "out" : conn(w(0, 0, 20), vector(0, 1, 0), vector(0, 0, 1)) },
-                    "SCORE" : { "out" : r.shooter.conn.handoff_in } },
-                "motors" : [{ "role" : "pivot", "kind" : "X60", "count" : 2, "reduction" : 100 }] };
-        var boxesOk = true;
-        var poseTxt = "";
-        for (var pz in [CxPose.STOW, CxPose.SCORE])
-        {
-            const g = cxEnvelope(context, id + ("generic" ~ toString(pz)), arm, pz);
-            const gb = evBox3d(context, { "topology" : g.owner, "tight" : true });
-            const want = arm.boxAt[toString(pz)];
-            boxesOk = boxesOk && norm(gb.minCorner - want[0]) < 1e-6 * inch && norm(gb.maxCorner - want[1]) < 1e-6 * inch;
-            poseTxt ~= toString(pz) ~ ":" ~ r4(gb.maxCorner[0] / inch) ~ "," ~ r4(gb.maxCorner[2] / inch) ~ " ";
-        }
-        cases = append(cases, ["generic_box_per_pose", poseTxt, boxesOk, "STOW:6,20 SCORE:20,30"]);
-        const exG = cxExtras(context, id + "genericRobot", { "pose" : CxPose.SCORE, "extras" : [arm],
-                        "handoffs" : [["arm.out->shooter.handoff_in", "arm.out", "shooter.handoff_in"]] }, [r.shooter], r.ins.piece);
-        const ln = exG.lines[0];
-        var gLine = "";
-        for (var l in exG.archs[1].lines)
-            if (match(l, "arch arm .*").hasMatch)
-                gLine = l;
-        cases = append(cases, ["generic_handoff", ln, match(ln, ".* OK$").hasMatch && size(exG.archs) == 2 && match(gLine, ".*generic:yes.*").hasMatch,
-                    "the arm's connector on the shooter's handoff_in: OK, and its arch line says generic:yes"]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));

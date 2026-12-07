@@ -71,37 +71,6 @@ def test_the_intakes_belt_is_on_its_centres_with_the_wcp_part():
     assert float(f["standoff_clear_in"]) > 0.03
 
 
-def test_the_belt_changed_only_the_belt_lines():
-    """Phase B's detailed concept against the same concept with cxBelt: the belt line is new,
-    the 'belt (FRCShaper)' gap is gone, one more part; the CG moves a few thousandths;
-    everything else is identical."""
-    old = set((DATA / "trench_detail_intake_cx.txt").read_text(encoding="utf-8").splitlines())
-    new = set((DATA / "trench_detail_belt_cx.txt").read_text(encoding="utf-8").splitlines())
-    added, removed = sorted(new - old), sorted(old - new)
-    allowed = (
-        "CX belt ",
-        "CX check intake_detail hardware ",
-        "CX intake_detail gap small",
-        "CX mass total_lb",
-    )
-    assert all(ln.startswith(allowed) for ln in added + removed), (added, removed)
-    assert any(ln.startswith("CX belt ") for ln in added)
-    hw_old, hw_new = (
-        fields(next(ln for ln in s if "intake_detail hardware" in ln)) for s in (removed, added)
-    )
-    assert int(hw_new["parts"]) == int(hw_old["parts"]) + 1
-    assert "belt" not in next(ln for ln in added if "gap small" in ln)
-    m_old, m_new = (
-        fields(next(ln for ln in s if ln.startswith("CX mass total_lb"))) for s in (removed, added)
-    )
-    assert m_new["total_lb"] == m_old["total_lb"]
-    cg = [
-        abs(float(a) - float(b))
-        for a, b in zip(m_old["cg_in"].split(","), m_new["cg_in"].split(","), strict=True)
-    ]
-    assert max(cg) < 0.01
-
-
 def test_the_library_concept_is_phase_bs():
     """The trench concept imported from "Cortex Library" C0.1 rebuilt with Phase B's lines
     (identical); this checks the concept file still points at the library."""

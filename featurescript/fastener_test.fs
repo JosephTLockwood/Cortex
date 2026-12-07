@@ -4,7 +4,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // standoffs) with no API calls? Route A: FRCDesignLib's generated fastener Part Studios ("Fasteners"
 // document, V124: Screw, Nut) placed by Onshape's instantiator at the holes, lengths chosen from the
 // grip. Route B (Standard content) has no FeatureScript entry: see docs/capabilities.md.
-// Numbers copied from intake_low_shooter.fs (not imported: its parts stay as they are): the motor plate
+// Numbers copied from intake_low_shooter.fs (removed 2026-12-07; in git history): the motor plate
 // (y 5.125..5.375) and the left side plate (y 6.375..6.625), the 1 in belt gap between them.
 Screw::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/33a58862fedc0f265077f7dd", version : "9751848c2174835e93950214");
 Nut::import(path : "77461d97ef7c9d816f0c7351/9dc50e5092e6c52392b34c02/7ea1af35e52d2ba86db5870a", version : "c85b276c6012033f00c20052");

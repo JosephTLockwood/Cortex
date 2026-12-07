@@ -21,7 +21,7 @@ API calls**.
 1. **Numbers first**: ratios and centres from `cortex/calc` (e.g. `belts.belt_for("HTD", 16, 30, 50)`),
    stock lengths from WCP, the stack-up along each shaft. Size every gap to stock.
 2. **Feature Studio**: create one, paste the subsystem's `.fs` (start from `placer_test.fs` or
-   `intake_low_shooter.fs`), click **Commit**. Library imports: toolbar import icon, "Other
+   `intake_otb.fs`), click **Commit**. Library imports: toolbar import icon, "Other
    documents", paste the pinned version URL from `docs/pins.md`, pick the Part Studio; it writes
    the import line. Give it a namespace (`Bearing::import(...)`).
 3. **Part Studio**: insert the feature (Search tools, `alt+c`, its name, Return; tick its options,
@@ -68,7 +68,7 @@ The feature that makes a hole places its fastener too; FRCShaper isn't needed fo
   document", Feature Studios) as `Fasteners::`, build a joint for each hole (seat point, axis from
   the head into the stack, `"button"` or `"flat"`, grip, and `"tapped"` for a motor face) and call
   `Fasteners::cxFasteners(context, id, joints, targets)` once. Read its `CX fastener` lines; the
-  summary must say PASS. `intake_low_shooter.fs` is the example.
+  summary must say PASS. `intake_otb.fs` is the example.
 - **Source**: FRCDesignLib's "Fasteners" document at V124, the generated **Screw** and **Nut** Part
   Studios (import lines and configuration ids in `docs/pins.md`). Not the "FRCDesignLib Test
   Library" FRCShaper uses, and not Onshape's Standard content (a feature can't reach it).

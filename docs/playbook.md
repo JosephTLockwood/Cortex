@@ -28,7 +28,7 @@ usage limit: each call re-reads the whole context. Cost is calls x context, so c
 **Phase 1 - FeatureScript (one session, ~15 min)**: everything that can be computed goes in code.
 - Custom parts with **conventions**: name, material (6061-T6), part number
   `5712-<season>-<subsystem>-<nn>` (mirror-identical parts share one), description (stock and
-  process), all set by `setProperty` in the feature. See `intake_low_shooter.fs`.
+  process), all set by `setProperty` in the feature. See `intake_otb.fs`.
 - **Checks printed on an `CX` line**: bolt lines, clashes, the NOTE's path (a warning, not a
   gate), and envelopes of the COTS that will go on (the X44 housing r 1.03 in vs nuts and bolt
   heads; pulley and belt outlines vs standoffs). The X44 clash in the first run was found only in
@@ -164,7 +164,7 @@ then hold the numbers; no screenshot and no API call. The test feature printed
 
 ## Calling FRCDesign's features from our code (tested 2026-12-03)
 
-`featurescript/frcdesign_shaft_test.fs` calls FRCDesign's **Robot shaft v3.0.1** from a feature of
+`frcdesign_shaft_test.fs` (removed 2026-12-07, git history) called FRCDesign's **Robot shaft v3.0.1** from a feature of
 ours: a custom 1/2 in rounded hex, 6 in, at a mate connector our code makes. It printed
 `CX shaft bodies=1 volume_in3=1.1581 size_in=0.5413x0.5x6`, and the part is named
 "6 in. Rounded Hex …" as Robot shaft names it in the UI. No API calls.
@@ -239,7 +239,7 @@ Onshape there). It works through the open page, no API calls (its FAQ; the count
 
 ### Test gearbox (2026-12-03)
 
-`featurescript/gearbox_test.fs` (Feature Studio 4 → Part Studio 3) makes two 1/4 in plates 1.5 in
+`gearbox_test.fs` (removed 2026-12-07, git history; Feature Studio 4 → Part Studio 3) makes two 1/4 in plates 1.5 in
 apart: 1.125 in bearing holes for the output, an X60 pilot + 2 in bolt circle on plate A 1.85 in
 away (14T:60T 20 DP), #10 standoff holes in the corners. Printed `CX gearbox plates=2
 volume_in3=9.4461 cd_in=1.85`. In Assembly 2 FRCShaper then built it with no hand mating:
@@ -303,7 +303,7 @@ the page.
 ### low_shooter intake from COTS (AI Design, Assembly 3, 2026-12-04, 0 API calls)
 
 Frame (`featurescript/frame_26x26.fs`, Front = Raised) + 4 MK5n, intake plates from
-`featurescript/intake_low_shooter.fs` (Part Studio 4), everything else FRCDesign library through
+`intake_low_shooter.fs` (removed 2026-12-07, git history; Part Studio 4), everything else FRCDesign library through
 FRCShaper. Lessons:
 
 - Getting source in: a local CORS server serving `featurescript/` + `fetch` in the page, then

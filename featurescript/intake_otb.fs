@@ -18,7 +18,8 @@ Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe861
 // DETAILED OVER-THE-BUMPER INTAKE (Phase B part 3, 2026-12-06): the archetype cxIntake made real, at the
 // archetype's own numbers (cxIntakeSpec), so its connectors (mount, pivot, mouth, handoff_out) are the
 // same and the concept's hand-off check runs unchanged. cxIntakeDetail(context, id, s, pose) returns
-// what cxIntake returns; the concept takes it through `intakeBuild` (cxRobot, archetypes.fs).
+// what cxIntake returns. A worked example of a subsystem built with the hardware helpers (2026-12-07: no longer
+// swapped into the concept: the concept's numbers are the detail's starting point, not a contract).
 //
 // Requirements (from the spec; 26 x 26 frame): roller 2 in polycarbonate tube centred, 10 in from a
 // pivot 1.5 in behind the frame front and 9 in up; arms -20 deg (intake) to 100 deg (stowed); roller
@@ -531,26 +532,4 @@ export const cxIntakeDetailFeature = defineFeature(function(context is Context, 
         const r = cxIntakeDetail(context, id + "intake", cxIntakeSpec(fs), definition.pose);
         for (var l in r.lines)
             println("CX " ~ l);
-    });
-
-// Phase B part 1's concept with the detailed intake in place of the block (Phase B part 3).
-annotation { "Feature Type Name" : "Concept: trench two-lane, detailed intake" }
-export const conceptTrenchDetail = defineFeature(function(context is Context, id is Id, definition is map)
-    precondition
-    {
-        annotation { "Name" : "Pose", "Default" : CxPose.SCORE }
-        definition.pose is CxPose;
-    }
-    {
-        const standX = -4.8 * meter;
-        const standY = 3.2 * meter;
-        const hub = vector(-3.6449, 0) * meter;
-        cxConceptBuild(context, id, mergeMaps(cxConceptDefaults(), {
-                        "pose" : definition.pose, "standX" : standX, "standY" : standY,
-                        "heading" : atan2(hub[1] - standY, hub[0] - standX),
-                        "lanes" : 2, "axleZ" : 15 * inch, "hood" : 55 * degree, "speed" : 7.6,
-                        "intakeBuild" : function(context is Context, id is Id, s is map, pose is CxPose) returns map
-                            {
-                                return cxIntakeDetail(context, id, s, pose);
-                            } }), "trench two-lane, detailed intake");
     });

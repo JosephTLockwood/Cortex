@@ -27,6 +27,44 @@ before designing anything.
   first. The first intake in Onshape took 65 min but 864 tool calls and 352 images and hit the
   5-hour usage limit (2026-12-04).
 
+## Block CAD (2026-12-05 to 12-07)
+
+The plans and phase write-ups of this period were removed on 2026-12-07 (branch `lean`; they are in git
+history on `phase-c`). What was decided and measured:
+
+- **Block CAD stays: it's how ideas get compared.** A concept is a short FeatureScript that calls blocks
+  (`featurescript/archetypes/archetypes.fs`), and every rebuild prints `CX` lines. The blocks answer
+  architecture questions before anyone CADs:
+  - the shot: flight with drag at every hood setting, with a search for the stands that score robustly;
+  - the intake's sweep past the bumper;
+  - hand-off points lining up;
+  - height at each pose, extension, the TRENCH;
+  - cycle rate on the Kraken curves, mass and centre of mass.
+  One sentence to a verdict took 51 tool calls and 8 minutes (2026-12-06).
+- **Our own blocks, not KrayonCAD** (2026-12-05). KrayonCAD (FRCDesign) is Assemblies only, and its Part
+  Studios are in a document we can't open, so FeatureScript can't import or measure it. It has no piece
+  entry/exit connectors, no mass, no motors. Students can still use it for a quick look; it is never the
+  concept of record. Revisit if its Part Studios are ever published. Pin in `docs/pins.md`.
+- **No contract between blocks and detail** (2026-12-07). A detailed subsystem no longer has to keep its
+  block's connectors, and the robot isn't rebuilt block by block. The chosen concept's numbers (positions,
+  sizes, ratios, its `CX` lines) are the detail's starting point; after that the detail's own checks rule.
+  The staged robot (`robot_detail.fs`), the build hooks and the generic block were removed. The detailed
+  intake (`intake_otb.fs`) and shooter (`shooter_detail.fs`) stay as worked examples.
+- **What detail costs**, measured: a detailed intake about 110 tool calls and 55 minutes; the frame about
+  35; the shooter about 85 plus fixes. The first hand-built intake took 864 calls (2026-12-04). A whole
+  robot is about a day; that's why ideas are compared as blocks.
+- **Squeeze and grip stay "to prototype"** (design principles, above). A hood-squeeze fix to the shooter
+  block was reverted on 2026-12-07; the shooter detail's squeeze line is a warning only.
+- **Bin width leaves room for side drives** (2026-12-07): wall plate, 1 in belt gap, motor plate and an
+  X60 each side (`SIDE_DRIVE`): 17.3 in on a 26 in frame. Found by the shooter and hopper detail.
+- **Lost in the move from Cerebellum**: the physics replay (MuJoCo) that ran pieces through the mechanisms.
+  It helped architecture work; bringing it back is open. Also open: arm and elevator blocks (DEEP SPACE
+  needs three heights).
+- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`) holds the shared Feature Studios at versions
+  C0.1 to C0.3. Its workspace is ahead of this branch (it still has the staged robot and the generic
+  block). Whether to keep versioned imports at all is open: each commit rewrites the other Feature
+  Studios' imports, and that cost real time.
+
 ## The chassis (this season)
 
 - 26 x 26 in frame perimeter, SDS MK5n swerve, rails 2x1 on edge per SDS's MK5n guide, centre
@@ -63,7 +101,7 @@ Don't edit Assemblies 1-3, Intake Rebuild or the Test Bench without asking.
 The concept the old project carried through stages 1-4. Kept here because its numbers are measured
 and its decisions were agreed; it is **not** the template for new robots.
 
-- **Intake** (built in Onshape, `intake_low_shooter.fs`): 2 in polycarb roller at x 10.75, z 1.0
+- **Intake** (built in Onshape, `intake_low_shooter.fs`, removed from the repo 2026-12-07: git history): 2 in polycarb roller at x 10.75, z 1.0
   (h 2.75 above the rail bottoms), WCP 1/2 in hex flanged bearings in two 1/4 in side plates hung
   from the raised front beam on 1-1/2 x 1 x 1/8 angles. Drive: X44, 16T SplineXS : 30T, 50T HTD
   9 mm belt, 1.875:1, centre 2.621 in, motor 20 deg back from above the roller, belt in a 1 in gap

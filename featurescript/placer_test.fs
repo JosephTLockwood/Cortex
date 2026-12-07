@@ -3,7 +3,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // Placer bench test (2026-12-05): can our code put a shaft stack's COTS where it computed, with no
 // API calls? Route A: FRCDesign's generators called from here (each namespaced: they import
 // different std versions). Route B: FRCDesignLib Part Studios placed by Onshape's instantiator.
-// Numbers copied from intake_low_shooter.fs (not imported: its parts stay as they are).
+// Numbers copied from intake_low_shooter.fs (removed 2026-12-07; in git history).
 // Robot shaft v3.0.1, Robot spacer v0.4.0, Robot pulley v1.1.1: the imports their published
 // wrappers in "Alex's FeatureScripts" use.
 Shaft::import(path : "00dd11dabe44da2db458f898/48772b4e7edf451f48ee2031/b1351a2be9415e873eb0b5a8", version : "6fde858300af0c352e3c04f4");
@@ -23,7 +23,7 @@ const TILT = 20;
 const MOTOR = [ROLLER[0] - BELT_C * sin(TILT * degree), ROLLER[1] + BELT_C * cos(TILT * degree)];
 const SHAFT_CLEAR_D = 0.75;
 const SIDE_OUTLINE = [[11.95, 0.75], [11.95, 4.5], [8.25, 4.5], [8.25, 1.85], [10.0, 0.25], [11.45, 0.25]];
-// the stack-up (intake_low_shooter.fs): 1/4 in hex spacer against the left bearing, the 30T
+// the stack-up (intake_low_shooter.fs, git history): 1/4 in hex spacer against the left bearing, the 30T
 // (WCP-0565, 9/16 in wide), ..., 1/8 in hex spacer against the right bearing
 const PULLEY_SPACER = 0.25;
 const W_30T = 0.5625;
