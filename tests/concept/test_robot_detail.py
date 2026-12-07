@@ -67,8 +67,8 @@ def test_the_shooter_detail():
     hood = fields(checks["hood"])
     assert hood["clashes"] == "0" and hood["settings"] == "10"
     assert fields(checks["hardware"])["fastener_check"] == "PASS"
-    # the archetype's hood radius squeezes the piece by half: printed as a warning for the lead
-    assert float(fields(checks["squeeze"])["squeeze_pct"]) > 30 and "WARNING" in checks["squeeze"]
+    # the archetype's hood squeezes the piece 20 % (cxHoodR, Phase C part 2; it was 49 % at 0.85 piece)
+    assert float(fields(checks["squeeze"])["squeeze_pct"]) == 20 and checks["squeeze"].endswith(" OK")
     belts = pick(SHOOTER, "CX belt shooter_flywheel_")
     assert len(belts) == 2 and all(x.endswith(" OK") for x in belts)
 

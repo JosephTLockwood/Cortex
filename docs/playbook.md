@@ -147,6 +147,13 @@ then hold the numbers; no screenshot and no API call. The test feature printed
 - (2026-12-07) `cxFasteners` tapped joints need a **blind** hole: the ray from the grip looks for the hole's
   bottom, so a hole bored right through gives NO_FASTENER. And a tapped body's label in the targets must equal the
   joint's `tappedLabel`, or the thread reads as a clash.
+- (2026-12-07) `box` is a FeatureScript type name: `s.box` is a **parse error** ("no viable alternative at input
+  'box'"), and `cx.push` still said "errors 0" (the editor's markers come late). Read a map key that is a type or
+  keyword as `s["box"]`. After a push, if a Part Studio says "Error imported from ...", read that Feature Studio's
+  notices.
+- (2026-12-07) `cx.run` on a studio just switched to looked for the feature before the studio drew its tree and
+  **inserted a second copy** (the 145-part robot drew it after about 11 s). It now waits for the tree's "Parts (n)"
+  row. If a run reports twice the parts it should, delete the extra copies (select their rows, Delete).
 
 ## Reading source in Onshape
 

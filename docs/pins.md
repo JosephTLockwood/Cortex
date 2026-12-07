@@ -79,10 +79,10 @@ Inside the library (same document, "Current document" writes them; re-import aft
 `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`, Fasteners `147e5dedb68e9fff69d618c1` @
 `8d4f38ac6b94f46fad327043`, Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`.
 
-Phase C part 2 (2026-12-07, workspace, no version yet): `intake_otb.fs` imports Archetypes @ `34286740c4f04a52b3b7da9f`;
-`shooter_detail.fs` and `robot_detail.fs` import Archetypes @ `34286740c4f04a52b3b7da9f` and Intake OTB
-`2d783ceed3edb51b1aec2f6d` @ `c07d113113a8603fad794791`; `robot_detail.fs` imports Shooter Detail
-`ca937c01b7385f0d92eb95c8` @ `a5bb7da4bdb920c392912601`. **Onshape moves these by itself**: committing a Feature
+Phase C part 2 (2026-12-07, workspace, no version yet; moved again after the generic block and the block fixes): `intake_otb.fs` imports Archetypes @ `d021ab347051ad0206535a87`;
+`shooter_detail.fs` and `robot_detail.fs` import Archetypes @ `d021ab347051ad0206535a87` and Intake OTB
+`2d783ceed3edb51b1aec2f6d` @ `d24c38cb6a8c20207061fb20`; `robot_detail.fs` imports Shooter Detail
+`ca937c01b7385f0d92eb95c8` @ `3edc0957e85de285d138f642`. **Onshape moves these by itself**: committing a Feature
 Studio rewrites the same-document imports of it in the other Feature Studios to its new microversion (seen on every
 commit, 2026-12-07), so read the page's import lines back into the files after a commit (`cx.microversions()` from a
 Part Studio, once it has rebuilt).

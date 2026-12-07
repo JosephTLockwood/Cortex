@@ -1,9 +1,9 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxShooterConn, hoodTop, the concept
-export import(path : "2e201f2b15e0fabe47e264e4", version : "34286740c4f04a52b3b7da9f");
+export import(path : "2e201f2b15e0fabe47e264e4", version : "d021ab347051ad0206535a87");
 // the intake detail's plate and placer helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "2d783ceed3edb51b1aec2f6d", version : "c07d113113a8603fad794791");
+Intake::import(path : "2d783ceed3edb51b1aec2f6d", version : "d24c38cb6a8c20207061fb20");
 Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");
 Fasteners::import(path : "147e5dedb68e9fff69d618c1", version : "8d4f38ac6b94f46fad327043");
 Belts::import(path : "5ef4f66bb9639f0138a34c45", version : "1065054c74915d0955540a48");
@@ -25,7 +25,7 @@ Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe861
 // Axle: 1/2 in hex, a flywheel per lane (4 in x 2 in, centred on the lane), hex spacers between.
 // Drive: X60 24T : 36T HTD 9 mm = 1.5:1 (cxShooterSpec, two lanes), 65T belt at 3.4242 in
 // (cortex.calc belt_for), the motor MOTOR_DEG round from the axle (back and down: clear of the bin).
-// Hood: 1/8 in polycarbonate, an arc at the archetype's radius (0.85 piece from the axle) from the lip's
+// Hood: 1/8 in polycarbonate, an arc at the archetype's radius (cxHoodR: the wheel plus 1 - squeeze of a piece) from the lip's
 // tangent back HOOD_ARC deg, and a flat lip 5.5 in along the hood angle; two tapped standoffs hold it
 // between the arms. Built at hood 0 (lip along +x), turned to the pose's hood about the axle (axis -y).
 // Not detailed (each on a "CX shooter_detail gap" line): the side plates' mounts, the hood's actuator,
@@ -151,7 +151,7 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
     const mpOut = mpIn + PT;
     const beltY = plateOut + AXLE_SPACER + W_PULLEY / 2;
     const axleEnd = plateOut + AXLE_SPACER + W_PULLEY + AXLE_PAST;
-    const hr = 0.85 * piece;                       // the archetype's hood radius (hoodTop, the look)
+    const hr = cxHoodR(s) / inch;                 // the archetype's hood radius (hoodTop, the look)
     const arc = HOOD_ARC_END - 90 - s.hoodMax / degree;
     const deck = s.deck / inch;
     const AL = material("Aluminum 6061-T6", RHO.al * gram / centimeter ^ 3);
@@ -398,7 +398,7 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
             ~ (clashes == 0 ? (topMax > modelMax + 0.01 ? " NOTE the real hood is taller than the archetype's model: the concept's setting check takes the real tops (topAt)" : " OK") : " WARNING the hood hits the shooter at a setting"));
     lines = append(lines, "check shooter_detail squeeze wheel_to_hood_in:" ~ r4(gap) ~ " piece_in:" ~ r4(piece) ~ " squeeze_in:" ~ r4(squeeze) ~ " squeeze_pct:" ~ r2(pct)
             ~ " unguided_deg_at_pose:" ~ r2(unguided)
-            ~ ((pct < 10 || pct > 30) ? " WARNING outside 10..30 % (the archetype's hood radius, 0.85 piece from the axle; a wheel-to-hood gap of " ~ r4(0.8 * piece) ~ " in is 20 %)" : " OK"));
+            ~ ((pct < 10 || pct > 30) ? " WARNING outside 10..30 % (the spec's squeeze is " ~ r2(100 * (s.squeeze == undefined ? 0.2 : s.squeeze)) ~ " %: cxHoodR)" : " OK"));
     lines = append(lines, "check shooter_detail hardware motors:" ~ ((m60s[0].ok && m60s[1].ok) ? "OK" : "NO_FIT") ~ " fasteners:" ~ (fasP.placed + fasH.placed)
             ~ " fastener_check:" ~ ((fasP.ok && fasH.ok) ? "PASS" : "FAIL") ~ " parts:" ~ nParts
             ~ " mass_lb:" ~ r2(lb) ~ " (al " ~ r2(lbAl) ~ ", plastic " ~ r2(lbPc) ~ ", steel " ~ r2(lbSteel) ~ ", wheels " ~ r2(lbWheels) ~ " ESTIMATED, motors " ~ r2(2 * X60_LB) ~ ") spec_lb:" ~ r2(s.lb));

@@ -305,7 +305,11 @@ window.cx = {
     await this.sleep(1000);
     // other studios' feature lists stay in the page, hidden: only this one's rows are visible
     const inTree = () => [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && e.textContent.trim().startsWith(feature));
-    if (!inTree()) {
+    // 2026-12-07: a studio just switched to draws its tree late; looking once after 1 s missed the
+    // feature and inserted a second copy (a 145-part studio drew it after 11 s). Wait for the whole tree
+    // (its "Parts (n)" row comes after the features), then look.
+    await this.until(() => inTree() || [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && /^Parts \(\d+\)/.test(e.textContent.trim())) || null, 20000);
+    if (!(await this.until(() => inTree() || null, 2000))) {
       const b = [...document.querySelectorAll('.tool.is-button')].find((e) => e.getAttribute('data-bs-original-title') === 'Custom features in this workspace');
       if (!b) return `${made} | no custom features menu`;
       this.fire(b);
