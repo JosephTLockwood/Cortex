@@ -57,13 +57,20 @@ history on `phase-c`). What was decided and measured:
   block was reverted on 2026-12-07; the shooter detail's squeeze line is a warning only.
 - **Bin width leaves room for side drives** (2026-12-07): wall plate, 1 in belt gap, motor plate and an
   X60 each side (`SIDE_DRIVE`): 17.3 in on a 26 in frame. Found by the shooter and hopper detail.
-- **Lost in the move from Cerebellum**: the physics replay (MuJoCo) that ran pieces through the mechanisms.
-  It helped architecture work; bringing it back is open. Also open: arm and elevator blocks (DEEP SPACE
-  needs three heights).
+- **The replay comes back kinematic, not physics** (2026-12-07). Cerebellum's replay was kinematic: joints
+  pose to pose, pieces on their computed flights, clearance checks on the way. MuJoCo only ran in two
+  throwaway spikes, and contact physics predicts how a piece behaves, which the principles keep out of the
+  checks. Cortex ports the kinematic replay on `CX joint` lines (`docs/plan.md`, phase 3).
+- **Elevator and arm blocks on one joint helper** (2026-12-07): `cxElevator` (GreyT cascade by default),
+  `cxArm` (on the frame, a carriage or another arm's tip); checks in `docs/plan.md`, phase 2.
+- **Turret, spindexer and cross hopper blocks are deleted** (2026-12-07, the lead): each tied the turret or
+  the hopper to one design. The turret returns as a yaw joint under the shooter; hoppers are described per
+  game at kickoff. They stay in git and in library version C0.3.
 - **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`) holds the shared Feature Studios at versions
   C0.1 to C0.3. Its workspace is ahead of this branch (it still has the staged robot and the generic
-  block). Whether to keep versioned imports at all is open: each commit rewrites the other Feature
-  Studios' imports, and that cost real time.
+  block). Decided 2026-12-07: lean is pushed over it and the stale elements deleted (version C0.4);
+  inside the library, studios import each other **by workspace** (each commit had rewritten the others'
+  versioned imports); the library is versioned at milestones only, and concept and robot documents pin those.
 
 ## The chassis (this season)
 

@@ -1,0 +1,90 @@
+# Plan: to kickoff and through the 2027 season
+
+Written 2026-12-07 with the lead. Two jobs only: **compare robot ideas fast in block CAD**, then **detail the chosen
+robot with the hardware helpers** (`cxMotor`, `cxFasteners`, `cxBelt`). Anything that serves neither is out.
+Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expected on Saturday 2027-01-09.
+
+## Phases
+
+| # | When | Delivers | Done when | Cost |
+|---|---|---|---|---|
+| 2 | Dec 12 to 20 | **Joints, elevator and arm blocks** (below): one revolute/prismatic joint helper, `cxElevator`, `cxArm`; the turret returns as a yaw joint under the shooter. Bench cases with known answers. | A REEFSCAPE-style concept (elevator + arm + wrist) prints every check at every pose; bench passes; one block calibrated on a real robot (needs a download: the lead's OK) | 2 to 3 sessions |
+| 3 | Dec 21 to Jan 3 | **Motion replay** (below): Python reads `CX joint`/`CX link` lines, sweeps every move between poses, writes an HTML replay with the pieces' flights. | A deliberately bad concept (arm sweeping through the bumper, elevator past the height limit mid-move) is caught; the replay plays in a browser with no server | 2 to 3 sessions |
+| 4 | Jan 4 to 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. | A verdict per concept in a day; tool calls and minutes recorded in `decisions.md` | 1 session |
+| 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
+| 6 | Weeks 2 to 4 | **Detail the chosen robot**: frame, then each subsystem with the helpers, starting from the concept's numbers (no contract back to the blocks). `docs/mechanism_checklist.md` once per mechanism. | Every subsystem built, checked, part-numbered; the whole robot assembled | about 100 tool calls a subsystem, a robot about a day |
+| 7 | Build season and after | Revisions from prototypes and testing; a new case in `test_bench.fs` per surprise; blocks updated only where a concept was wrong. | | as needed |
+
+Not planned: MuJoCo contact physics (below), a block-to-detail contract, a staged robot build, KrayonCAD.
+
+## Phase 2: elevator and arm blocks
+
+**What teams build** (WCP's catalogue, read 2026-12-07, no downloads):
+- **GreyT Elevator (Cascade) V4**: 2x1 tube, 1/16 in wall, any length up to the 47 in stock tube; carriage at least
+  8 in wide; 1, 2 or 3+ stages, each stage's top 1 in above the one it sits in; bearing blocks (WCP-0897) on every
+  surface. First stage on **#25H chain** from **22T sprockets** (PD 1.757 in, 5.52 in a turn), upper stages on
+  string. Gearbox: any with a 1/2 in hex output; the Single Stage gearbox with an **X60 at 5:1, 5.45:1 or 6:1 gives
+  110, 101 or 92 in/s** free for loads up to 45 lb; climbing (155 lb) adds a VersaPlanetary, first stage only.
+- **Cascade versus continuous**: WCP sells cascade only. Cascade: every stage moves together, the carriage at n
+  times the chain's speed and the chain carrying n times the load. Continuous: one rope, the carriage runs to the
+  top of its stage first, then the stages rise; carriage speed equals rope speed, load about 1x. (General FRC
+  practice, not from WCP.)
+- **GreyT Telescope**: a linear slide of 1 to 4 stages, 0.060 or 0.125 in wall, each stage 1/4 in longer than the
+  one before, about 40 in a stage at most (the constant-force springs), string on a 1 in drum, ratchet or friction
+  brake. Use: climbers and horizontal extensions.
+- **Arms**: the **Rotation SS gearbox**, two stages from 4:1 to 24.17:1, a VersaPlanetary or a chain stage for
+  more, the friction brake to hold. WCP's 2023 robot: a 48 in single-stage elevator, a 12 in horizontal elevator,
+  an SS-driven arm. Build guide PV1 to PV3: a hard stop on every pivot (it homes the encoder), a large-radius
+  sector or sprocket drive, a dead pivot shaft clamped between plates.
+
+**Joints** (one helper): a revolute or prismatic joint with a parent connector, an axis, a range, hard stops and
+a value per pose (`stow`, `intake`, `score`... the poses become a list per concept, not the fixed enum). Each
+block prints `CX joint name:<arch.joint> kind:revolute|prismatic parent:<arch.conn> axis:... origin_in:...
+range:a..b value:<pose>=<v>,...` and one `CX link` box per moving body in its joint's frame. The replay reads these.
+
+**`cxElevator`**: mast base (x, y), tilt from vertical (0 by default), stages (1 to 3), rigging (cascade or
+continuous), retracted height, carriage width, carriage travel, payload lb, X60 count, gear ratio (5:1), sprocket
+(22T #25). Connectors: `carriage` (moves), `mount`. Checks at each pose and between poses:
+- height of the top stage and the carriage's payload against the game's limit;
+- extension past the frame when tilted;
+- stage overlap at full travel (a minimum, ESTIMATED until calibrated);
+- time from pose to pose on the Kraken curves (`cortex.calc`), carriage speed by rigging;
+- holding margin: payload times the rigging factor against the motors' stall force;
+- the centre of mass height at each pose (into `CX mass`).
+
+**`cxArm`**: pivot on the frame, on an elevator's `carriage` or on another arm's tip (a wrist), length, an end
+effector box, angle per pose, range, hard stops, X60 or X44, reduction (SS gearbox ratio times a sprocket or
+sector stage), mass. Connectors: `pivot`, `tip` (moves; a hand-off or an `exit`). Checks:
+- angle at each pose inside the range and the hard stops;
+- the tip at each pose, in the robot frame and at the stand in the field frame: its `exit` lines go to
+  `cortex.concept fly` (a place is a short toss, so placing uses the same reach search as shooting);
+- height and extension past the frame per side, at each pose and swept between poses;
+- clearance to the bumper, frame and floor swept between poses (the intake's bumper sweep, generalised);
+- gravity torque at the worst angle against the motor's stall torque times the reduction;
+- time from pose to pose.
+
+**Hand-offs**: `cxHandoff` unchanged: an intake's `handoff_out` to the arm's `tip` at `intake`, and so on.
+**Turret**: a revolute joint under the shooter with a travel range; the yaw it needs per stand is a check.
+
+## Phase 3: the motion replay (no physics)
+
+Cerebellum's replay was **kinematic**, not MuJoCo: joints go pose to pose, each piece follows its computed
+flight, and checks run on the way (`report/replay.py`, `checks/robot.py`, `checks/onfield.py`,
+`report/viewer.js`: about 650 lines together). MuJoCo only ran in two throwaway spikes, and contact physics
+predicts how a piece behaves, which our principles keep out of the checks. So Cortex ports the kinematic replay:
+- **Input**: a concept's `CX` file (`.cache/cx/`), so it runs offline from any recorded concept.
+- **Checks**: every joint inside its range; link-to-link, link-to-frame and link-to-field clearance at each pose
+  and at steps between poses; extension and height at each step; the tip's reach into the target.
+- **Output**: one HTML file: the robot's links as boxes on the field near the action, moving through a cycle,
+  with the pieces' flights (`flight/fly.py`), and a frame image for the report page.
+- **Cost**: about 600 lines ported from Cerebellum with tests, 2 to 3 sessions, no new dependency.
+
+A MuJoCo piece-contact view can be reconsidered after the season, as a picture only; it would need the `mujoco`
+download and contact tuning.
+
+## How we work
+
+- Phases run in fresh sessions; each ends committed on `lean` with `pytest` green and a short entry in
+  `decisions.md` (no results files).
+- Onshape: by the page only (`docs/playbook.md`, "One round"); library versions only at milestones (C0.4 at
+  phase 1, then kickoff, then the start of detail); concept and robot documents pin those.

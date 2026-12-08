@@ -96,8 +96,9 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
 
 ## Where we are (2026-12-07)
 
-The plans and phases were cleared out on 2026-12-07 (branch `lean`; the old ones are in git history on `phase-c`).
-A new plan is being written. Settled so far (`docs/decisions.md`, "Block CAD"):
+**The plan is `docs/plan.md`** (agreed 2026-12-07): library in step (phase 1), elevator and arm blocks on a joint
+helper (2), a kinematic motion replay ported from Cerebellum (3), a REEFSCAPE dry run (4), then kickoff
+(2027-01-09), concepts and detail. Settled (`docs/decisions.md`, "Block CAD"):
 - Block CAD stays, for comparing ideas fast; the hardware helpers do the detail; no contract between them.
-- Open: arm and elevator blocks with angle and reach checks; bringing back a physics replay like Cerebellum's;
-  whether "Cortex Library" keeps versioned imports; which blocks earn their upkeep.
+- The replay is kinematic (no MuJoCo); Cortex Library imports its own studios by workspace and is versioned at
+  milestones only; turret, spindexer and cross hopper blocks go (the turret returns as a yaw joint).
