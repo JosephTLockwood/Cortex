@@ -84,6 +84,8 @@ Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot,
 microversion is `a18c14d73a4a2d1258f34bdf`, and Onshape rewrote the same-document imports to it (Intake OTB moved to
 `a18c14d73a4a2d1258f34bdf`; Part Studios "Joint Bench" `907fab9ce3c05a2d9946b7d6` (the joint bench, 26/26) and "Reef
 Concept" `27fc247e08d505e0c8febe18` (its lines: `tests/concept/data/reef_elevator_arm_cx.txt`).
+After the WCP calibration (2026-12-08): Archetypes `96b0735af4a36f0283f8e705`; Onshape rewrote the same-document
+`25b6d7f79e628ed425046bbb`).
 
 Inside the library at C0.2 (same document, "Current document" writes them):
 `intake_otb.fs` imported Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors

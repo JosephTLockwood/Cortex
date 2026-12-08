@@ -97,6 +97,9 @@ history on `phase-c`). What was decided and measured:
   least link gap 1.85 in (arm beam to the elevator's motors, stow to intake). Rebuild after a library commit, timed
   from opening the studio to its lines: Joint Bench about 14 s, Reef Concept about 16 s (wall clock, Onshape's
   sync included). Cost: about 35 tool calls, 4 Onshape rounds.
+  cascade, 2 X60 at 7.75:1) and a claw on its carriage, no wrist; measured from its public STEP (downloaded with the
+  through a ramp), so none was modelled: the lead's call whether to add one. Rebuilds with no warning, tips on the
+  targets within 0.001 in; the bench fixture keeps the phase 2 rig (`cxRigFixture`). Re-run the same day: the
 
 ## The chassis (this season)
 

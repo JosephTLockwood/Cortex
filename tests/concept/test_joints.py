@@ -109,10 +109,9 @@ def test_the_joint_bench_passes():
 
 def test_the_chain_rebuilds_from_the_lines_alone():
     js = joints(REEF)
-    assert list(js) == ["elevator.lift", "elevator.stage2", "arm.pivot", "wrist.pivot"]
+    assert list(js) == ["elevator.lift", "elevator.stage2", "arm.pivot"]  # WCP 2025 CC: a claw on the carriage
     lk = links(REEF)
-    wrist_eff = lk["wrist.effector"]
-    tip_home = js["wrist.pivot"]["origin"] + np.array([wrist_eff["hi"][0], 0, 0])
+    tip_home = js["arm.pivot"]["origin"] + np.array([lk["arm.effector"]["hi"][0], 0, 0])
     places = {}
     for ln in REEF:
         m = re.match(r"CX check place pose:(\w+) tip_in:(\S+)", ln)
@@ -120,7 +119,7 @@ def test_the_chain_rebuilds_from_the_lines_alone():
             places[m[1]] = vec(m[2])
     assert set(places) == {"l2", "l3", "l4"}
     for pose, want in places.items():
-        got = at(place(js, pose_values(js, pose), "wrist.pivot"), tip_home)
+        got = at(place(js, pose_values(js, pose), "arm.pivot"), tip_home)
         assert np.allclose(got, want, atol=1e-3), pose
 
 
@@ -128,10 +127,9 @@ def test_the_shown_pose_connectors_match_the_chain():
     js = joints(REEF)
     v = pose_values(js, "l4")
     conn = {m[1]: vec(m[2]) for m in (re.match(r"CX conn (\S+) p_in:(\S+)", x) for x in REEF) if m}
-    # the carriage connector moves with the lift; the arm's tip is the wrist's pivot
-    assert np.allclose(at(place(js, v, "arm.pivot"), js["wrist.pivot"]["origin"]), conn["arm.tip"], atol=1e-3)
-    assert np.allclose(conn["wrist.pivot"], conn["arm.tip"], atol=1e-3)
-    assert np.isclose(conn["elevator.carriage"][2] - 11, js["elevator.lift"]["values"]["l4"], atol=1e-3)
+    # the carriage connector moves with the lift (12.75 in up at home); the claw's pivot rides on it
+    assert np.allclose(at(place(js, v, "elevator.lift"), js["arm.pivot"]["origin"]), conn["arm.pivot"], atol=1e-3)
+    assert np.isclose(conn["elevator.carriage"][2] - 12.75, js["elevator.lift"]["values"]["l4"], atol=1e-3)
 
 
 def test_cascade_stage_follows_at_half_the_carriage():
@@ -150,10 +148,8 @@ def test_every_check_at_every_pose():
         assert any(x.startswith(f"CX check elevator pose:{pose} ") for x in REEF)
         assert any(x.startswith(f"CX envelope pose:{pose} ") for x in REEF)
         assert any(x.startswith(f"CX mass pose:{pose} ") for x in REEF)
-        for arm in ("arm", "wrist"):
-            assert sum(x.startswith(f"CX check {arm} pose:{pose} ") for x in REEF) == 2  # angle, tip and reach
-    for arm in ("arm", "wrist"):
-        assert any(x.startswith(f"CX check {arm} torque ") for x in REEF)
+        assert sum(x.startswith(f"CX check arm pose:{pose} ") for x in REEF) == 2  # angle, tip and reach
+    assert any(x.startswith("CX check arm torque ") for x in REEF)
     sweeps = [dict(PAIR.findall(x)) for x in REEF if x.startswith("CX sweep ")]
     froms = [f["from"] + ">" + f["to"] for f in sweeps]
     assert froms == [f"{a}>{b}" for a, b in zip(poses, poses[1:] + poses[:1])]
@@ -223,21 +219,21 @@ def test_the_links_stay_inside_their_limits_at_every_pose():
 
 def test_the_elevator_time_agrees_with_recalc():
     """The block's move (no controller, 80 A stator) against ReCalc's closed-loop simulation (cortex.calc)."""
-    # the longest upward move is l3 to l4 (the moves are consecutive poses): 26.13 to 45.36 in, 19.23 in
-    move = next(x for x in REEF if x.startswith("CX move from:l3 to:l4 "))
+    # the longest upward move is intake to l2 (the moves are consecutive poses): 0 to 26.69 in
+    move = next(x for x in REEF if x.startswith("CX move from:intake to:l2 "))
     t = float(re.search(r"elevator\.lift:(\S+)", move)[1])
     hold = dict(PAIR.findall(next(x for x in REEF if x.startswith("CX check elevator hold "))))
-    r = linear("Kraken X60", "5:1", "1.757 in", f"{hold['load_lb']} lb", quantity=2, cascade=True, travel="19.23 in")
+    r = linear("Kraken X60", "7.75:1", "1.757 in", f"{hold['load_lb']} lb", quantity=2, cascade=True, travel="26.69 in")
     assert r.travel.reached
     assert t == pytest.approx(r.travel.seconds, rel=0.15)
 
 
 def test_the_tips_go_to_fly_as_exits():
     c = cx.parse("\n".join(REEF))
-    assert set(c.settings) == {"wrist_l2", "wrist_l3", "wrist_l4"}
-    # field frame: L2 and L3 placed along the branch (REEFSCAPE red_reef_f1_a_l2 entry -0.818, 0, -0.575)
-    assert np.allclose(c.settings["wrist_l2"].d[0], [-0.8183, 0.0003, -0.5748], atol=0.002)
-    assert np.allclose(c.settings["wrist_l4"].p[0], [5.0645, -0.1643, 1.8282], atol=0.002)
+    assert set(c.settings) == {"arm_l2", "arm_l3", "arm_l4"}
+    # field frame, the robot facing -x: L2 and L3 placed by the claw at -53.26 deg, L4 at 55.77 deg
+    assert np.allclose(c.settings["arm_l2"].d[0], [-0.5982, 0, -0.8014], atol=0.002)
+    assert np.allclose(c.settings["arm_l4"].p[0], [5.0647, -0.1643, 1.8288], atol=0.002)
 
 
 def test_the_turret_is_a_yaw_joint():
@@ -252,3 +248,9 @@ def test_the_turret_is_a_yaw_joint():
     # the reach search still reads the old line
     tur = next(x for x in got if x.startswith("CX arch turret "))
     assert "yaw_deg:30" in tur and "travel_deg:-200..200" in tur
+
+
+def test_the_trench_concept_is_unchanged_by_phase_2():
+    def body(name):
+        return [x for x in lines(name) if not x.startswith("Regeneration")]
+

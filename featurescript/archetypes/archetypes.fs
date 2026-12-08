@@ -2737,7 +2737,55 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
 // and a wrist on the arm's tip; poses stow, intake, l2, l3, l4. Every number ESTIMATED until a block is
 // calibrated (docs/plan.md, phase 2). A concept file merges its own numbers (targets, limits, values) over these.
 // =============================================================================================
+// the station through a ramp into the stowed claw, so `intake` is the stowed pose.
+// - Elevator: GreyT cascade, one stage and the carriage (2 single-stage kits + 1 extra stage); mast 38 in, stage
+//   39 in, carriage 13.5 in tall and 18 in wide; the mast 4 in ahead of centre on the CC's 28 in frame, 10 in
+//   behind its front, so 3 in ahead on ours. 2 X60 through the WCP single-stage gearbox (8T:62T, 7.75:1) on 22T #25.
+//   The CC's stage tops out at 41.9 in over the floor (its mast hangs between the rails, 2.9 in up); ours stands at
+//   4 in with 37 in tubes, so it stows at 42 in (R104). Travel: 37 - 1 - 13.5 = 22.5 in a stage allows 45 in;
+//   44.5 here (the CC's tubes allow 47), L4 needs 44.03.
+// - Claw: pivot 14.6 in over the frame's bottom (16.4 over the floor) and 3.5 in inside the frame's front, on the
+//   carriage; 14 in from the pivot to the coral rollers (17.9 to the claw's far corner); stowed pointing up and
+//   back (136.8 deg) with its rollers under the ramp. 1 X60 through the SS gearbox (10T:58T, 18T:58T) and a #35
+//   chain, 12T to a 32T (read from its 3.8 in plate: ESTIMATED), 49.8:1.
+// - Poses: the claw's tip on each branch's target; L2/L3 at -53.26 deg (cos = 8.375 / 14), L4 at 55.77 deg
+//   (cos = 7.875 / 14), the lift putting the pivot at target - 14 sin(angle). ESTIMATED: every mass.
 export function cxRigDefaults() returns map
+{
+    const fs = cxFrameSpec(26 * inch, 26 * inch);
+    var e = cxElevatorSpec(fs);
+    e.base = vector(3 * inch, 0 * inch, 4 * inch);
+    e.tubeLen = 37 * inch;
+    e.carriageW = 18 * inch;
+    e.carriageH = 13.5 * inch;
+    e.travel = 44.5 * inch;
+    e.ratio = 7.75;
+    e.values = { "stow" : 0, "intake" : 0, "l2" : 26.6936, "l3" : 42.4436, "l4" : 44.025 };
+    const car = cxElevatorConn(e).carriage.p;
+    // the carriage connector is at (4, 0, 12.75): the claw's pivot 5.5 in ahead of it and 3.65 in up, (9.5, 0, 16.4)
+    var arm = cxArmSpec("arm", "elevator.carriage", "elevator.lift", car + vector(5.5 * inch, 0 * inch, 3.65 * inch));
+    arm.length = 14 * inch;
+    arm.width = 5 * inch;
+    arm.depth = 3 * inch;
+    arm.effLen = 6 * inch;
+    arm.effW = 9.75 * inch;
+    arm.effH = 5 * inch;
+    arm.lb = 3;
+    arm.effLb = 4;
+    arm.ratio = 49.8;
+    arm.range = [-60, 140];
+    arm.stops = [-65, 145];
+    arm.values = { "stow" : 136.8, "intake" : 136.8, "l2" : -53.26, "l3" : -53.26, "l4" : 55.77 };
+    arm.exitPoses = ["l2", "l3", "l4"];
+    e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.effLb;
+    return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
+            "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "targets" : undefined,
+            "targetTol" : 3 * inch, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
+}
+
+// the joint bench's rig (phase 2): an elevator, an arm on its carriage and a wrist on the arm's tip; the bench's
+// cases are worked on it, so it stays as it was when the concept defaults moved to the WCP layout
+function cxRigFixture() returns map
 {
     const fs = cxFrameSpec(26 * inch, 26 * inch);
     var e = cxElevatorSpec(fs);
@@ -2911,9 +2959,9 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const y3 = cxTurretYaw(tn, 30 * degree);
         cases = append(cases, ["turret_yaw", y1.line ~ " | " ~ y2.line ~ " | " ~ y3.line, y1.ok && near(abs(y1.yaw / degree), 180, 1e-6) && !y2.ok && near(y2.yaw / degree, 90, 1e-6)
                         && y3.ok && near(y3.yaw / degree, 30, 1e-6), "-180 OK; 90 WARNING (90 outside); 30 OK"]);
-        // 14 a rig robot built (the rig concept's defaults, at l4): the carriage, the arm's beam and the wrist's effector
+        // 14 a rig robot built (the bench's rig fixture, at l4): the carriage, the arm's beam and the wrist's effector
         // bodies sit where their links say; the parts' masses add up
-        var dd = cxRigDefaults();
+        var dd = cxRigFixture();
         dd.shown = "l4";
         const rr = cxRigRobot(context, id + "rig", dd, transform(vector(0, 6, 0) * meter));
         const shown = cxRigAt(rr.rig, "l4");

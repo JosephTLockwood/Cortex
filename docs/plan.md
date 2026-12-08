@@ -8,7 +8,6 @@ Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expec
 
 | # | When | Delivers | Done when | Cost |
 |---|---|---|---|---|
-| 2 | Dec 12 to 20 | **Joints, elevator and arm blocks** (below): one revolute/prismatic joint helper, `cxElevator`, `cxArm`; the turret returns as a yaw joint under the shooter. Bench cases with known answers. | A REEFSCAPE-style concept (elevator + arm + wrist) prints every check at every pose; bench passes; one block calibrated on a real robot (needs a download: the lead's OK) | 2 to 3 sessions |
 | 3 | Dec 21 to Jan 3 | **Flights and an optional replay** (below): Python keeps field reach and flights (`cortex/concept/flight`) and gains a self-contained HTML replay drawn from the `CX joint`/`CX link` lines. The sweep checks are not here: they are in the FeatureScript (`CX sweep`, phase 2). | A recorded concept's `CX` file replays in a browser with no server, its links moving through the poses and its pieces' flights drawn; `fly` still reads its `exit` lines | 1 session |
 | 4 | Jan 4 to 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. | A verdict per concept in a day; tool calls and minutes recorded in `decisions.md` | 1 session |
 | 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
