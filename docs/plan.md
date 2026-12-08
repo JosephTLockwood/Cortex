@@ -9,7 +9,6 @@ Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expec
 | # | When | Delivers | Done when | Cost |
 |---|---|---|---|---|
 | 3 | (dropped 2026-12-08) | ~~Flights and an optional replay~~: not needed (below). Field reach and flights stay in `cortex/concept/flight` as they are; Onshape's assembly animates a joint or steps through saved positions to show a design. | | 0 |
-| 4 | Dec 9 to Jan 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. First, `fly`, `rate` and `report` read the `CX joint` / `CX link` / `CX sweep` lines properly (an elevator robot's numbers on the report page next to a shooter's), not only without crashing. | A verdict per concept in a day; the report page shows the joints' sweeps and motion times; tool calls and minutes recorded in `decisions.md` (done 2026-12-08: A and B place on L2 to L4, C rejected; `decisions.md`, "Phase 4 verdicts") | 1 to 2 sessions |
 | 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
 | 6 | Weeks 2 to 4 | **Detail the chosen robot**: frame, then each subsystem with the helpers, starting from the concept's numbers (no contract back to the blocks). `docs/mechanism_checklist.md` once per mechanism. | Every subsystem built, checked, part-numbered; the whole robot assembled | about 100 tool calls a subsystem, a robot about a day |
 | 7 | Build season and after | Revisions from prototypes and testing; a new case in `test_bench.fs` per surprise; blocks updated only where a concept was wrong. | | as needed |
@@ -132,6 +131,31 @@ sector stage), mass. Connectors: `pivot`, `tip` (moves; a hand-off or an `exit`)
 
 **Hand-offs**: `cxHandoff` unchanged: an intake's `handoff_out` to the arm's `tip` at `intake`, and so on.
 **Turret**: a revolute joint under the shooter with a travel range; the yaw it needs per stand is a check.
+
+## Phase 4b: capabilities and the kickoff page (agreed 2026-12-08)
+
+station. The lead's kickoff: students fill out a survey, about 30 ideas are grouped, each group is built roughly
+with the blocks, and the team compares them visually (`decisions.md`, "Capabilities, not requirements").
+
+**Capabilities, not requirements.** The page measures what each concept can do and shows it side by side; nothing
+passes, fails or ranks, and nobody writes a list of what the robot must do (it would narrow the designs before
+they are tried). The columns come from the game pack: every way it lets a piece be picked up or scored (markers
+and targets), plus stow height, motion times, cycle and weight. The rules (perimeter, height, extension) stay
+automatic checks from the manual.
+
+1. **Checks and the table** (1 session). Each column needs its check, all geometry and timing:
+   - a target reached from the front or the back (a second tip, or the piece's other end);
+   - a pickup reached by an intake or a tip (station, floor, a piece on a field element: algae on the reef);
+   - motion times under acceleration limits (a block input with a pack default), not only motor-maximum;
+     coral from the station.
+2. **The comparison page** (1 session). The table at the top; a card per concept with a row of side views (one per
+   pose, drawn from the `CX link` boxes, the field's targets drawn in), a cycle bar (drive, pickup, move, place;
+   estimates marked) and a link to its Onshape tab.
+3. **In Onshape** (1 session). A Pose dropdown per concept (Onshape's configurations: stow, intake, each scoring
+   pose, "All" as see-through copies), colours by subsystem, the targets drawn in; the Archetypes tab brought up to
+   date and the P4 / P5 tabs retired.
+
+Requirements stay possible later, as the team marking a column "must"; nothing is built for that now.
 
 ## Phase 3: dropped (2026-12-08, the lead)
 

@@ -210,6 +210,9 @@ history on `phase-c`). What was decided and measured:
   - **Cost of D and the comparison:** about 75 tool calls, 1 Onshape iteration for D, 1 for the bench (one more
     tab-rename race, fixed by hand).
 
+  target, front or back, stow height, motion times, cycle, weight), with no pass, fail or ranking. A requirements list
+  they are tried. The team reads the table and decides. Plan: `docs/plan.md`, "Phase 4b".
+
 ## The chassis (this season)
 
 - 26 x 26 in frame perimeter, SDS MK5n swerve, rails 2x1 on edge per SDS's MK5n guide, centre
