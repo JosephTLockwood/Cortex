@@ -66,6 +66,8 @@ uv run python -m cortex.concept fly --game rebuilt_2026 --target red_hub --watch
 uv run python -m cortex.concept rate --game rebuilt_2026 --target red_hub --watch  # rates and cycle times only
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
 uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx.txt "b_cx.txt=Label"  # comparison page, .cache/report/
+uv run python -m cortex.concept capability --game reefscape_2025 a_cx.txt "b_cx.txt=Label"   # what each concept can do (text)
+uv run python -m cortex.concept kickoff --game reefscape_2025 a_cx.txt "b_cx.txt=Label"      # the kickoff page, .cache/report/
 ```
 
 ## Where things are
