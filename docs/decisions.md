@@ -137,6 +137,7 @@ history on `phase-c`). What was decided and measured:
     effector, intake to L2); 81 in tall at L4. Continuous rigging on 62 in of travel makes the lift 0.66 s, so
     L4 cycles in 6.7 s against A's 6.1; L2 is 0.2 s quicker than A. Worth it only if the claw's 8 deg proves too
     tight; a cascade lift would recover the time.
+    day: C scores L2 to L4, see "C's rejection was the check's fault" below). The longest arm
     that stows inside 42 in and the frame (36 in, 38 in up at the back) reaches every branch, but two joints can't
     also set the coral's angle: 11 to 12 deg off on each, so it scores only L3. Its shoulder motor sticks 1.35 in out
     joint on an arm, which the blocks don't have (`cxElevator` mounts on the robot only).
@@ -166,6 +167,48 @@ history on `phase-c`). What was decided and measured:
     Gap found: a telescope's base rails and lift motors ride on the arm's joint but are not in the arm's torque
     (only slide-carried links and the arm's own beam are): E puts the rails' 4 lb in the arm's beam instead.
     Cost: about 45 tool calls, 15 minutes, 1 Onshape iteration (plus one tab-rename race fixed by hand).
+  - **C, corrected verdict (2026-12-08): keep as the fast, light option.** Under the arrival rule it scores L2, L3
+    and L4 robustly at 5.4 / 5.6 / 6.0 s from the station, tied with D for the quickest L4 of A to E; 66 lb. What still counts
+    against it: the shoulder's motor sticks 1.35 in out the back stowed (its 38 in tower: no telescope, so the pivot
+    sits high), and its coral is 11 to 12 deg off each branch, inside the 25 deg now allowed but untried.
+    short), 8.5 in out of the frame stowed and about 0.3 in of overlap between the wrist's box and the inner stage
+    as it stands; the reach search scores them from 1 to 3 in closer: L2 robust, L3 clean only, L4 robust; cycles
+    5.6 / 5.5 / 6.0 s. Back placing (the coral's other end, pass-through) has poses but no check: the block has one
+    tip.
+    E's the blind session's; masses and the CX checks are our blocks' estimates for both.
+
+    |---|---|---|
+    | Shoulder pivot | 10.25 behind, 13.25 up | 8.5 behind, 11 up |
+    | Shoulder swing used | 0 (stow) to 107 deg; scores at 38 to 70.5 forward, 100 to 107 back | 60 to 72.3 deg, forward only |
+    | Shoulder drive | 3 X60, 120.8:1 | 2 X60, 100:1 |
+    | Telescope | 2-stage cascade, 0 to 40.5 in, 30 in tubes (ESTIMATED) | 3-stage cascade, 0 to 72 in, 32 in tubes |
+    | Wrist pivot, retracted | 26.4 along the arm, 5.4 below | 6 along, 2.5 below |
+    | Wrist | 1 motor, 55.7:1, 225 deg | X44, 30:1, 190 deg |
+    | Coral off the branch (L2 / L3 / L4) | 11 / 6 / 20.5 deg | 0 / 0 / 0 |
+    | Tip at the peg | ejects from 3.8 to 5.2 in short | on it (0.0004 in) |
+    | Stand | L2 tip 23.9 in ahead of its centre (6 in off the REEF base) | bumper on the REEF base |
+    | Height at L4 | 78.6 (84.2 at L4 back) | 89.1 |
+    | Stowed | 17.1 tall (8.5 out of the frame in our fit) | 40.9 tall, inside |
+    | Arm hold margin / slide hold margin | 12.9 / 18.7 | 8.6 / 6.7 |
+    | Scores (our tools) | L2, L4 robust from 1 to 3 in closer; L3 clean only | L2, L3, L4 robust |
+    | Cycle from the station (L2 / L3 / L4) | 5.6 / 5.5 / 6.0 s | 5.3 / 5.5 / 6.2 s |
+    | Also does | L2 to L4 back, L1, ground coral, algae (REEF, ground, NET, PROCESSOR), climbs on the arm | nothing else |
+
+    **Why E diverged:** it was asked for coral on L2 to L4 from the station and nothing else, and our checks reward
+    exactly that: the tip on the peg within 3 in and the coral within 25 deg, bumper on the REEF, cycles from the
+    station. Nothing in the pitch or the tools scores placing over the back (no turn saved), a ground intake, algae,
+    long, near-vertical stroke with the shoulder as a tilt and the wrist setting the angle exactly. The pivot came out
+    the 42 in start height, which made E take 3 stages to stow its 72 in stroke.
+    **Which scores better here:** E, robustly on every branch and quicker on L2; D is 0.2 s quicker on L4 (its 40.5
+    in stroke). That says more about our tools than the robots: they don't model letting go of a coral short of the
+    intake's exit speed, back placing (a second tip), and tests for algae and a ground intake. Rate's bang-bang moves
+    against our 0.30.
+  - **Fixed from E's gap:** the arm's torque and swing time now count what is fixed on the arm's own joint but is not
+    the arm's own part (a telescope's base rails, its lift motors): `ridesOnArm`, bench case `tele_base_on_arm`
+    (33/33, `tests/concept/data/joint_bench_p5_cx.txt`). E's recorded lines predate it (E put the rails' 4 lb in its
+    beam, so its numbers barely move). The Python rig already counted them.
+  - **Cost of D and the comparison:** about 75 tool calls, 1 Onshape iteration for D, 1 for the bench (one more
+    tab-rename race, fixed by hand).
 
 ## The chassis (this season)
 

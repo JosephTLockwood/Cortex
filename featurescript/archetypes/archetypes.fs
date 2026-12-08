@@ -2210,8 +2210,15 @@ function slidesOnArm(rig is map, armJoint is string, linkJoint is string) return
     return n == armJoint && slid;
 }
 
+// does a link count in the arm's carried load: through a slide (above), or fixed on the arm's own joint but not one
+function ridesOnArm(rig is map, s is map, l is map) returns boolean
+{
+    const armJoint = s.name ~ ".pivot";
+    return slidesOnArm(rig, armJoint, l.joint) || (l.joint == armJoint && !match(l.name, s.name ~ "\\..*").hasMatch);
+}
+
 // gravity about the pivot (N*m, its sign along the pivot's axis) and the inertia (kg m^2) of the links riding on
-// the arm through a slide, at these values
+// the arm (ridesOnArm), at these values
 function armCarried(rig is map, s is map, vals is map, links is array) returns map
 {
     const P = cxRigPlace(rig, vals, s.name ~ ".pivot");
@@ -2220,7 +2227,7 @@ function armCarried(rig is map, s is map, vals is map, links is array) returns m
     var tq = 0;
     var J = 0;
     for (var l in links)
-        if (l.lb > 0 && slidesOnArm(rig, s.name ~ ".pivot", l.joint))
+        if (l.lb > 0 && ridesOnArm(rig, s, l))
         {
             const r = (cxRigPlace(rig, vals, l.joint) * ((l.c1 + l.c2) / 2) - o) / meter;
             tq += dot(cross(r, vector(0, 0, -G_SI * LB_KG * l.lb)), ax);
@@ -3254,6 +3261,13 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
                     near(tq0.torque, 12.428, 0.002) && near(tq1.torque, 35.025, 0.002) && near(tqa.torque, 0, 1e-9)
                     && near(cxElevatorDrive(tel).loadLb, 13.75, 1e-9) && near(cxElevatorDrive(onRobot).loadLb, 0, 1e-9),
                     "12.428, 35.025, 0; 13.75 lb on the arm, 0 on the robot"]);
+        // 3b what is fixed on the arm's own joint but is not the arm's own part counts too (a telescope's base rails
+        // 2 x 0.45359 x 9.80665 x 0.4318 = 3.8415 N*m; the arm's own beam link on the same joint is armOwn's, not twice
+        const rail = cxLink("tele.stage1_r", "arm.pivot", w(-10, -1, 11), w(24, 1, 13), 2);
+        const ownBeam = cxLink("arm.beam", "arm.pivot", w(-10, -1, 11), w(14, 1, 13), 4);
+        const tqb = cxArmTorqueCarrying(trig, ta, [[cxRigAt(trig, "a")]], [rail, ownBeam]);
+        cases = append(cases, ["tele_base_on_arm", "rails_nm:" ~ r4(tqb.torque), near(tqb.torque, 3.8415, 0.002),
+                    "3.8415 (the rails, not the arm's own beam again)"]);
         // 2026-12-08: the default tolerance is the arrival limit, not a seated piece's slack: 12 deg off a 35 deg
         // slope (past CORAL's 11.2 deg slack) and 20 off a vertical peg both place; 30 deg off does not
         cases = append(cases, ["place_tol_arrival", "off12:" ~ cxPieceAngleOk(23, 35, PIECE_DEG_TOL) ~ " off20:" ~ cxPieceAngleOk(70, 90, PIECE_DEG_TOL)

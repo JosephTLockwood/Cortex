@@ -253,3 +253,17 @@ def test_the_benchs_telescope_robot_reads_back():
     m = r.move_seconds("out", "up")
     assert m["slowest"] == "arm.pivot" and "slide out" in m["joints"]["arm.pivot"][1]
     assert 0.3 < m["t_s"] < 0.5
+
+
+    4 to 5 in short of the branch, so each place check warns, and fly scores L2 and L4 robustly and L3 only cleanly
+    telescope's base rails in the arm's torque (tele_base_on_arm, 33/33)."""
+    places = [x for x in lines if x.startswith("CX check place")]
+    assert len(places) == 3 and all("WARNING the tip is" in x for x in places)
+    marks = markers.load(GAME)
+    got = {}
+        done, _ = tests.results(cx.parse(text(name)), None, marks, GAME)
+        got[key] = {t["name"] for t in done if t["cycle"] and t["firm"]}
+    assert got == {"d": {"l2", "l4"}, "e": {"l2", "l3", "l4"}}
+    bench = text("joint_bench_p5_cx.txt").splitlines()
+    assert bench[0] == "CX bench joints cases_pass:33/33"
+    assert any(x.startswith("CX bench tele_base_on_arm ") and x.endswith(" PASS") for x in bench)
