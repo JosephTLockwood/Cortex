@@ -10,7 +10,10 @@ pack entries its size should agree with) and a `value` in the field CAD's frame:
 - opening: `position` (centre of the rim), `entry` (unit direction a piece travels as it goes in), `outline` (rim)
 - peg: `position` (the tip), `entry` (unit direction a piece slides on, along the peg), `length` (how far a sleeve
   slides before the peg bends or something blocks it; the base is position + length x entry) and `radius`
-- point: `position` (on a surface: a floor spot, a shelf) and `entry` (unit direction a piece or robot arrives)
+- point: `position` (on a surface: a floor spot, a shelf) and `entry` (unit direction a piece or robot arrives);
+  a pickup point may add `centre`, the centre of a piece the field CAD stages there (a piece seated on a field
+  element: ALGAE between two BRANCHES). Its position is where it touches the element and its entry points from the
+  centre to there; no approach is checked (the piece is taken where it sits, touching what holds it)
 
 `measure` reads a marker off the mesh from a rough point and direction; `check` confirms markers against the mesh
 and against the manual, one line each.
@@ -246,11 +249,18 @@ def check(field, markers: dict, radius: dict | None = None, expected: dict | Non
             if gap > NEAR_M:
                 bad.append(f"position is {gap:.3f} m off the field")
             good.append("on the field")
+            if "centre" in m:
+                seat = float(np.linalg.norm(m["centre"] - m["position"]))
+                if abs(seat - r) > NEAR_M:
+                    bad.append(f"its centre is {seat:.3f} m from where it touches, not the piece's radius {r:.3f} m")
+                good.append("a seated piece's centre one radius off it (no approach: taken where it sits)")
+                start = None
         else:
             bad.append(f"unknown kind {m['kind']!r} (one of {', '.join(KINDS)})")
-        steps = np.linspace(start, APPROACH_M, 26)
+        steps = np.linspace(start or 0.0, APPROACH_M, 26)
         out = m["kind"] == "opening" and m["use"] == "pickup"     # a piece comes out of a pickup opening: clear after
-        blocked = np.flatnonzero(field.touching(m["position"] + np.outer(steps if out else -steps, entry), r))
+        blocked = [] if start is None else np.flatnonzero(
+            field.touching(m["position"] + np.outer(steps if out else -steps, entry), r))
         if len(blocked):
             bad.append(f"blocked {steps[blocked[0]]:.2f} m {'after' if out else 'before'} it (ball radius {r:.3f} m)")
         got = measured(m)

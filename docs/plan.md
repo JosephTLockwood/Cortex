@@ -147,7 +147,8 @@ automatic checks from the manual.
    - a target reached from the front or the back (a second tip, or the piece's other end);
    - a pickup reached by an intake or a tip (station, floor, a piece on a field element: algae on the reef);
    - motion times under acceleration limits (a block input with a pack default), not only motor-maximum;
-     coral from the station.
+     coral from the station. **Done 2026-12-08** (`decisions.md`, "Phase 4b part 1"): `python -m cortex.concept
+     capability --game <id> FILE=Label ...`.
 2. **The comparison page** (1 session). The table at the top; a card per concept with a row of side views (one per
    pose, drawn from the `CX link` boxes, the field's targets drawn in), a cycle bar (drive, pickup, move, place;
    estimates marked) and a link to its Onshape tab.

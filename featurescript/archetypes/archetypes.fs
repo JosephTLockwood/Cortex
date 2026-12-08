@@ -1470,6 +1470,12 @@ export function cxJointLine(j is map, poses is array) returns string
         ~ " origin_in:" ~ inV(j.origin) ~ " range:" ~ rng(j.range) ~ " stops:" ~ rng(j.stops) ~ " value:";
     for (var i = 0; i < size(poses); i += 1)
         s ~= (i > 0 ? "," : "") ~ poses[i] ~ "=" ~ r4(j.values[poses[i]] == undefined ? 0 : j.values[poses[i]]);
+    // the joint's motion profile caps (deg/s^2 and deg/s, or in/s^2 and in/s) when its block was given them; none: the
+    // pack's default (`cortex.concept.capability`)
+    if (j.accel != undefined)
+        s ~= " accel:" ~ r4(j.accel);
+    if (j.vel != undefined)
+        s ~= " vel:" ~ r4(j.vel);
     if (j.follows != undefined)
     {
         s ~= " follows:" ~ j.follows ~ " table:";
@@ -1899,7 +1905,7 @@ export function cxElevatorSpec(frame is map) returns map
     return { "name" : "elevator", "base" : vector(4 * inch, 0 * inch, frame.deck), "tilt" : 0 * degree, "stages" : 2, "rigging" : "cascade",
             "tubeLen" : 34 * inch, "carriageW" : 10 * inch, "carriageH" : 8 * inch, "travel" : 46 * inch, "overlapMin" : 6 * inch,
             "payloadLb" : 10, "motors" : 2, "kind" : "X60", "ratio" : 5, "pd" : 1.757 * inch,
-            "baseLb" : 4, "stageLb" : 3.5, "carriageLb" : 2, "values" : { "stow" : 0 }, "parentJoint" : "robot" };
+            "baseLb" : 4, "stageLb" : 3.5, "carriageLb" : 2, "values" : { "stow" : 0 }, "parentJoint" : "robot", "accel" : undefined, "vel" : undefined };
 }
 
 // a telescope rides on an arm; an elevator stands on the robot
@@ -2005,7 +2011,9 @@ export function cxElevatorJoints(s is map) returns array
     const ax = elevTurn(s).linear * vector(0, 0, 1);
     const T = s.travel / inch;
     const pj = elevParentJoint(s);
-    const lift = cxJoint(s.name, "lift", "prismatic", s.name ~ ".mount", pj, ax, s.base, [0, T], [-0.25, T + 0.25], s.values);
+    var lift = cxJoint(s.name, "lift", "prismatic", s.name ~ ".mount", pj, ax, s.base, [0, T], [-0.25, T + 0.25], s.values);
+    lift.accel = s.accel;
+    lift.vel = s.vel;
     var out = [lift];
     const tabs = cxElevatorTables(s);
     for (var k = 1; k < s.stages; k += 1)
@@ -2139,7 +2147,11 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
 //    effLen, effW, effH (end effector box, ending at the tip; 0: none), range, stops ([lo, hi] deg),
 //    values (pose -> deg), kind, motors, ratio (gearbox x sector), lb (beam), effLb, tipLb (carried at the
 //    tip: a wrist and what it holds), exitPoses (poses whose tip is a place), placeSpeed (m/s), pieceDeg (the held
-//    piece's axis, turned from the beam about the pivot axis; undefined: along the beam and no `axis:` printed)
+//    piece's axis, turned from the beam about the pivot axis; undefined: along the beam and no `axis:` printed),
+//    releaseGap (how far short of its target the piece may be let go, ejected along its axis: the place check takes
+//    the target off the piece's path that far ahead of the tip), accel, vel (the joint's motion profile caps, deg/s^2
+//    and deg/s; undefined: the pack's default), holds (what the effector holds, an array of cxHold maps; undefined:
+//    one hold from pieceDeg, exitPoses and placeSpeed)
 // Connectors: pivot (fixed to the parent), tip (moves: the end of the beam, z along it).
 // =============================================================================================
 export function cxArmSpec(name is string, parent is string, parentJoint is string, pivot is Vector) returns map
@@ -2148,12 +2160,57 @@ export function cxArmSpec(name is string, parent is string, parentJoint is strin
     // chain stage (60:1); no effector; range -60..120 deg, the stops 5 deg outside
     return { "name" : name, "parent" : parent, "parentJoint" : parentJoint, "pivot" : pivot, "length" : 20 * inch, "width" : 1 * inch, "depth" : 2 * inch,
             "effLen" : 0 * inch, "effW" : 0 * inch, "effH" : 0 * inch, "range" : [-60, 120], "stops" : [-65, 125], "values" : { "stow" : 90 },
-            "kind" : "X60", "motors" : 1, "ratio" : 60, "lb" : 4, "effLb" : 0, "tipLb" : 0, "exitPoses" : [], "placeSpeed" : 1.0, "pieceDeg" : undefined };
+            "kind" : "X60", "motors" : 1, "ratio" : 60, "lb" : 4, "effLb" : 0, "tipLb" : 0, "exitPoses" : [], "placeSpeed" : 1.0, "pieceDeg" : undefined,
+            "releaseGap" : 0 * inch, "accel" : undefined, "vel" : undefined, "holds" : undefined };
+}
+
+// One thing an arm's effector holds (phase 4b), for the capability table: piece (the pack's name; undefined: the
+// game's main piece), at (where it is held, beam frame from the pivot: x along the beam, z square to it in the
+// arm's plane; a tube's leading end, a ball's centre), deg (the way it leaves, turned from the beam about the pivot
+// axis), len (a tube's length back from `at` against that way; undefined: the pack's, 0: a ball), ends ("front", or
+// "both" when it passes through and may leave or come in by its other end), speed (m/s it leaves at, at most),
+// poses (where it is held: pickups and places alike)
+export function cxHold(piece, at is Vector, deg is number, len, ends is string, speed is number, poses is array) returns map
+{
+    return { "piece" : piece, "at" : at, "deg" : deg, "len" : len, "ends" : ends, "speed" : speed, "poses" : poses };
+}
+
+// the `CX hold` lines of the last arm (home frame, robot coordinates): its holds, or the one its pieceDeg makes
+export function cxHoldLines(rig is map, s is map, poses is array) returns array
+{
+    var holds = s.holds;
+    if (holds == undefined)
+    {
+        if (s.pieceDeg == undefined || size(s.exitPoses) == 0)
+            return [];
+        // the way the piece leaves at the first exit pose (cxPieceAxis: downward), carried back to home
+        const q = s.pieceDeg * degree;
+        const a0 = cxRigPlace(rig, cxRigAt(rig, s.exitPoses[0]), s.name ~ ".pivot").linear * vector(cos(q), 0, sin(q));
+        holds = [cxHold(undefined, vector(s.length, 0 * inch, 0 * inch), a0[2] > 1e-9 ? s.pieceDeg + 180 : s.pieceDeg, undefined,
+                    "front", s.placeSpeed, poses)];
+    }
+    var out = [];
+    for (var h in holds)
+    {
+        const q = h.deg * degree;
+        var l = "hold arch:" ~ s.name ~ " joint:" ~ s.name ~ ".pivot" ~ (h.piece == undefined ? "" : " piece:" ~ h.piece)
+            ~ " at_in:" ~ inV(s.pivot + h.at) ~ " dir:" ~ dV(vector(cos(q), 0, sin(q)));
+        if (h.len != undefined)
+            l ~= " length_in:" ~ r4(h.len / inch);
+        l ~= " ends:" ~ h.ends ~ " speed:" ~ r4(h.speed) ~ " poses:";
+        for (var i = 0; i < size(h.poses); i += 1)
+            l ~= (i > 0 ? "," : "") ~ h.poses[i];
+        out = append(out, l);
+    }
+    return out;
 }
 
 export function cxArmJoint(s is map) returns map
 {
-    return cxJoint(s.name, "pivot", "revolute", s.parent, s.parentJoint, vector(0, -1, 0), s.pivot, s.range, s.stops, s.values);
+    var j = cxJoint(s.name, "pivot", "revolute", s.parent, s.parentJoint, vector(0, -1, 0), s.pivot, s.range, s.stops, s.values);
+    j.accel = s.accel;
+    j.vel = s.vel;
+    return j;
 }
 
 export function cxArmLinks(s is map) returns array
@@ -2344,6 +2401,15 @@ export function cxArm(context is Context, id is Id, s is map) returns map
 // the bore; then gravity lines the piece up. A piece's slack on its peg (11.2 deg for CORAL) is how far it leans
 // once seated, not the angle it must arrive at (2026-12-08). `fly` holds the same limit (PEG_TILT_MAX_DEG).
 export const PIECE_DEG_TOL = 25;
+
+// a piece let go `gap` short of its target (phase 4b): it travels on from the tip along `dir` (its exit direction) up
+// to `gap`; {along: how far it travels before it is nearest the target, off: how far from the target it passes}.
+// gap 0: the tip itself
+export function cxReleaseOff(tip is Vector, dir is Vector, target is Vector, gap is ValueWithUnits) returns map
+{
+    const along = clamp(dot(target - tip, dir) / inch, 0, gap / inch) * inch;
+    return { "along" : along, "off" : norm(tip + along * dir - target) };
+}
 
 export function cxPieceAngleOk(below is number, want is number, tol is number) returns boolean
 {
@@ -2631,16 +2697,23 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             tips[pose] = tip;
             if (d.targets != undefined && d.targets[pose] != undefined)
             {
-                const off = norm(tips[pose].p - d.targets[pose]);
+                // a piece let go short (releaseGap): the target is judged against its path, the tip to releaseGap ahead
+                const rel = cxReleaseOff(tips[pose].p, tips[pose].d, d.targets[pose], s.releaseGap == undefined ? 0 * inch : s.releaseGap);
+                const off = rel.off;
+                var gapText = "";
+                if (s.releaseGap != undefined && s.releaseGap > 0 * inch)
+                    gapText = " released_short_in:" ~ r4(rel.along / inch) ~ " release_gap_in:" ~ r4(s.releaseGap / inch);
                 var why = "";
                 if (off > d.targetTol)
-                    why = " the tip is " ~ r2(off / inch) ~ " in from the target (allowed " ~ r2(d.targetTol / inch) ~ ", ESTIMATED);";
+                    why = (gapText == "" ? " the tip is " : " the piece's path passes ") ~ r2(off / inch) ~ " in from the target (allowed "
+                        ~ r2(d.targetTol / inch) ~ ", ESTIMATED);";
                 if (!angleOk)
                     why = why ~ " the piece is more than " ~ r2(d.targetDegTol) ~ " deg off the target's angle (ESTIMATED);";
                 lines = append(lines, "check place pose:" ~ pose ~ " tip_in:" ~ inV(tips[pose].p) ~ " target_in:" ~ inV(d.targets[pose]) ~ " off_in:" ~ r4(off / inch)
-                            ~ pieceText ~ (why == "" ? " OK" : " WARNING" ~ why));
+                            ~ gapText ~ pieceText ~ (why == "" ? " OK" : " WARNING" ~ why));
             }
         }
+        lines = concatenateArrays([lines, cxHoldLines(rig, s, d.poses)]);
     }
     // connectors at the shown pose: a mate connector each and a line
     var all = [];
@@ -3219,6 +3292,34 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);
+        // PHASE 4B (2026-12-08). 1 a piece let go short: its leading end 2.6 in short along its way and 2.74 in off its
+        const r0 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 0 * inch);
+        const r1 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 6.7 * inch);
+        const r2g = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(9, 0, 0), 6.7 * inch);
+        cases = append(cases, ["release_short", "no_gap_off_in:" ~ r4(r0.off / inch) ~ " gap_off_in:" ~ r4(r1.off / inch) ~ " along_in:" ~ r4(r1.along / inch)
+                    ~ " past_gap_off_in:" ~ r4(r2g.off / inch),
+                    near(r0.off / inch, 3.7773, 0.001) && near(r1.off / inch, 2.74, 0.001) && near(r1.along / inch, 2.6, 0.001) && near(r2g.off / inch, 2.3, 0.001),
+                    "3.7773; 2.74 after 2.6; 2.3 past the gap"]);
+        // 2 the joint's profile caps on its line; none, no field
+        var ja = cxArmSpec("arm", "frame.mount", "robot", w(0, 0, 20));
+        ja.values = { "low" : -53.26, "high" : 55.77 };
+        const jl0 = cxJointLine(cxArmJoint(ja), ["low", "high"]);
+        ja.accel = 600;
+        ja.vel = 1000;
+        const jl1 = cxJointLine(cxArmJoint(ja), ["low", "high"]);
+        cases = append(cases, ["joint_accel", jl1, !match(jl0, ".*accel:.*").hasMatch && match(jl1, ".* accel:600 vel:1000.*").hasMatch,
+                    "accel:600 vel:1000 when given, nothing when not"]);
+        // 3 the hold the arm's pieceDeg makes: at the place pose (-53.26 deg) the piece leaves 27.01 deg below level, so its
+        // way at home is 26.25 deg off the beam, (0.8969, 0, 0.4423), from the tip (20, 0, 20); at 55.77 it would point up,
+        // so a hold made there turns half round: (-0.8969, 0, -0.4423)
+        ja.length = 20 * inch;
+        ja.pieceDeg = 26.25;
+        ja.exitPoses = ["low"];
+        const hlo = cxHoldLines(pr, ja, ["low", "high"]);
+        ja.exitPoses = ["high"];
+        const hh = cxHoldLines(pr, ja, ["low", "high"]);
+        cases = append(cases, ["hold_line", hlo[0] ~ " | " ~ hh[0], size(hlo) == 1 && match(hlo[0], "hold arch:arm joint:arm\\.pivot at_in:20,0,20 dir:0\\.8969,0,0\\.4423 ends:front speed:1 poses:low,high").hasMatch
+                    && match(hh[0], ".* dir:-0\\.8969,0,-0\\.4423 .*").hasMatch, "at_in:20,0,20 dir:0.8969,0,0.4423; turned: -0.8969,0,-0.4423"]);
         // TELESCOPE (2026-12-08): a 2-stage cascade slide, 30 in, on a 24 in arm pivoting at (-10,0,12) on the frame,
         // lying along the arm (tilt 90: home axis +x). 1 its joint rides on the arm's: parent_joint arm.pivot, axis +x
         var ta = cxArmSpec("arm", "frame.mount", "robot", w(-10, 0, 12));

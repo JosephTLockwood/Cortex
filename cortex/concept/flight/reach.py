@@ -223,17 +223,19 @@ def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
     return ok
 
 
-def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAMES, at=None, keep=None) -> dict:
+def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAMES, at=None, keep=None,
+           top: float | None = None) -> dict:
     """Everything known about the concept's exits against one target marker: {robust: [(distance, speed, where,
     setting, bearing, setting index)], clean: [...], ...}. Every joint setting the concept printed is tried. `at`
     replaces the places tried, [(bearing, distance)], and `keep` says which standing places (x, y, heading) are
-    allowed: a game's test fixes where the robot stands."""
+    allowed: a game's test fixes where the robot stands. `top`: the fastest the concept lets a piece go (m/s; its
+    exit speed), else the pack's."""
     err = scatter(game, root)
     pc = piece(game, mark["piece"], root)
     sets = [held(ex, pc) for ex in concept.settings.values()]
     flat = np.hypot(*mark["entry"][:2])
     bearings = [np.degrees(np.arctan2(mark["entry"][1], mark["entry"][0]))] if flat > 0.3 else BEARINGS_DEG
-    speeds = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
+    speeds = np.arange(SPEED_MIN, (err["top"] if top is None else max(top, SPEED_MIN)) + 1e-9, SPEED_STEP)
     # first pass, no field: which (setting, bearing, distance, speed) would go in if nothing were in the way
     pairs = [(b, dist) for b in bearings for dist in DISTANCES_M] if at is None else at
     tur = turret_of(concept)

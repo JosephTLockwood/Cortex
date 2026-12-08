@@ -57,6 +57,7 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
 | Archetypes P4 (phase 4, workspace only: this branch's `archetypes.fs` with the held piece's axis; the phase 4 concepts import it) | `archetypes/archetypes.fs` | `4b19158b30fe7768cc6613e0` (microversion `a4e2924a1d044ea6bf2fc98e`, 2026-12-08) |
 | Archetypes P5 (workspace only: this branch's `archetypes.fs` with the telescope, an elevator on an arm joint; its bench runs in Part Studio "Joint Bench P5b" `d98fba7970520c2556fe2147`) | `archetypes/archetypes.fs` | `962e9bb64bbd2408cbbca556` (2026-12-08) |
+| Archetypes P6 (phase 4b, workspace only: this branch's `archetypes.fs` with `CX hold`, joint profile caps and the release gap; its bench runs in Part Studio "Joint Bench P6" `bbbe29cab3d082e181af5529`, 36/36) | `archetypes/archetypes.fs` | `c5769b86828472064971ca17` (microversion `249bc4a959c4c39177c4cd78`, 2026-12-08) |
 
 Part Studios: "Bench" and "Bench C1" (the archetype bench: 31/31 at C0.2, 40/40 at C0.3, 26/26 at C0.4), "Belt Bench"
 (5/5), "Intake Detail", "Shooter Bench". Deleted at C0.4 (2026-12-07, the lead): the staged robot ("Robot Detail",

@@ -212,6 +212,37 @@ history on `phase-c`). What was decided and measured:
 
   target, front or back, stow height, motion times, cycle, weight), with no pass, fail or ranking. A requirements list
   they are tried. The team reads the table and decides. Plan: `docs/plan.md`, "Phase 4b".
+- **Phase 4b part 1: the capability table** (2026-12-08). `python -m cortex.concept capability --game G FILE=Label...`
+  (`cortex/concept/capability.py`) prints, per concept, what it can do: a column per target and pickup the pack's
+  markers name (grouped across faces and alliances), each from the robot's front and back, then stow height, the
+  slowest move, a cycle per pack test, weight. Nothing passes, fails or ranks. The checks:
+  - *Back placing*: what the last arm holds is a `CX hold` line (Archetypes P6, `cxHold`): where, which way it
+    leaves, its length, whether it passes through (`ends:both`), its exit speed, its poses. Each pose's piece goes to
+    the reach search by its leading end and, passing through, by its other end; the side is where that end is.
+    Records from before (A to C, E) have their holds read back off their `CX exit` lines with an `axis:`.
+  - *Releasing short*: the reach search flies the piece from wherever it is let go at up to the hold's exit speed
+    (`reach.search(top=)`), and the cell says how far short. In the FeatureScript, `releaseGap` on the arm judges
+    the target against the piece's path up to that far ahead of the tip (`cxReleaseOff`): D's place checks went
+    from 3.8 / 5.2 / 4.6 in off (warnings) to passing 2.7 / 2.7 / 0.9 in from the target after 2.6 / 4.4 / 4.6 in.
+  - *Pickups*: the end a piece comes in by, with the whole robot (bumpers too) clear of the field: an opening's
+    piece falls into it (no more than 10 in below the opening or out from it, `PICKUP_DROP_M`, ESTIMATED); a floor
+    or seated piece is reached within 3 in (`PICKUP_TOL_M`, ESTIMATED). New pack markers `reef_algae_high_pos_x` /
+    `reef_algae_low_pos_x`: the field CAD's staged ALGAE (GE-25501) on the red REEF, with a `centre` (a seated
+    piece: the marker check takes its radius instead of an approach). No marker for ALGAE on a CORAL mark yet.
+  - *Acceleration limits*: `accel:` / `vel:` on `CX joint` (the arm and elevator specs' `accel`, `vel`), else the
+    takes the longer of the motor's time and the trapezoid's. `fly` and `rate` keep the motor-only times; the
+    table's cycles use the profiles.
+    ArmPoseConstants.java, read in the browser) and its caps; new tabs "Archetypes P6" (bench "Joint Bench P6",
+    E keep their records.
+  - **What the table says** (REEFSCAPE): D does L2 to L4 front (L3 clean only) and back (by the coral's other end),
+    the PROCESSOR, the NET (from 28 in out), ground coral, algae off the REEF from the front, and station loading.
+    A, B, C and E do only L2 to L4 from the front, loading from the station. Cycles under the profiles: D 6.0 / 5.9 / 6.5 s
+    (L2 / L3 / L4), E 6.6 / 6.6 / 7.3, A 7.4 / 7.4 / 6.9, B 6.7 / 6.7 / 7.0, C 6.2 / 6.4 / 7.3. Nobody does L1: no
+  - Found on the way: A, B and C reach the station's chute only at their L2 pose, not at their `intake` pose (15 in
+    or more off it); D's ground-coral and PROCESSOR poses put the wrist's 8 x 6 in box (an estimate) 0.6 and 0.15
+    in into the bumper; D misses algae from the back (by 2 and 16 in): the algae's place in its intake is an estimate.
+  - Cost: about 90 tool calls and 40 minutes (09:25 to 10:05): 2 Onshape rounds (the bench, D) and one tab-rename
+    race fixed by hand. CLAUDE.md's command list doesn't name `capability` yet (left for the lead).
 
 ## The chassis (this season)
 

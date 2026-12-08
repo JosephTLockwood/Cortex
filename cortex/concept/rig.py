@@ -6,6 +6,10 @@
 - Each driven joint's motion time is worked out again here from its motor line on the Kraken curves with
   `cortex.calc` (ReCalc's linear and arm simulations), for any two poses, and set beside the block's own `CX move`
   time (no controller, 80 A stator). A cycle needs pairs the block never printed (the pickup pose to a scoring pose).
+- Motion profiles (phase 4b): a joint's `accel:` / `vel:` caps (deg/s^2 and deg/s, or in/s^2 and in/s) when its
+  block was given them, else the rig's `accel_default` (the pack's, set by `cortex.concept.capability`; None: no
+  cap, the motor alone). A profiled move takes the longer of the motor's time and the profile's.
+- `CX hold` lines: what the last arm's effector holds, where and which way it leaves (`Rig.holds`).
 A concept with no `CX joint` line has no rig (`parse` returns None): a shooter.
 """
 import re
@@ -48,6 +52,8 @@ class Joint:
     values: dict[str, float]      # pose -> value
     follows: str | None = None
     table: list[tuple[float, float]] | None = None
+    accel: float | None = None    # profile caps: deg/s^2 and deg/s, or in/s^2 and in/s (None: not given)
+    vel: float | None = None
 
     @property
     def arch(self) -> str:
@@ -78,6 +84,8 @@ class Rig:
     moves: list[dict]             # the CX move lines: {from, to, t_s, slowest, per joint seconds}
     motors: dict[str, dict]       # arch.role -> its CX motor fields
     checks: list[str] = field(default_factory=list)   # the CX check / envelope lines that name a joint's block
+    holds: list[dict] = field(default_factory=list)   # the CX hold lines' fields
+    accel_default: dict | None = None   # {"revolute": deg/s^2, "prismatic": in/s^2} for joints that give none
 
     # ---- the chain -------------------------------------------------------------------------------
     def values(self, driven: dict[str, float]) -> dict[str, float]:
@@ -172,7 +180,22 @@ class Rig:
     def joint_seconds(self, name: str, a: float, b: float, reach: float | None = None) -> tuple[float | None, str]:
         """(seconds, how) for one driven joint from value a to b, on its motor line by cortex.calc; None and why when
         it can't be worked out. `reach`: a revolute joint's load radius (in), when not the one at home."""
-        return _joint_seconds(self, name, round(a, 4), round(b, 4), None if reach is None else round(reach, 3))
+        t, how = _joint_seconds(self, name, round(a, 4), round(b, 4), None if reach is None else round(reach, 3))
+        prof = self.profile(name)
+        if t is None or prof is None or abs(b - a) < 1e-6:
+            return t, how
+        tp = profile_seconds(abs(b - a), *prof[:2])
+        if tp > t:
+            return tp, f"profile {prof[0]:g} {self.joints[name].unit}/s^2{prof[2]} ({how}: {t:.2f} s)"
+        return t, how
+
+    def profile(self, name: str) -> tuple[float, float | None, str] | None:
+        """(accel, vel cap or None, where from) for a joint: its own caps, else the rig's default; None: no cap."""
+        j = self.joints[name]
+        if j.accel:
+            return j.accel, j.vel, ", the block's"
+        a = (self.accel_default or {}).get(j.kind)
+        return (a, j.vel, ", the pack's default") if a else None
 
     def move_seconds(self, a: str, b: str) -> dict:
         """A move between two poses: every driven joint starts together; {t_s, slowest, joints: {name: (s, how)}}."""
@@ -200,6 +223,13 @@ class Rig:
             if setting.endswith("_" + p):
                 return p
         return None
+
+
+def profile_seconds(distance: float, accel: float, vel: float | None = None) -> float:
+    """A trapezoidal move from rest to rest: accelerate at `accel`, cruise at `vel` (None: no cap), brake."""
+    if vel is None or distance < vel * vel / accel:
+        return 2 * float(np.sqrt(distance / accel))
+    return distance / vel + vel / accel
 
 
 @cache
@@ -246,7 +276,7 @@ def _joint_seconds(rig: Rig, name: str, a: float, b: float, reach: float | None 
 
 def parse(lines: list[str]) -> Rig | None:
     """The rig in a concept's CX lines, or None when it has no joint."""
-    joints, links, sweeps, moves, motors, checks = {}, {}, [], [], {}, []
+    joints, links, sweeps, moves, motors, checks, holds = {}, {}, [], [], {}, [], []
     poses, shown, limits = [], None, {}
     for ln in lines:
         f = dict(PAIR.findall(ln))
@@ -257,6 +287,7 @@ def parse(lines: list[str]) -> Rig | None:
             if "follows" in f:
                 j.follows = f["follows"]
                 j.table = [tuple(float(v) for v in p.split(":")) for p in f["table"].split(",")]
+            j.accel, j.vel = _num(f.get("accel")), _num(f.get("vel"))
             if j.parent != "robot" and j.parent not in joints:
                 raise ValueError(f"CX joint {j.name}: its parent joint {j.parent} comes later")
             joints[j.name] = j
@@ -281,11 +312,13 @@ def parse(lines: list[str]) -> Rig | None:
             motors[f"{f['arch']}.{f['role']}"] = f
         elif ln.startswith(("CX check ", "CX arch ", "CX envelope ")):
             checks.append(ln)
+        elif ln.startswith("CX hold "):
+            holds.append(dict(f))
     if not joints:
         return None
     if not poses:
         poses = list(next(iter(joints.values())).values)
-    return Rig(poses, shown, limits, joints, links, sweeps, moves, motors, checks)
+    return Rig(poses, shown, limits, joints, links, sweeps, moves, motors, checks, holds)
 
 
 def moves_in_order(rig: Rig) -> list[tuple[str, str]]:

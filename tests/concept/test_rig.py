@@ -256,9 +256,11 @@ def test_the_benchs_telescope_robot_reads_back():
 
 
     4 to 5 in short of the branch, so each place check warns, and fly scores L2 and L4 robustly and L3 only cleanly
-    telescope's base rails in the arm's torque (tele_base_on_arm, 33/33)."""
+    telescope's base rails in the arm's torque (tele_base_on_arm, 33/33). Phase 4b re-recorded D on Archetypes P6
+    with its release gap (6.7 in): every place check is OK, the coral's path passing 0.9 to 2.7 in from the target
+    after 2.6 to 4.6 in; its other poses (ground coral, algae, NET, PROCESSOR) give 15 moves."""
     places = [x for x in lines if x.startswith("CX check place")]
-    assert len(places) == 3 and all("WARNING the tip is" in x for x in places)
+    assert len(places) == 3 and all(x.endswith(" OK") and "release_gap_in:6.7" in x for x in places)
     marks = markers.load(GAME)
     got = {}
         done, _ = tests.results(cx.parse(text(name)), None, marks, GAME)

@@ -9,7 +9,8 @@ LBF = LB * 9.80665
 TO_SI = {
     "m": 1.0, "in": IN, "ft": 12 * IN,
     "kg": 1.0, "lb": LB, "oz": LB / 16,
-    "s": 1.0, "deg": math.pi / 180,
+    "s": 1.0, "deg": math.pi / 180, "deg/s": math.pi / 180, "deg/s^2": math.pi / 180,
+    "in/s": IN, "in/s^2": IN,
     "m/s": 1.0, "m/s^2": 1.0, "1/s": 1.0, "1/s^2": 1.0,
     "kg/m": 1.0, "kg/m^3": 1.0, "A": 1.0, "N m s/rad": 1.0,
     "lbf/in": LBF / IN,

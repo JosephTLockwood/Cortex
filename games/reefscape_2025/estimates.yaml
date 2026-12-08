@@ -42,6 +42,10 @@ estimates:
     {low: 0.1143, nominal: 0.127, high: 0.1397, unit: m, assumption: A-040, basis: "Padding/backing height (4.5 / 5 / 5.5 in.): at least the R402 4 1/2 in. minimum and tall enough that bottom + height covers 5 3/4 in."}
 
   # --- cycle times and success rates (no REEFSCAPE trials or match data yet) ---------------------
+  # --- motion profiles (phase 4b): a joint's caps when its block gives none ---------------------------
+  joint_accel_revolute:
+  joint_accel_prismatic:
+
   pickup_time_station:
     {low: 0.3, nominal: 0.6, high: 1.2, unit: s, assumption: A-043, basis: "Back against the CORAL STATION, human player drops a CORAL down the CHUTE, it slides into the robot. Engineering estimate."}
   pickup_success_station:

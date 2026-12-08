@@ -3,11 +3,13 @@
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
 | rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
 | report [--game ID] [--target NAME] CX_FILE[=LABEL]...
+| capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
 one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
 from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
-prints only those; `report` writes one HTML page comparing several CX files on the same numbers
+prints only those; `capability` prints what each concept can do, a column per target and pickup the pack names,
+front and back, with no ranking; `report` writes one HTML page comparing several CX files on the same numbers
 (.cache/report/). Needs: uv sync --extra concept."""
 import argparse
 import re
@@ -160,6 +162,10 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("--target", help="a target marker (default: the game's first)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
+    p = sub.add_parser("capability", help="what each concept can do: a column per target and pickup, front and back")
+    p.add_argument("--game")
+    p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
+    p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
@@ -176,6 +182,17 @@ def main(argv=None) -> int:
         return _field(args)
     if args.cmd in ("fly", "rate"):
         return _fly(args)
+    if args.cmd == "capability":
+        from cortex.concept import capability, cx, field
+        game = pack.choose(args.game)
+        mesh = field.load(game)[0]
+        rows = []
+        for spec in args.files:
+            path, _, label = spec.partition("=")
+            rows.append(capability.table(cx.parse(Path(path).read_text(encoding="utf-8")), mesh, game,
+                                         label or Path(path).stem, cycles=not args.no_cycles))
+        print("\n".join(capability.lines(rows)))
+        return 0
     if args.cmd == "report":
         from cortex.concept import field, report
         game = pack.choose(args.game)
