@@ -100,9 +100,9 @@ REEF = lines("reef_elevator_arm_cx.txt")
 
 def test_the_joint_bench_passes():
     got = lines("joint_bench_cx.txt")
-    assert got[0] == "CX bench joints cases_pass:21/21"
+    assert got[0] == "CX bench joints cases_pass:26/26"
     cases = [x for x in got if re.match(r"CX bench \w+ got:", x)]
-    assert len(cases) == 21 and all(x.endswith(" PASS") for x in cases)
+    assert len(cases) == 26 and all(x.endswith(" PASS") for x in cases)
     # the plan's example line, '=' kept (the page helper posts the notices raw)
     assert any("value:stow=0,intake=0,l4=46" in x for x in cases)
 
@@ -145,7 +145,7 @@ def test_cascade_stage_follows_at_half_the_carriage():
 def test_every_check_at_every_pose():
     poses = dict(PAIR.findall(next(x for x in REEF if x.startswith("CX poses "))))["list"].split(",")
     assert poses == ["stow", "intake", "l2", "l3", "l4"]
-    pairs = len(poses) * (len(poses) - 1) // 2
+    moves = len(poses)  # consecutive poses and back to the first
     for pose in poses:
         assert any(x.startswith(f"CX check elevator pose:{pose} ") for x in REEF)
         assert any(x.startswith(f"CX envelope pose:{pose} ") for x in REEF)
@@ -153,11 +153,50 @@ def test_every_check_at_every_pose():
         for arm in ("arm", "wrist"):
             assert sum(x.startswith(f"CX check {arm} pose:{pose} ") for x in REEF) == 2  # angle, tip and reach
     for arm in ("arm", "wrist"):
-        assert sum(x.startswith(f"CX check {arm} sweep ") for x in REEF) == pairs
         assert any(x.startswith(f"CX check {arm} torque ") for x in REEF)
-    assert sum(x.startswith("CX sweep ") for x in REEF) == pairs
-    assert sum(x.startswith("CX move ") for x in REEF) == 2 * pairs
+    sweeps = [dict(PAIR.findall(x)) for x in REEF if x.startswith("CX sweep ")]
+    froms = [f["from"] + ">" + f["to"] for f in sweeps]
+    assert froms == [f"{a}>{b}" for a, b in zip(poses, poses[1:] + poses[:1])]
+    assert sum(x.startswith("CX move ") for x in REEF) == moves
     assert not [x for x in REEF if "WARNING" in x]
+
+
+def sweep_steps(js: dict, a: str, b: str) -> list[dict]:
+    """The FeatureScript's rule: 2.5 deg or 0.5 in on the longest driven joint, at most 24 steps."""
+    n = 1
+    for j in js.values():
+        if "follows" not in j:
+            step = 2.5 if j["kind"] == "revolute" else 0.5
+            n = max(n, int(np.ceil(abs(j["values"][b] - j["values"][a]) / step - 1e-9)))
+    n = min(n, 24)
+    return [values(js, {k: j["values"][a] + (j["values"][b] - j["values"][a]) * i / n for k, j in js.items()})
+            for i in range(n + 1)]
+
+
+def test_the_sweep_lines_agree_with_the_chain():
+    """Each `CX sweep` line's height and extension, recomputed from the joint and link lines at the same steps."""
+    js, lk = joints(REEF), links(REEF)
+    body = {n: lnk for n, lnk in lk.items() if not n.startswith("frame.")}
+    for ln in (x for x in REEF if x.startswith("CX sweep ")):
+        f = dict(PAIR.findall(ln))
+        steps = sweep_steps(js, f["from"], f["to"])
+        assert int(f["steps"]) == len(steps) - 1
+        top, ext = [], []
+        for v in steps:
+            pts = []
+            for lnk in body.values():
+                o = np.zeros(3) if lnk["joint"] == "robot" else js[lnk["joint"]]["origin"]
+                m = place(js, v, lnk["joint"])
+                for c in np.array(np.meshgrid(*zip(lnk["lo"], lnk["hi"]))).T.reshape(-1, 3):
+                    pts.append(at(m, o + c))
+            pts = np.array(pts)
+            top.append(pts[:, 2].max())
+            ext.append(max(np.abs(pts[:, 0]).max(), np.abs(pts[:, 1]).max()) - 13)
+        assert max(top) == pytest.approx(float(f["height_in"]), abs=1e-3)
+        assert top[int(f["height_at"])] == pytest.approx(max(top), abs=1e-3)
+        assert max(ext) == pytest.approx(float(f["extension_in"]), abs=1e-3)
+        assert ext[int(f["extension_at"])] == pytest.approx(max(ext), abs=1e-3)
+        assert f["joints"] == "OK" and float(f["link_clear_in"]) > 0 and ln.endswith(" OK")
 
 
 def test_the_links_stay_inside_their_limits_at_every_pose():
@@ -184,10 +223,11 @@ def test_the_links_stay_inside_their_limits_at_every_pose():
 
 def test_the_elevator_time_agrees_with_recalc():
     """The block's move (no controller, 80 A stator) against ReCalc's closed-loop simulation (cortex.calc)."""
-    move = next(x for x in REEF if x.startswith("CX move from:stow to:l4 "))
+    # the longest upward move is l3 to l4 (the moves are consecutive poses): 26.13 to 45.36 in, 19.23 in
+    move = next(x for x in REEF if x.startswith("CX move from:l3 to:l4 "))
     t = float(re.search(r"elevator\.lift:(\S+)", move)[1])
     hold = dict(PAIR.findall(next(x for x in REEF if x.startswith("CX check elevator hold "))))
-    r = linear("Kraken X60", "5:1", "1.757 in", f"{hold['load_lb']} lb", quantity=2, cascade=True, travel="45.36 in")
+    r = linear("Kraken X60", "5:1", "1.757 in", f"{hold['load_lb']} lb", quantity=2, cascade=True, travel="19.23 in")
     assert r.travel.reached
     assert t == pytest.approx(r.travel.seconds, rel=0.15)
 

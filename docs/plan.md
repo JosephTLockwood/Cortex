@@ -9,7 +9,7 @@ Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expec
 | # | When | Delivers | Done when | Cost |
 |---|---|---|---|---|
 | 2 | Dec 12 to 20 | **Joints, elevator and arm blocks** (below): one revolute/prismatic joint helper, `cxElevator`, `cxArm`; the turret returns as a yaw joint under the shooter. Bench cases with known answers. | A REEFSCAPE-style concept (elevator + arm + wrist) prints every check at every pose; bench passes; one block calibrated on a real robot (needs a download: the lead's OK) | 2 to 3 sessions |
-| 3 | Dec 21 to Jan 3 | **Motion replay** (below): Python reads `CX joint`/`CX link` lines, sweeps every move between poses, writes an HTML replay with the pieces' flights. | A deliberately bad concept (arm sweeping through the bumper, elevator past the height limit mid-move) is caught; the replay plays in a browser with no server | 2 to 3 sessions |
+| 3 | Dec 21 to Jan 3 | **Flights and an optional replay** (below): Python keeps field reach and flights (`cortex/concept/flight`) and gains a self-contained HTML replay drawn from the `CX joint`/`CX link` lines. The sweep checks are not here: they are in the FeatureScript (`CX sweep`, phase 2). | A recorded concept's `CX` file replays in a browser with no server, its links moving through the poses and its pieces' flights drawn; `fly` still reads its `exit` lines | 1 session |
 | 4 | Jan 4 to 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. | A verdict per concept in a day; tool calls and minutes recorded in `decisions.md` | 1 session |
 | 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
 | 6 | Weeks 2 to 4 | **Detail the chosen robot**: frame, then each subsystem with the helpers, starting from the concept's numbers (no contract back to the blocks). `docs/mechanism_checklist.md` once per mechanism. | Every subsystem built, checked, part-numbered; the whole robot assembled | about 100 tool calls a subsystem, a robot about a day |
@@ -39,7 +39,8 @@ Not planned: MuJoCo contact physics (below), a block-to-detail contract, a stage
 
 **Joints** (one helper): a revolute or prismatic joint with a parent connector, an axis, a range, hard stops and
 a value per pose (`stow`, `intake`, `score`... the poses become a list per concept, not the fixed enum). Each
-block prints its joints and one box per moving body; the replay (phase 3) reads them.
+block prints its joints and one box per moving body, and the joint helper sweeps every move (`CX sweep`); the
+optional replay (phase 3) only draws them.
 
 ### The `CX joint` / `CX link` format (fixed 2026-12-07)
 
@@ -74,15 +75,32 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
 - **`range`** is what the concept may command; **`stops`** are the hard stops (`stops` contains `range`). A pose
   value outside `range` is a WARNING on the block's own check line.
 - **Moves**: between two poses every driven joint goes linearly from one value to the other, all starting
-  together; followers follow. Every ordered pair in `poses list` is a move. The blocks' swept checks use the same
-  rule (in 2.5 deg or 0.5 in steps), so the replay and the block agree.
+  together; followers follow. The moves are the poses in `poses list` order and back from the last to the first
+  (stow, intake, l2, ..., l4, stow). A move is checked in steps of 2.5 deg or 0.5 in on its longest joint, at
+  most 24 (a longer move takes longer steps), so a rebuild stays fast; the replay uses the same rule.
 - **`limits`**: the game's (rules.yaml): height at any time, extension past the frame perimeter, and the
   starting height (the `stow` pose).
 - **Tips**: an arm's tip at each pose is also printed as `CX exit lane:1 p:<x,y,z m> d:<dx,dy,dz> speed:<m/s>
   setting:<arch>_<pose>` (field frame, the reader in `cortex/concept/cx.py`), so `fly` treats placing as a short
   toss.
 
-Example (a two-stage cascade elevator with an arm on its carriage):
+- **`CX sweep`** (the lead, 2026-12-07): one line per move, from the joint helper (`cxSweepMove` in
+  `archetypes.fs`), the worst value of each check over the move's steps and the step where it happens (0 is the
+  `from` pose):
+  ```
+  CX sweep from:<pose> to:<pose> steps:<n> joints:OK|<joint>:<value>@<step>(past_range|past_stops)
+    link_clear_in:<in|none> link_at:<step> pair:<link>/<link>|none frame_clear_in:<in> frame_at:<step>
+    bumper_clear_in:<in> bumper_at:<step> floor_clear_in:<in> floor_at:<step> height_in:<in> height_at:<step>
+    extension_in:<in> extension_at:<step> OK|WARNING <why; ...>
+  ```
+  (one line in the notices). `joints`: every joint inside its range at every step (the first that leaves it).
+  `link_clear_in`: the least signed gap (negative: they pass into each other) between two links, skipping a
+  link and its own joint's, its parent joint's (a fixed link counts as a parent only within its own block), and
+  a block's own sliding parts (an elevator's base, stages and carriage: their overlap is the block's own check).
+  `frame`, `bumper`, `floor`: from the moving links to the frame up to the deck, the bumpers and the floor.
+  `height_in` and `extension_in`: the top of every link and its reach past the frame perimeter (bumpers apart).
+  A WARNING (never an error) for a joint past its range, a clearance below 0, extension past the limit, or
+  height past the limit.
 ```
 CX poses list:stow,intake,l4 shown:l4
 CX joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..46 stops:-0.25..46.5 value:stow=0,intake=0,l4=46
@@ -117,18 +135,19 @@ sector stage), mass. Connectors: `pivot`, `tip` (moves; a hand-off or an `exit`)
 **Hand-offs**: `cxHandoff` unchanged: an intake's `handoff_out` to the arm's `tip` at `intake`, and so on.
 **Turret**: a revolute joint under the shooter with a travel range; the yaw it needs per stand is a check.
 
-## Phase 3: the motion replay (no physics)
+## Phase 3: flights and an optional replay (no physics)
 
-Cerebellum's replay was **kinematic**, not MuJoCo: joints go pose to pose, each piece follows its computed
-flight, and checks run on the way (`report/replay.py`, `checks/robot.py`, `checks/onfield.py`,
-`report/viewer.js`: about 650 lines together). MuJoCo only ran in two throwaway spikes, and contact physics
-predicts how a piece behaves, which our principles keep out of the checks. So Cortex ports the kinematic replay:
-- **Input**: a concept's `CX` file (`.cache/cx/`), so it runs offline from any recorded concept.
-- **Checks**: every joint inside its range; link-to-link, link-to-frame and link-to-field clearance at each pose
-  and at steps between poses; extension and height at each step; the tip's reach into the target.
-- **Output**: one HTML file: the robot's links as boxes on the field near the action, moving through a cycle,
-  with the pieces' flights (`flight/fly.py`), and a frame image for the report page.
-- **Cost**: about 600 lines ported from Cerebellum with tests, 2 to 3 sessions, no new dependency.
+The checks between poses moved into the FeatureScript (the lead, 2026-12-07): Onshape's own Animate, named
+positions and interference detection need an Assembly with mates and never check while parts move, but our
+Part Studio code can (as `intake_otb.fs` already steps its intake), so the joint helper prints a `CX sweep` line
+per move (phase 2). Python is left with what needs the field:
+- **Kept**: field reach and flights (`cortex/concept/flight`, `fly` on the `exit` lines), unchanged.
+- **New, optional**: one self-contained HTML file drawn from a concept's `CX joint` / `CX link` lines (a
+  recorded file from `.cache/cx/`, so it runs offline): the links as boxes moving through the moves in the
+  same steps, the pieces' flights, a frame image for the report page. It shows; it checks nothing.
+- **Not done**: no port of Cerebellum's clearance checks (`checks/robot.py`, `checks/onfield.py`); its
+  `report/viewer.js` may be read for the drawing.
+- **Cost**: about 1 session, no new dependency.
 
 A MuJoCo piece-contact view can be reconsidered after the season, as a picture only; it would need the `mujoco`
 download and contact tuning.

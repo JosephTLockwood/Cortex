@@ -89,6 +89,14 @@ history on `phase-c`). What was decided and measured:
   calibrate: the elevator's stage, carriage and base masses, tube length, 6 in minimum overlap; the arm's and wrist's
   masses, lengths, ratios (SS 20:1 x 12T:36T, 24:1); the 2x margins; the turret's 3 lb and 100:1. Cost: about 70 tool
   calls and 75 minutes, 6 Onshape rounds (one parse error: `==` binds tighter than `~`).
+- **Sweep checks in FeatureScript, not Python** (2026-12-07, the lead). The joint helper sweeps every move
+  (consecutive poses and back to the first, at most 24 steps) and prints one `CX sweep` line per move: joints in
+  range, least link-to-link clearance (parent/child and an elevator's own nested parts skipped), clearance to the
+  frame, bumpers and floor, height and extension; warnings only (format in `docs/plan.md`). Phase 3 shrinks to an
+  optional HTML replay; no Cerebellum clearance port. Joint bench 26/26; the reef concept: 5 moves, no warning, its
+  least link gap 1.85 in (arm beam to the elevator's motors, stow to intake). Rebuild after a library commit, timed
+  from opening the studio to its lines: Joint Bench about 14 s, Reef Concept about 16 s (wall clock, Onshape's
+  sync included). Cost: about 35 tool calls, 4 Onshape rounds.
 
 ## The chassis (this season)
 

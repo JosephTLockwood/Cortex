@@ -1434,7 +1434,11 @@ export function cxRigPlace(rig is map, vals is map, name is string) returns Tran
     return cxRigPlace(rig, vals, j.parentJoint) * cxScrew(j, vals[name]);
 }
 
-// the value maps from pose a to pose b: every driven joint linearly, together, in 2.5 deg / 0.5 in steps
+// the most steps a move is checked in (the lead, 2026-12-07: sweeps in FeatureScript, rebuilds kept fast)
+const SWEEP_MAX = 24;
+
+// the value maps from pose a to pose b: every driven joint linearly, together, in 2.5 deg / 0.5 in steps, at most
+// SWEEP_MAX of them (a longer move takes longer steps)
 export function cxRigSweep(rig is map, a is string, b is string) returns array
 {
     const va = cxRigAt(rig, a);
@@ -1443,6 +1447,7 @@ export function cxRigSweep(rig is map, a is string, b is string) returns array
     for (var n in rig.order)
         if (rig.j[n].follows == undefined)
             steps = max(steps, ceil(abs(vb[n] - va[n]) / (rig.j[n].kind == "revolute" ? 2.5 : 0.5)));
+    steps = min(steps, SWEEP_MAX);
     var out = [];
     for (var i = 0; i <= steps; i += 1)
     {
@@ -1627,6 +1632,197 @@ function reachVerdict(r is map, extMax is ValueWithUnits) returns string
     for (var i = 0; i < size(why); i += 1)
         t ~= (i > 0 ? "; " : "") ~ why[i];
     return size(why) == 0 ? " OK" : " WARNING " ~ t;
+}
+
+// --- a move swept (the lead, 2026-12-07) ----------------------------------------------------------
+// The moves are the poses in their list's order and back from the last to the first. At each step of a move:
+// every joint inside its range and stops; the least clearance between links (a link and its own joint's, or
+// its parent joint's, skipped: a fixed link counts as a parent only for its own block, an elevator's base under
+// its stages), and from the moving links to the frame (up to the deck), the bumpers and the floor; the robot's
+// height and extension past the frame (bumpers apart). One line per move: the worst of each and its step.
+function archOf(name is string) returns string
+{
+    const m = match(name, "([^.]*)\\..*");
+    return m.hasMatch ? m.captures[1] : name;
+}
+
+function linkParent(rig is map, child is map, parent is map) returns boolean
+{
+    if (child.joint == "robot")
+        return false;
+    const pj = rig.j[child.joint].parentJoint;
+    if (pj != parent.joint)
+        return false;
+    return pj != "robot" || archOf(child.joint) == archOf(parent.name);
+}
+
+// a block's own sliding parts (an elevator's base, stages and carriage: one block, no revolute joint) nest by
+// construction and their overlap is the block's own check; skipped too, or their fixed 0.25 in gaps hide the rest
+function linkArch(l is map) returns string
+{
+    return archOf(l.joint == "robot" ? l.name : l.joint);
+}
+
+function linkSlides(rig is map, l is map) returns boolean
+{
+    return l.joint == "robot" || rig.j[l.joint].kind == "prismatic";
+}
+
+export function cxSkipPair(rig is map, a is map, b is map) returns boolean
+{
+    return a.joint == b.joint || linkParent(rig, a, b) || linkParent(rig, b, a)
+        || (linkArch(a) == linkArch(b) && linkSlides(rig, a) && linkSlides(rig, b));
+}
+
+// least signed distance (in) from link a's sample points to link b's box, both placed
+function pairClear(a is map, Ta is Transform, sa is array, b is map, Tbi is Transform, best is number) returns number
+{
+    var out = best;
+    for (var p in sa)
+        out = min(out, boxDist(Tbi * (Ta * p), b.c1, b.c2));
+    return out;
+}
+
+// links: the robot's links (frame and bumpers included: they are the obstacles in `ob`, not link partners)
+export function cxSweepMove(rig is map, links is array, a is string, b is string, ob is map, extMax is ValueWithUnits, heightMax) returns map
+{
+    const steps = cxRigSweep(rig, a, b);
+    var body = [];
+    for (var l in links)
+        if (!match(l.name, "frame\\..*").hasMatch)
+            body = append(body, l);
+    var samples = [];
+    for (var l in body)
+        samples = append(samples, linkSamples(l));
+    var res = { "link" : inf, "linkAt" : -1, "pair" : "none", "frame" : inf, "frameAt" : -1, "bumper" : inf, "bumperAt" : -1, "floor" : inf, "floorAt" : -1,
+        "height" : -inf, "heightAt" : -1, "ext" : -inf, "extAt" : -1, "joint" : "OK", "jointOk" : true };
+    for (var k = 0; k < size(steps); k += 1)
+    {
+        const vals = steps[k];
+        for (var n in rig.order)
+        {
+            const j = rig.j[n];
+            const v = vals[n];
+            if (res.jointOk && (v < j.range[0] - 1e-6 || v > j.range[1] + 1e-6))
+            {
+                res.jointOk = false;
+                res.joint = n ~ ":" ~ r2(v) ~ "@" ~ k ~ ((v < j.stops[0] - 1e-6 || v > j.stops[1] + 1e-6) ? "(past_stops)" : "(past_range)");
+            }
+        }
+        var T = [];
+        var Ti = [];
+        var bb = [];
+        for (var l in body)
+        {
+            const t = cxRigPlace(rig, vals, l.joint);
+            T = append(T, t);
+            Ti = append(Ti, inverse(t));
+            var cs = [];
+            for (var c in corners(l.c1, l.c2))
+                cs = append(cs, t * c);
+            bb = append(bb, boundsOf(cs));
+        }
+        var top = -inf;
+        var ext = -inf;
+        for (var i = 0; i < size(body); i += 1)
+        {
+            top = max(top, bb[i][1][2] / inch);
+            ext = max(ext, max(max(bb[i][1][0], -bb[i][0][0]) - ob.L, max(bb[i][1][1], -bb[i][0][1]) - ob.W) / inch);
+        }
+        if (top > res.height)
+        {
+            res.height = top;
+            res.heightAt = k;
+        }
+        if (ext > res.ext)
+        {
+            res.ext = ext;
+            res.extAt = k;
+        }
+        for (var i = 0; i < size(body); i += 1)
+        {
+            const li = body[i];
+            if (li.joint == "robot")
+                continue;
+            // to the frame, the bumpers, the floor
+            if (bb[i][0][2] / inch < res.floor)
+            {
+                res.floor = bb[i][0][2] / inch;
+                res.floorAt = k;
+            }
+            for (var kind in ["frame", "bumper"])
+                for (var o in ob[kind])
+                    if (boxGap(bb[i][0], bb[i][1], o[0], o[1]) < res[kind])
+                    {
+                        var d = res[kind];
+                        for (var p in samples[i])
+                            d = min(d, boxDist(T[i] * p, o[0], o[1]));
+                        if (d < res[kind])
+                        {
+                            res[kind] = d;
+                            res[kind ~ "At"] = k;
+                        }
+                    }
+            // to every other link it may hit
+            for (var j = 0; j < size(body); j += 1)
+            {
+                const lj = body[j];
+                if (j == i || (lj.joint != "robot" && j < i) || cxSkipPair(rig, li, lj))
+                    continue;
+                if (boxGap(bb[i][0], bb[i][1], bb[j][0], bb[j][1]) >= res.link)
+                    continue;
+                const d = min(pairClear(li, T[i], samples[i], lj, Ti[j], inf), pairClear(lj, T[j], samples[j], li, Ti[i], inf));
+                if (d < res.link)
+                {
+                    res.link = d;
+                    res.linkAt = k;
+                    res.pair = li.name ~ "/" ~ lj.name;
+                }
+            }
+        }
+    }
+    var why = [];
+    if (!res.jointOk)
+        why = append(why, "a joint leaves its range (" ~ res.joint ~ ")");
+    if (res.link < 0)
+        why = append(why, res.pair ~ " pass " ~ r2(-res.link) ~ " in into each other at step " ~ res.linkAt);
+    if (res.frame < 0)
+        why = append(why, "a link passes " ~ r2(-res.frame) ~ " in into the frame at step " ~ res.frameAt);
+    if (res.bumper < 0)
+        why = append(why, "a link passes " ~ r2(-res.bumper) ~ " in into a bumper at step " ~ res.bumperAt);
+    if (res.floor < 0)
+        why = append(why, "a link goes " ~ r2(-res.floor) ~ " in below the floor at step " ~ res.floorAt);
+    if (res.ext > extMax / inch + 0.001)
+        why = append(why, "reaches " ~ r2(res.ext) ~ " in past the frame at step " ~ res.extAt ~ " (limit " ~ r2(extMax / inch) ~ ")");
+    if (heightMax != undefined && res.height > heightMax / inch + 0.001)
+        why = append(why, "taller than " ~ r2(heightMax / inch) ~ " in at step " ~ res.heightAt);
+    var t = "";
+    for (var i = 0; i < size(why); i += 1)
+        t ~= (i > 0 ? "; " : "") ~ why[i];
+    const nn = function(x)
+        {
+            return x < inf ? r4(x) : "none";
+        };
+    res.ok = size(why) == 0;
+    res.steps = size(steps) - 1;
+    res.sweep = steps;
+    res.line = "sweep from:" ~ a ~ " to:" ~ b ~ " steps:" ~ res.steps ~ " joints:" ~ res.joint
+        ~ " link_clear_in:" ~ nn(res.link) ~ " link_at:" ~ res.linkAt ~ " pair:" ~ res.pair
+        ~ " frame_clear_in:" ~ nn(res.frame) ~ " frame_at:" ~ res.frameAt ~ " bumper_clear_in:" ~ nn(res.bumper) ~ " bumper_at:" ~ res.bumperAt
+        ~ " floor_clear_in:" ~ nn(res.floor) ~ " floor_at:" ~ res.floorAt ~ " height_in:" ~ r4(res.height) ~ " height_at:" ~ res.heightAt
+        ~ " extension_in:" ~ r4(res.ext) ~ " extension_at:" ~ res.extAt ~ (res.ok ? " OK" : " WARNING " ~ t);
+    return res;
+}
+
+// the moves of a pose list: each pose to the next, and the last back to the first
+export function cxMoves(poses is array) returns array
+{
+    var out = [];
+    for (var i = 0; i + 1 < size(poses); i += 1)
+        out = append(out, [poses[i], poses[i + 1]]);
+    if (size(poses) > 2)
+        out = append(out, [poses[size(poses) - 1], poses[0]]);
+    return out;
 }
 
 // --- motors on a joint -------------------------------------------------------------------------
@@ -2146,14 +2342,16 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     for (var l in links)
         lines = append(lines, cxLinkLine(rig, l));
 
-    // the sweeps: every two poses
-    var pairs = [];
-    for (var i = 0; i < size(d.poses); i += 1)
-        for (var j = i + 1; j < size(d.poses); j += 1)
-            pairs = append(pairs, [d.poses[i], d.poses[j]]);
+    // the moves: each pose to the next and back to the first, swept (cxSweepMove)
+    const pairs = cxMoves(d.poses);
+    var swept = [];
     var sweeps = [];
     for (var pr in pairs)
-        sweeps = append(sweeps, cxRigSweep(rig, pr[0], pr[1]));
+    {
+        const sm = cxSweepMove(rig, links, pr[0], pr[1], ob, d.extMax, d.heightMax);
+        swept = append(swept, sm);
+        sweeps = append(sweeps, sm.sweep);
+    }
 
     // the elevator's own checks at each pose: travel in range, the top stage and the carriage
     if (elev != undefined)
@@ -2195,12 +2393,6 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             lines = append(lines, cxArmAngle(s, pose).line);
             lines = append(lines, "check " ~ s.name ~ " pose:" ~ pose ~ " tip_in:" ~ inV(tip) ~ " " ~ reachText(r) ~ reachVerdict(r, d.extMax));
         }
-        for (var i = 0; i < size(pairs); i += 1)
-        {
-            const r = cxReach(rig, a.links, sweeps[i], ob);
-            lines = append(lines, "check " ~ s.name ~ " sweep from:" ~ pairs[i][0] ~ " to:" ~ pairs[i][1] ~ " steps:" ~ (size(sweeps[i]) - 1) ~ " " ~ reachText(r)
-                        ~ reachVerdict(r, d.extMax));
-        }
         var at = sweeps;
         for (var pose in d.poses)
             at = append(at, [cxRigAt(rig, pose)]);
@@ -2235,19 +2427,11 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             e ~= r.top > d.heightMax / inch + 0.001 ? " WARNING taller than " ~ r2(d.heightMax / inch) ~ " in" : " height OK";
         lines = append(lines, e);
     }
-    for (var i = 0; i < size(pairs); i += 1)
-    {
-        const r = cxReach(rig, moving, sweeps[i], ob);
-        const ext = max(max(r.front, r.back), r.side);
-        var e = "sweep from:" ~ pairs[i][0] ~ " to:" ~ pairs[i][1] ~ " height_max_in:" ~ r4(r.top) ~ " extension_max_in:" ~ r4(ext);
-        e ~= ext > d.extMax / inch + 0.001 ? " WARNING reaches " ~ r2(ext) ~ " in past the frame on the way (limit " ~ r2(d.extMax / inch) ~ ")" : " extension OK";
-        if (d.heightMax != undefined)
-            e ~= r.top > d.heightMax / inch + 0.001 ? " WARNING taller than " ~ r2(d.heightMax / inch) ~ " in on the way" : " height OK";
-        lines = append(lines, e);
-    }
-    // the move times: every two poses, both ways, the slowest joint
+    for (var sm in swept)
+        lines = append(lines, sm.line);
+    // the move times: each move, the slowest joint
     for (var pr in pairs)
-        for (var dir in [[pr[0], pr[1]], [pr[1], pr[0]]])
+        for (var dir in [pr])
         {
             const va = cxRigAt(rig, dir[0]);
             const vb = cxRigAt(rig, dir[1]);
@@ -2361,7 +2545,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     const fb = boundsOf(cs);
     lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ d.shown);
     return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
-            "sweeps" : sweeps, "pairs" : pairs, "lb" : lb, "ob" : ob, "top" : r.top };
+            "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob, "top" : r.top };
 }
 
 // The rig robot at its stand in the field frame, its CX lines printed; the last arm's tip at its exit poses as
@@ -2644,14 +2828,14 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         cases = append(cases, ["joint_follower_line", sj, sj == "joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..23 stops:0..23 value:stow=0,intake=0,l4=23 follows:elevator.lift table:0:0,46:23",
                     "the plan's example (stops = range)"]);
         cases = append(cases, ["link_line", ll, ll == "link name:elevator.carriage joint:elevator.lift box_in:-1,-6,0,1,6,8", "box_in:-1,-6,0,1,6,8"]);
-        // 4 the sweep: lift 0 -> 10 (20 steps of 0.5 in) with an arm 90 -> 0 (36 of 2.5 deg): 36 steps, together
+        // 4 the sweep: lift 0 -> 10 (20 steps of 0.5 in) with an arm 90 -> 0 (36 of 2.5 deg): capped at 24 steps, together
         var sr = cxRig();
         sr = cxRigAdd(sr, cxJoint("e", "lift", "prismatic", "e.mount", "robot", vector(0, 0, 1), w(0, 0, 5), [0, 46], [0, 46], { "a" : 0, "b" : 10 }));
         sr = cxRigAdd(sr, cxJoint("arm", "pivot", "revolute", "e.carriage", "e.lift", Y, w(0, 0, 10), [-60, 120], [-65, 125], { "a" : 90, "b" : 0 }));
         const sw = cxRigSweep(sr, "a", "b");
-        const mid = sw[18];
+        const mid = sw[12];
         cases = append(cases, ["joint_sweep", "steps:" ~ (size(sw) - 1) ~ " mid_lift:" ~ r4(mid["e.lift"]) ~ " mid_arm:" ~ r4(mid["arm.pivot"]),
-                    size(sw) == 37 && near(mid["e.lift"], 5, 1e-9) && near(mid["arm.pivot"], 45, 1e-9), "36 steps, 5 in and 45 deg halfway"]);
+                    size(sw) == 25 && near(mid["e.lift"], 5, 1e-9) && near(mid["arm.pivot"], 45, 1e-9), "24 steps (capped), 5 in and 45 deg halfway"]);
         // 5 the elevator's drive: X60 at 5:1 on a 22T #25 (PD 1.757 in): 6065 / 5 x pi x 1.757 / 60 = 111.59 in/s at the
         // chain (WCP: 110), 223.18 at a two-stage cascade's carriage
         const dr = cxElevatorDrive(e2);
@@ -2701,14 +2885,15 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const r2s = cxReach(ar2, cxArmLinks(a2), cxRigSweep(ar2, "up", "down"), ob);
         cases = append(cases, ["arm_sweep_bumper", reachText(r2s) ~ reachVerdict(r2s, 12 * inch), r2s.bumper < 0 && r2s.floor < 0, "bumper < 0, floor < 0 (a WARNING)"]);
         // 11 the same arm high up, (10,0,30), 90 -> 0: clear of everything; its beam's corner (10 in out, 1 in off the
-        // centre line) reaches 10 + sqrt(10^2 + 1^2) - 13 = 7.05 in past the frame at 5.7 deg (7.0491 at the 5 deg step)
+        // centre line) reaches 10 + sqrt(10^2 + 1^2) - 13 = 7.05 in past the frame at 5.7 deg (7.0449 at the 7.5 deg step:
+        // 90 deg in 24 steps of 3.75)
         var a3 = a2;
         a3.pivot = w(10, 0, 30);
         a3.values = { "up" : 90, "down" : 0 };
         const ar3 = cxRigAdd(cxRig(), cxArmJoint(a3));
         const r3s = cxReach(ar3, cxArmLinks(a3), cxRigSweep(ar3, "up", "down"), ob);
-        cases = append(cases, ["arm_sweep_clear", reachText(r3s) ~ reachVerdict(r3s, 12 * inch), r3s.bumper > 0 && r3s.frame > 0 && r3s.floor > 0 && near(r3s.front, 7.0491, 0.001),
-                    "all > 0, front 7.0491 (OK)"]);
+        cases = append(cases, ["arm_sweep_clear", reachText(r3s) ~ reachVerdict(r3s, 12 * inch), r3s.bumper > 0 && r3s.frame > 0 && r3s.floor > 0 && near(r3s.front, 7.0449, 0.001),
+                    "all > 0, front 7.0449 (OK)"]);
         // 12 angles: 122 is past the range (-60..120) but inside the stops (125); 130 is past the stops
         var a4 = a1;
         a4.values = { "p" : 122, "q" : 130, "r" : 45 };
@@ -2782,6 +2967,45 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const turn = atan2(dturn[1], dturn[0]);
         cases = append(cases, ["turret_exits_turn", "exit_yaw_deg:" ~ r4(turn / degree) ~ " " ~ tr.turret.check.line ~ " " ~ tr.handoff2.line,
                     near(turn / degree, 30, 1e-6) && tr.turret.check.ok && tr.handoff2.ok, "30, OK, the hopper hand-off OK"]);
+        // 16 a move swept (the lead, 2026-12-07). A 10 in arm on the frame at (0,0,30) swung from 90 down to -30 past a
+        // fixed post (x 5..6, y -1..1, up to z 30): the beam runs into it (a WARNING naming the pair); 120 deg in 24 steps
+        // of 5 (not 48 of 2.5)
+        var sa = cxArmSpec("arm", "frame.mount", "robot", w(0, 0, 30));
+        sa.length = 10 * inch;
+        sa.values = { "up" : 90, "down" : -30, "over" : 125 };
+        const srig = cxRigAdd(cxRig(), cxArmJoint(sa));
+        const post = cxLink("post.p", "robot", w(5, -1, 0), w(6, 1, 30), 0);
+        const s1 = cxSweepMove(srig, concatenateArrays([cxArmLinks(sa), [post]]), "up", "down", ob, 18 * inch, undefined);
+        cases = append(cases, ["sweep_link_clash", s1.line, !s1.ok && s1.link < 0 && s1.pair == "arm.beam/post.p" && s1.steps == 24, "WARNING arm.beam/post.p < 0, 24 steps"]);
+        // the same arm with the post moved out of reach (x 15..16): clear; the beam's 2 in depth tilts a corner out to
+        // x 10cos5 + sin5 = 10.0490 at the 5 deg step (17), so 4.9510 in, not 5
+        const far = cxLink("post.p", "robot", w(15, -1, 0), w(16, 1, 30), 0);
+        const s2 = cxSweepMove(srig, concatenateArrays([cxArmLinks(sa), [far]]), "up", "down", ob, 18 * inch, undefined);
+        cases = append(cases, ["sweep_link_clear", s2.line, s2.ok && s2.pair == "arm.beam/post.p" && near(s2.link, 4.951, 0.001) && s2.linkAt == 17, "OK, link clear 4.951 in at step 17"]);
+        // a wrist on the arm's tip, overlapping the arm's beam by 1 in, and the arm's own motor block over its pivot:
+        // parent and child, both skipped; the least pair left is the wrist to the motor: the wrist's back corner (9 in out,
+        // 1 in under) at 50 deg (step 8) is at (6.551, 36.250), 6.228 in from the motor's corner (2, 32)
+        var sw2 = cxArmSpec("wrist", "arm.tip", "arm.pivot", w(10, 0, 30));
+        sw2.length = 4 * inch;
+        sw2.values = { "up" : 0, "down" : 0 };
+        const srig2 = cxRigAdd(srig, cxArmJoint(sw2));
+        const motor = cxLink("arm.motor", "robot", w(-2, -2, 28), w(2, 2, 32), 0);
+        const s3 = cxSweepMove(srig2, concatenateArrays([cxArmLinks(sa), cxArmLinks(sw2), [motor]]), "up", "down", ob, 18 * inch, undefined);
+        cases = append(cases, ["sweep_skips_parent", s3.line, s3.pair == "wrist.beam/arm.motor" && s3.ok && near(s3.link, 6.228, 0.001) && s3.linkAt == 8, "OK, pair wrist.beam/arm.motor 6.228 in at step 8"]);
+        // an elevator's own stages and carriage nest by construction: skipped; its carriage to an arm on the frame is not
+        const se = cxElevatorSpec(fr);
+        const serig = cxRigAdd(cxRigAdd(cxRigAdd(cxRig(), cxElevatorJoints(se)[0]), cxElevatorJoints(se)[1]), cxArmJoint(sa));
+        const carr = cxLink("elevator.carriage", "elevator.lift", w(0, 0, 0), w(1, 1, 1), 0);
+        const st2 = cxLink("elevator.stage2_r", "elevator.stage2", w(0, 0, 0), w(1, 1, 1), 0);
+        const basel = cxLink("elevator.base_r", "robot", w(0, 0, 0), w(1, 1, 1), 0);
+        const beam = cxArmLinks(sa)[0];
+        cases = append(cases, ["sweep_skips_elevator", "stage2/carriage:" ~ cxSkipPair(serig, st2, carr) ~ " base/stage2:" ~ cxSkipPair(serig, basel, st2)
+                    ~ " carriage/arm:" ~ cxSkipPair(serig, carr, beam),
+                    cxSkipPair(serig, st2, carr) && cxSkipPair(serig, basel, st2) && !cxSkipPair(serig, carr, beam), "true true false"]);
+        // 125 deg is past the range (120) but inside the stops (125): the sweep names the joint and the step
+        const s4 = cxSweepMove(srig, cxArmLinks(sa), "up", "over", ob, 18 * inch, undefined);
+        cases = append(cases, ["sweep_joint_range", s4.line, !s4.ok && !s4.jointOk && match(s4.joint, "arm\\.pivot:.*past_range.*").hasMatch,
+                    "WARNING arm.pivot past_range"]);
         var out = [];
         var pass = 0;
         for (var c in cases)

@@ -79,11 +79,10 @@ Versions:
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
-**Workspace after phase 2** (2026-12-07, not a version: `docs/plan.md` versions the library at milestones only). The
-Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot and the turret; its workspace
-microversion is `6aa46e37d1521bfe28f92fc1`, and Onshape rewrote the same-document imports to it (Intake OTB moved to
-`492f0892bb3f641ef2ec6517`, Shooter Detail to `a0d419925922a5a679db550a`). New elements in the library's workspace:
-`6aa46e37d1521bfe28f92fc1`; Part Studios "Joint Bench" `907fab9ce3c05a2d9946b7d6` (the joint bench, 21/21) and "Reef
+**Workspace after phase 2 and the sweep checks** (2026-12-07, not a version: `docs/plan.md` versions the library at milestones only). The
+Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot, the turret and the `CX sweep` checks; its workspace
+microversion is `a18c14d73a4a2d1258f34bdf`, and Onshape rewrote the same-document imports to it (Intake OTB moved to
+`a18c14d73a4a2d1258f34bdf`; Part Studios "Joint Bench" `907fab9ce3c05a2d9946b7d6` (the joint bench, 26/26) and "Reef
 Concept" `27fc247e08d505e0c8febe18` (its lines: `tests/concept/data/reef_elevator_arm_cx.txt`).
 
 Inside the library at C0.2 (same document, "Current document" writes them):
