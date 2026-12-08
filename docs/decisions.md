@@ -157,6 +157,15 @@ history on `phase-c`). What was decided and measured:
     swing up 0.38 s against Onshape's 0.45 s, and back down 0.28 s against 0.41 s (about 10% on the reef concept).
     Cost: about 120 tool calls; two compile errors in the bench cases hid the new studio from the features menu,
     so the bench silently ran the old studio's copy until its notices were read.
+    telescoping stage and a wrist, L2 to L4, loading from the coral station"), no real robot looked at.
+    cascade along it (32 in tubes, 72 in travel, 2 X60 7:1); a 12 in wrist on the carriage (X44 30:1), coral along
+    the effector. The wrist sets the coral's angle, so every place is on its slope (35 / 35 / 90 deg, tips within
+    0.0004 in) and the station pose too. Stows 40.9 in tall inside the frame; 89 in tall at L4. Built first time
+    with no warning (least gap 0.59 in, arm rails to the wrist beam). Cycles from the station 5.3 / 5.5 / 6.2 s
+    (L2 / L3 / L4): quickest on L2 and L3 of the four, 0.1 s behind A on L4 (the 72 in stroke, 0.40 s each way).
+    Gap found: a telescope's base rails and lift motors ride on the arm's joint but are not in the arm's torque
+    (only slide-carried links and the arm's own beam are): E puts the rails' 4 lb in the arm's beam instead.
+    Cost: about 45 tool calls, 15 minutes, 1 Onshape iteration (plus one tab-rename race fixed by hand).
 
 ## The chassis (this season)
 
