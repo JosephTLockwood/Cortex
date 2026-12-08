@@ -106,6 +106,43 @@ history on `phase-c`). What was decided and measured:
   field; an HTML replay would only show, and Onshape's assembly (Animate, saved positions) is enough for that.
   Checking that `fly` / `rate` / `report` read the `CX joint` / `CX link` / `CX sweep` lines moved into phase 4,
   which starts now (2026-12-08) instead of Jan 4.
+- **Phase 4: the REEFSCAPE dry run** (2026-12-08). Step 1, the Python reads the joint lines: `cortex/concept/rig.py`
+  puts the chain back together from `CX joint` / `CX link` (product of exponentials, followers), reads `CX sweep` and
+  `CX move`, and times each joint again from its `CX motor` line with `cortex.calc` (ReCalc's linear and arm
+  simulations: within 25 % of the block's bang-bang `CX move` on each move's slowest joint). `fly` judges a placing
+  robot's stand on its link boxes at the setting's pose (the one `CX footprint` box held the whole robot at L4, arm
+  down to the floor, so every stand "touched" the reef); bumpers may touch the field and a claw may touch the peg it
+  places on. `rate`: a placing robot's release is its joints' move from `intake` to the pose and back plus the pack's
+  `<words>_place_time`; a test's pickup takes the pack's `pickup_time_<word>` (the station's). The report page has
+  Joints columns (sweeps OK, least link gap, slowest move) and a section per joint robot: every move's sweep and gap,
+  its time on the motor lines beside the block's, each joint's longest move, each placing tip's reach to the tests.
+  "FUEL" on the page is now the piece's name. The `reefscape_2025` pack already had what `fly` and `rate` need (the
+  branch and trough targets, the station pickups, the four tests, place and pickup times): nothing added. No concept
+  has an L1 pose, so every test l1 says "cannot".
+- **Surprise: the reef concept never put a coral on a branch** (phase 4). Its exits carried the claw's direction,
+  not the coral's, and `fly` found nothing lined up. The arm now takes `pieceDeg` (the held piece's axis, turned from
+  the beam) and prints `axis:` on its exits; the exit point is the piece's leading end, so `fly` starts its centre
+  half a piece back and stands the robot on that end; `CX check place` prints the piece's angle against
+  `targetDeg` (`targetDegTol`, ESTIMATED). Bench case `place_piece_axis` (joint bench 27/27, every other line as
+  recorded). Python: `tests/concept/test_rig.py`. Not in `featurescript/test_bench.fs`: that file still holds
+  another session's uncommitted changes.
+- **Phase 4 verdicts** (2026-12-08; the lead approved the pitches; built in Cortex Library's workspace as new tabs, no
+  edits to existing ones, no version: "Archetypes P4" `4b19158b30fe7768cc6613e0` holds this branch's archetypes,
+  page `report --game reefscape_2025 --target red_reef_f1_a_l4` on the three.
+    cycle from the station 5.7 / 5.9 / 6.1 s (L2 / L3 / L4); slowest move 0.37 s (the lift, L4 to stow). One fixed
+    coral angle (26.25 deg off the claw) is 8 deg off both branch slopes: inside the coral's 11.2 deg slack, but
+    that is all the margin there is. Prototype the coral's angle in the claw first.
+  - **B, 3-stage continuous elevator, shoulder and wrist: the best placer, the slowest lift.** Places on every
+    branch exactly on its slope (the wrist sets the angle); no warning; least gap 1.76 in (carriage to the wrist's
+    effector, intake to L2); 81 in tall at L4. Continuous rigging on 62 in of travel makes the lift 0.66 s, so
+    L4 cycles in 6.7 s against A's 6.1; L2 is 0.2 s quicker than A. Worth it only if the claw's 8 deg proves too
+    tight; a cascade lift would recover the time.
+    that stows inside 42 in and the frame (36 in, 38 in up at the back) reaches every branch, but two joints can't
+    also set the coral's angle: 11 to 12 deg off on each, so it scores only L3. Its shoulder motor sticks 1.35 in out
+    joint on an arm, which the blocks don't have (`cxElevator` mounts on the robot only).
+  - **Cost**: about 105 tool calls and 40 minutes from the first read to the page (step 1, the Python: about 55
+    calls and 25 minutes; step 2, three concepts from approval to verdicts: about 50 calls and 15 minutes, 4
+    Onshape rounds, one tab-rename race to fix by hand). The goal was a verdict per concept in a day.
 
 ## The chassis (this season)
 

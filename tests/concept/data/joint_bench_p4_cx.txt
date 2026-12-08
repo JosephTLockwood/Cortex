@@ -1,0 +1,122 @@
+CX bench joints cases_pass:27/27
+CX bench joint_chain_tip got:wrist_tip_in:14,0,46 arm_tip_in:6,0,46 expect:14,0,46 and 6,0,46 PASS
+CX bench joint_followers got:11.5/10/20/10/30/0/0/ expect:11.5/10/20/10/30/0/0/ PASS
+CX bench joint_line got:joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..46 stops:-0.25..46.5 value:stow=0,intake=0,l4=46 expect:the plan's example PASS
+CX bench joint_follower_line got:joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..23 stops:0..23 value:stow=0,intake=0,l4=23 follows:elevator.lift table:0:0,46:23 expect:the plan's example (stops = range) PASS
+CX bench link_line got:link name:elevator.carriage joint:elevator.lift box_in:-1,-6,0,1,6,8 expect:box_in:-1,-6,0,1,6,8 PASS
+CX bench joint_sweep got:steps:24 mid_lift:5 mid_arm:45 expect:24 steps (capped), 5 in and 45 deg halfway PASS
+CX bench elevator_free_speed got:chain_in_s:111.5915 carriage_in_s:223.183 expect:111.5915 and 223.1830 (WCP: 110 at the chain) PASS
+CX bench elevator_overlap got:check elevator overlap stage_overlap_in:10 min_in:6 carriage_room_in:2 rel_travel_in:23 (min ESTIMATED) OK expect:OK (10, room 2) PASS
+CX bench elevator_overlap_short got:check elevator overlap stage_overlap_in:3 min_in:6 carriage_room_in:-5 rel_travel_in:30 (min ESTIMATED) WARNING a stage overlaps the one below by 3 in at the top (min 6); the carriage runs 5 in off its stage expect:WARNING (3, room -5) PASS
+CX bench elevator_hold got:check elevator hold force_lb:77.04 load_lb:13.75 rigging:cascade factor:2 margin:5.6 OK expect:OK (77.04 lbf, 5.603x) PASS
+CX bench elevator_hold_weak got:check elevator hold force_lb:38.52 load_lb:43.75 rigging:cascade factor:2 margin:0.88 WARNING under 2x the load at 80 A stator (ESTIMATED margin) expect:WARNING (1 X60, 40 lb: 38.52 / 43.75) PASS
+CX bench move_time got:t_s:1.416 elevator_0_46_s:0.332 expect:1.4142; the elevator slower than its free speed (0.2061 s) PASS
+CX bench arm_torque got:check arm torque gravity_nm:10.28 at_deg:0 level_share:1 hold_nm:91.76 margin:8.92 OK expect:OK (10.2816 N*m, 8.9248x) PASS
+CX bench arm_sweep_bumper got:top_in:18.0494 front_past_frame_in:8.044 back_past_frame_in:-22.5861 side_past_frame_in:-12.5 clear_frame_in:-0.1456 clear_bumper_in:-0.2193 clear_floor_in:-1.1603 WARNING passes 0.15 in into the frame; passes 0.22 in into a bumper; goes 1.16 in below the floor expect:bumper < 0, floor < 0 (a WARNING) PASS
+CX bench arm_sweep_clear got:top_in:40.045 front_past_frame_in:7.045 back_past_frame_in:-21.5858 side_past_frame_in:-12.5 clear_frame_in:23.5858 clear_bumper_in:22.7726 clear_floor_in:28.5858 OK expect:all > 0, front 7.0449 (OK) PASS
+CX bench arm_angle got:check arm pose:p angle_deg:122 range:-60..120 stops:-65..125 WARNING outside the range | check arm pose:q angle_deg:130 range:-60..120 stops:-65..125 WARNING past the hard stops | check arm pose:r angle_deg:45 range:-60..120 stops:-65..125 OK expect:122 outside the range, 130 past the stops, 45 OK PASS
+CX bench turret_yaw got:check turret need_deg:180 yaw_deg:-180 travel_deg:-200..200 OK | check turret need_deg:180 yaw_deg:90 travel_deg:-90..90 WARNING the target is 90 deg outside the travel: the robot must turn to aim | check turret need_deg:30 yaw_deg:30 travel_deg:-90..90 OK expect:-180 OK; 90 WARNING (90 outside); 30 OK PASS
+CX bench rig_bodies_on_links got:bodies:8 worst_out_in:0 expect:every moving body inside one of its joint's links (0) PASS
+CX bench rig_mass got:90.85 lb expect:90.85 lb with bumpers PASS
+CX bench rig_joint_lines got:joints:4 expect:4 (lift, stage2, arm, wrist) PASS
+CX bench turret_exits_turn got:exit_yaw_deg:30 check turret need_deg:30 yaw_deg:30 travel_deg:-200..200 OK handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK expect:30, OK, the hopper hand-off OK PASS
+CX bench sweep_link_clash got:sweep from:up to:down steps:24 joints:OK link_clear_in:-0.1413 link_at:21 pair:arm.beam/post.p frame_clear_in:19.134 frame_at:24 bumper_clear_in:18.7687 bumper_at:24 floor_clear_in:24.134 floor_at:24 height_in:40.0491 height_at:1 extension_in:-2.9509 extension_at:17 WARNING arm.beam/post.p pass 0.14 in into each other at step 21 expect:WARNING arm.beam/post.p < 0, 24 steps PASS
+CX bench sweep_link_clear got:sweep from:up to:down steps:24 joints:OK link_clear_in:4.9509 link_at:17 pair:arm.beam/post.p frame_clear_in:19.134 frame_at:24 bumper_clear_in:18.7687 bumper_at:24 floor_clear_in:24.134 floor_at:24 height_in:40.0491 height_at:1 extension_in:3 extension_at:0 OK expect:OK, link clear 4.951 in at step 17 PASS
+CX bench sweep_skips_parent got:sweep from:up to:down steps:24 joints:OK link_clear_in:6.2281 link_at:8 pair:wrist.beam/arm.motor frame_clear_in:17.134 frame_at:24 bumper_clear_in:16.1925 bumper_at:24 floor_clear_in:22.134 floor_at:24 height_in:44.0339 height_at:1 extension_in:1.0339 extension_at:17 OK expect:OK, pair wrist.beam/arm.motor 6.228 in at step 8 PASS
+CX bench sweep_skips_elevator got:stage2/carriage:true base/stage2:true carriage/arm:false expect:true true false PASS
+CX bench sweep_joint_range got:sweep from:up to:over steps:14 joints:arm.pivot:122.5@13(past_range) link_clear_in:none link_at:-1 pair:none frame_clear_in:23.6073 frame_at:14 bumper_clear_in:25.8329 bumper_at:14 floor_clear_in:28.6073 floor_at:14 height_in:40.0491 height_at:2 extension_in:-6.4451 extension_at:14 WARNING a joint leaves its range (arm.pivot:122.5@13(past_range)) expect:WARNING arm.pivot past_range PASS
+CX bench place_piece_axis got:low:0.8909,0,-0.4541 below_deg:27.01 high:-0.1388,0,-0.9903 below_deg:82.02 expect:27.01 below forward; 82.02 below, x -0.1388 PASS
+CX bench rig poses list:stow,intake,l2,l3,l4 shown:l4
+CX bench rig limits height_max_in:none extension_max_in:18 start_height_max_in:42
+CX bench rig arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX bench rig arch elevator kind:elevator stages:2 rigging:cascade tube_in:34 travel_in:46 carriage_in:10x8 base_in:4,0,5 tilt_deg:0 chain_free_in_s:111.59 carriage_free_in_s:223.18 payload_lb:9.95 mass_lb:11.9
+CX bench rig check elevator overlap stage_overlap_in:10 min_in:6 carriage_room_in:2 rel_travel_in:23 (min ESTIMATED) OK
+CX bench rig check elevator hold force_lb:77.04 load_lb:13.7 rigging:cascade factor:2 margin:5.62 OK
+CX bench rig motor arch:elevator role:lift kind:X60 count:2 reduction:5 out_free_rpm:1213 out_d_in:1.757 surface_free_ftps:9.3
+CX bench rig arch arm kind:arm parent:elevator.carriage pivot_in:6,0,11 length_in:16 effector_in:0x0x0 range:-60..120 stops:-65..125 free_deg_s:606.5 mass_lb:4.7
+CX bench rig motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX bench rig arch wrist kind:arm parent:arm.tip pivot_in:22,0,11 length_in:8 effector_in:8x6x5 range:-180..90 stops:-185..95 free_deg_s:1939.25 mass_lb:5.25
+CX bench rig motor arch:wrist role:pivot kind:X44 count:1 reduction:24 out_free_rpm:323.21
+CX bench rig joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:4,0,5 range:0..46 stops:-0.25..46.25 value:stow=0,intake=0,l2=10.38,l3=26.13,l4=45.36
+CX bench rig joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:4,0,5 range:0..23 stops:0..23 value:stow=0,intake=0,l2=5.19,l3=13.065,l4=22.68 follows:elevator.lift table:0:0,46:23
+CX bench rig joint name:arm.pivot kind:revolute parent:elevator.carriage parent_joint:elevator.lift axis:0,-1,0 origin_in:6,0,11 range:-60..120 stops:-65..125 value:stow=90,intake=0,l2=70.55,l3=70.55,l4=77.8
+CX bench rig joint name:wrist.pivot kind:revolute parent:arm.tip parent_joint:arm.pivot axis:0,-1,0 origin_in:22,0,11 range:-180..90 stops:-185..95 value:stow=-180,intake=-60,l2=-105.55,l3=-105.55,l4=-77.8
+CX bench rig link name:frame.drive joint:robot box_in:-13,-13,1,13,13,5 lb:55
+CX bench rig link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX bench rig link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX bench rig link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX bench rig link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX bench rig link name:elevator.stage1_r joint:robot box_in:3,-7.5,5,5,-6.5,39 lb:2
+CX bench rig link name:elevator.stage1_l joint:robot box_in:3,6.5,5,5,7.5,39 lb:2
+CX bench rig link name:elevator.stage2_r joint:elevator.stage2 box_in:-1,-6.25,1,1,-5.25,35 lb:1.75
+CX bench rig link name:elevator.stage2_l joint:elevator.stage2 box_in:-1,5.25,1,1,6.25,35 lb:1.75
+CX bench rig link name:elevator.carriage joint:elevator.lift box_in:-1,-5,2,1,5,10 lb:2
+CX bench rig link name:elevator.motors joint:robot box_in:0.15,-1.3479,5.1521,2.75,1.3479,10.7479 lb:2.4
+CX bench rig link name:arm.beam joint:arm.pivot box_in:-1,-0.5,-1,16,0.5,1 lb:3.5
+CX bench rig link name:arm.motor joint:elevator.lift box_in:-1.3479,-3.35,2.6521,1.3479,-0.75,5.3479 lb:1.2
+CX bench rig link name:wrist.beam joint:wrist.pivot box_in:-1,-0.5,-1,8,0.5,1 lb:1
+CX bench rig link name:wrist.effector joint:wrist.pivot box_in:0,-3,-2.5,8,3,2.5 lb:3.5
+CX bench rig link name:wrist.motor joint:arm.pivot box_in:13.0261,-3.05,-2.9739,14.9739,-0.75,-1.0261 lb:0.75
+CX bench rig check elevator pose:stow travel_in:0 range:0..46 stage_top_in:40 carriage_top_in:15 front_past_frame_in:-8 back_past_frame_in:-13.15 OK
+CX bench rig check elevator pose:intake travel_in:0 range:0..46 stage_top_in:40 carriage_top_in:15 front_past_frame_in:-8 back_past_frame_in:-13.15 OK
+CX bench rig check elevator pose:l2 travel_in:10.38 range:0..46 stage_top_in:45.19 carriage_top_in:25.38 front_past_frame_in:-8 back_past_frame_in:-13.15 OK
+CX bench rig check elevator pose:l3 travel_in:26.13 range:0..46 stage_top_in:53.065 carriage_top_in:41.13 front_past_frame_in:-8 back_past_frame_in:-13.15 OK
+CX bench rig check elevator pose:l4 travel_in:45.36 range:0..46 stage_top_in:62.68 carriage_top_in:60.36 front_past_frame_in:-8 back_past_frame_in:-13.15 OK
+CX bench rig check arm pose:stow angle_deg:90 range:-60..120 stops:-65..125 OK
+CX bench rig check arm pose:stow tip_in:6,0,27 top_in:27 front_past_frame_in:-6 back_past_frame_in:-18 side_past_frame_in:-12.5 clear_frame_in:5 clear_bumper_in:7.2111 clear_floor_in:10 OK
+CX bench rig check arm pose:intake angle_deg:0 range:-60..120 stops:-65..125 OK
+CX bench rig check arm pose:intake tip_in:22,0,11 top_in:12 front_past_frame_in:9 back_past_frame_in:-18 side_past_frame_in:-12.5 clear_frame_in:5 clear_bumper_in:4 clear_floor_in:10 OK
+CX bench rig check arm pose:l2 angle_deg:70.55 range:-60..120 stops:-65..125 OK
+CX bench rig check arm pose:l2 tip_in:11.3277,0,36.4669 top_in:36.7999 front_past_frame_in:-0.7293 back_past_frame_in:-17.7241 side_past_frame_in:-12.5 clear_frame_in:15.1041 clear_bumper_in:15.4841 clear_floor_in:20.1041 OK
+CX bench rig check arm pose:l3 angle_deg:70.55 range:-60..120 stops:-65..125 OK
+CX bench rig check arm pose:l3 tip_in:11.3277,0,52.2169 top_in:52.5499 front_past_frame_in:-0.7293 back_past_frame_in:-17.7241 side_past_frame_in:-12.5 clear_frame_in:30.8541 clear_bumper_in:30.5303 clear_floor_in:35.8541 OK
+CX bench rig check arm pose:l4 angle_deg:77.8 range:-60..120 stops:-65..125 OK
+CX bench rig check arm pose:l4 tip_in:9.3812,0,71.9987 top_in:72.21 front_past_frame_in:-2.6414 back_past_frame_in:-17.8113 side_past_frame_in:-12.5 clear_frame_in:50.1713 clear_bumper_in:49.5649 clear_floor_in:55.1713 OK
+CX bench rig check arm torque gravity_nm:12.65 at_deg:0 level_share:1 hold_nm:91.76 margin:7.25 OK
+CX bench rig check wrist pose:stow angle_deg:-180 range:-180..90 stops:-185..95 OK
+CX bench rig check wrist pose:stow tip_in:6,0,19 top_in:28 front_past_frame_in:-4.5 back_past_frame_in:-16.5 side_past_frame_in:-10 clear_frame_in:14 clear_bumper_in:13.7568 clear_floor_in:19 OK
+CX bench rig check wrist pose:intake angle_deg:-60 range:-180..90 stops:-185..95 OK
+CX bench rig check wrist pose:intake tip_in:26,0,4.0718 top_in:12.366 front_past_frame_in:15.1651 back_past_frame_in:-32.8349 side_past_frame_in:-10 clear_frame_in:8.3234 clear_bumper_in:5.0094 clear_floor_in:2.8218 OK
+CX bench rig check wrist pose:l2 angle_deg:-105.55 range:-180..90 stops:-185..95 OK
+CX bench rig check wrist pose:l2 tip_in:17.881,0,31.8783 top_in:38.5148 front_past_frame_in:6.3149 back_past_frame_in:-22.8938 side_past_frame_in:-10 clear_frame_in:25.0685 clear_bumper_in:23.8312 clear_floor_in:29.8304 OK
+CX bench rig check wrist pose:l3 angle_deg:-105.55 range:-180..90 stops:-185..95 OK
+CX bench rig check wrist pose:l3 tip_in:17.881,0,47.6283 top_in:54.2648 front_past_frame_in:6.3149 back_past_frame_in:-22.8938 side_past_frame_in:-10 clear_frame_in:40.7266 clear_bumper_in:39.5809 clear_floor_in:45.5804 OK
+CX bench rig check wrist pose:l4 angle_deg:-77.8 range:-180..90 stops:-185..95 OK
+CX bench rig check wrist pose:l4 tip_in:17.3812,0,71.9987 top_in:74.4987 front_past_frame_in:4.3812 back_past_frame_in:-21.3812 side_past_frame_in:-10 clear_frame_in:64.4987 clear_bumper_in:63.4987 clear_floor_in:69.4987 OK
+CX bench rig check wrist torque gravity_nm:2.03 at_deg:-77.8 level_share:1 hold_nm:28.29 margin:13.91 OK
+CX bench rig envelope pose:stow height_in:40 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK
+CX bench rig envelope pose:intake height_in:40 front_past_frame_in:15.1651 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX bench rig envelope pose:l2 height_in:45.19 front_past_frame_in:6.3149 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX bench rig envelope pose:l3 height_in:54.2648 front_past_frame_in:6.3149 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX bench rig envelope pose:l4 height_in:74.4987 front_past_frame_in:4.3812 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX bench rig sweep from:stow to:intake steps:24 joints:OK link_clear_in:1.8457 link_at:11 pair:arm.beam/elevator.motors frame_clear_in:1 frame_at:0 bumper_clear_in:3.4368 bumper_at:24 floor_clear_in:2.8218 floor_at:24 height_in:40 height_at:0 extension_in:15.1651 extension_at:24 OK
+CX bench rig sweep from:intake to:l2 steps:24 joints:OK link_clear_in:2.25 link_at:0 pair:arm.beam/elevator.motors frame_clear_in:1 frame_at:0 bumper_clear_in:3.4368 bumper_at:0 floor_clear_in:2.8218 floor_at:0 height_in:45.19 height_at:24 extension_in:15.2833 extension_at:2 OK
+CX bench rig sweep from:l2 to:l3 steps:24 joints:OK link_clear_in:4.75 link_at:0 pair:elevator.stage2_r/arm.beam frame_clear_in:6.19 frame_at:0 bumper_clear_in:8.5146 bumper_at:0 floor_clear_in:11.19 floor_at:0 height_in:54.2648 height_at:24 extension_in:6.3149 extension_at:0 OK
+CX bench rig sweep from:l3 to:l4 steps:24 joints:OK link_clear_in:4.75 link_at:0 pair:elevator.stage2_r/arm.beam frame_clear_in:14.065 frame_at:0 bumper_clear_in:14.7057 bumper_at:0 floor_clear_in:19.065 floor_at:0 height_in:74.4987 height_at:24 extension_in:6.3149 extension_at:0 OK
+CX bench rig sweep from:l4 to:stow steps:24 joints:OK link_clear_in:2.25 link_at:24 pair:arm.beam/elevator.motors frame_clear_in:1 frame_at:24 bumper_clear_in:6.75 bumper_at:24 floor_clear_in:6 floor_at:24 height_in:74.4987 height_at:0 extension_in:4.3887 extension_at:1 OK
+CX bench rig move from:stow to:intake t_s:0.216 slowest:arm.pivot elevator.lift:0 arm.pivot:0.216 wrist.pivot:0.092 (no controller, 80 A stator: ESTIMATED)
+CX bench rig move from:intake to:l2 t_s:0.184 slowest:arm.pivot elevator.lift:0.148 arm.pivot:0.184 wrist.pivot:0.052 (no controller, 80 A stator: ESTIMATED)
+CX bench rig move from:l2 to:l3 t_s:0.18 slowest:elevator.lift elevator.lift:0.18 arm.pivot:0 wrist.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX bench rig move from:l3 to:l4 t_s:0.2 slowest:elevator.lift elevator.lift:0.2 arm.pivot:0.052 wrist.pivot:0.04 (no controller, 80 A stator: ESTIMATED)
+CX bench rig move from:l4 to:stow t_s:0.284 slowest:elevator.lift elevator.lift:0.284 arm.pivot:0.068 wrist.pivot:0.084 (no controller, 80 A stator: ESTIMATED)
+CX bench rig mass pose:stow total_lb:76.85 with_bumpers_lb:90.85 cg_in:1.1038,-0.0428,6.8837
+CX bench rig mass pose:intake total_lb:76.85 with_bumpers_lb:90.85 cg_in:2.3806,-0.0428,5.6959
+CX bench rig mass pose:l2 total_lb:76.85 with_bumpers_lb:90.85 cg_in:1.6592,-0.0428,8.4573
+CX bench rig mass pose:l3 total_lb:76.85 with_bumpers_lb:90.85 cg_in:1.6592,-0.0428,10.8323
+CX bench rig mass pose:l4 total_lb:76.85 with_bumpers_lb:90.85 cg_in:1.549,-0.0428,13.886
+CX bench rig check mass r103_lb:63.84 limit_lb:115 margin_lb:51.16 r408_lb:77.84 r408_limit_lb:135 r408_margin_lb:57.16 battery_lb:13.01 (left out, R103 B) OK
+CX bench rig conn frame.front p_in:13,0,5 d:0,0,1 pose:l4
+CX bench rig conn frame.mount p_in:0,0,5 d:0,0,1 pose:l4
+CX bench rig conn elevator.carriage p_in:5,0,56.36 d:1,0,0 pose:l4
+CX bench rig conn elevator.mount p_in:4,0,5 d:0,0,1 pose:l4
+CX bench rig conn arm.pivot p_in:6,0,56.36 d:0,-1,0 pose:l4
+CX bench rig conn arm.tip p_in:9.3812,0,71.9987 d:0.2113,0,0.9774 pose:l4
+CX bench rig conn wrist.pivot p_in:9.3812,0,71.9987 d:0,-1,0 pose:l4
+CX bench rig conn wrist.tip p_in:17.3812,0,71.9987 d:1,0,0 pose:l4
+CX bench rig footprint box_in:-16.25,-16.25,1,17.3812,16.25,74.4987 pose:l4
+CX bench turret arch turret axis_in:-11.5037,0,5 ring_d_in:8 yaw_deg:30 travel_deg:-200..200 pose:score mass_lb:3
+CX bench turret check turret need_deg:30 yaw_deg:30 travel_deg:-200..200 OK
+CX bench turret poses list:stow,intake,score shown:score
+CX bench turret joint name:shooter.turret kind:revolute parent:frame.mount parent_joint:robot axis:0,0,1 origin_in:-11.5037,0,5 range:-200..200 stops:-205..205 value:stow=0,intake=0,score=30
+CX bench turret link name:shooter.body joint:shooter.turret box_in:-4.9063,-4.0775,0,8.3516,4.0775,17.3374 lb:8.5
+Regeneration complete

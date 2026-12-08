@@ -19,6 +19,7 @@ Stages: hopper floor (across the bin), hopper cross and spindexer drum (one at a
 lifter (one a lane)."""
 import math
 from dataclasses import dataclass
+from itertools import combinations
 
 import numpy as np
 
@@ -41,6 +42,7 @@ PICKUP_SECONDS = (0.4, 0.7, 1.2)           # ESTIMATED per piece when the pack h
 MOTOR_LIMIT_A, SPEED_FRACTION = 60.0, 0.8  # ESTIMATED when the pack has no motor_current_limit /
                                            # mechanism_speed_fraction (Cerebellum's)
 PATH_FACTOR, DRIVE_ACCEL = 1.3, 8.0        # ESTIMATED when the pack has no path_inefficiency / drive_accel_cap
+PLACE_SECONDS = (0.4, 0.8, 1.4)            # ESTIMATED line up and let go when the pack has no place_time
 
 
 @dataclass(frozen=True)
@@ -138,9 +140,32 @@ class Budget:
         words = self.target.split("_")
         return self.est([f"{w}_shot_rate" for w in words])
 
-    def numbers(self, speed: float) -> dict:
-        """Every rate at a release speed (m/s): {lines: [(ok, text)], intake, floor, feed, power, firing, binding,
-        holds, spin_up, recovery, ...}."""
+    def _place_time(self):
+        """The pack's time to line up and let go at this target: the most specific `<words>_place_time` its name
+        holds (its words in order, some left out), else `place_time`."""
+        words = self.target.split("_")
+        runs = sorted({"_".join(c) for k in range(1, len(words) + 1) for c in combinations(words, k)},
+                      key=lambda w: -w.count("_"))
+        return self.est([f"{w}_place_time" for w in runs] + ["place_time"])
+
+    def placing(self, setting: str | None) -> dict | None:
+        """A robot with joints placing at an exit setting: the move from its pickup pose (`intake` if it has one,
+        else its first) to the setting's pose and back (cortex.concept.rig, every joint on its motor line), and the
+        pack's place time. None for a robot with no joint or a setting that names no pose."""
+        rig = self.concept.rig
+        pose = rig.pose_of(setting) if rig is not None and setting else None
+        if pose is None:
+            return None
+        pick = "intake" if "intake" in rig.poses else rig.poses[0]
+        there, back = rig.move_seconds(pick, pose), rig.move_seconds(pose, pick)
+        place, key = self._place_time()
+        place = PLACE_SECONDS[1] if place is None else place
+        return {"pick": pick, "pose": pose, "there": there, "back": back, "place": place, "key": key,
+                "total": there["t_s"] + place + back["t_s"]}
+
+    def numbers(self, speed: float, setting: str | None = None) -> dict:
+        """Every rate at a release speed (m/s), and at an exit setting for a robot with joints: {lines: [(ok, text)],
+        intake, floor, feed, power, firing, binding, holds, spin_up, recovery, place, ...}."""
         pc, out, lines = self.pc, {}, []
         amps = self.est(["motor_current_limit"], MOTOR_LIMIT_A)[0]
         fraction = self.est(["mechanism_speed_fraction"], SPEED_FRACTION)[0]
@@ -192,7 +217,17 @@ class Budget:
         lanes = int(arch(self.concept, "shooter").get("lanes") or len(next(iter(self.concept.settings.values())).lanes))
         feeder = self.slots.get(("hopper", "feeder")) or self.slots.get(("spindexer", "lifter"))
         per_lane_pack, key_feed = self._shot_rate_pack()
-        if feeder and feeder.out_d:
+        put = self.placing(setting) if not self.slots.get(("shooter", "flywheel")) else None
+        if put:
+            out["placing"] = put
+            limits["place"] = 1 / put["total"]
+
+            def leg(m):
+                return f"{m['t_s']:.2f} s" + (f" ({m['slowest']} slowest)" if m["slowest"] else "")
+            lines.append((True, f"place: {put['pick']} to {put['pose']} {leg(put['there'])}, the pack's "
+                          f"{put['key'] or 'ESTIMATED'} {put['place']:.1f} s, back {leg(put['back'])} = "
+                          f"{put['total']:.2f} s a {pc.name} (joints on their motor lines, cortex.calc)"))
+        elif feeder and feeder.out_d:
             v = feeder.surface(fraction) * grip
             limits["feeder"] = lanes * v / d
             also = f" (the pack's {key_feed}: {per_lane_pack:.0f} a lane)" if key_feed else ""
@@ -251,11 +286,16 @@ class Budget:
         factor = self.est(["path_inefficiency"], PATH_FACTOR)[0]
         leg = drive_seconds(line * factor, self.est(["drive_speed_max"], DRIVE_SPEED[1])[0],
                             self.est(["drive_accel_cap"], DRIVE_ACCEL)[0])
-        pick, release = n["holds"] / n["intake"], n["holds"] / n["firing"]
+        # the pack's own time for this kind of pickup (`pickup_time_<word>`, a word of the pickup marker's name) when
+        # it has one: taking a piece at a station is not driving through loose ones
+        each, key = self.est([f"pickup_time_{w}" for w in pickup.split("_")])
+        pick = n["holds"] * each if key else n["holds"] / n["intake"]
+        release = n["holds"] / n["firing"]
         late = max(0.0, n.get("spin_up", 0.0) - leg)
         total = 2 * leg + pick + release + late
         text = (f"from {pickup}: drive 2 x {leg:.1f} s ({line / IN:.0f} in. x {factor:g} path factor), pick "
-                f"{n['holds']} in {pick:.1f} s, release in {release:.1f} s ({n['firing']:.1f} a second, {n['binding']} "
-                f"limits it){f', waits {late:.1f} s for the wheel' if late else ''} = {total:.1f} s")
+                f"{n['holds']} in {pick:.1f} s{f' (the pack{chr(39)}s {key})' if key else ''}, "
+                f"release in {release:.1f} s ({n['firing']:.1f} a second, {n['binding']} limits it)"
+                f"{f', waits {late:.1f} s for the wheel' if late else ''} = {total:.1f} s")
         return {"pickup": pickup, "leg": leg, "pick_s": pick, "release_s": release, "total": total,
                 "pieces": n["holds"], "per_s": n["holds"] / total}, text

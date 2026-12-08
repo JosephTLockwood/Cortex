@@ -4,12 +4,15 @@ or posted to tools/fs_serve.py by cx.watch()). Replaces Cerebellum's robot bundl
 Lines read (any other CX line is kept as text):
 
     CX concept stand:<x>,<y> heading_deg:<deg> ...            where the robot stands, field frame, metres
-    CX exit lane:<n> p:<x>,<y>,<z> d:<dx>,<dy>,<dz> speed:<m/s> [setting:<label>]
+    CX exit lane:<n> p:<x>,<y>,<z> d:<dx>,<dy>,<dz> speed:<m/s> [setting:<label>] [axis:<ax>,<ay>,<az>]
     CX footprint box_in:<xmin>,<ymin>,<zmin>,<xmax>,<ymax>,<zmax>   the robot with bumpers, its own frame, inches
     CX arch turret axis_in:<x>,<y>,<z> yaw_deg:<deg> travel_deg:<lo>..<hi>   a turret: the exits turn about this axis
 
 `setting` names one joint setting of a pose (for example `hood_77`) when the feature prints the exits for several:
 the reach search tries each, as Cerebellum tried a free joint across its range. No setting: one, `nominal`.
+`axis` is the piece's own axis as it leaves (an arm's held piece, set at an angle to the beam); without it the piece
+leaves lengthwise along `d`. The joint lines (`CX joint`, `CX link`, `CX sweep`, `CX move`) are read by
+`cortex.concept.rig` into `Concept.rig` (None for a robot with no joint).
 """
 import re
 from dataclasses import dataclass, field
@@ -30,6 +33,8 @@ class Exits:
     speed: float | None
     local_p: np.ndarray = field(default=None)
     local_d: np.ndarray = field(default=None)
+    a: np.ndarray | None = None          # the piece's axis (lanes, 3) when the line prints one
+    local_a: np.ndarray | None = None
 
 
 @dataclass
@@ -39,6 +44,7 @@ class Concept:
     lines: list[str]
     box: tuple[float, ...] | None = None       # robot box with bumpers, robot frame, metres (CX footprint)
     turret: dict | None = None                 # {axis (x, y) robot frame m, yaw (deg, as posted), travel (lo, hi) deg}
+    rig: object = None                         # cortex.concept.rig.Rig: the joints, links, sweeps and moves
 
 
 def _turn(deg: float) -> np.ndarray:
@@ -64,7 +70,8 @@ def parse(text: str) -> Concept:
         elif line.startswith("CX exit"):
             rows.setdefault(f.get("setting", "nominal"), []).append(
                 (int(f["lane"]), [float(v) for v in f["p"].split(",")], [float(v) for v in f["d"].split(",")],
-                 float(f["speed"]) if "speed" in f else None))
+                 float(f["speed"]) if "speed" in f else None,
+                 [float(v) for v in f["axis"].split(",")] if "axis" in f else None))
     if stand is None:
         raise ValueError("no 'CX concept stand:' line")
     if not rows:
@@ -76,6 +83,12 @@ def parse(text: str) -> Concept:
         p = np.array([g[1] for g in got], float)
         d = np.array([g[2] for g in got], float)
         d /= np.linalg.norm(d, axis=1, keepdims=True)
+        a = None
+        if all(g[4] is not None for g in got):
+            a = np.array([g[4] for g in got], float)
+            a /= np.linalg.norm(a, axis=1, keepdims=True)
         settings[name] = Exits(name, [g[0] for g in got], p, d, got[0][3],
-                               (p - [stand[0], stand[1], 0]) @ back.T, d @ back.T)
-    return Concept(stand, settings, lines, box, turret)
+                               (p - [stand[0], stand[1], 0]) @ back.T, d @ back.T, a,
+                               None if a is None else a @ back.T)
+    from cortex.concept import rig
+    return Concept(stand, settings, lines, box, turret, rig.parse(lines))

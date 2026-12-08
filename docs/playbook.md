@@ -168,6 +168,13 @@ then hold the numbers; no screenshot and no API call. The test feature printed
   returns the whole file (the page text only holds the lines on screen). Read with it; type to
   write.
 - In the editor, `ctrl+d` deletes the current line (`ctrl+Home Down Down ctrl+d` deletes line 3).
+- (2026-12-08, phase 4) `tools/onshape_page.js` ends in `export default`, which `(0, eval)` rejects: load it with
+  `.replace(/^export default.*$/m, '')` on the fetched text.
+- (2026-12-08, phase 4) `cx.create`'s rename can land on the tab that was active before the new one opened: `cx.push`
+  says "created, rename failed", and the next `cx.run` then renamed the Feature Studio to the Part Studio's name.
+  Check `cx.tabs()` after each push; rename by `cx.tab(name)` + `cx.rename(new)`. When the tab's context menu stops
+  opening, reload the page. With the Versions panel open the custom-features button is in the toolbar's overflow
+  ("no custom features menu"): close the panel.
 
 ## Calling FRCDesign's features from our code (tested 2026-12-03)
 

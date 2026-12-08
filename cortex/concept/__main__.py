@@ -69,9 +69,11 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
     for ex in ([] if only_rate else concept.settings.values()):
         if ex.speed is None:
             continue
+        ex = reach.held(ex, pc)
         S = np.full(len(ex.p), ex.speed)
-        free = fly(None, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
-        real = fly(field, pc, ex.p, S[:, None] * ex.d, ex.d, mark)
+        ax = ex.d if ex.a is None else ex.a
+        free = fly(None, pc, ex.p, S[:, None] * ex.d, ax, mark)
+        real = fly(field, pc, ex.p, S[:, None] * ex.d, ax, mark)
         many = len(concept.settings) > 1
         tag = f"{ex.setting} " if many else ""
         # with many settings, every lane only for the one the FeatureScript drew (the pose's); one line for the rest
@@ -87,7 +89,7 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
                              f"({diff:.2f} in apart)")
                 out.append(line)
         clean = bool((real["code"] == CLEAN).all())
-        firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ex.d, np.array([ex.speed]), err)[0])
+        firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ax, np.array([ex.speed]), err)[0])
         out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
                    f"{'robust' if firm else 'not robust'} as it stands")
     if reach_too or only_rate:

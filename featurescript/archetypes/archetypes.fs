@@ -2118,7 +2118,8 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
 // s: name, parent (connector), parentJoint, pivot (home, robot frame), length (pivot to tip), width, depth,
 //    effLen, effW, effH (end effector box, ending at the tip; 0: none), range, stops ([lo, hi] deg),
 //    values (pose -> deg), kind, motors, ratio (gearbox x sector), lb (beam), effLb, tipLb (carried at the
-//    tip: a wrist and what it holds), exitPoses (poses whose tip is a place), placeSpeed (m/s)
+//    tip: a wrist and what it holds), exitPoses (poses whose tip is a place), placeSpeed (m/s), pieceDeg (the held
+//    piece's axis, turned from the beam about the pivot axis; undefined: along the beam and no `axis:` printed)
 // Connectors: pivot (fixed to the parent), tip (moves: the end of the beam, z along it).
 // =============================================================================================
 export function cxArmSpec(name is string, parent is string, parentJoint is string, pivot is Vector) returns map
@@ -2127,7 +2128,7 @@ export function cxArmSpec(name is string, parent is string, parentJoint is strin
     // chain stage (60:1); no effector; range -60..120 deg, the stops 5 deg outside
     return { "name" : name, "parent" : parent, "parentJoint" : parentJoint, "pivot" : pivot, "length" : 20 * inch, "width" : 1 * inch, "depth" : 2 * inch,
             "effLen" : 0 * inch, "effW" : 0 * inch, "effH" : 0 * inch, "range" : [-60, 120], "stops" : [-65, 125], "values" : { "stow" : 90 },
-            "kind" : "X60", "motors" : 1, "ratio" : 60, "lb" : 4, "effLb" : 0, "tipLb" : 0, "exitPoses" : [], "placeSpeed" : 1.0 };
+            "kind" : "X60", "motors" : 1, "ratio" : 60, "lb" : 4, "effLb" : 0, "tipLb" : 0, "exitPoses" : [], "placeSpeed" : 1.0, "pieceDeg" : undefined };
 }
 
 export function cxArmJoint(s is map) returns map
@@ -2258,7 +2259,8 @@ export function cxArm(context is Context, id is Id, s is map) returns map
 // the shown pose and the stand.
 // d: length, width, poses (names), shown, elevator (spec or undefined), arms (specs, chain order),
 //    heightMax (undefined: none), extMax, startMax, targets (pose -> Vector, robot frame: where the tip
-//    should be, a warning past `targetTol`), targetTol, alliance
+//    should be, a warning past `targetTol`), targetTol, targetDeg (pose -> deg below level the held piece's axis
+//    should be at, e.g. a peg's slope), targetDegTol (deg, ESTIMATED), alliance
 // =============================================================================================
 export function cxRigLookLine(alliance is string) returns string
 {
@@ -2270,6 +2272,15 @@ export function cxRigLookLine(alliance is string) returns string
 function partAt(rig is map, vals is map, p is map) returns Vector
 {
     return cxRigPlace(rig, vals, p.joint) * p.c;
+}
+
+// the held piece's axis (a unit vector, robot frame) at an arm's placement Tp: turned `pieceDeg` from the beam about
+// the pivot axis, pointing downward (a placed piece is let go down onto its peg; level: the way the beam points)
+export function cxPieceAxis(Tp is Transform, pieceDeg is number) returns Vector
+{
+    const q = pieceDeg * degree;
+    const a = Tp.linear * vector(cos(q), 0, sin(q));
+    return a[2] > 1e-9 ? -a : a;
 }
 
 export function cxRigRobot(context is Context, id is Id, d is map, T is Transform) returns map
@@ -2485,12 +2496,34 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         {
             const v = cxRigAt(rig, pose);
             const Tp = cxRigPlace(rig, v, s.name ~ ".pivot");
-            tips[pose] = { "p" : Tp * (s.pivot + vector(s.length, 0 * inch, 0 * inch)), "d" : Tp.linear * vector(1, 0, 0) };
+            var tip = { "p" : Tp * (s.pivot + vector(s.length, 0 * inch, 0 * inch)), "d" : Tp.linear * vector(1, 0, 0) };
+            // the held piece's axis, let go downward: the exit's direction and its `axis:` (the tip is its leading end)
+            var pieceText = "";
+            var angleOk = true;
+            if (s.pieceDeg != undefined)
+            {
+                const a = cxPieceAxis(Tp, s.pieceDeg);
+                tip.a = a;
+                tip.d = a;
+                const below = asin(-a[2]) / degree;
+                pieceText = " piece_below_level_deg:" ~ r2(below);
+                if (d.targetDeg != undefined && d.targetDeg[pose] != undefined)
+                {
+                    angleOk = abs(below - d.targetDeg[pose]) <= d.targetDegTol;
+                    pieceText = pieceText ~ " want_deg:" ~ r2(d.targetDeg[pose]);
+                }
+            }
+            tips[pose] = tip;
             if (d.targets != undefined && d.targets[pose] != undefined)
             {
                 const off = norm(tips[pose].p - d.targets[pose]);
+                var why = "";
+                if (off > d.targetTol)
+                    why = " the tip is " ~ r2(off / inch) ~ " in from the target (allowed " ~ r2(d.targetTol / inch) ~ ", ESTIMATED);";
+                if (!angleOk)
+                    why = why ~ " the piece is more than " ~ r2(d.targetDegTol) ~ " deg off the target's angle (ESTIMATED);";
                 lines = append(lines, "check place pose:" ~ pose ~ " tip_in:" ~ inV(tips[pose].p) ~ " target_in:" ~ inV(d.targets[pose]) ~ " off_in:" ~ r4(off / inch)
-                            ~ (off <= d.targetTol ? " OK" : " WARNING the tip is " ~ r2(off / inch) ~ " in from the target (allowed " ~ r2(d.targetTol / inch) ~ ", ESTIMATED)"));
+                            ~ pieceText ~ (why == "" ? " OK" : " WARNING" ~ why));
             }
         }
     }
@@ -2567,7 +2600,8 @@ export function cxRigConceptBuild(context is Context, id is Id, d is map, name i
         for (var pose in s.exitPoses)
         {
             const t = r.tips[pose];
-            println("CX exit lane:1 p:" ~ mV(T * t.p) ~ " d:" ~ dV(T.linear * t.d) ~ " speed:" ~ r4(s.placeSpeed) ~ " setting:" ~ s.name ~ "_" ~ pose);
+            println("CX exit lane:1 p:" ~ mV(T * t.p) ~ " d:" ~ dV(T.linear * t.d) ~ " speed:" ~ r4(s.placeSpeed) ~ " setting:" ~ s.name ~ "_" ~ pose
+                    ~ (t.a == undefined ? "" : " axis:" ~ dV(T.linear * t.a)));
         }
     }
     return r;
@@ -2780,7 +2814,7 @@ export function cxRigDefaults() returns map
     e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.effLb;
     return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
             "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "targets" : undefined,
-            "targetTol" : 3 * inch, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
+            "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : 5, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
 }
 
 // the joint bench's rig (phase 2): an elevator, an arm on its carriage and a wrist on the arm's tip; the bench's
@@ -2814,7 +2848,7 @@ function cxRigFixture() returns map
     e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.tipLb;
     return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
             "arms" : [arm, wrist], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "targets" : undefined,
-            "targetTol" : 3 * inch, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
+            "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : 5, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
 }
 
 // =============================================================================================
@@ -3054,6 +3088,18 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const s4 = cxSweepMove(srig, cxArmLinks(sa), "up", "over", ob, 18 * inch, undefined);
         cases = append(cases, ["sweep_joint_range", s4.line, !s4.ok && !s4.jointOk && match(s4.joint, "arm\\.pivot:.*past_range.*").hasMatch,
                     "WARNING arm.pivot past_range"]);
+        // phase 4: the held piece's axis. An arm on -y at -53.26 deg holding the piece 26.25 deg up from its beam: the
+        // piece points 27.01 deg below level, forward. At 55.77 deg the piece would point 82.02 deg above level: let go
+        // downward, it points 82.02 deg below level and back (x -cos 82.02 = -0.1388)
+        const pr = cxRigAdd(cxRig(), cxJoint("arm", "pivot", "revolute", "frame.mount", "robot", Y, w(0, 0, 20), [-60, 140], [-65, 145],
+                    { "low" : -53.26, "high" : 55.77 }));
+        const pLow = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "low"), "arm.pivot"), 26.25);
+        const pHigh = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "high"), "arm.pivot"), 26.25);
+        const belowLow = asin(-pLow[2]) / degree;
+        const belowHigh = asin(-pHigh[2]) / degree;
+        cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
+                    near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
+                    "27.01 below forward; 82.02 below, x -0.1388"]);
         var out = [];
         var pass = 0;
         for (var c in cases)

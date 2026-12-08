@@ -55,6 +55,7 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
 | Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
 | Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
+| Archetypes P4 (phase 4, workspace only: this branch's `archetypes.fs` with the held piece's axis; the phase 4 concepts import it) | `archetypes/archetypes.fs` | `4b19158b30fe7768cc6613e0` (microversion `a4e2924a1d044ea6bf2fc98e`, 2026-12-08) |
 
 Part Studios: "Bench" and "Bench C1" (the archetype bench: 31/31 at C0.2, 40/40 at C0.3, 26/26 at C0.4), "Belt Bench"
 (5/5), "Intake Detail", "Shooter Bench". Deleted at C0.4 (2026-12-07, the lead): the staged robot ("Robot Detail",

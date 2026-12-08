@@ -74,14 +74,14 @@ def results(concept, field, marks: dict, game: str, searched: dict | None = None
                              searched.get(t["target"]) or reach.search(concept, field, mark, game, root))
         firm, _, top = reach.describe(searched[key], t["target"])
         row = {"name": name, "target": t["target"], "pickup": t["pickup"], "place": t["place"], "firm": firm,
-               "distance": None, "speed": None, "cycle": None}
+               "distance": None, "speed": None, "cycle": None, "setting": top[3] if top else None}
         if top is None:
             out.append(row | {"text": f"cannot: it scores nowhere at {t['target']}"
                                       + (f" standing at {t['place']}" if t["place"] else "")})
             continue
         dist, speed, where = top[0], top[1], top[2]
         b = Budget(concept, game, piece(game, mark["piece"], root), t["target"], root)
-        cycle, text = b.cycle(b.numbers(speed), where, t["pickup"], marks[t["pickup"]])
+        cycle, text = b.cycle(b.numbers(speed, top[3]), where, t["pickup"], marks[t["pickup"]])
         at = f" at {t['place']}" if t["place"] else ""
         text = f"{'robust' if firm else 'clean only'}{at} from {dist / IN:.0f} in. at {speed / FT:.1f} ft/s; {text}"
         out.append(row | {"distance": dist, "speed": speed, "cycle": cycle, "text": text})

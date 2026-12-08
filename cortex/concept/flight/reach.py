@@ -50,13 +50,51 @@ def box_points(box) -> np.ndarray:
     return np.unique(np.vstack(out).round(6), axis=0)
 
 
-def touches(field, concept: Concept, where) -> bool:
-    """Does the robot's box (CX footprint) touch the field with the robot standing at where = (x, y, heading)?"""
-    if field is None or concept.box is None:
+def rig_points(concept: Concept, setting: str | None):
+    """(points on every link's box at the pose a setting stands for, robot frame m; which are a bumper's), from the
+    CX joint / link lines; None when the concept has no rig or the setting names no pose. Cached on the concept."""
+    rig = concept.rig
+    pose = rig.pose_of(setting) if rig is not None and setting else None
+    if pose is None:
+        return None
+    cache = concept.__dict__.setdefault("_rig_points", {})
+    if pose not in cache:
+        v = rig.pose_values(pose)
+        out, bump = [], []
+        for lk in rig.links.values():
+            o = np.zeros(3) if lk.joint == "robot" else rig.joints[lk.joint].origin
+            pts = box_points(np.r_[lk.lo + o, lk.hi + o] * 0.0254) / 0.0254
+            m = rig.place(v, lk.joint)
+            out.append((pts @ m[:3, :3].T + m[:3, 3]) * 0.0254)
+            bump.append(np.full(len(pts), "bumper" in lk.name))
+        cache[pose] = (np.vstack(out), np.concatenate(bump))
+    return cache[pose]
+
+
+def touches(field, concept: Concept, where, setting: str | None = None, mark: dict | None = None,
+            near: float = 0.0) -> bool:
+    """Does the robot touch the field standing at where = (x, y, heading)? A robot with joints: its links' boxes at
+    the setting's pose but not the bumpers (standing against a wall is how a robot lines up; a robot pushed into one
+    is caught by its frame's link behind them) and nothing within `near` of the target marker (a claw placing a piece
+    touches what it places on); else its one box (CX footprint)."""
+    if field is None:
         return False
-    pts = box_points(concept.box) @ _turn(where[2]).T + [where[0], where[1], 0]
-    pts = pts[pts[:, 2] > FLOOR_SKIN_M]
-    return bool(len(pts) and field.touching(pts, BOX_SKIN_M).any())
+    got = rig_points(concept, setting)
+    if got is None:
+        if concept.box is None:
+            return False
+        local, bump = box_points(concept.box), None
+    else:
+        local, bump = got
+    pts = local @ _turn(where[2]).T + [where[0], where[1], 0]
+    keep = pts[:, 2] > FLOOR_SKIN_M
+    if mark is not None and near > 0:
+        keep &= np.linalg.norm(pts - mark["position"], axis=1) > near
+    if bump is None:
+        pts = pts[keep]
+        return bool(len(pts) and field.touching(pts, BOX_SKIN_M).any())
+    hard = pts[keep & ~bump]
+    return bool(len(hard) and field.touching(hard, BOX_SKIN_M).any())
 
 
 def scatter(game: str, root: Path = pack.GAMES) -> dict:
@@ -78,8 +116,12 @@ def _releases(ex: Exits, mark, bearing, distance, ring=False, turret=None):
     turret = (axis (x, y) robot frame, body heading deg, turn deg): the exits turn about the turret's axis to aim and
     the body keeps its heading; `turn` is how far the turret turned from its posted yaw (None without a turret)."""
     pos, way = ex.local_p, ex.local_d
-    axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else way
-    heading = bearing - np.degrees(np.arctan2(way[0, 1], way[0, 0]))
+    end = pos + getattr(ex, "end", 0.0)   # what is put `distance` short of the target: a held piece's leading end
+    axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else (way if ex.local_a is None else ex.local_a)
+    # a shot aims its exit's direction along the bearing; a held piece (a place: its direction may lean back, or
+    # point straight down onto an upright peg) is reached with the robot facing the target over its exit
+    aim = way[0, :2] if ex.local_a is None and np.hypot(*way[0, :2]) > 1e-6 else end[0, :2]
+    heading = bearing - np.degrees(np.arctan2(aim[1], aim[0]))
     r = _turn(heading)
     b = np.radians(bearing)
     if turret is not None:
@@ -89,8 +131,22 @@ def _releases(ex: Exits, mark, bearing, distance, ring=False, turret=None):
         x, y = np.array([ax, ay]) - (_turn(turret[1]) @ a)[:2]
         return ((float(x), float(y), float(turret[1] % 360)), rel @ r.T + [ax, ay, 0], way @ r.T, axis @ r.T,
                 float(heading - turret[1]))
-    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ pos[0])[:2]
+    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ end[0])[:2]
     return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T, None
+
+
+def held(ex: Exits, pc) -> Exits:
+    """An exit as flown: with an `axis` (a held piece, an arm's place) the printed point is the piece's leading end in
+    the claw, so its centre starts half a piece back along the axis; without one the point is the piece's centre."""
+    if ex.local_a is None:
+        return ex
+    lead = np.where((ex.a * ex.d).sum(1, keepdims=True) >= 0, ex.a, -ex.a)
+    local = np.where((ex.local_a * ex.local_d).sum(1, keepdims=True) >= 0, ex.local_a, -ex.local_a)
+    half = pc.length / 2
+    out = Exits(ex.setting, ex.lanes, ex.p - half * lead, ex.d, ex.speed, ex.local_p - half * local, ex.local_d,
+                ex.a, ex.local_a)
+    out.end = half * local      # from the centre to the leading end: the stand is set on the end
+    return out
 
 
 def turret_of(concept: Concept):
@@ -174,7 +230,7 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     allowed: a game's test fixes where the robot stands."""
     err = scatter(game, root)
     pc = piece(game, mark["piece"], root)
-    sets = list(concept.settings.values())
+    sets = [held(ex, pc) for ex in concept.settings.values()]
     flat = np.hypot(*mark["entry"][:2])
     bearings = [np.degrees(np.arctan2(mark["entry"][1], mark["entry"][0]))] if flat > 0.3 else BEARINGS_DEG
     speeds = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
@@ -218,9 +274,10 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     out["would"] = len(cells)
     clear = {}
     for si, b, dist, where, p, d, a, maybe in cells.values():
-        if where not in clear:
-            clear[where] = not touches(field, concept, where)
-        if not clear[where]:
+        if (where, si) not in clear:
+            clear[(where, si)] = not touches(field, concept, where, sets[si].setting, mark,
+                                             pc.length if sets[si].local_a is not None else 0.0)
+        if not clear[(where, si)]:
             continue
         out["stood"] += 1
         tile = [np.repeat(v[None], len(maybe), axis=0) for v in (p, d, a)]
