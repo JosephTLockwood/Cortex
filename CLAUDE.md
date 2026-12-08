@@ -94,11 +94,10 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
   `mechanism_checklist.md` (run once when a mechanism is finished), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes).
 
-## Where we are (2026-12-07)
+## Where we are (2026-12-08)
 
-**The plan is `docs/plan.md`** (agreed 2026-12-07): library in step (phase 1), elevator and arm blocks on a joint
-helper (2), a kinematic motion replay ported from Cerebellum (3), a REEFSCAPE dry run (4), then kickoff
-(2027-01-09), concepts and detail. Settled (`docs/decisions.md`, "Block CAD"):
+**The plan is `docs/plan.md`** (agreed 2026-12-07): library in step (phase 1, done), elevator and arm blocks on a joint
+dry run (4, now), then kickoff (2027-01-09), concepts and detail. Settled (`docs/decisions.md`, "Block CAD"):
 - Block CAD stays, for comparing ideas fast; the hardware helpers do the detail; no contract between them.
-- The replay is kinematic (no MuJoCo); Cortex Library imports its own studios by workspace and is versioned at
+- Moves are checked in the FeatureScript (`CX sweep`), no replay and no MuJoCo; Cortex Library imports its own studios by workspace and is versioned at
   milestones only; turret, spindexer and cross hopper blocks go (the turret returns as a yaw joint).

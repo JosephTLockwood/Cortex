@@ -8,8 +8,8 @@ Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expec
 
 | # | When | Delivers | Done when | Cost |
 |---|---|---|---|---|
-| 3 | Dec 21 to Jan 3 | **Flights and an optional replay** (below): Python keeps field reach and flights (`cortex/concept/flight`) and gains a self-contained HTML replay drawn from the `CX joint`/`CX link` lines. The sweep checks are not here: they are in the FeatureScript (`CX sweep`, phase 2). | A recorded concept's `CX` file replays in a browser with no server, its links moving through the poses and its pieces' flights drawn; `fly` still reads its `exit` lines | 1 session |
-| 4 | Jan 4 to 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. | A verdict per concept in a day; tool calls and minutes recorded in `decisions.md` | 1 session |
+| 3 | (dropped 2026-12-08) | ~~Flights and an optional replay~~: not needed (below). Field reach and flights stay in `cortex/concept/flight` as they are; Onshape's assembly animates a joint or steps through saved positions to show a design. | | 0 |
+| 4 | Dec 9 to Jan 8 | **Dry run on REEFSCAPE 2025**: three concepts from three one-sentence pitches, compared on one report page. First, `fly`, `rate` and `report` read the `CX joint` / `CX link` / `CX sweep` lines properly (an elevator robot's numbers on the report page next to a shooter's), not only without crashing. | A verdict per concept in a day; the report page shows the joints' sweeps and motion times; tool calls and minutes recorded in `decisions.md` | 1 to 2 sessions |
 | 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
 | 6 | Weeks 2 to 4 | **Detail the chosen robot**: frame, then each subsystem with the helpers, starting from the concept's numbers (no contract back to the blocks). `docs/mechanism_checklist.md` once per mechanism. | Every subsystem built, checked, part-numbered; the whole robot assembled | about 100 tool calls a subsystem, a robot about a day |
 | 7 | Build season and after | Revisions from prototypes and testing; a new case in `test_bench.fs` per surprise; blocks updated only where a concept was wrong. | | as needed |
@@ -38,8 +38,7 @@ Not planned: MuJoCo contact physics (below), a block-to-detail contract, a stage
 
 **Joints** (one helper): a revolute or prismatic joint with a parent connector, an axis, a range, hard stops and
 a value per pose (`stow`, `intake`, `score`... the poses become a list per concept, not the fixed enum). Each
-block prints its joints and one box per moving body, and the joint helper sweeps every move (`CX sweep`); the
-optional replay (phase 3) only draws them.
+block prints its joints and one box per moving body, and the joint helper sweeps every move (`CX sweep`).
 
 ### The `CX joint` / `CX link` format (fixed 2026-12-07)
 
@@ -76,7 +75,7 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
 - **Moves**: between two poses every driven joint goes linearly from one value to the other, all starting
   together; followers follow. The moves are the poses in `poses list` order and back from the last to the first
   (stow, intake, l2, ..., l4, stow). A move is checked in steps of 2.5 deg or 0.5 in on its longest joint, at
-  most 24 (a longer move takes longer steps), so a rebuild stays fast; the replay uses the same rule.
+  most 24 (a longer move takes longer steps), so a rebuild stays fast.
 - **`limits`**: the game's (rules.yaml): height at any time, extension past the frame perimeter, and the
   starting height (the `stow` pose).
 - **Tips**: an arm's tip at each pose is also printed as `CX exit lane:1 p:<x,y,z m> d:<dx,dy,dz> speed:<m/s>
@@ -134,19 +133,14 @@ sector stage), mass. Connectors: `pivot`, `tip` (moves; a hand-off or an `exit`)
 **Hand-offs**: `cxHandoff` unchanged: an intake's `handoff_out` to the arm's `tip` at `intake`, and so on.
 **Turret**: a revolute joint under the shooter with a travel range; the yaw it needs per stand is a check.
 
-## Phase 3: flights and an optional replay (no physics)
+## Phase 3: dropped (2026-12-08, the lead)
 
-The checks between poses moved into the FeatureScript (the lead, 2026-12-07): Onshape's own Animate, named
-positions and interference detection need an Assembly with mates and never check while parts move, but our
-Part Studio code can (as `intake_otb.fs` already steps its intake), so the joint helper prints a `CX sweep` line
-per move (phase 2). Python is left with what needs the field:
-- **Kept**: field reach and flights (`cortex/concept/flight`, `fly` on the `exit` lines), unchanged.
-- **New, optional**: one self-contained HTML file drawn from a concept's `CX joint` / `CX link` lines (a
-  recorded file from `.cache/cx/`, so it runs offline): the links as boxes moving through the moves in the
-  same steps, the pieces' flights, a frame image for the report page. It shows; it checks nothing.
-- **Not done**: no port of Cerebellum's clearance checks (`checks/robot.py`, `checks/onfield.py`); its
-  `report/viewer.js` may be read for the drawing.
-- **Cost**: about 1 session, no new dependency.
+The checks between poses moved into the FeatureScript (2026-12-07): Onshape's Animate, named positions and
+interference detection need an Assembly with mates and never check while parts move, but our Part Studio code can,
+so the joint helper prints a `CX sweep` line per move (phase 2). What was left for phase 3, a self-contained HTML
+replay that checks nothing, decides nothing: to show a design, Onshape's assembly animates a joint between its
+limits or steps through saved positions. Field reach and flights stay in `cortex/concept/flight` unchanged. The one
+useful piece, `fly` / `rate` / `report` reading the joint lines, moved into phase 4. No port of Cerebellum's checks.
 
 A MuJoCo piece-contact view can be reconsidered after the season, as a picture only; it would need the `mujoco`
 download and contact tuning.

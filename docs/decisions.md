@@ -100,6 +100,12 @@ history on `phase-c`). What was decided and measured:
   cascade, 2 X60 at 7.75:1) and a claw on its carriage, no wrist; measured from its public STEP (downloaded with the
   through a ramp), so none was modelled: the lead's call whether to add one. Rebuilds with no warning, tips on the
   targets within 0.001 in; the bench fixture keeps the phase 2 rig (`cxRigFixture`). Re-run the same day: the
+- **No floor intake on the reef concept** (2026-12-08, the lead): it is a test of the mechanism blocks, not a robot
+  that has to play REEFSCAPE. A floor intake, when a game needs one, is an arm block mounted low.
+- **Phase 3 dropped** (2026-12-08, the lead): the sweep checks are in the FeatureScript and `fly` already does the
+  field; an HTML replay would only show, and Onshape's assembly (Animate, saved positions) is enough for that.
+  Checking that `fly` / `rate` / `report` read the `CX joint` / `CX link` / `CX sweep` lines moved into phase 4,
+  which starts now (2026-12-08) instead of Jan 4.
 
 ## The chassis (this season)
 
