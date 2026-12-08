@@ -4,12 +4,15 @@
 | rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
 | report [--game ID] [--target NAME] CX_FILE[=LABEL]...
 | capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
+| kickoff [--game ID] [--no-cycles] CX_FILE[=LABEL]...
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
 one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
 from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
 prints only those; `capability` prints what each concept can do, a column per target and pickup the pack names,
-front and back, with no ranking; `report` writes one HTML page comparing several CX files on the same numbers
+front and back, with no ranking; `kickoff` writes that table as the page students compare concepts on at
+kickoff (a card per concept: side views at each pose, a cycle bar, .cache/report/<game>_kickoff.html); `report`
+writes one HTML page comparing several CX files on the same numbers
 (.cache/report/). Needs: uv sync --extra concept."""
 import argparse
 import re
@@ -166,6 +169,10 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
+    p = sub.add_parser("kickoff", help="the kickoff page: the capability table, a card per concept (one HTML file)")
+    p.add_argument("--game")
+    p.add_argument("--no-cycles", action="store_true", help="leave out the cycle bars (the slow part)")
+    p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
@@ -192,6 +199,15 @@ def main(argv=None) -> int:
             rows.append(capability.table(cx.parse(Path(path).read_text(encoding="utf-8")), mesh, game,
                                          label or Path(path).stem, cycles=not args.no_cycles))
         print("\n".join(capability.lines(rows)))
+        return 0
+    if args.cmd == "kickoff":
+        from cortex.concept import field, kickoff
+        game = pack.choose(args.game)
+        dest, entries = kickoff.write(args.files, game, field.load(game)[0], cycles=not args.no_cycles)
+        for e in entries:
+            print(f"{e['row']['label']}: {kickoff.summary(e['row'], kickoff.words(game))}"
+                  + (f" ({e['url']})" if e["url"] else ""))
+        print(f"wrote {dest}")
         return 0
     if args.cmd == "report":
         from cortex.concept import field, report

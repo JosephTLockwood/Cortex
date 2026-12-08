@@ -243,6 +243,25 @@ history on `phase-c`). What was decided and measured:
     in into the bumper; D misses algae from the back (by 2 and 16 in): the algae's place in its intake is an estimate.
   - Cost: about 90 tool calls and 40 minutes (09:25 to 10:05): 2 Onshape rounds (the bench, D) and one tab-rename
     race fixed by hand. CLAUDE.md's command list doesn't name `capability` yet (left for the lead).
+- **Phase 4b part 2: the kickoff page** (2026-12-08). `python -m cortex.concept kickoff --game G FILE=Label...`
+  (`cortex/concept/kickoff.py`) writes `.cache/report/<game>_kickoff.html`, one file with no script, server or
+  download (about 200 KB for five concepts; about 2.5 min, nearly all of it part 1's table and cycles; `--no-cycles`).
+  - *The table*: a row per thing the game lets a robot do, grouped by piece, a column per concept; a cell is a mark
+    (filled: works with aiming error; hollow: exact aim only) with front / back, the pose, how far short it lets go
+    and the move from its pickup pose. A "can't" is a grey dash; no colour says better or worse. Then stowed height,
+    weight, slowest move and each pack test's cycle.
+  - *A card per concept*: a side view per pose (stow, the pickups, the scoring poses, the rest) from the `CX link`
+    boxes through the rig, the piece it holds, the floor and the frame perimeter; where the pose does something, the
+    field mesh is cut by the robot's mid-plane where part 1's search stood it (joined into polylines, simplified to
+    0.3 in) and the target drawn in orange. A bar per test's cycle: drive, pick up, move, place, the pack's pickup and
+    place times hatched as estimates (`budget.cycle` now returns its `placing` split). Stowed height, weight, slowest
+    move, a sentence of what it does, and its Onshape tab (a `CX onshape url:` line, else `docs/pins.md`'s row).
+  - The game's words are data: `words:` in the pack's `game.yaml` (a column or piece left out is upper-cased).
+  - Found on the way: D's PROCESSOR "from the back" is an ALGAE thrown 39 in from its `algae_l2b` pose (exact aim
+    only); A's `intake` pose does nothing (its station pickup is at `l2`, as part 1 found). Both shown as measured.
+  - Cost: about 60 tool calls and 75 minutes, including a usage-limit pause; no Onshape round. The browser pane
+    could not show a local file, so the side views were checked by redrawing the SVGs with matplotlib. CLAUDE.md's
+    command list still lacks `capability` and `kickoff`: the edit was refused here too (left for the lead).
 
 ## The chassis (this season)
 

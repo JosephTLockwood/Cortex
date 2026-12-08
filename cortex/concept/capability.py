@@ -179,7 +179,8 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
                 continue
             top, run = reach.best(hits)
             hd, end, _ = what[top[5]]
-            out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1]}
+            out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
+                      "stand": tuple(float(v) for v in top[2])}
     return out
 
 
@@ -233,7 +234,8 @@ def pickup(concept: Concept, field, col: dict, mark: dict, hs: list[Held], radiu
                     ok = np.hypot(off, dz) <= PICKUP_TOL_M
                 else:
                     ok = off <= PICKUP_TOL_M and abs(dz) <= radius + PICKUP_TOL_M
-                got = {"pose": h.pose, "end": end, "ok": bool(ok), "off_in": off / IN, "dz_in": dz / IN}
+                got = {"pose": h.pose, "end": end, "ok": bool(ok), "off_in": off / IN, "dz_in": dz / IN,
+                       "stand": tuple(float(v) for v in stands[k])}
                 best = out[s]
                 # a reach at the block's own pickup pose (`intake`) stands for the column, else the nearest
                 rank = (ok, h.pose == "intake", -abs(dz))
@@ -272,13 +274,14 @@ def accel_defaults(game: str, root: Path = pack.GAMES) -> dict:
 
 def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES, cycles: bool = True) -> dict:
     """One concept's row: {label, cells: {column: {front, back}}, columns, stow_in, slowest, weight_lb, cycles,
-    pickup_pose, holds}."""
+    tests (each pack test's result, its cycle's parts), pickup_pose, holds}. A cell's `stand` is where the robot
+    stood for it (x, y in metres, heading in degrees, the field's frame)."""
     from cortex.concept.field import markers, radii
     from cortex.concept.rig import moves_in_order
     marks = markers.load(game, root)
     cols = columns(marks)
     row = {"label": label, "columns": cols, "cells": {}, "stow_in": _envelope(concept, "height_in"),
-           "weight_lb": _weight(concept), "slowest": None, "cycles": {}, "holds": holds_of(concept)}
+           "weight_lb": _weight(concept), "slowest": None, "cycles": {}, "tests": [], "holds": holds_of(concept)}
     rig = concept.rig
     if rig is None:
         return row
@@ -313,6 +316,7 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
     if cycles:
         done, _ = tests.results(concept, field, marks, game, root=root)
         row["cycles"] = {r["name"]: (r["cycle"]["total"] if r["cycle"] else None) for r in done}
+        row["tests"] = done
     return row
 
 

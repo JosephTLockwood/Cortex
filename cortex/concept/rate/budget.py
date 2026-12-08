@@ -297,5 +297,6 @@ class Budget:
                 f"{n['holds']} in {pick:.1f} s{f' (the pack{chr(39)}s {key})' if key else ''}, "
                 f"release in {release:.1f} s ({n['firing']:.1f} a second, {n['binding']} limits it)"
                 f"{f', waits {late:.1f} s for the wheel' if late else ''} = {total:.1f} s")
-        return {"pickup": pickup, "leg": leg, "pick_s": pick, "release_s": release, "total": total,
-                "pieces": n["holds"], "per_s": n["holds"] / total}, text
+        return {"pickup": pickup, "leg": leg, "pick_s": pick, "pick_key": key, "release_s": release, "late_s": late,
+                "total": total, "pieces": n["holds"], "per_s": n["holds"] / total,
+                "placing": n.get("placing")}, text

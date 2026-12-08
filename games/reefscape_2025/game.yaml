@@ -20,3 +20,19 @@ field_cad:
   version: 2a3d0d951a442898f787939a    # version "Start", 2024-12-20 (only named version)
   element: c09cc77ea2ba7ebcf88550c1    # top-level assembly "FE-2025"
   element_name: FE-2025
+
+# How the kickoff page names the capability table's columns and the pieces (the manual's words). A column left out
+# is its marker's words in capitals; a piece left out is its name in capitals.
+words:
+  pieces: {coral: CORAL, algae: ALGAE}
+  columns:
+    reef_l4: CORAL on an L4 BRANCH
+    reef_l3: CORAL on an L3 BRANCH
+    reef_l2: CORAL on an L2 BRANCH
+    reef_l1: CORAL in the TROUGH (L1)
+    processor: ALGAE into the PROCESSOR
+    net: ALGAE into the NET
+    coral_station: CORAL from the CORAL STATION
+    floor_coral: CORAL off the carpet
+    reef_algae_high: ALGAE off the REEF, high
+    reef_algae_low: ALGAE off the REEF, low

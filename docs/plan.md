@@ -151,7 +151,8 @@ automatic checks from the manual.
      capability --game <id> FILE=Label ...`.
 2. **The comparison page** (1 session). The table at the top; a card per concept with a row of side views (one per
    pose, drawn from the `CX link` boxes, the field's targets drawn in), a cycle bar (drive, pickup, move, place;
-   estimates marked) and a link to its Onshape tab.
+   estimates marked) and a link to its Onshape tab. **Done 2026-12-08** (`decisions.md`, "Phase 4b part 2"):
+   `python -m cortex.concept kickoff --game <id> FILE=Label ...`.
 3. **In Onshape** (1 session). A Pose dropdown per concept (Onshape's configurations: stow, intake, each scoring
    pose, "All" as see-through copies), colours by subsystem, the targets drawn in; the Archetypes tab brought up to
    date and the P4 / P5 tabs retired.
