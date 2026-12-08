@@ -57,7 +57,9 @@ window.cx = {
   text(re) {
     return allText().split('\n').map((l) => l.trim()).filter((l) => l && (!re || re.test(l))).map(clean).slice(0, 60);
   },
-  notices(studio) {
+  // raw: as printed (for posting); otherwise ?&= are blanked for the extension's output filter. The CX joint
+  // line's `value:stow=0,...` needs its '=' (phase 2, 2026-12-07)
+  notices(studio, raw = false) {
     let t = allText();
     if (studio) {
       const f = t.indexOf('FeatureScript notices');
@@ -66,7 +68,7 @@ window.cx = {
       const end = t.indexOf('Result: ', i);
       t = t.slice(i, end < 0 ? undefined : t.indexOf('\n', end) + 1 || undefined);
     }
-    return [...(t.match(/CX [^\n]*/g) || []), ...(t.match(/Regeneration[^\n]*/g) || []).slice(-1)].map(clean);
+    return [...(t.match(/CX [^\n]*/g) || []), ...(t.match(/Regeneration[^\n]*/g) || []).slice(-1)].map(raw ? (x) => x : clean);
   },
   // screenshot frame width / CSS width: the click tools use the screenshot's frame, not CSS px
   // (1528 / 1707 at 150 % scaling). Set once: cx.k = <frame width> / innerWidth.
@@ -157,7 +159,7 @@ window.cx = {
     return clean('clicked ' + el.textContent.trim().slice(0, 60));
   },
   // the live loop: send the CX lines to tools/fs_serve.py (POST /cx, .cache/cx/latest.txt)
-  async post(lines = this.notices()) {
+  async post(lines = this.notices(undefined, true)) {
     const r = await fetch('http://127.0.0.1:8765/cx', { method: 'POST', body: lines.join('\n') });
     return `posted ${lines.length} ${r.status}`;
   },
@@ -167,7 +169,7 @@ window.cx = {
     this.unwatch();
     let last = '';
     this._w = setInterval(async () => {
-      const n = this.notices(studio);
+      const n = this.notices(studio, true);
       const s = n.join('\n');
       if (s !== last && n.some((l) => /^Regeneration/.test(l))) {
         last = s;
@@ -348,7 +350,7 @@ window.cx = {
     const cxl = n.filter((l) => /^CX /.test(l));
     const parts = this.text(/^Parts \(\d+\)/)[0] || '';
     let posted = '';
-    if (post && cxl.length) posted = ' | ' + (await this.post(n));
+    if (post && cxl.length) posted = ' | ' + (await this.post(this.notices(studio, true)));
     const count = (re) => cxl.filter((l) => re.test(l)).length;
     return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${posted}`);
   },

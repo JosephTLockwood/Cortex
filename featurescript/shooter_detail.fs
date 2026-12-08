@@ -1,9 +1,9 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxShooterConn, hoodTop, the concept
-export import(path : "2e201f2b15e0fabe47e264e4", version : "0fd9f0c2d96ec7498c653d7e");
+export import(path : "2e201f2b15e0fabe47e264e4", version : "6aa46e37d1521bfe28f92fc1");
 // the intake detail's plate and placer helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "2d783ceed3edb51b1aec2f6d", version : "b03b82985ba79aa7e33af1be");
+Intake::import(path : "2d783ceed3edb51b1aec2f6d", version : "492f0892bb3f641ef2ec6517");
 Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");
 Fasteners::import(path : "147e5dedb68e9fff69d618c1", version : "8d4f38ac6b94f46fad327043");
 Belts::import(path : "5ef4f66bb9639f0138a34c45", version : "1065054c74915d0955540a48");

@@ -155,6 +155,13 @@ then hold the numbers; no screenshot and no API call. The test feature printed
   **inserted a second copy** (the 145-part robot drew it after about 11 s). It now waits for the tree's "Parts (n)"
   row. If a run reports twice the parts it should, delete the extra copies (select their rows, Delete).
 
+- (2026-12-07, phase 2) **`==` binds tighter than `~`**: `if (l.joint == es.name ~ ".lift")` compares first and fails
+  at run time with "If statement condition must be boolean, value is string". Bracket the concatenation.
+- (2026-12-07, phase 2) `cx.notices()` blanks `?&=` for the extension's output filter; `cx.post` and `cx.watch` now
+  send the notices raw (`cx.notices(studio, true)`), so recorded lines keep `value:stow=0`.
+- (2026-12-07, phase 2) A first `cx.run` on a heavy feature can outlast the 45 s call; a second `cx.run` then may
+  open a second copy's dialog while the first is in the tree. Cancel the dialog (its X), then read the notices.
+
 ## Reading source in Onshape
 
 - The FeatureScript editor is ACE: `document.querySelector('.ace_editor').env.editor.getValue()`

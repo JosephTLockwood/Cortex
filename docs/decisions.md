@@ -75,6 +75,20 @@ history on `phase-c`). What was decided and measured:
   version: an import without one doesn't parse, so the element-only path keeps the workspace microversion
   and Onshape moves it on commit. Cost: about 75 tool calls and 35 minutes of work, plus two waits for the
   lead's answers on what to delete.
+- **Phase 2 done: joints, elevator and arm blocks, the turret back** (2026-12-07). The `CX joint` / `CX link` format
+  is fixed in `docs/plan.md` (committed first, for phase 3): joints in chain order, home = every value 0, product of
+  exponentials, followers by table (cascade and continuous rigging), boxes in the joint's frame. `archetypes.fs`:
+  the joint helper (`cxJoint`, `cxFollower`, rigs, sweeps in 2.5 deg / 0.5 in steps), `cxElevator` (GreyT cascade by
+  default), `cxArm` (on the frame, a carriage or an arm's tip), `cxRigRobot` / `cxRigConceptBuild` (poses are a list
+  of names; the CxPose concepts are unchanged), the turret as a yaw joint under the shooter (`d.turret`). Joint bench
+  21/21 with hand-worked answers; the archetype bench's lines unchanged (26/26); `concepts/reef_elevator_arm.fs`
+  rebuilds in the library's workspace with every check at every pose and no warning, its tips on the REEFSCAPE
+  branches within 0.01 in. The elevator's move time (no controller, 80 A stator) is within 5 % of ReCalc's
+  closed-loop simulation (0.328 against 0.346 s, a test). The page helper now posts the notices raw: it blanked the
+  `=` of `value:stow=0`. **Not calibrated**: no real robot was downloaded (it needs the lead's OK). ESTIMATED and to
+  calibrate: the elevator's stage, carriage and base masses, tube length, 6 in minimum overlap; the arm's and wrist's
+  masses, lengths, ratios (SS 20:1 x 12T:36T, 24:1); the 2x margins; the turret's 3 lb and 100:1. Cost: about 70 tool
+  calls and 75 minutes, 6 Onshape rounds (one parse error: `==` binds tighter than `~`).
 
 ## The chassis (this season)
 
