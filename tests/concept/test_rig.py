@@ -209,10 +209,47 @@ def test_the_dry_runs_concepts_sweep_clean(key):
 
 
 def test_the_dry_runs_verdicts_on_the_branches():
-    """No field (fast): A and B place robustly on L2 to L4; C only on L3, where its coral is 11.2 deg off."""
+    """No field (fast): A, B and C place robustly on L2 to L4. C's coral is 11 to 12 deg off each BRANCH: the old
+    peg rule held the arrival to 11.2 deg, the slack of a CORAL seated on the BRANCH, and let C score only L3; the
+    rule became "the tip enters the bore, within PEG_TILT_MAX_DEG" (2026-12-08)."""
     marks = markers.load(GAME)
     got = {}
     for key, name in DRY.items():
         done, _ = tests.results(cx.parse(text(name)), None, marks, GAME)
         got[key] = {t["name"] for t in done if t["cycle"] and t["firm"]}
-    assert got == {"a": {"l2", "l3", "l4"}, "b": {"l2", "l3", "l4"}, "c": {"l3"}}
+    assert got == {"a": {"l2", "l3", "l4"}, "b": {"l2", "l3", "l4"}, "c": {"l2", "l3", "l4"}}
+
+
+def test_a_telescope_rides_its_arm_and_slows_it_out():
+    """A telescope (2026-12-08): a slide whose joint rides on an arm's. Generic numbers: an arm at (-10,0,12) with a
+    2-stage 30 in slide along it, 10 lb at its carriage 24 in out. Up and out, the carriage is 24 + 30 in above the
+    pivot; the arm's load radius is taken where the carriage is (10 lb at 54 in, 4 lb beam at 11.5: 49.9 in), so
+    the arm swings slower extended than retracted, and the slide is timed on its own motor line, lifting."""
+    r = rig.parse(text("telescope_cx.txt").splitlines())
+    assert [j.name for j in r.driven()] == ["arm.pivot", "tele.lift"]
+    v = r.pose_values("up")
+    car = r.place(v, "tele.lift") @ np.r_[r.joints["tele.lift"].origin + [24, 0, 0], 1]
+    assert np.allclose(car[:3], [-10, 0, 66], atol=1e-9)
+    assert v["tele.stage2"] == pytest.approx(15)
+    arm = r.joints["arm.pivot"]
+    assert r.arm_reach_in(arm) == pytest.approx(np.sqrt((10 * 24**2 + 4 * 11.5**2) / 14), rel=1e-6)
+    assert r.arm_reach_in(arm, v) == pytest.approx(np.sqrt((10 * 54**2 + 4 * 11.5**2) / 14), rel=1e-6)
+    swing_in = r.joint_seconds("arm.pivot", 0, 90)[0]
+    swing_out, how = r.joint_seconds("arm.pivot", 0, 90, r.arm_reach_in(arm, v))
+    assert swing_out > 1.3 * swing_in and "slide out" in how
+    m = r.move_seconds("out", "up")
+    assert m["joints"]["tele.lift"] == (0.0, "still") and "slide out" in m["joints"]["arm.pivot"][1]
+    t, how = r.joint_seconds("tele.lift", 0, 30)
+    assert t > 0 and "cascade" in how and "12.0 lb" in how
+
+
+def test_the_benchs_telescope_robot_reads_back():
+    """The joint bench's whole rig robot with a telescope in its arm chain (case tele_rig, Onshape 2026-12-08, generic
+    numbers): its lines parse, the slide rides arm.pivot, and the arm swinging up with the slide out is timed with it
+    out. Onshape's own move lines time that swing 0.448 s against 0.377 s here (the reef concept's arm differs ~10%)."""
+    r = rig.parse(text("telescope_rig_cx.txt").splitlines())
+    assert [j.name for j in r.driven()] == ["arm.pivot", "tele.lift"]
+    assert r.joints["tele.lift"].parent == "arm.pivot"
+    m = r.move_seconds("out", "up")
+    assert m["slowest"] == "arm.pivot" and "slide out" in m["joints"]["arm.pivot"][1]
+    assert 0.3 < m["t_s"] < 0.5

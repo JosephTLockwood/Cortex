@@ -1,0 +1,11 @@
+CX poses list:in,out,up shown:in
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42
+CX arch tele kind:elevator stages:2 rigging:cascade tube_in:30 travel_in:30 carriage_in:6x4 base_in:-10,0,12 tilt_deg:90 on_joint:arm.pivot
+CX check tele hold force_lb:60 load_lb:12 rigging:cascade factor:2 margin:5 along:worst OK
+CX motor arch:arm role:pivot kind:X60 count:2 reduction:100 out_free_rpm:60.65
+CX motor arch:tele role:lift kind:X60 count:2 reduction:6 out_free_rpm:1010.83 out_d_in:1.273
+CX joint name:arm.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:-10,0,12 range:-10..120 stops:-15..125 value:in=0,out=0,up=90
+CX joint name:tele.lift kind:prismatic parent:tele.mount parent_joint:arm.pivot axis:1,0,0 origin_in:-10,0,12 range:0..30 stops:-0.25..30.25 value:in=0,out=30,up=30
+CX joint name:tele.stage2 kind:prismatic parent:tele.mount parent_joint:arm.pivot axis:1,0,0 origin_in:-10,0,12 range:0..15 stops:0..15 value:in=0,out=15,up=15 follows:tele.lift table:0:0,30:15
+CX link name:arm.beam joint:arm.pivot box_in:-1,-1,-1,24,1,1 lb:4
+CX link name:tele.carriage joint:tele.lift box_in:22,-1,-1,26,1,1 lb:10

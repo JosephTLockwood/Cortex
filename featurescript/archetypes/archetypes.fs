@@ -1886,6 +1886,11 @@ const MARGIN_MIN = 2;
 //    overlapMin, payloadLb (what the carriage carries), motors, kind, ratio, pd (sprocket pitch diameter),
 //    baseLb, stageLb (a moving stage), carriageLb, values (pose -> carriage travel, in)
 // Connectors: mount (the base, on the deck), carriage (moves: its front face centre).
+// A TELESCOPE (2026-12-08) is the same block on an arm: parentJoint (default "robot") names the arm's joint, and
+// base and tilt place it at home in the robot frame (tilt 90 deg: along an arm at 0 deg, the +x). Its stages and
+// carriage then turn with the arm. Gravity along it changes with the arm's angle: its hold and its time take the
+// worst, the whole load along it (ESTIMATED). Put its spec in the rig robot's `arms`, in chain order (the arm it
+// rides on before it, a wrist on its `carriage` after it).
 // =============================================================================================
 export function cxElevatorSpec(frame is map) returns map
 {
@@ -1894,7 +1899,18 @@ export function cxElevatorSpec(frame is map) returns map
     return { "name" : "elevator", "base" : vector(4 * inch, 0 * inch, frame.deck), "tilt" : 0 * degree, "stages" : 2, "rigging" : "cascade",
             "tubeLen" : 34 * inch, "carriageW" : 10 * inch, "carriageH" : 8 * inch, "travel" : 46 * inch, "overlapMin" : 6 * inch,
             "payloadLb" : 10, "motors" : 2, "kind" : "X60", "ratio" : 5, "pd" : 1.757 * inch,
-            "baseLb" : 4, "stageLb" : 3.5, "carriageLb" : 2, "values" : { "stow" : 0 } };
+            "baseLb" : 4, "stageLb" : 3.5, "carriageLb" : 2, "values" : { "stow" : 0 }, "parentJoint" : "robot" };
+}
+
+// a telescope rides on an arm; an elevator stands on the robot
+function elevOnArm(s is map) returns boolean
+{
+    return s.parentJoint != undefined && s.parentJoint != "robot";
+}
+
+function elevParentJoint(s is map) returns string
+{
+    return elevOnArm(s) ? s.parentJoint : "robot";
 }
 
 // rigging factor: carriage speed over chain speed (and the chain's load over the carriage's)
@@ -1948,7 +1964,8 @@ export function cxElevatorDrive(s is map) returns map
         w += s.stageLb * share;
         m += s.stageLb * share * share;
     }
-    return { "chainFree" : chainFree, "free" : chainFree * f, "capN" : cap, "stallN" : stall, "loadLb" : w * cos(s.tilt), "massKg" : m * LB_KG };
+    // on an arm the slide can point straight up: the whole load along it (ESTIMATED worst case)
+    return { "chainFree" : chainFree, "free" : chainFree * f, "capN" : cap, "stallN" : stall, "loadLb" : elevOnArm(s) ? w : w * cos(s.tilt), "massKg" : m * LB_KG };
 }
 
 // stage k's (0: the base) uprights and the carriage, mast-local (x forward, z up from the base), at home
@@ -1987,11 +2004,12 @@ export function cxElevatorJoints(s is map) returns array
 {
     const ax = elevTurn(s).linear * vector(0, 0, 1);
     const T = s.travel / inch;
-    const lift = cxJoint(s.name, "lift", "prismatic", s.name ~ ".mount", "robot", ax, s.base, [0, T], [-0.25, T + 0.25], s.values);
+    const pj = elevParentJoint(s);
+    const lift = cxJoint(s.name, "lift", "prismatic", s.name ~ ".mount", pj, ax, s.base, [0, T], [-0.25, T + 0.25], s.values);
     var out = [lift];
     const tabs = cxElevatorTables(s);
     for (var k = 1; k < s.stages; k += 1)
-        out = append(out, cxFollower(s.name, "stage" ~ (k + 1), "prismatic", s.name ~ ".mount", "robot", ax, s.base, lift, tabs[k - 1]));
+        out = append(out, cxFollower(s.name, "stage" ~ (k + 1), "prismatic", s.name ~ ".mount", pj, ax, s.base, lift, tabs[k - 1]));
     return out;
 }
 
@@ -2034,6 +2052,7 @@ export function cxElevatorHold(s is map) returns map
     const ok = margin >= MARGIN_MIN;
     return { "ok" : ok, "margin" : margin, "hold" : hold, "line" : "check " ~ s.name ~ " hold force_lb:" ~ r2(hold) ~ " load_lb:" ~ r2(d.loadLb)
                 ~ " rigging:" ~ s.rigging ~ " factor:" ~ elevFactor(s) ~ " margin:" ~ r2(margin)
+                ~ (elevOnArm(s) ? " along:worst" : "")
                 ~ (ok ? " OK" : " WARNING under " ~ MARGIN_MIN ~ "x the load at " ~ STATOR_A ~ " A stator (ESTIMATED margin)") };
 }
 
@@ -2054,6 +2073,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
 {
     const joints = cxElevatorJoints(s);
     const turn = elevTurn(s);
+    const pj = elevParentJoint(s);
     var links = [];
     var parts = [];
     var bodies = [];
@@ -2061,7 +2081,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     for (var pp in elevParts(s))
     {
         const k = pp.stage;
-        const joint = k == 0 ? "robot" : (k == s.stages ? s.name ~ ".lift" : s.name ~ ".stage" ~ (k + 1));
+        const joint = k == 0 ? pj : (k == s.stages ? s.name ~ ".lift" : s.name ~ ".stage" ~ (k + 1));
         const nm = k == s.stages ? s.name ~ ".carriage" : s.name ~ ".stage" ~ (k + 1) ~ (pp.side > 0 ? "_l" : "_r");
         const bid = id + ("b" ~ n);
         fCuboid(context, bid, { "corner1" : s.base + pp.c1, "corner2" : s.base + pp.c2 });
@@ -2085,14 +2105,14 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     }
     const mb = elevBox(s, vector(-1.25 * inch - KRAKEN[s.kind].len * inch, -KRAKEN[s.kind].r * inch, (1.5 - KRAKEN[s.kind].r) * inch),
         vector(-1.25 * inch, KRAKEN[s.kind].r * inch, (1.5 + 2.9 * (s.motors - 1) + KRAKEN[s.kind].r) * inch));
-    links = append(links, cxLink(s.name ~ ".motors", "robot", mb[0], mb[1], s.motors * KRAKEN[s.kind].lb));
+    links = append(links, cxLink(s.name ~ ".motors", pj, mb[0], mb[1], s.motors * KRAKEN[s.kind].lb));
     for (var b in bodies)
     {
         const p = cxMass(context, [b.q], b.lb, b.label)[0];
         parts = append(parts, mergeMaps(p, { "joint" : b.joint, "c" : evApproximateCentroid(context, { "entities" : b.q }) }));
     }
     for (var m in motors)
-        parts = append(parts, mergeMaps(m, { "joint" : "robot", "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
+        parts = append(parts, mergeMaps(m, { "joint" : pj, "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
     const d = cxElevatorDrive(s);
     const ov = cxElevatorOverlap(s);
     const hold = cxElevatorHold(s);
@@ -2100,7 +2120,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     const lines = ["arch " ~ s.name ~ " kind:elevator stages:" ~ s.stages ~ " rigging:" ~ s.rigging ~ " tube_in:" ~ r4(s.tubeLen / inch)
                 ~ " travel_in:" ~ r4(s.travel / inch) ~ " carriage_in:" ~ r4(s.carriageW / inch) ~ "x" ~ r4(s.carriageH / inch)
                 ~ " base_in:" ~ inV(s.base) ~ " tilt_deg:" ~ r2(s.tilt / degree) ~ " chain_free_in_s:" ~ r2(d.chainFree) ~ " carriage_free_in_s:" ~ r2(d.free)
-                ~ " payload_lb:" ~ r2(s.payloadLb) ~ " mass_lb:" ~ r2(lb),
+                ~ " payload_lb:" ~ r2(s.payloadLb) ~ " mass_lb:" ~ r2(lb) ~ (elevOnArm(s) ? " on_joint:" ~ s.parentJoint : ""),
             ov.line, hold.line,
             motorLine(s.name, "lift", s.kind, s.motors, s.ratio, s.pd / inch)];
     return { "name" : s.name, "joints" : joints, "links" : links, "parts" : parts, "conn" : cxElevatorConn(s), "lines" : lines,
@@ -2174,22 +2194,74 @@ function armLevel(rig is map, s is map, vals is map) returns number
     return sqrt(d[0] * d[0] + d[1] * d[1]);
 }
 
+// does a link ride on this arm through a sliding joint (a telescope's stages, its carriage, what hangs on it)?
+// Those move out and in along the arm, so they count where they are; a wrist straight on the arm's tip stays
+// the arm's own `tipLb`, as before
+function slidesOnArm(rig is map, armJoint is string, linkJoint is string) returns boolean
+{
+    var n = linkJoint;
+    var slid = false;
+    while (n != "robot" && n != armJoint)
+    {
+        if (rig.j[n].kind == "prismatic")
+            slid = true;
+        n = rig.j[n].parentJoint;
+    }
+    return n == armJoint && slid;
+}
+
+// gravity about the pivot (N*m, its sign along the pivot's axis) and the inertia (kg m^2) of the links riding on
+// the arm through a slide, at these values
+function armCarried(rig is map, s is map, vals is map, links is array) returns map
+{
+    const P = cxRigPlace(rig, vals, s.name ~ ".pivot");
+    const o = P * s.pivot;
+    const ax = normalize(P.linear * vector(0, -1, 0));
+    var tq = 0;
+    var J = 0;
+    for (var l in links)
+        if (l.lb > 0 && slidesOnArm(rig, s.name ~ ".pivot", l.joint))
+        {
+            const r = (cxRigPlace(rig, vals, l.joint) * ((l.c1 + l.c2) / 2) - o) / meter;
+            tq += dot(cross(r, vector(0, 0, -G_SI * LB_KG * l.lb)), ax);
+            const rp = r - dot(r, ax) * ax;
+            J += LB_KG * l.lb * dot(rp, rp);
+        }
+    return { "tq" : tq, "J" : J };
+}
+
+// the arm's own gravity (beam, effector, tipLb) with its sign along the pivot's axis, at these values
+function armOwn(rig is map, s is map, vals is map) returns number
+{
+    const T = cxRigPlace(rig, vals, s.name ~ ".pivot");
+    const d = T.linear * vector(1, 0, 0);
+    const sg = dot(cross(d, vector(0, 0, -1)), normalize(T.linear * vector(0, -1, 0)));
+    return (sg < 0 ? -1 : 1) * armGravity(s, sqrt(d[0] * d[0] + d[1] * d[1]));
+}
+
 // gravity at the worst place a list of sweeps takes the beam, against the motors at the stator limit
 export function cxArmTorque(rig is map, s is map, sweeps is array) returns map
 {
+    return cxArmTorqueCarrying(rig, s, sweeps, []);
+}
+
+// the same, counting the links that ride on the arm through a slide (a telescope) where they are
+export function cxArmTorqueCarrying(rig is map, s is map, sweeps is array, links is array) returns map
+{
     var h = 0;
     var at = 0;
+    var tq = 0;
     for (var sw in sweeps)
         for (var vals in sw)
         {
-            const hh = armLevel(rig, s, vals);
-            if (hh > h)
+            const tt = abs(armOwn(rig, s, vals) + armCarried(rig, s, vals, links).tq);
+            if (tt > tq + 1e-12 || (tq == 0 && armLevel(rig, s, vals) > h))
             {
-                h = hh;
+                tq = tt;
+                h = armLevel(rig, s, vals);
                 at = vals[s.name ~ ".pivot"];
             }
         }
-    const tq = armGravity(s, h);
     const hold = s.motors * motorCap(s.kind) * s.ratio;
     const margin = tq > 0 ? hold / tq : inf;
     const ok = margin >= MARGIN_MIN;
@@ -2201,10 +2273,19 @@ export function cxArmTorque(rig is map, s is map, sweeps is array) returns map
 // the time to turn from one angle to another: the worse end's gravity against the whole move (ESTIMATED)
 export function cxArmTime(rig is map, s is map, va is map, vb is map) returns map
 {
+    return cxArmTimeCarrying(rig, s, va, vb, []);
+}
+
+// the same, with the links riding on it through a slide where they are at the worse end (more gravity, more
+// inertia: a telescope extended)
+export function cxArmTimeCarrying(rig is map, s is map, va is map, vb is map, links is array) returns map
+{
     const n = s.name ~ ".pivot";
-    const load = armGravity(s, max(armLevel(rig, s, va), armLevel(rig, s, vb)));
-    return cxMoveTime(abs(vb[n] - va[n]) * PI / 180, armInertia(s), s.motors * KRAKEN[s.kind].stall_nm * s.ratio, s.motors * motorCap(s.kind) * s.ratio,
-        motorFree(s.kind) / s.ratio, load);
+    const ca = armCarried(rig, s, va, links);
+    const cb = armCarried(rig, s, vb, links);
+    const load = max(abs(armOwn(rig, s, va) + ca.tq), abs(armOwn(rig, s, vb) + cb.tq));
+    return cxMoveTime(abs(vb[n] - va[n]) * PI / 180, armInertia(s) + max(ca.J, cb.J), s.motors * KRAKEN[s.kind].stall_nm * s.ratio,
+        s.motors * motorCap(s.kind) * s.ratio, motorFree(s.kind) / s.ratio, load);
 }
 
 // the pose's angle against the range and the stops
@@ -2252,15 +2333,26 @@ export function cxArm(context is Context, id is Id, s is map) returns map
             "owner" : owner, "look" : [], "motorJoint" : s.parentJoint, "spec" : s, "lb" : s.lb + s.effLb + s.motors * KRAKEN[s.kind].lb };
 }
 
+// ESTIMATED: how far a held piece's axis may be off a peg's slope and still go on. The peg's tip need only enter
+// the bore; then gravity lines the piece up. A piece's slack on its peg (11.2 deg for CORAL) is how far it leans
+// once seated, not the angle it must arrive at (2026-12-08). `fly` holds the same limit (PEG_TILT_MAX_DEG).
+export const PIECE_DEG_TOL = 25;
+
+export function cxPieceAngleOk(below is number, want is number, tol is number) returns boolean
+{
+    return abs(below - want) <= tol;
+}
+
 // =============================================================================================
 // A RIG ROBOT (phase 2): the frame, an elevator (or none) and a chain of arms (an arm, then a wrist on its
 // tip...), with a list of poses. Every check at every pose and swept between every two poses; the CX joint /
 // CX link lines; the tip of the last arm at its exit poses as `CX exit` lines. Built at home, then moved to
 // the shown pose and the stand.
-// d: length, width, poses (names), shown, elevator (spec or undefined), arms (specs, chain order),
+// d: length, width, poses (names), shown, elevator (spec or undefined), arms (specs, chain order; an elevator
+//    spec among them is a telescope on the arm before it),
 //    heightMax (undefined: none), extMax, startMax, targets (pose -> Vector, robot frame: where the tip
 //    should be, a warning past `targetTol`), targetTol, targetDeg (pose -> deg below level the held piece's axis
-//    should be at, e.g. a peg's slope), targetDegTol (deg, ESTIMATED), alliance
+//    should be at, e.g. a peg's slope), targetDegTol (deg, ESTIMATED: PIECE_DEG_TOL), alliance
 // =============================================================================================
 export function cxRigLookLine(alliance is string) returns string
 {
@@ -2293,20 +2385,34 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     var rig = cxRig();
     var blocks = [];
     var elev = undefined;
+    var elevs = [];
     if (d.elevator != undefined)
     {
         elev = cxElevator(context, id + "elevator", d.elevator);
         for (var j in elev.joints)
             rig = cxRigAdd(rig, j);
         blocks = append(blocks, elev);
+        elevs = append(elevs, elev);
     }
     var arms = [];
     for (var i = 0; i < size(d.arms); i += 1)
     {
-        const a = cxArm(context, id + ("arm" ~ i), d.arms[i]);
-        rig = cxRigAdd(rig, a.joints[0]);
-        arms = append(arms, a);
-        blocks = append(blocks, a);
+        // an elevator's spec in the chain is a telescope on the arm before it
+        if (d.arms[i].stages != undefined)
+        {
+            const t = cxElevator(context, id + ("arm" ~ i), d.arms[i]);
+            for (var tj in t.joints)
+                rig = cxRigAdd(rig, tj);
+            blocks = append(blocks, t);
+            elevs = append(elevs, t);
+        }
+        else
+        {
+            const a = cxArm(context, id + ("arm" ~ i), d.arms[i]);
+            rig = cxRigAdd(rig, a.joints[0]);
+            arms = append(arms, a);
+            blocks = append(blocks, a);
+        }
     }
     var fixedLinks = [cxLink("frame.drive", "robot", vector(-fs.length / 2, -fs.width / 2, fs.bottom), vector(fs.length / 2, fs.width / 2, fs.deck), fs.lb)];
     const bumperNames = ["front", "back", "left", "right"];
@@ -2364,13 +2470,13 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         sweeps = append(sweeps, sm.sweep);
     }
 
-    // the elevator's own checks at each pose: travel in range, the top stage and the carriage
-    if (elev != undefined)
+    // each elevator's (and telescope's) own checks at each pose: travel in range, the top stage and the carriage
+    for (var el in elevs)
     {
-        const es = elev.spec;
+        const es = el.spec;
         var stageLinks = [];
         var carLinks = [];
-        for (var l in elev.links)
+        for (var l in el.links)
             if (l.joint != "robot")
             {
                 if (l.joint == (es.name ~ ".lift"))
@@ -2385,9 +2491,11 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             const ok = q >= -1e-6 && q <= es.travel / inch + 1e-6;
             const rs = size(stageLinks) > 0 ? cxReach(rig, stageLinks, [v], ob) : { "top" : (es.tubeLen + es.base[2]) / inch };
             const rc = cxReach(rig, carLinks, [v], ob);
-            const re = cxReach(rig, elev.links, [v], ob);
+            const re = cxReach(rig, el.links, [v], ob);
+            // a telescope's base turns with its arm: its tubes' top is where its links are, not base + tube length
+            const stageTop = elevOnArm(es) ? cxReach(rig, el.links, [v], ob).top : max(rs.top, (es.base[2] + es.tubeLen) / inch);
             lines = append(lines, "check " ~ es.name ~ " pose:" ~ pose ~ " travel_in:" ~ r4(q) ~ " range:0.." ~ r4(es.travel / inch)
-                        ~ " stage_top_in:" ~ r4(max(rs.top, (es.base[2] + es.tubeLen) / inch)) ~ " carriage_top_in:" ~ r4(rc.top)
+                        ~ " stage_top_in:" ~ r4(stageTop) ~ " carriage_top_in:" ~ r4(rc.top)
                         ~ " front_past_frame_in:" ~ r4(re.front) ~ " back_past_frame_in:" ~ r4(re.back)
                         ~ (ok ? " OK" : " WARNING travel outside 0.." ~ r2(es.travel / inch)));
         }
@@ -2407,7 +2515,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         var at = sweeps;
         for (var pose in d.poses)
             at = append(at, [cxRigAt(rig, pose)]);
-        lines = append(lines, cxArmTorque(rig, s, at).line);
+        lines = append(lines, cxArmTorqueCarrying(rig, s, at, links).line);
     }
     // the robot at each pose and swept: height and extension (the bumpers apart), the game's limits
     var moving = [];
@@ -2449,10 +2557,10 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             var t = 0;
             var slow = "none";
             var each = "";
-            if (elev != undefined)
+            for (var el in elevs)
             {
-                const n = elev.spec.name ~ ".lift";
-                const m = cxElevatorTime(elev.spec, va[n], vb[n]);
+                const n = el.spec.name ~ ".lift";
+                const m = cxElevatorTime(el.spec, va[n], vb[n]);
                 each ~= " " ~ n ~ ":" ~ (m.ok ? r4(m.t) : "stalls");
                 if (m.t > t)
                 {
@@ -2463,7 +2571,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             for (var a in arms)
             {
                 const n = a.spec.name ~ ".pivot";
-                const m = cxArmTime(rig, a.spec, va, vb);
+                const m = cxArmTimeCarrying(rig, a.spec, va, vb, links);
                 each ~= " " ~ n ~ ":" ~ (m.ok ? r4(m.t) : "stalls");
                 if (m.t > t)
                 {
@@ -2509,7 +2617,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 pieceText = " piece_below_level_deg:" ~ r2(below);
                 if (d.targetDeg != undefined && d.targetDeg[pose] != undefined)
                 {
-                    angleOk = abs(below - d.targetDeg[pose]) <= d.targetDegTol;
+                    angleOk = cxPieceAngleOk(below, d.targetDeg[pose], d.targetDegTol);
                     pieceText = pieceText ~ " want_deg:" ~ r2(d.targetDeg[pose]);
                 }
             }
@@ -2555,6 +2663,10 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 for (var a in arms)
                     if (a.name == cc[0])
                         jn = a.spec.parentJoint;
+            else if (n == "mount")
+                for (var eb in elevs)
+                    if (eb.name == cc[0])
+                        jn = elevParentJoint(eb.spec);
             const P = cxRigPlace(rig, shown, jn);
             const c0 = cc[1][n];
             const c = { "p" : P * c0.p, "x" : P.linear * c0.x, "z" : P.linear * c0.z };
@@ -2814,7 +2926,7 @@ export function cxRigDefaults() returns map
     e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.effLb;
     return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
             "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "targets" : undefined,
-            "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : 5, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
+            "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : PIECE_DEG_TOL, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
 }
 
 // the joint bench's rig (phase 2): an elevator, an arm on its carriage and a wrist on the arm's tip; the bench's
@@ -3100,6 +3212,80 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);
+        // TELESCOPE (2026-12-08): a 2-stage cascade slide, 30 in, on a 24 in arm pivoting at (-10,0,12) on the frame,
+        // lying along the arm (tilt 90: home axis +x). 1 its joint rides on the arm's: parent_joint arm.pivot, axis +x
+        var ta = cxArmSpec("arm", "frame.mount", "robot", w(-10, 0, 12));
+        ta.length = 24 * inch;
+        ta.lb = 0;
+        ta.values = { "a" : 0, "b" : 0, "up" : 90 };
+        var tel = cxElevatorSpec(fr);
+        tel.name = "tele";
+        tel.parentJoint = "arm.pivot";
+        tel.base = w(-10, 0, 12);
+        tel.tilt = 90 * degree;
+        tel.travel = 30 * inch;
+        tel.values = { "a" : 0, "b" : 20, "up" : 30 };
+        const tj = cxElevatorJoints(tel);
+        var trig = cxRigAdd(cxRig(), cxArmJoint(ta));
+        for (var tjj in tj)
+            trig = cxRigAdd(trig, tjj);
+        const tl = cxJointLine(tj[0], ["a", "b", "up"]);
+        cases = append(cases, ["tele_joint", tl, match(tl, ".* parent_joint:arm\\.pivot .*").hasMatch && norm(tj[0].axis - vector(1, 0, 0)) < 1e-9
+                    && tj[1].parentJoint == "arm.pivot", "parent_joint:arm.pivot axis 1,0,0; its stage on arm.pivot too"]);
+        // 2 the arm up (90) and the slide out 30: a point 24 in out along the arm at home (14,0,12) goes to the pivot
+        // + (0,0,24 + 30) = (-10,0,66); the stage, at half the travel (cascade), carries a point there to (-10,0,51)
+        const tvu = cxRigAt(trig, "up");
+        const tp = cxRigPlace(trig, tvu, "tele.lift") * w(14, 0, 12);
+        const ts = cxRigPlace(trig, tvu, "tele.stage2") * w(14, 0, 12);
+        cases = append(cases, ["tele_place", "carriage_point_in:" ~ inV(tp) ~ " stage_point_in:" ~ inV(ts),
+                    norm(tp - w(-10, 0, 66)) < 1e-6 * inch && norm(ts - w(-10, 0, 51)) < 1e-6 * inch, "-10,0,66 and -10,0,51"]);
+        // 3 what rides out on the slide counts where it is: 10 lb centred 11 in out (a box (0,-1,11)..(2,1,13)), the arm
+        // level. Retracted 10 x 0.45359 x 9.80665 x 0.2794 = 12.43 N*m; out 20 in (31 in): 35.03 N*m; the arm alone 0.
+        // On an arm the slide's hold takes its whole load, 10 + 2 + 3.5 / 2 = 13.75 lb (standing on the robot at 90
+        // deg it would be about 0)
+        const load = cxLink("tele.load", "tele.lift", w(0, -1, 11), w(2, 1, 13), 10);
+        const tq0 = cxArmTorqueCarrying(trig, ta, [[cxRigAt(trig, "a")]], [load]);
+        const tq1 = cxArmTorqueCarrying(trig, ta, [cxRigSweep(trig, "a", "b")], [load]);
+        const tqa = cxArmTorque(trig, ta, [cxRigSweep(trig, "a", "b")]);
+        var onRobot = tel;
+        onRobot.parentJoint = "robot";
+        cases = append(cases, ["tele_arm_torque", "in_nm:" ~ r4(tq0.torque) ~ " out_nm:" ~ r4(tq1.torque) ~ " alone_nm:" ~ r4(tqa.torque)
+                    ~ " hold_on_arm_lb:" ~ r4(cxElevatorDrive(tel).loadLb) ~ " on_robot_lb:" ~ r4(cxElevatorDrive(onRobot).loadLb),
+                    near(tq0.torque, 12.428, 0.002) && near(tq1.torque, 35.025, 0.002) && near(tqa.torque, 0, 1e-9)
+                    && near(cxElevatorDrive(tel).loadLb, 13.75, 1e-9) && near(cxElevatorDrive(onRobot).loadLb, 0, 1e-9),
+                    "12.428, 35.025, 0; 13.75 lb on the arm, 0 on the robot"]);
+        // 2026-12-08: the default tolerance is the arrival limit, not a seated piece's slack: 12 deg off a 35 deg
+        // slope (past CORAL's 11.2 deg slack) and 20 off a vertical peg both place; 30 deg off does not
+        cases = append(cases, ["place_tol_arrival", "off12:" ~ cxPieceAngleOk(23, 35, PIECE_DEG_TOL) ~ " off20:" ~ cxPieceAngleOk(70, 90, PIECE_DEG_TOL)
+                    ~ " off30:" ~ cxPieceAngleOk(60, 90, PIECE_DEG_TOL),
+                    cxPieceAngleOk(23, 35, PIECE_DEG_TOL) && cxPieceAngleOk(70, 90, PIECE_DEG_TOL) && !cxPieceAngleOk(60, 90, PIECE_DEG_TOL),
+                    "true true false"]);
+        // 4 a whole rig robot with the telescope in its arm chain (arms: [arm, telescope]), 12 m off the field's side:
+        // its slide's joint and arch ride on arm.pivot, its hold carries the whole load, and nothing fails
+        var ta2 = ta;
+        ta2.lb = 4;
+        ta2.values = { "in" : 0, "out" : 0, "up" : 90 };
+        var tel2 = tel;
+        tel2.values = { "in" : 0, "out" : 30, "up" : 30 };
+        const tdd = { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["in", "out", "up"], "shown" : "up", "elevator" : undefined,
+            "arms" : [ta2, tel2], "heightMax" : undefined, "extMax" : 60 * inch, "startMax" : 42 * inch, "targets" : undefined,
+            "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : PIECE_DEG_TOL, "alliance" : "red", "standX" : 0 * meter,
+            "standY" : 0 * meter, "heading" : 0 * degree };
+        const trr = cxRigRobot(context, id + "teleRig", tdd, transform(vector(0, 12, 0) * meter));
+        var teleJoint = false;
+        var teleArch = false;
+        var teleHold = false;
+        var teleFail = 0;
+        for (var l in trr.lines)
+        {
+            teleJoint = teleJoint || match(l, "joint name:tele\\.lift .*parent_joint:arm\\.pivot .*").hasMatch;
+            teleArch = teleArch || match(l, "arch tele .*on_joint:arm\\.pivot.*").hasMatch;
+            teleHold = teleHold || match(l, "check tele hold .*along:worst.*").hasMatch;
+            if (match(l, ".*\\bFAIL\\b.*").hasMatch)
+                teleFail += 1;
+        }
+        cases = append(cases, ["tele_rig", "lines:" ~ size(trr.lines) ~ " joint:" ~ teleJoint ~ " arch:" ~ teleArch ~ " hold:" ~ teleHold ~ " fail:" ~ teleFail,
+                    teleJoint && teleArch && teleHold && teleFail == 0, "the slide's joint and arch on arm.pivot, its hold along:worst, 0 FAIL"]);
         var out = [];
         var pass = 0;
         for (var c in cases)
@@ -3116,4 +3302,6 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         for (var l in tr.lines)
             if (match(l, "(arch turret|check turret|joint|link|poses).*").hasMatch)
                 println("CX bench turret " ~ l);
+        for (var l in trr.lines)
+            println("CX bench tele " ~ l);
     });

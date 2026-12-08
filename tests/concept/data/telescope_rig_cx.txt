@@ -1,0 +1,55 @@
+CX poses list:in,out,up shown:up
+CX limits height_max_in:none extension_max_in:60 start_height_max_in:42
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch arm kind:arm parent:frame.mount pivot_in:-10,0,12 length_in:24 effector_in:0x0x0 range:-60..120 stops:-65..125 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX arch tele kind:elevator stages:2 rigging:cascade tube_in:34 travel_in:30 carriage_in:10x8 base_in:-10,0,12 tilt_deg:90 chain_free_in_s:111.59 carriage_free_in_s:223.18 payload_lb:10 mass_lb:11.9 on_joint:arm.pivot
+CX check tele overlap stage_overlap_in:18 min_in:6 carriage_room_in:10 rel_travel_in:15 (min ESTIMATED) OK
+CX check tele hold force_lb:77.04 load_lb:13.75 rigging:cascade factor:2 margin:5.6 along:worst OK
+CX motor arch:tele role:lift kind:X60 count:2 reduction:5 out_free_rpm:1213 out_d_in:1.757 surface_free_ftps:9.3
+CX joint name:arm.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:-10,0,12 range:-60..120 stops:-65..125 value:in=0,out=0,up=90
+CX joint name:tele.lift kind:prismatic parent:tele.mount parent_joint:arm.pivot axis:1,0,0 origin_in:-10,0,12 range:0..30 stops:-0.25..30.25 value:in=0,out=30,up=30
+CX joint name:tele.stage2 kind:prismatic parent:tele.mount parent_joint:arm.pivot axis:1,0,0 origin_in:-10,0,12 range:0..15 stops:0..15 value:in=0,out=15,up=15 follows:tele.lift table:0:0,30:15
+CX link name:frame.drive joint:robot box_in:-13,-13,1,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:arm.beam joint:arm.pivot box_in:-1,-0.5,-1,24,0.5,1 lb:4
+CX link name:arm.motor joint:robot box_in:-13.3479,-3.35,8.6521,-10.6521,-0.75,11.3479 lb:1.2
+CX link name:tele.stage1_r joint:arm.pivot box_in:0,-7.5,-1,34,-6.5,1 lb:2
+CX link name:tele.stage1_l joint:arm.pivot box_in:0,6.5,-1,34,7.5,1 lb:2
+CX link name:tele.stage2_r joint:tele.stage2 box_in:1,-6.25,-1,35,-5.25,1 lb:1.75
+CX link name:tele.stage2_l joint:tele.stage2 box_in:1,5.25,-1,35,6.25,1 lb:1.75
+CX link name:tele.carriage joint:tele.lift box_in:2,-5,-1,10,5,1 lb:2
+CX link name:tele.motors joint:arm.pivot box_in:0.1521,-1.3479,1.25,5.7479,1.3479,3.85 lb:2.4
+CX check tele pose:in travel_in:0 range:0..30 stage_top_in:15.85 carriage_top_in:13 front_past_frame_in:12 back_past_frame_in:-3 OK
+CX check tele pose:out travel_in:30 range:0..30 stage_top_in:15.85 carriage_top_in:13 front_past_frame_in:27 back_past_frame_in:-3 OK
+CX check tele pose:up travel_in:30 range:0..30 stage_top_in:62 carriage_top_in:52 front_past_frame_in:-22 back_past_frame_in:0.85 OK
+CX check arm pose:in angle_deg:0 range:-60..120 stops:-65..125 OK
+CX check arm pose:in tip_in:14,0,12 top_in:13 front_past_frame_in:1 back_past_frame_in:-2 side_past_frame_in:-12.5 clear_frame_in:6 clear_bumper_in:5 clear_floor_in:11 OK
+CX check arm pose:out angle_deg:0 range:-60..120 stops:-65..125 OK
+CX check arm pose:out tip_in:14,0,12 top_in:13 front_past_frame_in:1 back_past_frame_in:-2 side_past_frame_in:-12.5 clear_frame_in:6 clear_bumper_in:5 clear_floor_in:11 OK
+CX check arm pose:up angle_deg:90 range:-60..120 stops:-65..125 OK
+CX check arm pose:up tip_in:-10,0,36 top_in:36 front_past_frame_in:-22 back_past_frame_in:-2 side_past_frame_in:-12.5 clear_frame_in:6 clear_bumper_in:5.3852 clear_floor_in:11 OK
+CX check arm torque gravity_nm:26.61 at_deg:0 level_share:1 hold_nm:91.76 margin:3.45 OK
+CX envelope pose:in height_in:15.85 front_past_frame_in:12 back_past_frame_in:0.3479 side_past_frame_in:0 extension OK
+CX envelope pose:out height_in:15.85 front_past_frame_in:27 back_past_frame_in:0.3479 side_past_frame_in:0 extension OK
+CX envelope pose:up height_in:62 front_past_frame_in:0 back_past_frame_in:0.85 side_past_frame_in:0 extension OK
+CX sweep from:in to:out steps:24 joints:OK link_clear_in:2.5178 link_at:0 pair:tele.stage2_r/arm.motor frame_clear_in:6 frame_at:0 bumper_clear_in:5 bumper_at:0 floor_clear_in:11 floor_at:0 height_in:15.85 height_at:0 extension_in:27 extension_at:24 OK
+CX sweep from:out to:up steps:24 joints:OK link_clear_in:16.7601 link_at:24 pair:tele.stage2_r/arm.motor frame_clear_in:5.5858 frame_at:12 bumper_clear_in:5 bumper_at:0 floor_clear_in:10.5858 floor_at:12 height_in:62 height_at:24 extension_in:27 extension_at:0 OK
+CX sweep from:up to:in steps:24 joints:OK link_clear_in:2.5178 link_at:24 pair:tele.stage2_r/arm.motor frame_clear_in:5.5858 frame_at:12 bumper_clear_in:5 bumper_at:24 floor_clear_in:10.5858 floor_at:12 height_in:62 height_at:0 extension_in:13.481 extension_at:20 OK
+CX move from:in to:out t_s:0.256 slowest:tele.lift tele.lift:0.256 arm.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX move from:out to:up t_s:0.448 slowest:arm.pivot tele.lift:0 arm.pivot:0.448 (no controller, 80 A stator: ESTIMATED)
+CX move from:up to:in t_s:0.412 slowest:arm.pivot tele.lift:0.22 arm.pivot:0.412 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:in total_lb:72.1 with_bumpers_lb:86.1 cg_in:0.2634,-0.0286,4.9526
+CX mass pose:out total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.57,-0.0286,4.9526
+CX mass pose:up total_lb:72.1 with_bumpers_lb:86.1 cg_in:-2.085,-0.0286,8.4655
+CX check mass r103_lb:59.09 limit_lb:115 margin_lb:55.91 r408_lb:73.09 r408_limit_lb:135 r408_margin_lb:61.91 battery_lb:13.01 (left out, R103 B) OK
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:up
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:up
+CX conn arm.pivot p_in:-10,0,12 d:0,-1,0 pose:up
+CX conn arm.tip p_in:-10,0,36 d:0,0,1 pose:up
+CX conn tele.carriage p_in:-9,0,48 d:1,0,0 pose:up
+CX conn tele.mount p_in:-10,0,12 d:0,0,1 pose:up
+CX footprint box_in:-16.25,-16.25,1,16.25,16.25,62 pose:up

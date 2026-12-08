@@ -14,7 +14,7 @@ import numpy as np
 
 from cortex.concept import pack, units
 from cortex.concept.cx import Concept, Exits, _turn
-from cortex.concept.flight.fly import CLEAN, RIM, WHY, fly, piece
+from cortex.concept.flight.fly import CLEAN, PEG_TILT_MAX_DEG, RIM, WHY, fly, piece
 
 # horizontal distances from the first exit to the target that are tried: every inch for a toss, every 0.25 m for a
 DISTANCES_M = (*np.arange(0.0, 0.6, 0.025).round(3), 0.6, 0.7, 0.8, *np.arange(1.0, 6.01, 0.25).round(3))
@@ -346,8 +346,8 @@ def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
         return False, f"WARNING {head}no allowed place to stand", None
     gap, off, why, dist, speed = found["nearest"]
     cures = {1: "come at it from the other side", 3: "release slower or from closer",
-             2: f"the piece's axis must arrive along the peg ({found['slope']}): print the exit setting that gives "
-                "exactly that", 4: "this piece cannot go on a peg"}
+             2: f"the piece's axis must arrive within {PEG_TILT_MAX_DEG:.0f} deg of the peg ({found['slope']}), "
+                "its tip inside the bore: print an exit setting nearer that", 4: "this piece cannot go on a peg"}
     if found["would"] and not found.get("stood", 1):
         fix = ("every place it would score from puts the robot against the field: reach further or release from "
                "further out")

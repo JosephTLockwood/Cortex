@@ -143,6 +143,20 @@ history on `phase-c`). What was decided and measured:
   - **Cost**: about 105 tool calls and 40 minutes from the first read to the page (step 1, the Python: about 55
     calls and 25 minutes; step 2, three concepts from approval to verdicts: about 50 calls and 15 minutes, 4
     Onshape rounds, one tab-rename race to fix by hand). The goal was a verdict per concept in a day.
+  - **C's rejection was the check's fault (2026-12-08).** The peg rule took atan(2 slack / length), 11.2 deg for
+    CORAL, as the angle a piece must arrive within; that is how far a coral *seated* on a branch can lean. Now the
+    peg's tip must enter the leaning bore's opening (bore/2 x cos tilt) and the lean must be within 25 deg
+    (`PEG_TILT_MAX_DEG`, ESTIMATED, the arrival limit: no trial yet); the FeatureScript's place check uses the same
+    25 (`PIECE_DEG_TOL`). Re-flown, C scores L2, L3 and L4; A and B are unchanged.
+  - **The telescope (2026-12-08):** a `cxElevator` spec with `parentJoint` set to an arm's joint, put in the rig
+    robot's `arms` after that arm. Its base and tilt are home-frame (tilt 90 lies along an arm at 0); its hold takes
+    the whole load ("along:worst"); what rides out on it counts in the arm's torque and swing time where it is.
+    `rig.py` times an arm with a slide on it at the slide's farther end ("its slide out"). Bench: `tele_joint`,
+    `tele_place`, `tele_arm_torque`, `place_tol_arrival`, `tele_rig` (a whole rig robot; its lines are
+    `tests/concept/data/telescope_rig_cx.txt`), 32/32 in "Joint Bench P5b". Known gap: Python times that robot's
+    swing up 0.38 s against Onshape's 0.45 s, and back down 0.28 s against 0.41 s (about 10% on the reef concept).
+    Cost: about 120 tool calls; two compile errors in the bench cases hid the new studio from the features menu,
+    so the bench silently ran the old studio's copy until its notices were read.
 
 ## The chassis (this season)
 

@@ -98,6 +98,16 @@ def test_peg_needs_the_bore_lined_up_and_a_gentle_arrival():
     tilted = np.array([[np.sin(0.5), 0, np.cos(0.5)]])
     assert one(field, pc, [0, 0, 1.3], [0, 0, -0.5], mark, axis=tilted) == (fl.MISS, "not lined up with the peg")
     assert one(field, pc, [0, 0, 1.6], [0, 0, -5], mark) == (fl.MISS, "arriving too fast")
+    # leaning 20 deg, more than a seated tube can (atan(2 x 0.03 / 0.3) = 11.3 deg), the tip need only enter the
+    # bore, whose opening narrows to bore/2 x cos(tilt) = 0.047 across; past PEG_TILT_MAX_DEG it is not lined up
+    lean = np.array([[np.sin(np.radians(20)), 0, np.cos(np.radians(20))]])
+    x = 0.15 * np.sin(np.radians(20))                   # the centre back, so the leading end is over the tip
+    assert one(field, pc, [x, 0, 1.3], [0, 0, -0.5], mark, axis=lean) == (fl.CLEAN, "")
+    assert one(field, pc, [x - 0.025, 0, 1.3], [0, 0, -0.5], mark, axis=lean) == (fl.CLEAN, "")  # 0.045 <= 0.047
+    assert one(field, pc, [x - 0.035, 0, 1.3], [0, 0, -0.5], mark, axis=lean) == (
+        fl.MISS, "not lined up with the peg")
+    steep = np.array([[np.sin(np.radians(fl.PEG_TILT_MAX_DEG + 2)), 0, np.cos(np.radians(fl.PEG_TILT_MAX_DEG + 2))]])
+    assert one(field, pc, [x, 0, 1.3], [0, 0, -0.5], mark, axis=steep) == (fl.MISS, "not lined up with the peg")
     assert one(field, pc, [0, 0, 0.3], [0, 0, 3], mark)[0] != fl.CLEAN                   # from the fixed end
     assert one(field, tube(d=0.12, length=0.3), [0, 0, 1.3], [0, 0, -0.5], mark) == (
         fl.MISS, "this piece has no bore for a peg")

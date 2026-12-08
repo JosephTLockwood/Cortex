@@ -151,32 +151,45 @@ class Rig:
         carried = self.descendants(j.name)
         return sum(lk.lb or 0 for lk in self.links.values() if lk.joint in carried)
 
-    def arm_reach_in(self, j: Joint) -> float:
-        """The radius (in) at which the links a revolute joint carries, as one point load, have their inertia."""
+    def arm_reach_in(self, j: Joint, v: dict[str, float] | None = None) -> float:
+        """The radius (in) at which the links a revolute joint carries, as one point load, have their inertia: at
+        home, or at these values (a telescope it carries out where it is)."""
         carried = self.descendants(j.name)
         m = r2 = 0.0
-        a = j.axis / np.linalg.norm(j.axis)
+        pj = np.eye(4) if v is None else self.place(v, j.name)
+        a = pj[:3, :3] @ (j.axis / np.linalg.norm(j.axis))
+        piv = pj[:3, :3] @ j.origin + pj[:3, 3]
         for lk in self.links.values():
             if lk.joint in carried and lk.lb:
                 o = self.joints[lk.joint].origin
-                c = o + (lk.lo + lk.hi) / 2 - j.origin
+                pl = np.eye(4) if v is None else self.place(v, lk.joint)
+                c = pl[:3, :3] @ (o + (lk.lo + lk.hi) / 2) + pl[:3, 3] - piv
                 d = c - (c @ a) * a
                 m += lk.lb
                 r2 += lk.lb * float(d @ d)
         return float(np.sqrt(r2 / m)) if m else 0.0
 
-    def joint_seconds(self, name: str, a: float, b: float) -> tuple[float | None, str]:
+    def joint_seconds(self, name: str, a: float, b: float, reach: float | None = None) -> tuple[float | None, str]:
         """(seconds, how) for one driven joint from value a to b, on its motor line by cortex.calc; None and why when
-        it can't be worked out."""
-        return _joint_seconds(self, name, round(a, 4), round(b, 4))
+        it can't be worked out. `reach`: a revolute joint's load radius (in), when not the one at home."""
+        return _joint_seconds(self, name, round(a, 4), round(b, 4), None if reach is None else round(reach, 3))
 
     def move_seconds(self, a: str, b: str) -> dict:
         """A move between two poses: every driven joint starts together; {t_s, slowest, joints: {name: (s, how)}}."""
         va, vb = self.pose_values(a), self.pose_values(b)
-        got = {j.name: self.joint_seconds(j.name, va[j.name], vb[j.name]) for j in self.driven()}
+        got = {j.name: self.joint_seconds(j.name, va[j.name], vb[j.name], self._move_reach(j, va, vb))
+               for j in self.driven()}
         known = {n: t for n, (t, _) in got.items() if t is not None}
         slow = max(known, key=known.get) if known and max(known.values()) > 0 else None
         return {"t_s": known[slow] if slow else 0.0, "slowest": slow, "joints": got}
+
+    def _move_reach(self, j: Joint, va: dict[str, float], vb: dict[str, float]) -> float | None:
+        """A revolute joint carrying a slide (a telescope): its load radius at the move's worse end; else None
+        (the home radius stands)."""
+        if j.kind != "revolute" or not any(self.joints[n].kind == "prismatic" for n in self.descendants(j.name)
+                                           if n != j.name):
+            return None
+        return max(self.arm_reach_in(j, va), self.arm_reach_in(j, vb))
 
     def block_move(self, a: str, b: str) -> dict | None:
         return next((m for m in self.moves if m["from"] == a and m["to"] == b), None)
@@ -205,7 +218,7 @@ def _calc(kind: str, motor: str, count: int, reduction: float, a: float, b: floa
     return (r.up if b > a else r.down).seconds
 
 
-def _joint_seconds(rig: Rig, name: str, a: float, b: float) -> tuple[float | None, str]:
+def _joint_seconds(rig: Rig, name: str, a: float, b: float, reach: float | None = None) -> tuple[float | None, str]:
     j = rig.joints[name]
     if abs(b - a) < 1e-6:
         return 0.0, "still"
@@ -225,9 +238,10 @@ def _joint_seconds(rig: Rig, name: str, a: float, b: float) -> tuple[float | Non
         return t, f"ReCalc linear, {load:.1f} lb{', cascade' if cascade else ''}{', as lifting' if b < a else ''}"
     if abs(j.axis[2]) > 0.9:
         return None, "a vertical axis (no gravity): the block's time stands"
-    reach = rig.arm_reach_in(j)
+    out = reach is not None
+    reach = rig.arm_reach_in(j) if reach is None else reach
     t = _calc("revolute", kind, count, red, a, b, (load, reach))
-    return t, f"ReCalc arm, {load:.1f} lb at {reach:.1f} in"
+    return t, f"ReCalc arm, {load:.1f} lb at {reach:.1f} in{' (its slide out)' if out else ''}"
 
 
 def parse(lines: list[str]) -> Rig | None:

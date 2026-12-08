@@ -23,6 +23,9 @@ OPENING_ANGLE_MAX_DEG = 85        # a piece crossing an opening's plane flatter 
 RIM_ZONE_M = 0.10                 # contact this close to an opening's rim plane, around the outline, is a rim touch
 PEG_NEAR_M = 0.30                 # a piece passing the tip's plane further off than this was not aimed at the peg
 POINT_TOL_M = 0.05                # ESTIMATED: a piece landing this far from a spot still counts as landing on it
+PEG_TILT_MAX_DEG = 25.0           # ESTIMATED: the most a tube may lean off a peg as the tip enters its bore and
+                                  # still be carried on by gravity; well inside the angle at which the leaning bore's
+                                  # opening closes on the peg (65 deg for CORAL on a BRANCH); no trial
 TOSS_SPEED_MAX = 2.0              # ESTIMATED m/s: "slowly enough" for a piece to stay where it lands or to go
                                   # onto a peg instead of bouncing off; 2 m/s is a 0.2 m drop; no piece was measured
 
@@ -159,7 +162,11 @@ def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | No
             aside = np.linalg.norm(nose - (nose @ entry)[:, None] * entry, axis=1)
             cross = (s0 < 0) & (s1 >= 0) & (aside < PEG_NEAR_M)
             tilt = np.arccos(np.clip(lead[i] @ entry, -1, 1))
-            lined = (aside <= slack) & (tilt <= np.arctan2(2 * slack, pc.length)) & (slack > 0)
+            # the peg's tip must pass inside the bore's opening, which leaning narrows to bore/2 x cos(tilt) across;
+            # once on, gravity lines the tube up. atan(2 slack / length) (11.2 deg for CORAL) is how far a tube
+            # SEATED on the peg can lean, not the angle it must arrive at (2026-12-08)
+            lined = ((aside + mark["radius"] <= (pc.bore or 0) / 2 * np.cos(tilt))
+                     & (tilt <= np.radians(PEG_TILT_MAX_DEG)) & (slack > 0))
             slow = np.linalg.norm(vel, axis=1) <= TOSS_SPEED_MAX
             code[i[cross & lined & slow]] = CLEAN
             why[i[cross & lined & ~slow]] = 3
