@@ -54,11 +54,11 @@ Feature Studios, click each). An element's microversion is the same in the works
 | Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |
 | Intake OTB | `intake_otb.fs` | `2d783ceed3edb51b1aec2f6d` |
-| Robot Detail | removed from the repo 2026-12-07 (the staged robot; still in the library workspace) | `3743a297f0f3fd70848e541f` |
 | Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
 
-Part Studios: "Bench" (archetype bench, 31/31 at C0.2), "Bench C1" (40/40 at C0.3), "Belt Bench" (5/5), "Intake Detail", "Trench Detail",
-and Phase C part 2's "Frame Detail", "Shooter Bench", "Trench Robot" (stage FRAME), "Trench Robot Shooter" (stage SHOOTER).
+Part Studios: "Bench" and "Bench C1" (the archetype bench: 31/31 at C0.2, 40/40 at C0.3, 26/26 at C0.4), "Belt Bench"
+(5/5), "Intake Detail", "Shooter Bench". Deleted at C0.4 (2026-12-07, the lead): the staged robot ("Robot Detail",
+"Trench Robot", "Trench Robot Shooter", "Frame Detail"), "Trench Detail", the empty "Part Studio 1" and "Assembly 1".
 
 Versions:
 
@@ -73,19 +73,23 @@ Versions:
 - **C0.3** `50e5db989ad1d9c37cda8a66` (Phase C part 1, 2026-12-07: the archetype looks; Archetypes changed, the rest
   `concepts/turrets.fs` (Spike C0 Feature Studio 4, moved off Spike C0's copy):
   - Archetypes `"8fa6f01de0a747cbdbdb4ad9/50e5db989ad1d9c37cda8a66/2e201f2b15e0fabe47e264e4"` @ `2c3d85b132f9d9ce664d102c`
+- **C0.4 "lean"** `85799366e7af09a5cc979994` (2026-12-07, `docs/plan.md` phase 1: no turret, spindexer or cross hopper
+  "Trench C0.4 lean" `afe94999f0ec2dff3104b24f`, run in Part Studio "Trench C0.4 run" `40c64fdd8640380689a4f5a5`;
+  - Archetypes `"8fa6f01de0a747cbdbdb4ad9/85799366e7af09a5cc979994/2e201f2b15e0fabe47e264e4"` @ `0fd9f0c2d96ec7498c653d7e`
+  - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
+  - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
-Inside the library (same document, "Current document" writes them; re-import after changing the imported studio):
-`intake_otb.fs` imports Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
+Inside the library at C0.2 (same document, "Current document" writes them):
+`intake_otb.fs` imported Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
 `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`, Fasteners `147e5dedb68e9fff69d618c1` @
 `8d4f38ac6b94f46fad327043`, Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`.
 
-Workspace, no version yet (2026-12-07): `intake_otb.fs` imports Archetypes @ `d021ab347051ad0206535a87`;
-`shooter_detail.fs` imports Archetypes @ `d021ab347051ad0206535a87` and Intake OTB
-`2d783ceed3edb51b1aec2f6d` @ `d24c38cb6a8c20207061fb20`. The workspace is ahead of the repo (the staged robot and
-the generic block are still there); pushing this branch's files moves these again. **Onshape moves these by itself**: committing a Feature
-Studio rewrites the same-document imports of it in the other Feature Studios to its new microversion (seen on every
-commit, 2026-12-07), so read the page's import lines back into the files after a commit (`cx.microversions()` from a
-Part Studio, once it has rebuilt).
+**Inside the library the studios import each other by workspace** (decided 2026-12-07): an element-only path at the
+workspace's microversion, which Onshape rewrites by itself when the imported studio is committed. The version can't be
+left out: `import(path : "<element>")` alone doesn't parse ("mismatched input ')'", 2026-12-07). At C0.4
+`intake_otb.fs` and `shooter_detail.fs` import Archetypes @ `0fd9f0c2d96ec7498c653d7e`, and `shooter_detail.fs`
+imports Intake OTB @ `b03b82985ba79aa7e33af1be`. After a commit, read the moved line back into the file
+(`cx.microversions()` from a Part Studio lists every studio that defines a feature; Fasteners defines none).
 
 Releasing: push the changed files (`cx.push`), re-import any studio that imports a changed one, run the benches
 (`cx.run`), then "Create version" (C0.n) and add its lines here.

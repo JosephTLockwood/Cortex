@@ -1,4 +1,4 @@
-CX bench archetypes cases_pass:40/40
+CX bench archetypes cases_pass:26/26
 CX bench frame_28x24 got:perimeter_in:104 outside_in:34.5x30.5 expect:perimeter 104, outside 34.5x30.5 PASS
 CX bench intake_stow got:stow_beyond_frame_in:-2.2365 expect:<= 0 PASS
 CX bench intake_sweep got:bumper_clear_in:0.799 expect:> 0 from stow to intake PASS
@@ -16,36 +16,22 @@ CX bench hopper_in_near got:handoff intake.handoff_out->hopper.handoff_in gap_in
 CX bench hopper_out_near got:handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK expect:OK (0 in, 39 deg) PASS
 CX bench hopper_far got:handoff hopper_far gap_in:3.3817 dx_in:-0.3535 dy_in:0 dz_in:3.3632 turn_deg:39 WARNING the points are 3.38 in apart (allowed 2.96): something must carry the piece between them expect:WARNING apart (3.3817 in) PASS
 CX bench hopper_reversed got:handoff hopper_reversed gap_in:24 dx_in:-24 dy_in:0 dz_in:0 turn_deg:180 WARNING the points are 24 in apart (allowed 2.96): something must carry the piece between them; the piece turns 180 deg (allowed 45) expect:WARNING 24 in apart, turns 180 PASS
-CX bench hopper_capacity got:holds:22 bin:19 feeder:3 check hopper holds:22 preload:8 OK expect:22 (bin 19 + feeder 3), >= preload 8 PASS
+CX bench hopper_capacity got:holds:19 bin:16 feeder:3 check hopper holds:19 preload:8 OK expect:19 (bin 16 + feeder 3), >= preload 8 PASS
 CX bench hopper_below_preload got:check hopper holds:2 preload:8 WARNING holds fewer than the 8 pieces a robot may preload expect:2, WARNING under 8 PASS
 CX bench mass_check got:check mass r103_lb:72.49 limit_lb:115 margin_lb:42.51 r408_lb:86.49 r408_limit_lb:135 r408_margin_lb:48.51 battery_lb:13.01 (left out, R103 B) OK expect:OK (72.49 lb, 42.51 under 115) PASS
 CX bench mass_check_near got:check mass r103_lb:105.99 limit_lb:115 margin_lb:9.01 r408_lb:119.99 r408_limit_lb:135 r408_margin_lb:15.01 battery_lb:13.01 (left out, R103 B) WARNING within 10 lb of the 115 lb robot limit (R103) expect:WARNING (105.99 lb, 9.01 under 115) PASS
-CX bench turret_yaw got:check turret yaw_deg:-170 travel_deg:-200..200 OK expect:-170 OK (190 is -170) PASS
-CX bench turret_yaw_outside got:check turret yaw_deg:90 travel_deg:-90..90 WARNING the target is 60 deg outside the travel: the robot must turn to aim expect:WARNING, 90 (60 deg outside) PASS
-CX bench turret_feed_on_axis got:drift_in:0 feed_z_in:11.9963 expect:0 at yaw 0/137/-200, 11.9963 in up PASS
-CX bench spindexer_handoffs got:handoff intake.handoff_out->spindexer.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK | handoff spindexer.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:45 OK expect:both OK (0 in; the lifter turns 45 into the wheel) PASS
-CX bench spindexer_capacity got:holds:13 drum:12 column:1 layer_in:6.7913 expect:13 (drum 12 + column 1), 6.7913 in deep, under the ring PASS
-CX bench spindexer_shallow got:drum:0 layer_in:4.25 expect:0 (4.25 in: less than one piece) PASS
-CX bench turret_trench_fit got:hood_deg:86 height_in:21.3457 expect:86 deg, 21.3457 in (< 22.25) PASS
-CX bench cross_capacity got:holds:14 bin:11 belt:2 chute:1 expect:14 (bin 11 + belt 2 + chute 1) PASS
-CX bench cross_inner_handoffs got:handoff floor->cross gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:90 OK | handoff cross->feeder gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:90 OK expect:both OK (0 in, 90 deg) PASS
-CX bench turret_clear got:check hopper turret_clear_in:-3.4587 WARNING its top is 3.46 in into the turret's sweep: cut it down near the turret expect:WARNING 3.4587 in into the sweep PASS
 CX bench look_on_envelope_frame got:out_in:0 expect:<= 0.5 PASS
 CX bench look_on_envelope_intake got:out_in:0 expect:<= 0.5 PASS
 CX bench look_on_envelope_hopper got:out_in:0.405 expect:<= 0.5 PASS
 CX bench look_on_envelope_shooter got:out_in:0 expect:<= 0.5 PASS
-CX bench look_on_envelope_turret got:out_in:0.0625 expect:<= 0.5 PASS
-CX bench look_on_envelope_turret_shooter got:out_in:0 expect:<= 0.5 PASS
-CX bench look_on_envelope_spindexer got:out_in:0 expect:<= 0.5 PASS
-CX bench look_on_envelope_cross_hopper got:out_in:0 expect:<= 0.5 PASS
-CX bench look_connectors_kept got:on_deleted:0 connectors:32 conn_lines:32 expect:0 on deleted bodies, one per conn line PASS
+CX bench look_connectors_kept got:on_deleted:0 connectors:16 conn_lines:16 expect:0 on deleted bodies, one per conn line PASS
 CX bench robot arch frame size_in:28x24 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:34.5x30.5 mass_lb:55 bumpers_lb:14
 CX bench robot arch intake pose:STOW width_in:22 reach_in:10 pivot_in:12.5,0,9 travel_deg:100..-20 roller_at_intake_in:21.8969,0,5.5798 beyond_frame_in:8.8969 top_in:19.8481 mass_lb:9
 CX bench robot check intake bumper_clear_in:0.799 at_deg:-20 OK
 CX bench robot check intake stow_beyond_frame_in:-2.2365 OK
 CX bench robot motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2 surface_free_ftps:36.1
 CX bench robot motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
-CX bench robot arch hopper lanes:3 bin_in:19.2771x17.8x10 inlet_in:12,0,7.955 feeder_foot_in:-10.7321,0,7.955 lean_deg:6 feeder_len_in:7.3817 top_in:15.6574 holds:22 bin_holds:19 feeder_holds:3 facing:1 mass_lb:8
+CX bench robot arch hopper lanes:3 bin_in:19.2771x15.3x10 inlet_in:12,0,7.955 feeder_foot_in:-10.7321,0,7.955 lean_deg:6 feeder_len_in:7.3817 top_in:15.6574 holds:19 bin_holds:16 feeder_holds:3 facing:1 mass_lb:8
 CX bench robot motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
 CX bench robot motor arch:hopper role:feeder kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
 CX bench robot arch shooter lanes:3 width_in:18.23 axle_in:-8,0,18.8 wheel_d_in:4 hood_deg:86 hood_range_deg:50..86 settings:10 hood_top_in:24.6457..26.3226 mass_lb:13.5
@@ -68,8 +54,8 @@ CX bench robot conn shooter.mount p_in:-8,0,5 d:0,0,1 pose:STOW
 CX bench robot conn shooter.pivot p_in:-8,0,18.8 d:0,-1,0 pose:STOW
 CX bench robot handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
 CX bench robot handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK
-CX bench robot check hopper holds:22 preload:8 OK
-CX bench robot mass total_lb:85.5 with_bumpers_lb:99.5 cg_in:-0.7062,0.2185,6.5709 pose:STOW
+CX bench robot check hopper holds:19 preload:8 OK
+CX bench robot mass total_lb:85.5 with_bumpers_lb:99.5 cg_in:-0.7117,0.2034,6.5732 pose:STOW
 CX bench robot check mass r103_lb:72.49 limit_lb:115 margin_lb:42.51 r408_lb:86.49 r408_limit_lb:135 r408_margin_lb:48.51 battery_lb:13.01 (left out, R103 B) OK
 CX bench robot envelope pose:STOW height_in:24.6457 front_past_frame_in:0 back_past_frame_in:2.41 side_past_frame_in:0 start_height OK WARNING sticks 2.41 in out of the frame perimeter stowed (starting overhang)
 CX bench robot footprint box_in:-17.25,-15.25,1,17.25,15.25,24.6457 pose:STOW

@@ -829,368 +829,6 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
 }
 
 // =============================================================================================
-// TURRET (Phase B part 2b, 2026-12-06). The hooded shooter (1 lane by default) on a ring that turns
-// ring on an 8 in bearing, 3.95 in flywheel, 2 X60 28T:42T = 1.5:1, the hood on the flywheel axle,
-// an X44 turning the ring. The shooter sits forward of the axis by r / sqrt 2 (r: wheel + half a
-// piece) so its handoff_in is ON the axis: the piece comes up the middle of the ring and meets the
-// wheel at any yaw. The ring's top is half a piece (and 1/4 in) under that point.
-// Yaw: the turret's own angle, 0 firing along the robot's +x, kept within travelMin..travelMax; the
-// concept aims it at the target from the stand and warns when the target is outside the travel.
-// Detail recipe: the bearing and ring from FRCDesignLib (pin it: docs/pins.md), a 1/4 in plate deck
-// on it carrying the shooter's side plates (cxShooter's recipe), the X44 with a VersaPlanetary and
-// a 12T pinion on the ring gear (cxMotor), cxFasteners for the deck joints; FRCShaper revolute mate
-// with the travel as limits.
-// t: axis, ringR, ringT, ringZ (the ring's top), feedZ (handoff_in height), travelMin, travelMax,
-//    yawReduction (motor : ring, ESTIMATED), lb (ring, deck, yaw motor; ESTIMATED), shooter (spec)
-// Connectors: turret.mount (the ring's top on the axis), turret.axis (z up); the shooter's own, moved
-//   with the turret.
-// =============================================================================================
-export function cxTurretSpec(frame is map, axis is Vector, axleZ is ValueWithUnits) returns map
-{
-    var ss = cxShooterSpec(frame, 1);
-    const off = (ss.wheelR + ss.piece / 2) * sqrt(0.5);
-    ss.axle = vector(off, 0 * inch, axleZ);
-    const feedZ = axleZ - off;
-    ss.deck = feedZ - ss.piece / 2 - 0.25 * inch;
-    return { "axis" : vector(axis[0], axis[1], 0 * inch), "ringR" : 5 * inch, "ringT" : 0.5 * inch, "ringZ" : ss.deck, "feedZ" : feedZ,
-            "travelMin" : -200 * degree, "travelMax" : 200 * degree, "yawReduction" : 100, "lb" : 3, "shooter" : ss };
-}
-
-// the shortest way round from a to b, degrees in (-180, 180]
-function angleGap(a is ValueWithUnits, b is ValueWithUnits) returns ValueWithUnits
-{
-    var g = b - a;
-    while (g > 180 * degree)
-        g -= 360 * degree;
-    while (g <= -180 * degree)
-        g += 360 * degree;
-    return g;
-}
-
-// the turret angle that points at `want` (its own frame, 0 along the robot's +x) within the travel:
-// the one nearest 0 when several are; outside the travel, the nearer end and a warning
-export function cxTurretYaw(t is map, want is ValueWithUnits) returns map
-{
-    var best = undefined;
-    for (var k = -2; k <= 2; k += 1)
-    {
-        const a = want + k * 360 * degree;
-        if (a >= t.travelMin - 1e-6 * degree && a <= t.travelMax + 1e-6 * degree && (best == undefined || abs(a) < abs(best)))
-            best = a;
-    }
-    const head = "check turret yaw_deg:";
-    const travel = " travel_deg:" ~ r2(t.travelMin / degree) ~ ".." ~ r2(t.travelMax / degree);
-    if (best != undefined)
-        return { "ok" : true, "yaw" : best, "line" : head ~ r2(best / degree) ~ travel ~ " OK" };
-    const toMin = abs(angleGap(want, t.travelMin));
-    const toMax = abs(angleGap(want, t.travelMax));
-    const yaw = toMin < toMax ? t.travelMin : t.travelMax;
-    return { "ok" : false, "yaw" : yaw, "line" : head ~ r2(yaw / degree) ~ travel ~ " WARNING the target is " ~ r2(min(toMin, toMax) / degree)
-                ~ " deg outside the travel: the robot must turn to aim" };
-}
-
-// ssPose: the shooter spec at this pose (its hood); yaw from cxTurretYaw
-export function cxTurret(context is Context, id is Id, t is map, ssPose is map, yaw is ValueWithUnits) returns map
-{
-    const sh = cxShooter(context, id + "shooter", ssPose);
-    var shBodies = [];
-    for (var p in sh.parts)
-        shBodies = append(shBodies, p.q);
-    // how far the turret reaches from its axis as it turns (built on the axis, yaw 0)
-    const bb = evBox3d(context, { "topology" : qUnion(shBodies), "tight" : true });
-    var swing = 0 * inch;
-    for (var x in [bb.minCorner[0], bb.maxCorner[0]])
-        for (var y in [bb.minCorner[1], bb.maxCorner[1]])
-            swing = max(swing, sqrt(x * x + y * y));
-    const Tt = transform(t.axis) * rotationAround(line(vector(0, 0, 0) * inch, vector(0, 0, 1)), yaw);
-    opTransform(context, id + "yaw", { "bodies" : qUnion(concatenateArrays([shBodies, lookOf(sh)])), "transform" : Tt });
-    const ax = vector(t.axis[0], t.axis[1], t.ringZ);
-    fCylinder(context, id + "ring", { "bottomCenter" : ax - vector(0 * inch, 0 * inch, t.ringT), "topCenter" : ax, "radius" : t.ringR + 0.5 * inch });
-    const ring = qCreatedBy(id + "ring", EntityType.BODY);
-    cxName(context, ring, "Concept turret ring");
-    // the yaw X44 under the ring, on the side toward the robot's centre
-    var inward = vector(-t.axis[0] / inch, -t.axis[1] / inch, 0);
-    inward = norm(inward) < 1e-6 ? vector(1, 0, 0) : normalize(inward);
-    const mYaw = cxMotorBody(context, id + "mYaw", "X44", "turret yaw", ax - vector(0 * inch, 0 * inch, t.ringT) + inward * (t.ringR + 1.5 * inch), vector(0, 0, -1));
-    const parts = concatenateArrays([cxMass(context, [ring], t.lb - KRAKEN.X44.lb, "turret"), [mYaw]]);
-    // the look: the ring (an annulus under the plate), the 1/4 in plate the shooter stands on, the
-    // travel drawn as a thin arc on the ring's rim (a whole ring with a tick at each end when it spans
-    // 360 deg or more) and a pointer on the plate along the turret's yaw
-    const up = vector(0, 0, 1);
-    const X = vector(1, 0, 0);
-    var lk = [];
-    lk = append(lk, lTube(context, id + "lookRing", ax - vector(0 * inch, 0 * inch, t.ringT), ax - vector(0 * inch, 0 * inch, 0.25 * inch), t.ringR + 0.5 * inch, t.ringR - inch,
-                "Concept turret ring", "turret"));
-    const plateQ = lCyl(context, id + "lookPlate", ax - vector(0 * inch, 0 * inch, 0.25 * inch), ax, t.ringR, "Concept turret plate", "turret");
-    lk = append(lk, plateQ);
-    const rimZ = ax - vector(0 * inch, 0 * inch, 0.25 * inch);
-    lk = append(lk, lSector(context, id + "lookTravel", rimZ, up, X, t.ringR + 0.1 * inch, t.ringR + 0.5 * inch, t.travelMin, t.travelMax, 0.0625 * inch,
-                "Concept turret travel " ~ r2(t.travelMin / degree) ~ ".." ~ r2(t.travelMax / degree) ~ " deg", "motor"));
-    var ends = [["Min", t.travelMin], ["Max", t.travelMax]];
-    for (var e in ends)
-    {
-        const tq = lBox(context, id + ("lookTick" ~ e[0]), rimZ + vector(t.ringR, -0.125 * inch, 0 * inch), rimZ + vector(t.ringR + 0.5 * inch, 0.125 * inch, 0.25 * inch),
-            "Concept turret travel end " ~ r2(e[1] / degree) ~ " deg", "motor");
-        opTransform(context, id + ("lookTickTurn" ~ e[0]), { "bodies" : tq, "transform" : rotationAround(line(ax, up), e[1]) });
-        lk = append(lk, tq);
-    }
-    const ptr = lBox(context, id + "lookPointer", ax + vector(0 * inch, -0.125 * inch, 0 * inch), ax + vector(t.ringR, 0.125 * inch, 0.0625 * inch), "Concept turret yaw pointer", "motor");
-    opTransform(context, id + "lookPointerTurn", { "bodies" : ptr, "transform" : rotationAround(line(ax, up), yaw) });
-    lk = append(lk, ptr);
-    lookMass(context, lk, t.lb - KRAKEN.X44.lb, "turret");
-    lk = append(lk, mYaw.q);
-    var shConn = {};
-    for (var n in keys(sh.conn))
-        shConn[n] = connAt(Tt, sh.conn[n]);
-    var lines = ["arch turret axis_in:" ~ inV(ax) ~ " ring_d_in:" ~ r4(2 * t.ringR / inch) ~ " yaw_deg:" ~ r2(yaw / degree)
-            ~ " travel_deg:" ~ r2(t.travelMin / degree) ~ ".." ~ r2(t.travelMax / degree) ~ " feed_in:" ~ inV(vector(t.axis[0], t.axis[1], t.feedZ))
-            ~ " swing_r_in:" ~ r4(swing / inch) ~ " mass_lb:" ~ r2(t.lb)];
-    lines = append(lines, motorLine("turret", "yaw", "X44", 1, t.yawReduction, 0));
-    const shooter = mergeMaps(sh, { "conn" : shConn });
-    return { "name" : "turret", "parts" : parts, "owner" : plateQ, "lines" : lines, "shooter" : shooter, "T" : Tt, "swing" : swing,
-            "ghost" : [ring], "look" : lk,
-            "conn" : { "mount" : conn(ax, vector(1, 0, 0), vector(0, 0, 1)), "axis" : conn(vector(t.axis[0], t.axis[1], t.feedZ), vector(1, 0, 0), vector(0, 0, 1)) } };
-}
-
-// storage under a turret: its top must stay under the ring (the turret turns over it)
-function underRing(arch is string, top is ValueWithUnits, ringZ is ValueWithUnits) returns map
-{
-    const room = ringZ - 0.25 * inch - top;
-    return { "ok" : room >= -0.001 * inch, "line" : "check " ~ arch ~ " turret_clear_in:" ~ r4(room / inch)
-                ~ (room >= -0.001 * inch ? " OK" : " WARNING its top is " ~ r2(-room / inch) ~ " in into the turret's sweep: cut it down near the turret") };
-}
-
-// =============================================================================================
-// SPINDEXER (Phase B part 2b). A drum on the belly pan under a turret: pieces drop in over its
-// front (an opening in the wall where the intake hands off), its floor turns them round to a centre
-// column, and a lifter in the column carries them up the turret's axis into the shooter.
-// Capacity by the pack's method (estimates.yaml fuel_per_trip): the drum's annulus (outer wall to
-// the centre column) x the layer's depth x 0.6 / one piece, plus whole pieces standing in the column.
-// Under the TRENCH (22.25 in) the turret's ring sits about 8.8 in up, so the drum's floor has to be
-// the belly pan (1.5 in), not the deck (5 in), to hold even one layer.
-// Feed: the drum's X44 turns it (ESTIMATED 25:1: about 5 turns a second free); pieces reach the
-// column at the drum's speed at one piece out from the column, one at a time (the rate budget's
-// `spindexer drum`); the lifter is a feeder (X60 3:1, 2 in rollers, as the hopper's).
-// Detail recipe: 1/4 in polycarbonate drum floor on a lazy-Susan bearing, 1/16 in polycarbonate wall,
-// the X44 on a belt round the drum's rim (cxMotor, FRCShaper belt card), the column a 1x1 tube cage
-// with 2 in rollers on 1/2 in hex (pins.md), cxFasteners throughout. REBUILT: empty by hand.
-// R: 2.25 in inside the frame's side, so the drum's X44 (1.95 in across) beside the wall stays inside it
-// (at 2 in it stuck 0.17 in out, Phase B part 2b).
-// s: piece, centre, R (to the wall), floor, plate, top (wall top), colR, feedZ, inletX, deck,
-//    drumReduction, lifterReduction, rollerD, lb
-// Connectors: mount (the drum's floor, centre), handoff_in (the inlet, piece moving back), lifter
-//   (the column's foot, z up), handoff_out (the column's top, on the turret's axis).
-// =============================================================================================
-export function cxSpindexerSpec(frame is map, centre is Vector, top is ValueWithUnits, feedZ is ValueWithUnits) returns map
-{
-    return { "piece" : 5.91 * inch, "centre" : vector(centre[0], centre[1], 0 * inch), "R" : frame.width / 2 - 2.25 * inch, "floor" : 1.5 * inch,
-            "plate" : 0.25 * inch, "top" : top, "colR" : (5.91 * inch + 1 * inch) / 2, "feedZ" : feedZ, "inletX" : frame.length / 2 - 2 * inch,
-            "deck" : frame.deck, "drumReduction" : 25, "lifterReduction" : 3, "rollerD" : 2 * inch, "lb" : 7 };
-}
-
-export function cxSpindexerHolds(s is map) returns map
-{
-    const one = PI / 6 * (s.piece / inch) ^ 3;
-    const layer = max((s.top - s.floor - s.plate) / inch, 0);
-    const area = PI * ((s.R / inch) ^ 2 - (s.colR / inch) ^ 2);
-    const inDrum = layer * inch >= s.piece ? floor(0.6 * area * layer / one) : 0;
-    const inColumn = floor((s.feedZ - s.floor - s.plate) / s.piece);
-    return { "drum" : inDrum, "column" : inColumn, "total" : inDrum + inColumn, "layer" : layer, "area" : area };
-}
-
-export function cxSpindexerConn(s is map) returns map
-{
-    const c = s.centre;
-    const z0 = s.floor + s.plate;
-    return { "mount" : conn(c + vector(0 * inch, 0 * inch, z0), vector(1, 0, 0), vector(0, 0, 1)),
-        "handoff_in" : conn(vector(s.inletX, c[1], s.deck + s.piece / 2), vector(0, 1, 0), vector(-1, 0, 0)),
-        "lifter" : conn(c + vector(0 * inch, 0 * inch, z0 + s.piece / 2), vector(1, 0, 0), vector(0, 0, 1)),
-        "handoff_out" : conn(c + vector(0 * inch, 0 * inch, s.feedZ), vector(1, 0, 0), vector(0, 0, 1)) };
-}
-
-export function cxSpindexer(context is Context, id is Id, s is map, ringZ is ValueWithUnits) returns map
-{
-    const c = s.centre;
-    fCylinder(context, id + "floor", { "bottomCenter" : c + vector(0 * inch, 0 * inch, s.floor), "topCenter" : c + vector(0 * inch, 0 * inch, s.floor + s.plate), "radius" : s.R });
-    fCylinder(context, id + "wall", { "bottomCenter" : c + vector(0 * inch, 0 * inch, s.floor), "topCenter" : c + vector(0 * inch, 0 * inch, s.top), "radius" : s.R + 0.125 * inch });
-    fCylinder(context, id + "hole", { "bottomCenter" : c + vector(0 * inch, 0 * inch, s.floor - inch), "topCenter" : c + vector(0 * inch, 0 * inch, s.top + inch), "radius" : s.R });
-    opBoolean(context, id + "shell", { "tools" : qCreatedBy(id + "hole", EntityType.BODY), "targets" : qCreatedBy(id + "wall", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
-    fCylinder(context, id + "column", { "bottomCenter" : c + vector(0 * inch, 0 * inch, s.floor + s.plate), "topCenter" : c + vector(0 * inch, 0 * inch, s.feedZ), "radius" : s.colR + 0.125 * inch });
-    const floorQ = qCreatedBy(id + "floor", EntityType.BODY);
-    const wall = qCreatedBy(id + "wall", EntityType.BODY);
-    const column = qCreatedBy(id + "column", EntityType.BODY);
-    cxName(context, floorQ, "Concept spindexer drum floor");
-    cxName(context, wall, "Concept spindexer wall");
-    cxName(context, column, "Concept spindexer lifter column");
-    // the drum's X44 upright beside its wall (side +y), the lifter's X60 on the column's back
-    const mDrum = cxMotorBody(context, id + "mDrum", "X44", "spindexer drum", c + vector(0 * inch, s.R + 0.125 * inch + (KRAKEN.X44.r + 0.05) * inch, s.floor), vector(0, 0, 1));
-    const mLift = cxMotorBody(context, id + "mLift", "X60", "spindexer lifter", c + vector(-s.colR - 0.125 * inch, 0 * inch, s.feedZ - 3 * inch), vector(-1, 0, 0));
-    const own = [floorQ, wall, column];
-    const parts = concatenateArrays([cxMass(context, own, s.lb - KRAKEN.X44.lb - KRAKEN.X60.lb, "spindexer"), [mDrum, mLift]]);
-    // the look: the drum's floor and see-through wall stay; four 1.5 in vanes from the column to the
-    // wall; the column as a see-through tube with the lifter's rollers (rollerD, every 3 in) up its back
-    var lk = [cxLook(context, floorQ, "Concept spindexer drum floor", "storage"), cxLook(context, wall, "Concept spindexer wall", "storageWall")];
-    const z0 = s.floor + s.plate;
-    for (var k = 0; k < 4; k += 1)
-    {
-        const vq = lBox(context, id + ("lookVane" ~ k), c + vector(s.colR + 0.125 * inch, -0.125 * inch, z0), c + vector(s.R, 0.125 * inch, z0 + 1.5 * inch),
-            "Concept spindexer vane " ~ (k + 1), "storage");
-        opTransform(context, id + ("lookVaneTurn" ~ k), { "bodies" : vq, "transform" : rotationAround(line(c, vector(0, 0, 1)), (45 + 90 * k) * degree) });
-        lk = append(lk, vq);
-    }
-    lk = append(lk, lTube(context, id + "lookColumn", c + vector(0 * inch, 0 * inch, z0), c + vector(0 * inch, 0 * inch, s.feedZ), s.colR + 0.125 * inch, s.colR,
-                "Concept spindexer lifter column", "storageWall"));
-    var n = 0;
-    for (var z = z0 + s.piece / 2; z <= s.feedZ - s.rollerD / 2 + 1e-6 * inch; z += 3 * inch)
-    {
-        lk = append(lk, lCyl(context, id + ("lookLift" ~ n), c + vector(-s.colR + s.rollerD / 2, -s.piece / 2 + inch, z - c[2]), c + vector(-s.colR + s.rollerD / 2, s.piece / 2 - inch, z - c[2]),
-                    s.rollerD / 2, "Concept spindexer lifter roller " ~ (n + 1), "storage"));
-        n += 1;
-    }
-    lookMass(context, lk, s.lb - KRAKEN.X44.lb - KRAKEN.X60.lb, "spindexer");
-    lk = concatenateArrays([lk, [mDrum.q, mLift.q]]);
-    const h = cxSpindexerHolds(s);
-    const deep = h.layer * inch >= s.piece;
-    var lines = ["arch spindexer centre_in:" ~ inV(c) ~ " drum_d_in:" ~ r4(2 * s.R / inch) ~ " floor_in:" ~ r4(s.floor / inch) ~ " top_in:" ~ r4(s.top / inch)
-            ~ " layer_in:" ~ r4(h.layer) ~ " column_d_in:" ~ r4(2 * s.colR / inch) ~ " holds:" ~ h.total ~ " drum_holds:" ~ h.drum ~ " column_holds:" ~ h.column
-            ~ " mass_lb:" ~ r2(s.lb)];
-    lines = append(lines, motorLine("spindexer", "drum", "X44", 1, s.drumReduction, 2 * (s.colR + s.piece / 2) / inch));
-    lines = append(lines, motorLine("spindexer", "lifter", "X60", 1, s.lifterReduction, s.rollerD / inch));
-    lines = append(lines, "check spindexer layer_in:" ~ r4(h.layer) ~ " piece_in:" ~ r4(s.piece / inch)
-                ~ (deep ? " OK" : " WARNING less than one piece deep: the drum holds none"));
-    const clear = underRing("spindexer", s.top, ringZ);
-    lines = append(lines, clear.line);
-    return { "name" : "spindexer", "parts" : parts, "owner" : floorQ, "conn" : cxSpindexerConn(s), "lines" : lines, "holds" : h, "deep" : deep, "clear" : clear,
-            "ghost" : [column], "look" : lk };
-}
-
-// =============================================================================================
-// running across the robot (width, not length) at the turret's x, which carries them sideways to a
-// vertical chute under a corner turret; the chute lifts them up the turret's axis. The floor and
-// the belt are on the belly pan (the turret's ring is about 8.8 in up under the TRENCH). Inside it,
-// two hand-offs that turn the piece 90 deg (what a cross stage is for: allowed 90, not 45).
-// Capacity: the bin (the belt's front to the inlet, wall to wall, floor to wall top) x 0.6 / one
-// piece, plus whole pieces on the belt and standing in the chute.
-// Detail recipe: as cxHopper's (rollers on 1/2 in hex, WCP-0783 bearings, polycarbonate walls), the
-// cross belt a 2 in roller run on its own X44, the chute two 1/4 in plates with rollers and an X60.
-// s: piece, inletX, deck, floor, plate, binW, top, crossX, side (+1: the chute at +y), feedY, feedZ,
-//    rollerD, floorReduction, crossReduction, feederReduction, lb
-// Connectors: mount, handoff_in, floor_out, cross_in, cross_out, feeder, handoff_out (the chute's top,
-//   on the turret's axis).
-// =============================================================================================
-export function cxCrossSpec(frame is map, feed is Vector, feedZ is ValueWithUnits, top is ValueWithUnits) returns map
-{
-    return { "piece" : 5.91 * inch, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck, "floor" : 1.5 * inch, "plate" : 0.25 * inch,
-            "binW" : frame.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch, "top" : top, "crossX" : feed[0], "side" : feed[1] >= 0 * inch ? 1 : -1,
-            "feedY" : feed[1], "feedZ" : feedZ, "rollerD" : 2 * inch, "floorReduction" : 3, "crossReduction" : 3, "feederReduction" : 3, "lb" : 9 };
-}
-
-export function cxCrossConn(s is map) returns map
-{
-    const z = s.floor + s.plate + s.piece / 2;
-    const sideV = vector(0, s.side, 0);
-    return { "mount" : conn(vector((s.crossX + s.inletX) / 2, 0 * inch, s.floor + s.plate), vector(1, 0, 0), vector(0, 0, 1)),
-        "handoff_in" : conn(vector(s.inletX, 0 * inch, s.deck + s.piece / 2), vector(0, 1, 0), vector(-1, 0, 0)),
-        "floor_out" : conn(vector(s.crossX, 0 * inch, z), vector(0, 1, 0), vector(-1, 0, 0)),
-        "cross_in" : conn(vector(s.crossX, 0 * inch, z), vector(1, 0, 0), sideV),
-        "cross_out" : conn(vector(s.crossX, s.feedY, z), vector(1, 0, 0), sideV),
-        "feeder" : conn(vector(s.crossX, s.feedY, z), vector(1, 0, 0), vector(0, 0, 1)),
-        "handoff_out" : conn(vector(s.crossX, s.feedY, s.feedZ), vector(1, 0, 0), vector(0, 0, 1)) };
-}
-
-export function cxCrossHolds(s is map) returns map
-{
-    const one = PI / 6 * (s.piece / inch) ^ 3;
-    const dep = s.piece + inch;
-    const binLen = max((s.inletX - (s.crossX + dep / 2)) / inch, 0);
-    const layer = max((s.top - s.floor - s.plate) / inch, 0);
-    const inBin = floor(0.6 * binLen * (s.binW / inch) * layer / one);
-    const onBelt = floor((s.binW / 2 + s.side * s.feedY - dep / 2) / s.piece);
-    const inChute = floor((s.feedZ - s.floor - s.plate) / s.piece);
-    return { "bin" : inBin, "belt" : onBelt, "chute" : inChute, "total" : inBin + onBelt + inChute, "binLen" : binLen, "layer" : layer };
-}
-
-export function cxCrossHopper(context is Context, id is Id, s is map, ringZ is ValueWithUnits) returns map
-{
-    const hw = s.binW / 2;
-    const dep = s.piece + inch;
-    const t = 0.25 * inch;
-    const back = s.crossX + dep / 2;
-    fCuboid(context, id + "floor", { "corner1" : vector(back, -hw, s.floor), "corner2" : vector(s.inletX, hw, s.floor + s.plate) });
-    const floorQ = qCreatedBy(id + "floor", EntityType.BODY);
-    cxName(context, floorQ, "Concept hopper floor rollers");
-    var walls = [];
-    for (var side in [-1, 1])
-    {
-        const sid = side > 0 ? "wallL" : "wallR";
-        fCuboid(context, id + sid, { "corner1" : vector(s.crossX - dep / 2, side * hw, s.floor), "corner2" : vector(s.inletX, side * (hw + t), s.top) });
-        walls = append(walls, qCreatedBy(id + sid, EntityType.BODY));
-        cxName(context, walls[size(walls) - 1], "Concept hopper wall " ~ (side > 0 ? "L" : "R"));
-    }
-    // the cross belt from the far wall to the chute, and the chute up the turret's axis
-    const y0 = -s.side * hw;
-    const y1 = s.feedY + s.side * dep / 2;
-    fCuboid(context, id + "cross", { "corner1" : vector(s.crossX - dep / 2, min(y0, y1), s.floor), "corner2" : vector(s.crossX + dep / 2, max(y0, y1), s.floor + s.plate) });
-    const cross = qCreatedBy(id + "cross", EntityType.BODY);
-    cxName(context, cross, "Concept hopper cross belt");
-    fCuboid(context, id + "chute", { "corner1" : vector(s.crossX - dep / 2, s.feedY - dep / 2, s.floor), "corner2" : vector(s.crossX + dep / 2, s.feedY + dep / 2, s.feedZ) });
-    const chute = qCreatedBy(id + "chute", EntityType.BODY);
-    cxName(context, chute, "Concept hopper chute");
-    const mFloor = cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, -s.side * (hw + t), s.floor + 1.5 * inch), vector(0, -s.side, 0));
-    const mCross = cxMotorBody(context, id + "mCross", "X44", "hopper cross", vector(s.crossX, y0 - s.side * t, s.floor + 1.5 * inch), vector(0, -s.side, 0));
-    const mFeed = cxMotorBody(context, id + "mFeed", "X60", "hopper feeder", vector(s.crossX + dep / 2, s.feedY, s.feedZ - 3 * inch), vector(1, 0, 0));
-    const own = concatenateArrays([[floorQ, cross, chute], walls]);
-    const parts = concatenateArrays([cxMass(context, own, s.lb - 2 * KRAKEN.X60.lb - KRAKEN.X44.lb, "hopper"), [mFloor, mCross, mFeed]]);
-    // the look: see-through walls; floor rollers across the bin and cross rollers along the belt (rollerD,
-    // every 2.5 in, standing on the belly pan: axes at the floor's top would put them 0.75 in through it, bench
-    // 2026-12-07); the chute as two see-through plates with a roller every 3 in
-    var lk = [];
-    for (var i = 0; i < 2; i += 1)
-        lk = append(lk, cxLook(context, walls[i], "Concept hopper wall " ~ (i > 0 ? "L" : "R"), "storageWall"));
-    const zr = s.floor + s.rollerD / 2;
-    var n = 0;
-    for (var x = back + 1.25 * inch; x <= s.inletX - 1.25 * inch + 1e-6 * inch; x += 2.5 * inch)
-    {
-        lk = append(lk, lCyl(context, id + ("lookFloor" ~ n), vector(x, -hw, zr), vector(x, hw, zr), s.rollerD / 2, "Concept hopper floor roller " ~ (n + 1), "storage"));
-        n += 1;
-    }
-    n = 0;
-    for (var y = min(y0, y1) + 1.25 * inch; y <= max(y0, y1) - 1.25 * inch + 1e-6 * inch; y += 2.5 * inch)
-    {
-        lk = append(lk, lCyl(context, id + ("lookCross" ~ n), vector(s.crossX - dep / 2, y, zr), vector(s.crossX + dep / 2, y, zr), s.rollerD / 2,
-                    "Concept hopper cross roller " ~ (n + 1), "storage"));
-        n += 1;
-    }
-    for (var e in [-1, 1])
-        lk = append(lk, lBox(context, id + ("lookChute" ~ (e > 0 ? "F" : "B")), vector(s.crossX + e * dep / 2, s.feedY - dep / 2, s.floor),
-                    vector(s.crossX + e * (dep / 2 - t), s.feedY + dep / 2, s.feedZ), "Concept hopper chute plate " ~ (e > 0 ? "front" : "back"), "storageWall"));
-    n = 0;
-    for (var z = s.floor + s.plate + s.piece / 2; z <= s.feedZ - s.rollerD / 2 + 1e-6 * inch; z += 3 * inch)
-    {
-        lk = append(lk, lCyl(context, id + ("lookLift" ~ n), vector(s.crossX - dep / 2 + t + s.rollerD / 2, s.feedY - dep / 2, z),
-                    vector(s.crossX - dep / 2 + t + s.rollerD / 2, s.feedY + dep / 2, z), s.rollerD / 2, "Concept hopper chute roller " ~ (n + 1), "storage"));
-        n += 1;
-    }
-    lookMass(context, lk, s.lb - 2 * KRAKEN.X60.lb - KRAKEN.X44.lb, "hopper");
-    lk = concatenateArrays([lk, [mFloor.q, mCross.q, mFeed.q]]);
-    const c = cxCrossConn(s);
-    const h = cxCrossHolds(s);
-    var lines = ["arch hopper lanes:1 bin_in:" ~ r4(h.binLen) ~ "x" ~ r4(s.binW / inch) ~ "x" ~ r4(h.layer) ~ " inlet_in:" ~ inV(c.handoff_in.p)
-            ~ " cross_x_in:" ~ r4(s.crossX / inch) ~ " chute_in:" ~ inV(c.feeder.p) ~ " floor_in:" ~ r4(s.floor / inch) ~ " top_in:" ~ r4(s.top / inch)
-            ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " belt_holds:" ~ h.belt ~ " feeder_holds:" ~ h.chute ~ " mass_lb:" ~ r2(s.lb)];
-    lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
-    lines = append(lines, motorLine("hopper", "cross", "X44", 1, s.crossReduction, s.rollerD / inch));
-    lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
-    const h1 = cxHandoff("hopper.floor_out->hopper.cross_in", c.floor_out, c.cross_in, 0.5 * s.piece, 90 * degree);
-    const h2 = cxHandoff("hopper.cross_out->hopper.feeder", c.cross_out, c.feeder, 0.5 * s.piece, 90 * degree);
-    lines = concatenateArrays([lines, [h1.line, h2.line]]);
-    const clear = underRing("hopper", s.top, ringZ);
-    lines = append(lines, clear.line);
-    return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h, "inner" : [h1, h2], "clear" : clear,
-            "ghost" : [floorQ, cross, chute], "look" : lk };
-}
-
-// =============================================================================================
 // WEIGHT CHECK (Phase B part 1). The game's limits, as games/rebuilt_2026/rules.yaml quotes them
 // (tests/concept/test_archetype_constants.py checks these numbers against the pack):
 //   weight_max (R103): "The ROBOT weight must not exceed 115.0lb", without BUMPERS and the battery
@@ -1414,56 +1052,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     const over = tail.over;
     const allowed = tail.allowed;
     return { "lines" : lines, "bodies" : bodies, "height" : height, "over" : over, "allowed" : allowed, "stowHood" : shooterHood, "frame" : frame, "intake" : intake, "hopper" : hopper, "shooter" : shooter, "ins" : ins, "hs" : hs, "ss" : ss,
-            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "shooterT" : identityTransform(), "archs" : archs };
-}
-
-// A TURRET ROBOT (Phase B part 2b): frame, intake, storage (d.storage: "spindexer" under a turret at
-// the centre, or "cross": floor rollers and a cross belt to a corner turret), the turret aimed at
-// d.yawWant (robot frame). The same CX lines as cxRobot, plus the turret's.
-function cxTurretRobot(context is Context, id is Id, d is map, T is Transform) returns map
-{
-    const fs = cxFrameSpec(d.length, d.width);
-    var ins = cxIntakeSpec(fs);
-    ins.stowDeg = d.stowDeg;
-    ins.intakeDeg = d.intakeDeg;
-    var t = cxTurretSpec(fs, d.turretAxis, d.axleZ);
-    t.travelMin = d.travelMin;
-    t.travelMax = d.travelMax;
-    var ss = t.shooter;
-    ss.hood = d.hood;
-    ss.hoodMin = d.hoodMin;
-    ss.hoodMax = d.hoodMax;
-    ss.hoodStep = d.hoodStep;
-    t.shooter = ss;
-    const ssPose = cxShooterAtPose(ss, d.pose);
-    const yw = cxTurretYaw(t, d.yawWant);
-
-    const frame = cxFrame(context, id + "frame", fs);
-    const intake = cxIntake(context, id + "intake", ins, d.pose);
-    // storage: its top under the ring unless the concept says otherwise
-    const top = d.storeTop != undefined ? d.storeTop : t.ringZ - 0.25 * inch;
-    var store;
-    if (d.storage == "spindexer")
-        store = cxSpindexer(context, id + "spindexer", cxSpindexerSpec(fs, t.axis, top, t.feedZ), t.ringZ);
-    else
-        store = cxCrossHopper(context, id + "hopper", cxCrossSpec(fs, t.axis, t.feedZ, top), t.ringZ);
-    const turret = cxTurret(context, id + "turret", t, ssPose, yw.yaw);
-    const shooter = turret.shooter;
-    const archs = [frame, intake, store, turret, shooter];
-
-    var lines = cxRobotConns(context, id, d, T, archs);
-    lines = append(lines, yw.line);
-    const handOut = cxIntakeConn(ins, ins.intakeDeg).handoff_out;
-    const ho = cxHandoff("intake.handoff_out->" ~ store.name ~ ".handoff_in", handOut, store.conn.handoff_in, 0.5 * ins.piece, 45 * degree);
-    const ho2 = cxHandoff(store.name ~ ".handoff_out->shooter.handoff_in", store.conn.handoff_out, shooter.conn.handoff_in, 0.5 * ins.piece, 45 * degree);
-    lines = concatenateArrays([lines, [ho.line, ho2.line]]);
-    const hk = cxHopperCheck(store.holds, d.preload);
-    lines = append(lines, hk.line);
-    const tail = cxRobotTail(context, d, T, fs, frame, archs, shooter, ss);
-    lines = concatenateArrays([lines, tail.lines]);
-    return { "lines" : lines, "bodies" : tail.bodies, "height" : tail.height, "over" : tail.over, "allowed" : tail.allowed, "stowHood" : ssPose.hood,
-            "frame" : frame, "intake" : intake, "store" : store, "turret" : turret, "shooter" : shooter, "ins" : ins, "ss" : ss, "t" : t, "yaw" : yw,
-            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "lb" : tail.lb, "shooterT" : turret.T, "archs" : archs };
+            "handoff" : ho, "handoff2" : ho2, "holdsCheck" : hk, "fs" : fs, "archs" : archs };
 }
 
 const X_BOUNDS = { (meter) : [-8.2, -4.645, 8.2] } as LengthBoundSpec;
@@ -1543,18 +1132,6 @@ export function cxConceptDefaults() returns map
             "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined };
 }
 
-// A turret concept's inputs over cxConceptDefaults() (Phase B part 2b): 1 lane, the axle low enough
-// that the stowed hood clears the TRENCH (15.5 in: its top 21.35 in, under 22.25), travel +-200 deg
-// (the lead, 2026-12-06), the hood 45..86 (the turret aims, the hood sets the distance). Storage
-export function cxTurretDefaults(storage is string) returns map
-{
-    const corner = vector(-7.5, 7.5) * inch;   // back-left: the 10 in ring 0.5 in inside the frame
-    return mergeMaps(cxConceptDefaults(), { "turret" : true, "storage" : storage, "lanes" : 1,
-                "turretAxis" : storage == "spindexer" ? vector(0, 0) * inch : corner, "axleZ" : 15.5 * inch,
-                "travelMin" : -200 * degree, "travelMax" : 200 * degree, "storeTop" : undefined,
-                "hood" : 60 * degree, "hoodMin" : 45 * degree, "hoodMax" : 86 * degree });
-}
-
 // The robot at its stand in the field frame, its CX lines printed, the shot drawn. `name` goes on the
 // first line.
 export function cxConceptBuild(context is Context, id is Id, definition is map, name is string)
@@ -1562,22 +1139,10 @@ export function cxConceptBuild(context is Context, id is Id, definition is map, 
     const at = vector(definition.standX, definition.standY, 0 * meter);
     const fwd = vector(cos(definition.heading), sin(definition.heading), 0);
     const T = toWorld(coordSystem(at, fwd, vector(0, 0, 1)));
-    var r;
-    if (definition.turret == true)
-    {
-        // aim the turret at the HUB from the stand (exits fire along the turret's +x)
-        const hub = inverse(T) * (HUB * meter);
-        const ax = definition.turretAxis;
-        r = cxTurretRobot(context, id + "robot", mergeMaps(robotInputs(definition), {
-                        "storage" : definition.storage, "turretAxis" : ax, "axleZ" : definition.axleZ, "travelMin" : definition.travelMin,
-                        "travelMax" : definition.travelMax, "storeTop" : definition.storeTop, "lanes" : 1,
-                        "yawWant" : atan2(hub[1] - ax[1], hub[0] - ax[0]) }), T);
-    }
-    else
-        r = cxRobot(context, id + "robot", robotInputs(definition), T);
-    const TS = T * r.shooterT;
+    const r = cxRobot(context, id + "robot", robotInputs(definition), T);
+    const TS = T;
     println("CX concept stand:" ~ r4(definition.standX / meter) ~ "," ~ r4(definition.standY / meter) ~ " heading_deg:" ~ r4(definition.heading / degree)
-            ~ " pose:" ~ toString(definition.pose) ~ " hood_deg:" ~ r4(definition.hood / degree) ~ " speed:" ~ r4(definition.speed) ~ " lanes:" ~ (definition.turret == true ? 1 : definition.lanes)
+            ~ " pose:" ~ toString(definition.pose) ~ " hood_deg:" ~ r4(definition.hood / degree) ~ " speed:" ~ r4(definition.speed) ~ " lanes:" ~ definition.lanes
             ~ " name:" ~ name);
     for (var l in r.lines)
         println("CX " ~ l);
@@ -1767,83 +1332,25 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         cases = append(cases, ["mass_check", mOk.line, mOk.ok && abs(mOk.robot - 72.49) < 0.01, "OK (72.49 lb, 42.51 under 115)"]);
         const mNear = cxMassCheck(133, 14);
         cases = append(cases, ["mass_check_near", mNear.line, !mNear.ok && abs(mNear.margin - 9.01) < 0.01, "WARNING (105.99 lb, 9.01 under 115)"]);
-        // 13 turrets (Phase B part 2b). A spindexer turret robot, 26 x 26 at STOW, 6 m off the other
-        // side: axle 15.5 in, so the feed point is 15.5 - 4.955 / sqrt 2 = 11.9963 in up on the axis, the
-        // ring's top 8.7913, the drum's wall 8.5413
-        const td = mergeMaps(d, { "length" : 26 * inch, "width" : 26 * inch, "lanes" : 1, "hood" : 60 * degree, "hoodMin" : 45 * degree, "hoodMax" : 86 * degree,
-                    "storage" : "spindexer", "turretAxis" : vector(0, 0) * inch, "axleZ" : 15.5 * inch, "travelMin" : -200 * degree, "travelMax" : 200 * degree,
-                    "storeTop" : undefined, "yawWant" : 190 * degree });
-        const tr = cxTurretRobot(context, id + "turretRobot", td, transform(vector(0, -6, 0) * meter));
-        // the yaw nearest 0 within +-200: 190 is also -170
-        cases = append(cases, ["turret_yaw", tr.yaw.line, tr.yaw.ok && abs(tr.yaw.yaw / degree + 170) < 1e-6, "-170 OK (190 is -170)"]);
-        var tNarrow = tr.t;
-        tNarrow.travelMin = -90 * degree;
-        tNarrow.travelMax = 90 * degree;
-        const yOut = cxTurretYaw(tNarrow, 150 * degree);
-        cases = append(cases, ["turret_yaw_outside", yOut.line, !yOut.ok && abs(yOut.yaw / degree - 90) < 1e-6, "WARNING, 90 (60 deg outside)"]);
-        // the shooter's handoff_in stays on the axis whatever the yaw
-        var drift = 0 * inch;
-        for (var a in [0, 137, -200])
-        {
-            const Tt = transform(tr.t.axis) * rotationAround(line(vector(0, 0, 0) * inch, vector(0, 0, 1)), a * degree);
-            drift = max(drift, norm((Tt * cxShooterConn(tr.ss).handoff_in.p) - vector(0 * inch, 0 * inch, tr.t.feedZ)));
-        }
-        cases = append(cases, ["turret_feed_on_axis", "drift_in:" ~ r4(drift / inch) ~ " feed_z_in:" ~ r4(tr.t.feedZ / inch), drift < 0.001 * inch && abs(tr.t.feedZ / inch - 11.9963) < 0.0001,
-                    "0 at yaw 0/137/-200, 11.9963 in up"]);
-        cases = append(cases, ["spindexer_handoffs", tr.handoff.line ~ " | " ~ tr.handoff2.line, tr.handoff.ok && tr.handoff2.ok && tr.handoff2.dist < 0.001 * inch && abs(tr.handoff2.turn / degree - 45) < 0.01,
-                    "both OK (0 in; the lifter turns 45 into the wheel)"]);
-        // capacity: annulus pi (10.75^2 - 3.455^2) x 6.7913 x 0.6 / 108.084 = 12.27 -> 12, and 1 in the column
-        const sh = tr.store.holds;
-        cases = append(cases, ["spindexer_capacity", "holds:" ~ sh.total ~ " drum:" ~ sh.drum ~ " column:" ~ sh.column ~ " layer_in:" ~ r4(sh.layer),
-                    sh.drum == 12 && sh.column == 1 && tr.store.deep && tr.store.clear.ok, "13 (drum 12 + column 1), 6.7913 in deep, under the ring"]);
-        var spLow = cxSpindexerSpec(tr.fs, tr.t.axis, 6 * inch, tr.t.feedZ);
-        const hLow = cxSpindexerHolds(spLow);
-        cases = append(cases, ["spindexer_shallow", "drum:" ~ hLow.drum ~ " layer_in:" ~ r4(hLow.layer), hLow.drum == 0 && hLow.layer < 5.91, "0 (4.25 in: less than one piece)"]);
-        // under the TRENCH (field.yaml trench_clearance 22.25 in) stowed: the hood at 86, 21.3457 in
-        cases = append(cases, ["turret_trench_fit", "hood_deg:" ~ r2(tr.stowHood / degree) ~ " height_in:" ~ r4(tr.height / inch),
-                    abs(tr.stowHood / degree - 86) < 1e-6 && abs(tr.height / inch - 21.3457) < 0.001, "86 deg, 21.3457 in (< 22.25)"]);
-        // the corner turret's cross hopper at back-left (-7.5, 7.5): bin 15.045 x 17.3 (the side drives) x 6.7913 x 0.6 /
-        // 108.084 = 9.8 -> 9, 2 on the belt, 1 in the chute; the two inner hand-offs turn 90, allowed
-        const cs = cxCrossSpec(tr.fs, vector(-7.5, 7.5, 0) * inch, tr.t.feedZ, tr.t.ringZ - 0.25 * inch);
-        const ch = cxCrossHolds(cs);
-        const cc = cxCrossConn(cs);
-        const c1 = cxHandoff("floor->cross", cc.floor_out, cc.cross_in, 0.5 * cs.piece, 90 * degree);
-        const c2 = cxHandoff("cross->feeder", cc.cross_out, cc.feeder, 0.5 * cs.piece, 90 * degree);
-        cases = append(cases, ["cross_capacity", "holds:" ~ ch.total ~ " bin:" ~ ch.bin ~ " belt:" ~ ch.belt ~ " chute:" ~ ch.chute, ch.bin == 9 && ch.belt == 2 && ch.chute == 1,
-                    "12 (bin 9 + belt 2 + chute 1)"]);
-        cases = append(cases, ["cross_inner_handoffs", c1.line ~ " | " ~ c2.line, c1.ok && c2.ok && abs(c1.turn / degree - 90) < 0.01 && abs(c2.turn / degree - 90) < 0.01, "both OK (0 in, 90 deg)"]);
-        // walls 12 in tall reach 3.4587 in into the turret's sweep (ring 8.7913, 1/4 in clear)
-        const tall = underRing("hopper", 12 * inch, tr.t.ringZ);
-        cases = append(cases, ["turret_clear", tall.line, !tall.ok, "WARNING 3.4587 in into the sweep"]);
-        // 14 looks (Phase C part 1): each archetype's look stays on its envelope (within 0.5 in; the
+        // 13 looks (Phase C part 1): each archetype's look stays on its envelope (within 0.5 in; the
         // frame's wheels reach the carpet), and no connector is owned by a body the concept deletes, so
         // every connector is still there once the envelopes are gone
-        const crossA = cxCrossHopper(context, id + "cross", cs, tr.t.ringZ);
-        const lookArchs = [[r.frame, "frame"], [r.intake, "intake"], [r.hopper, "hopper"], [r.shooter, "shooter"], [tr.turret, "turret"],
-                [tr.shooter, "turret_shooter"], [tr.store, "spindexer"], [crossA, "cross_hopper"]];
+        const lookArchs = [[r.frame, "frame"], [r.intake, "intake"], [r.hopper, "hopper"], [r.shooter, "shooter"]];
         for (var la in lookArchs)
         {
             const lo = lookOut(context, la[0], la[1] == "frame");
             cases = append(cases, ["look_on_envelope_" ~ la[1], "out_in:" ~ r4(lo / inch), lo <= 0.5 * inch, "<= 0.5"]);
         }
-        const robots = [[r, id + "robot", "ghostsRobot"], [tr, id + "turretRobot", "ghostsTurret"]];
-        var onGhost = 0;
+        var g = [];
+        for (var a in r.archs)
+            g = concatenateArrays([g, a.ghost == undefined ? [] : a.ghost]);
+        const onGhost = size(evaluateQuery(context, qMateConnectorsOfParts(qUnion(g))));
         var connLines = 0;
-        for (var rb in robots)
-        {
-            var g = [];
-            for (var a in rb[0].archs)
-                g = concatenateArrays([g, a.ghost == undefined ? [] : a.ghost]);
-            onGhost += size(evaluateQuery(context, qMateConnectorsOfParts(qUnion(g))));
-            for (var l in rb[0].lines)
-                if (match(l, "conn .*").hasMatch)
-                    connLines += 1;
-            cxDropGhosts(context, id + rb[2], rb[0].archs);
-        }
-        cxDropGhosts(context, id + "crossGhosts", [crossA]);
-        var left = 0;
-        for (var rb in robots)
-            left += size(evaluateQuery(context, qBodyType(qCreatedBy(rb[1], EntityType.BODY), BodyType.MATE_CONNECTOR)));
+        for (var l in r.lines)
+            if (match(l, "conn .*").hasMatch)
+                connLines += 1;
+        cxDropGhosts(context, id + "ghostsRobot", r.archs);
+        const left = size(evaluateQuery(context, qBodyType(qCreatedBy(id + "robot", EntityType.BODY), BodyType.MATE_CONNECTOR)));
         cases = append(cases, ["look_connectors_kept", "on_deleted:" ~ onGhost ~ " connectors:" ~ left ~ " conn_lines:" ~ connLines,
                     onGhost == 0 && left == connLines && connLines > 0, "0 on deleted bodies, one per conn line"]);
         for (var c in cases)

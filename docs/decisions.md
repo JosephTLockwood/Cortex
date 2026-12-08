@@ -67,10 +67,14 @@ history on `phase-c`). What was decided and measured:
   the hopper to one design. The turret returns as a yaw joint under the shooter; hoppers are described per
   game at kickoff. They stay in git and in library version C0.3.
 - **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`) holds the shared Feature Studios at versions
-  C0.1 to C0.3. Its workspace is ahead of this branch (it still has the staged robot and the generic
-  block). Decided 2026-12-07: lean is pushed over it and the stale elements deleted (version C0.4);
-  inside the library, studios import each other **by workspace** (each commit had rewritten the others'
-  versioned imports); the library is versioned at milestones only, and concept and robot documents pin those.
+  C0.1 to C0.4. Decided 2026-12-07: lean is pushed over it and the stale elements deleted; inside the library,
+  studios import each other **by workspace** (each commit had rewritten the others' versioned imports); the
+  library is versioned at milestones only, and concept and robot documents pin those.
+- **Phase 1 done: library C0.4 "lean"** (2026-12-07). Lean's six Feature Studios pushed; the staged robot, the
+  C0.4 with every `CX` line as recorded except the three the side-drive bin width moves (hopper bin 17.3 in,
+  version: an import without one doesn't parse, so the element-only path keeps the workspace microversion
+  and Onshape moves it on commit. Cost: about 75 tool calls and 35 minutes of work, plus two waits for the
+  lead's answers on what to delete.
 
 ## The chassis (this season)
 

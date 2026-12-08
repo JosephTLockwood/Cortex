@@ -1,7 +1,7 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxIntakeSpec, cxIntakeConn, the concept
-export import(path : "2e201f2b15e0fabe47e264e4", version : "d021ab347051ad0206535a87");
+export import(path : "2e201f2b15e0fabe47e264e4", version : "0fd9f0c2d96ec7498c653d7e");
 // the shared placers: motors.fs and fasteners.fs, Feature Studios "Motors" and "Fasteners" of "Cortex Library"
 // (Phase C part 0; the Spike C0 copies, Feature Studios 6 and 7, are superseded)
 Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");

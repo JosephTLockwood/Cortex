@@ -74,14 +74,14 @@ uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx
   - The hardware helpers: `motors.fs` (`cxMotor`, its bench "Cortex motor test"), `fasteners.fs`
     (`cxFasteners`), `belts.fs` (`cxBelt`, a WCP HTD belt by FRCDesign's Robot belt, its `CX belt` line,
     "Cortex belt bench"), `frame_26x26.fs`. Their benches: `placer_test.fs`, `fastener_test.fs`, `test_bench.fs`.
-  - Block CAD: `archetypes/archetypes.fs` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`, `cxTurret`,
-    `cxSpindexer`, `cxCrossHopper`; the hand-off check; "Cortex concept" and "Cortex archetype bench").
-    `concepts/turrets.fs`.
+  - Block CAD: `archetypes/archetypes.fs` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`; the
+    hand-off check; "Cortex concept" and "Cortex archetype bench"). `cxConceptDefaults()` + `cxConceptBuild()`
+    deleted on 2026-12-07 (they are in git and library C0.3); the turret returns as a yaw joint (`docs/plan.md`).
   - Worked examples of detail built with the helpers: `intake_otb.fs` (`cxIntakeDetail`, the over-the-bumper
     intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
     to the block any more (`docs/decisions.md`, "Block CAD").
-- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`): the shared Feature Studios at versions C0.1 to C0.3
-  (`docs/pins.md`). Its workspace is ahead of this branch. "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`)
+- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`): the shared Feature Studios at versions C0.1 to C0.4
+  "lean" (`docs/pins.md`); its workspace matches this branch at C0.4. "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`)
   holds older copies and the concept runs. The old Feature Studios in "AI Design" export `axon...` names.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.push(file, studio)` + a real ctrl+s +
