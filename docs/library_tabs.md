@@ -28,6 +28,8 @@ first (its concept comes along):
 
   Concept Feature Studios. Each rebuilds there with 0 FAIL (same OK counts as in the library); the Pose dropdown lists
   L4, Stow, Intake, L2, L3, All.
+  open in the user's other window; after they closed it the move went through (0 FAIL, 28 OK there, Pose dropdown present).
+  The library now holds only the shared studios and benches.
 - **"Cortex - REBUILT 2026"** not made: the trench concept (Feature Studio "Trench C0.4 lean", Part Studio "Trench C0.4
   run") is in "Cortex Concept Spike C0", which other sessions use; it already imports the library at C0.4.
 
