@@ -9,10 +9,10 @@ FeatureScript is source: keep each feature in `featurescript/*.fs` and paste it 
 
 ## Playbook: a subsystem in Onshape (from the intake run, 2026-12-04)
 
-**Read first:** `docs/onshape-capabilities.md`, the map of which one-shot tool (FRCShaper card,
+**Read first:** `docs/capabilities.md`, the map of which one-shot tool (FRCShaper card,
 auto-assembler, Onshape built-in, FeatureScript) does each job, with the test bench results; and
-`docs/onshape-rebuild-plan.md`, the intake rebuild in steps with budgets and stop rules. Don't
-hand-mate a job the map gives a tool for. New surprises become cases in
+`docs/kickoff.md` for where a subsystem sits in the season. Don't hand-mate a job the map gives a
+tool for. New surprises become cases in
 `featurescript/test_bench.fs`.
 
 The intake run took 65 min of work but 864 model calls and 352 images, and it hit the 5-hour

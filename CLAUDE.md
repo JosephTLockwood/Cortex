@@ -3,7 +3,7 @@
 Hemlock Gray Matter's (FRC 5712) robot CAD flow. **The robot is designed in Onshape**, driven through
 the browser with no API calls (decided 2026-12-05; this replaces the old Axon/SolidCraft project).
 
-Read `docs/decisions.md` (design principles, the chassis, the "AI Design" document map, past
+Read `docs/kickoff.md` (the flow from game announcement to a picked robot), `docs/decisions.md` (design principles, the chassis, the "AI Design" document map, past
 decisions) and `docs/playbook.md` before any Onshape work, and `docs/capabilities.md` for which tool
 does each job. `SETUP.md` is the same flow for people doing it by hand.
 
@@ -81,7 +81,7 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
     "Cortex belt bench"), `frame_26x26.fs`. Their benches: `placer_test.fs`, `fastener_test.fs`, `test_bench.fs`.
   - Block CAD: `archetypes/archetypes.fs` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`; the
     hand-off check; "Cortex concept" and "Cortex archetype bench"). `cxConceptDefaults()` + `cxConceptBuild()`
-    deleted on 2026-12-07 (they are in git and library C0.3); the turret returns as a yaw joint (`docs/plan.md`).
+    deleted on 2026-12-07 (they are in git and library C0.3); the turret returns as a yaw joint (`docs/decisions.md`).
   - Worked examples of detail built with the helpers: `intake_otb.fs` (`cxIntakeDetail`, the over-the-bumper
     intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
     to the block any more (`docs/decisions.md`, "Block CAD").
@@ -102,10 +102,9 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
   `mechanism_checklist.md` (run once when a mechanism is finished), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes).
 
-## Where we are (2026-12-08)
+## Where we are
 
-**The plan is `docs/plan.md`** (agreed 2026-12-07): library in step (phase 1, done), elevator and arm blocks on a joint
-dry run (4, now), then kickoff (2027-01-09), concepts and detail. Settled (`docs/decisions.md`, "Block CAD"):
-- Block CAD stays, for comparing ideas fast; the hardware helpers do the detail; no contract between them.
-- Moves are checked in the FeatureScript (`CX sweep`), no replay and no MuJoCo; Cortex Library imports its own studios by workspace and is versioned at
-  milestones only; turret, spindexer and cross hopper blocks go (the turret returns as a yaw joint).
+Library and blocks are done; the REEFSCAPE dry run is done. Next is the to-do list in `docs/plan.md`, then kickoff
+(2027-01-09) following `docs/kickoff.md`. Settled (`docs/decisions.md`, "Block CAD"): block CAD compares ideas fast,
+the hardware helpers do the detail, no contract between them; moves are checked in the FeatureScript (`CX sweep`);
+no HTML pages, no replay, no MuJoCo.

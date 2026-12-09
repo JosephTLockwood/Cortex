@@ -60,9 +60,9 @@ history on `phase-c`). What was decided and measured:
 - **The replay comes back kinematic, not physics** (2026-12-07). Cerebellum's replay was kinematic: joints
   pose to pose, pieces on their computed flights, clearance checks on the way. MuJoCo only ran in two
   throwaway spikes, and contact physics predicts how a piece behaves, which the principles keep out of the
-  checks. Cortex ports the kinematic replay on `CX joint` lines (`docs/plan.md`, phase 3).
+  checks. Cortex ports the kinematic replay on `CX joint` lines (`docs/cx_format.md`).
 - **Elevator and arm blocks on one joint helper** (2026-12-07): `cxElevator` (GreyT cascade by default),
-  `cxArm` (on the frame, a carriage or another arm's tip); checks in `docs/plan.md`, phase 2.
+  `cxArm` (on the frame, a carriage or another arm's tip); checks in `docs/cx_format.md`.
 - **Turret, spindexer and cross hopper blocks are deleted** (2026-12-07, the lead): each tied the turret or
   the hopper to one design. The turret returns as a yaw joint under the shooter; hoppers are described per
   game at kickoff. They stay in git and in library version C0.3.
@@ -76,7 +76,7 @@ history on `phase-c`). What was decided and measured:
   and Onshape moves it on commit. Cost: about 75 tool calls and 35 minutes of work, plus two waits for the
   lead's answers on what to delete.
 - **Phase 2 done: joints, elevator and arm blocks, the turret back** (2026-12-07). The `CX joint` / `CX link` format
-  is fixed in `docs/plan.md` (committed first, for phase 3): joints in chain order, home = every value 0, product of
+  is fixed in `docs/cx_format.md` (committed first, for phase 3): joints in chain order, home = every value 0, product of
   exponentials, followers by table (cascade and continuous rigging), boxes in the joint's frame. `archetypes.fs`:
   the joint helper (`cxJoint`, `cxFollower`, rigs, sweeps in 2.5 deg / 0.5 in steps), `cxElevator` (GreyT cascade by
   default), `cxArm` (on the frame, a carriage or an arm's tip), `cxRigRobot` / `cxRigConceptBuild` (poses are a list
@@ -92,7 +92,7 @@ history on `phase-c`). What was decided and measured:
 - **Sweep checks in FeatureScript, not Python** (2026-12-07, the lead). The joint helper sweeps every move
   (consecutive poses and back to the first, at most 24 steps) and prints one `CX sweep` line per move: joints in
   range, least link-to-link clearance (parent/child and an elevator's own nested parts skipped), clearance to the
-  frame, bumpers and floor, height and extension; warnings only (format in `docs/plan.md`). Phase 3 shrinks to an
+  frame, bumpers and floor, height and extension; warnings only (format in `docs/cx_format.md`). Phase 3 shrinks to an
   optional HTML replay; no Cerebellum clearance port. Joint bench 26/26; the reef concept: 5 moves, no warning, its
   least link gap 1.85 in (arm beam to the elevator's motors, stow to intake). Rebuild after a library commit, timed
   from opening the studio to its lines: Joint Bench about 14 s, Reef Concept about 16 s (wall clock, Onshape's
@@ -211,7 +211,7 @@ history on `phase-c`). What was decided and measured:
     tab-rename race, fixed by hand).
 
   target, front or back, stow height, motion times, cycle, weight), with no pass, fail or ranking. A requirements list
-  they are tried. The team reads the table and decides. Plan: `docs/plan.md`, "Phase 4b".
+  they are tried. The team reads the table and decides.
 - **Phase 4b part 1: the capability table** (2026-12-08). `python -m cortex.concept capability --game G FILE=Label...`
   (`cortex/concept/capability.py`) prints, per concept, what it can do: a column per target and pickup the pack's
   markers name (grouped across faces and alliances), each from the robot's front and back, then stow height, the
@@ -278,7 +278,7 @@ history on `phase-c`). What was decided and measured:
     the original Archetypes: 36/36, same lines as P6.
   - Cost: about 4 hours over two sessions with a stop in between, about 15 Onshape rounds (several for FeatureScript
     errors: `fSphere`, ids deleted with the envelope).
-- **Finish for testers** (2026-12-08, `docs/plan.md` steps 1 to 6).
+- **Finish for testers** (2026-12-08).
     Two looks failed and are fixed: B's wrist is all effector (a zero-length tube box), and C's arm floated (an arm
     on the frame now stands on a tower). A look that fails now leaves its box and prints `CX drawn look_error`.
   - View mode: a concept feature runs the moves' sweeps and times only with "Run the checks (slow)" ticked (off by

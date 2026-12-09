@@ -1,5 +1,5 @@
 """The joints of a concept, read from its CX lines alone: `CX poses`, `CX limits`, `CX joint`, `CX link`, `CX sweep`,
-`CX move` and the joints' `CX motor` lines (format: docs/plan.md, "The CX joint / CX link format").
+`CX move` and the joints' `CX motor` lines (format: docs/cx_format.md).
 
 - The chain is put back together by the product of exponentials at home (`Rig.place`), followers by their tables.
 - The sweeps are the FeatureScript's (`CX sweep`, one per move): read, not redone.

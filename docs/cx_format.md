@@ -1,0 +1,71 @@
+# The `CX joint` / `CX link` / `CX sweep` format
+
+Fixed 2026-12-07. Read by `cortex/concept/cx.py` and printed by `featurescript/archetypes/archetypes.fs`.
+
+Enough to rebuild the kinematic chain and sweep between poses without the CAD. Robot frame (origin on the carpet
+under the frame centre, +x forward, +y left, +z up), inches and degrees. **Home** is every joint at value 0.
+
+```
+CX poses list:stow,intake,l2,l3,l4 shown:l4
+CX limits height_max_in:<in> extension_max_in:<in> start_height_max_in:<in>
+CX joint name:<arch>.<joint> kind:revolute|prismatic parent:<arch>.<conn>|robot parent_joint:<arch>.<joint>|robot
+         axis:<dx>,<dy>,<dz> origin_in:<x>,<y>,<z> range:<lo>..<hi> stops:<lo>..<hi> value:<pose>=<v>,<pose>=<v>,...
+         [follows:<arch>.<joint> table:<q>:<v>,<q>:<v>,...]
+CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin>,<xmax>,<ymax>,<zmax> [lb:<lb>]
+```
+(one line each; a joint line is wrapped here only to fit.)
+
+- **Values** are degrees for `revolute`, inches for `prismatic`; `range`, `stops`, `value` and `table` in the same
+  unit. A revolute turns by its value about `axis` (right hand); a prismatic slides by its value along `axis`.
+- **`axis`** is a unit vector and **`origin_in`** a point on it (for a prismatic, the joint frame's origin), both in
+  the robot frame at home.
+- **Joint frame**: origin at `origin_in`, axes parallel to the robot frame's at home. A **link**'s box is
+  axis-aligned in its joint's frame (corners relative to `origin_in`, at home). `joint:robot` is a body fixed to
+  the robot (the frame, the bumpers, an elevator's base): its box is in the robot frame.
+- **Chain**: `parent_joint` is the joint that moves the parent connector (`robot`: fixed). Forward kinematics is
+  the product of exponentials at home: placement(j) = placement(parent_joint) * screw_j(value_j), where screw_j
+  turns or slides about `origin_in`/`axis` as printed (home coordinates). A link point p (home, robot frame:
+  `origin_in` + a box corner) is at placement(joint) * p. A joint line comes after its parent joint's.
+  `parent` names the connector (mate connector "<arch> <conn>") for the CAD; the reader needs only `parent_joint`.
+- **Followers**: a joint with `follows` isn't driven: its value is `table` interpolated at its driver's value
+  (piecewise linear, held at the ends). Cascade stages are a straight line (stage k of n at k/n of the carriage);
+  continuous rigging is a table with a corner per stage. Its `value` per pose is printed too.
+- **`range`** is what the concept may command; **`stops`** are the hard stops (`stops` contains `range`). A pose
+  value outside `range` is a WARNING on the block's own check line.
+- **Moves**: between two poses every driven joint goes linearly from one value to the other, all starting
+  together; followers follow. The moves are the poses in `poses list` order and back from the last to the first
+  (stow, intake, l2, ..., l4, stow). A move is checked in steps of 2.5 deg or 0.5 in on its longest joint, at
+  most 24 (a longer move takes longer steps), so a rebuild stays fast.
+- **`limits`**: the game's (rules.yaml): height at any time, extension past the frame perimeter, and the
+  starting height (the `stow` pose).
+- **Tips**: an arm's tip at each pose is also printed as `CX exit lane:1 p:<x,y,z m> d:<dx,dy,dz> speed:<m/s>
+  setting:<arch>_<pose>` (field frame, the reader in `cortex/concept/cx.py`), so `fly` treats placing as a short
+  toss.
+
+- **`CX sweep`** (the lead, 2026-12-07): one line per move, from the joint helper (`cxSweepMove` in
+  `archetypes.fs`), the worst value of each check over the move's steps and the step where it happens (0 is the
+  `from` pose):
+  ```
+  CX sweep from:<pose> to:<pose> steps:<n> joints:OK|<joint>:<value>@<step>(past_range|past_stops)
+    link_clear_in:<in|none> link_at:<step> pair:<link>/<link>|none frame_clear_in:<in> frame_at:<step>
+    bumper_clear_in:<in> bumper_at:<step> floor_clear_in:<in> floor_at:<step> height_in:<in> height_at:<step>
+    extension_in:<in> extension_at:<step> OK|WARNING <why; ...>
+  ```
+  (one line in the notices). `joints`: every joint inside its range at every step (the first that leaves it).
+  `link_clear_in`: the least signed gap (negative: they pass into each other) between two links, skipping a
+  link and its own joint's, its parent joint's (a fixed link counts as a parent only within its own block), and
+  a block's own sliding parts (an elevator's base, stages and carriage: their overlap is the block's own check).
+  `frame`, `bumper`, `floor`: from the moving links to the frame up to the deck, the bumpers and the floor.
+  `height_in` and `extension_in`: the top of every link and its reach past the frame perimeter (bumpers apart).
+  A WARNING (never an error) for a joint past its range, a clearance below 0, extension past the limit, or
+  height past the limit.
+```
+CX poses list:stow,intake,l4 shown:l4
+CX joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..46 stops:-0.25..46.5 value:stow=0,intake=0,l4=46
+CX joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0,0,1 origin_in:-4,0,5 range:0..23 stops:0..23.25 value:stow=0,intake=0,l4=23 follows:elevator.lift table:0:0,46:23
+CX link name:elevator.stage2 joint:elevator.stage2 box_in:-1,-12,0,1,12,38
+CX link name:elevator.carriage joint:elevator.lift box_in:-1,-6,0,1,6,8
+CX joint name:arm.pivot kind:revolute parent:elevator.carriage parent_joint:elevator.lift axis:0,-1,0 origin_in:-2,0,11 range:-60..120 stops:-65..125 value:stow=90,intake=-45,l4=35
+CX link name:arm.arm joint:arm.pivot box_in:-1,-1,-1,20,1,1 lb:4
+```
+

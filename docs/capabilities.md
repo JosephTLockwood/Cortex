@@ -4,7 +4,7 @@ Written 2026-12-04 from a read-only catalogue (FRCShaper's guides and Chief Delp
 FRCDesign's FeatureScripts, Onshape's help) and a test bench run in "AI Design" (Part Studio and
 Assembly "Test Bench", 0 API calls). Full catalogues, with sources:
 `docs/research/research-frcshaper.md`, `research-featurescripts.md`,
-`research-onshape-builtins.md`. Rebuild plan: `docs/onshape-rebuild-plan.md`.
+`research-onshape-builtins.md`.
 
 **Rule: never hand-mate with offsets when a row below says a one-shot tool does it.** Hand mates are
 for the rows marked "none" only, and then onto a named mate connector picked from the tree.
@@ -169,7 +169,7 @@ plate pair in `test_bench.fs` that reproduces it, with the expected stack on its
 
 ## Timed rebuild of the intake (2026-12-04, Assembly "Intake Rebuild" in AI Design)
 
-Plan: `docs/onshape-rebuild-plan.md`. Phase 1 (FeatureScript) reached its checkpoint; Phase 2
+Phase 1 (FeatureScript) reached its checkpoint; Phase 2
 stopped at step 5 under the run rules (the step's card did not appear after two picks, and the
 remaining steps could not fit in 150 calls / 20 min). API counter 1,256 / 2,500 before and after.
 
@@ -240,6 +240,58 @@ Each with the fewest steps found to show it (v0.321.2, 2026-12-04).
    `cortex/calc` number on the `CX` line and not modelled.
    **Worked around (Phase C part 0):** `cxBelt` (`belts.fs`) models the belt from code with FRCDesign's
    Robot belt, so the card isn't needed for our generated pulleys.
+
+### Reported: issue 290 (2026-12-06), answered and closed
+
+Sent as six items with a repro document ("Bug 1" ... "Bug 6" assemblies,
+`cad.onshape.com/documents/72f68162e08af369cf05fefa`), synced to
+[Degomboless/FRCShaper#290](https://github.com/Degomboless/FRCShaper/issues/290). Fixes in their PR 292,
+released as **0.329.1**. **Not out yet (2026-12-07)**; the maintainer checked the fixes only on the doc's
+geometry offline, not in Onshape. The code is closed source: issues are the only way to contribute.
+
+| Ours | Theirs | Decision | Status |
+|---|---|---|---|
+| 1 (countersunk hole in a spacer row; bench 15) | Bug 1 | **Fixed**: a #10 countersink was recognised only at exactly 0.411 in; now any 0.39-0.43 in (a range per imperial size). Our 0.400 hole gets a flat head. Our 0.421 (`intake_low_shooter.fs`) is in range | re-test in 0.329.1 |
+| (bench 20: 1-3/4 in on a 1.5 in grip + Nylock, half a thread past) | Concern 2 | **By design**: their bolt reaches just past the Nylock. Ours (`cxFasteners`) keeps 2 threads margin (1-7/8 in); bolts we place are ours, so nothing changes | closed |
+| 8 (Redo on a loose bolt makes duplicates) | Bug 3 | **Fixed**: the check couldn't see hidden parts, so hidden Nylocks read as missing and Redo added a second nut. A hidden nut on the bolt's line now counts. **Open on their side**: why the Nylocks were hidden after the stopped `shift+A`; they want the clicks if we see it again | re-test; report repro if it recurs |
+| 5 (swerve card silent on side rail + 2 in stub; bench 17) | Concern 4 | **By design**: a 1x2x2 in stub is too short to count as a tube, and the module's bolt holes sit 2-6 in out from the corner, so there is nothing on the stub to bolt to. Our route stays: copy a module + Fastened to the corner connector | closed |
+| 7 (X44 mated 30 deg off its bolts) | Concern 5 | **Fixed**: a motor clicked onto a plate now turns so every other hole on the plate's circle lands on a motor hole (keeps the wire tab clear); the preview shows the turn. `cxMotor` already does this for motors we place | re-test in 0.329.1 |
+| (new) two 1.5 in plates read as "tubes side by side (an elevator's stages)", nothing placed | Bug 6 | **Fixed**: any gap >= 1/4 in was taken as a tube's hollow; now it needs a thin wall on both sides. Their offline run puts 5 bolts on the doc | re-test in 0.329.1 |
+
+Not in issue 290, still unreported: 2 (X44 left out of the plan with no note), 3 (no per-click motor card),
+4 (cards silent under Isolate), 6 (Side A/B pill), 9 (no belt card on generated pulleys).
+
+**When 0.329.1 is out:** open the repro doc, run each assembly tab as in the issue (click empty canvas
+first, ctrl+z between tests), then bench cases 15 and 18, and reply on the issue with what still looks off.
+
+### Beta 8 release notes (read 2026-12-08, not yet tested)
+
+Beta 8 is out on Chrome and Firefox. Its version number isn't in the notes: check that the installed
+one is 0.329.1 or later before re-testing. How it lines up with our list:
+
+| Ours | Beta 8 note | To do |
+|---|---|---|
+| 1 (countersunk hole in a spacer row; bench 15) | "Fixed autoassembler countersunk bolts" | re-test bench 15 and the repro doc's Bug 1 |
+| 8 (Redo makes a second Nylock) | "Redo no longer adds a second nut when nuts are hidden" | re-test; if Nylocks end up hidden after a stopped `shift+A` again, send the clicks (still open on their side) |
+| Bug 6 (two 1.5 in plates read as tubes) | probably "Some plates on tubes that were left out of autoassembly are no longer left out" | re-test the repro doc's Bug 6 |
+| 7 (X44 30 deg off its bolts) | not in the notes (issue 290 says fixed) | re-test; our motors are placed by `cxMotor` anyway |
+| 2, 3, 4, 6, 9 | nothing | still unreported; 9 is worked around by `cxBelt` |
+
+New in Beta 8 that touches our flow:
+- **Bolt + spacer into a tapped hole; spacers can end at a tapped hole; custom spacers for odd gaps.**
+  May cover joints we now hand to `cxFasteners`. Not a reason to move them: our bolts keep their
+  2-thread margin and their `CX fastener` lines. Worth a bench case if a tapped-hole joint comes up.
+- **Flip a bearing flange to the other side of a plate.** Our bearings come from the placer, so only
+  for bearings FRCShaper places.
+- **Auto organize within Part Studios** and folder-sorting rules: check that it is off, or that it
+  leaves the feature list `cx.push`/`cx.run` rely on alone, before using it in our studios.
+- **No cards or auto-assembler prompts in view-only documents or old versions.** A pinned library
+  version or a shared view-only doc gets no cards; work in a workspace.
+- **Clicking a tube face no longer plans the whole assembly; planning that gets slow stops in the
+  background; Origin Cube runs in the background.** Should help with the hidden-window time-outs
+  (`docs/playbook.md`); Chrome still has to be in front for screenshots.
+- Trackpad gestures (off by default), leaderboards (private by default), WakaTime/Hackatime import,
+  dashboard and guide changes: nothing for us.
 
 ## Placer decision (bench test, 2026-12-05)
 

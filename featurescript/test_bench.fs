@@ -311,6 +311,8 @@ lines = append(lines, "stackup intake_left bearing->30T " ~ r4(side - (5.5625 + 
 // holes, the middle one countersunk on plate R's outer face (a flat head under a motor). shift+A
 // said "Custom PLA Spacer came out the wrong way round": loose bolt + loose nut, the spacer outside
 // the gap. Expect 2 x bolt + 1 in round spacer (WCP-0204) + Nylock, 1 x flat head.
+// FRCShaper issue 290: fixed in 0.329.1 (a #10 countersink now reads as one anywhere in 0.39-0.43 in);
+// re-test once released.
 {
 const g = 1.0;
 const o = caseOrigin(15);
@@ -339,6 +341,8 @@ lines = append(lines, "x44gap gap_in=" ~ r4(g) ~ " X44 face on plate A outer fac
 }
 // 17 raised-front corner: side rail + 2 in stub front rail (frame_26x26 Front Raised) with a beam
 // 2.5 in up over the stub. The swerve card stayed silent on stub + side rail.
+// FRCShaper issue 290: by design. A 2 in stub is too short to count as a tube and the module's bolt
+// holes sit 2-6 in out from the corner, so nothing on it to bolt to. Route: copy + Fastened.
 {
 const o = caseOrigin(17);
 const sx = tube2x1(context, id + "c17x", 6, coordSystem(o + w(3.75, 0, 0), vector(1, 0, 0), vector(0, 0, 1)));
@@ -348,12 +352,14 @@ props(context, sx, "Bench Raised Rail X", "5712-27-BENCH-15", "2 x 1 x 1/16 in 6
 props(context, sy, "Bench Raised Stub", "5712-27-BENCH-21", "2 x 1 x 1/16 in 6061 box tube, MAX pattern, 2 in (bench)");
 props(context, bm, "Bench Raised Beam", "5712-27-BENCH-15", "2 x 1 x 1/16 in 6061 box tube, MAX pattern, 6 in (bench)");
 parts = concatenateArrays([parts, [sx, sy, bm]]);
-lines = append(lines, "raised stub_in=2 beam_bottom_in=2.5 expect=swerve card (or a note why not); seen=silent: MK5n by copy + Fastened to the corner connector");
+lines = append(lines, "raised stub_in=2 beam_bottom_in=2.5 expect=no swerve card (FRCShaper: by design, stub too short); MK5n by copy + Fastened to the corner connector");
 }
 // 18 X44 face bolts at 0/90/180/270 deg (the intake's pattern). FRCDesignLib's X44 (pinned V) has 11
 // tapped #10-32 holes on the 1.375 in circle, 30 deg apart, 0.25 in deep, none at its local +x: placed
 // unturned, the 0 deg bolt had nothing to go into (fastener_test.fs, 2026-12-05). Expect: the X44 turned
 // 30 deg about its axis, 4 x #10-32 x 3/8 in button head (WCP-0252), 1/8 in of thread in the motor.
+// FRCShaper issue 290: fixed in 0.329.1 (a clicked motor turns so the plate's holes land on its holes);
+// re-test once released.
 {
 const o = caseOrigin(18);
 var holes = [[2, 2, X44_PILOT]];
@@ -386,6 +392,7 @@ lines = append(lines, "csk421 gap_in=1 csk_d=0.421 expect=2 x #10-32 x 1-7/8 but
 // 20 standoff bolt length: grip 1/4 + 1 + 1/4 in plus a 0.2344 in Nylock needs >= 1.797 in for 2 threads
 // past the nut. FRCShaper's shift+A put #10-32 x 1-3/4 in here (Intake Rebuild): 0.016 in, half a
 // thread, past the Nylock. Same plates as case 15 (no new parts); the line is the expectation.
+// FRCShaper issue 290: by design on their side (just past the Nylock). Our cxFasteners keeps 2 threads.
 lines = append(lines, "standoff_len grip_in=1.5 nylock_in=0.2344 need_in=1.797 expect=#10-32 x 1-7/8 button (4.5 threads showing); seen(FRCShaper)=1-3/4 (0.5 thread)");
 
 // 21-24 concept archetypes (featurescript/archetypes/archetypes.fs, 2026-12-05). Their geometry is
