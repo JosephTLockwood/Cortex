@@ -189,7 +189,7 @@ def test_the_p4_joint_bench_adds_the_piece_axis_and_changes_nothing_else():
 def test_concept_a_is_the_phase_2_reef_concept_with_the_corals_axis():
     a, old = text(DRY["a"]).splitlines(), text("reef_elevator_arm_cx.txt").splitlines()
     def rest(lines):
-        return [x for x in lines if not x.startswith(("CX check place", "CX exit", "CX concept"))]
+        return [x for x in lines if not x.startswith(("CX check place", "CX exit", "CX concept", "CX hold", "CX look"))]
     assert rest(a) == rest(old)
     assert all("axis:" in x for x in a if x.startswith("CX exit"))
 

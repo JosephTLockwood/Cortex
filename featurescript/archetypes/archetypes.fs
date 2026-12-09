@@ -88,9 +88,24 @@ function cl(x, lo, hi)
     return min(max(x, lo), hi);
 }
 
+// a part's name in the Parts list: "Concept " dropped, a block's link named in words ("tele.stage2_l" -> "tele stage 2
+// left"), phase 4b part 3
 function cxName(context is Context, q is Query, n is string)
 {
-    setProperty(context, { "entities" : q, "propertyType" : PropertyType.NAME, "value" : n });
+    setProperty(context, { "entities" : q, "propertyType" : PropertyType.NAME, "value" : cxPartName(n) });
+}
+
+export function cxPartName(n is string) returns string
+{
+    var s = n;
+    const m = match(s, "Concept (.*)");
+    if (m.hasMatch)
+        s = m.captures[1];
+    s = replace(s, "[.]", " ");
+    s = replace(s, "_l$", " left");
+    s = replace(s, "_r$", " right");
+    s = replace(s, "stage([0-9])", "stage $1");
+    return s;
 }
 
 // One material for these bodies: the density that spreads `lb` over their volume. Returns
@@ -143,23 +158,32 @@ function cxMotorBody(context is Context, id is Id, kind is string, role is strin
 // and the concept deletes them once its lines are printed (cxDropGhosts). Its `look` is everything
 // left to see; the concept moves it with the envelope. One appearance per subsystem, in every concept.
 // Proportions of the MK5n, battery and roboRIO are ESTIMATED (drawn only; the numbers are the frame's).
+// Phase 4b part 3 (2026-12-08, the lead: "pretty darn ugly"): frame and drive dark grey, elevator and telescope tubes
+// aluminium, arm and wrist one accent, motors black, bumpers the alliance's; pieces in the pack's colours (DRAWN).
 const LOOK = {
-        "frame" : { "rgb" : [0.74, 0.76, 0.80], "a" : 1, "name" : "silver" },
-        "wheel" : { "rgb" : [0.10, 0.10, 0.11], "a" : 1, "name" : "black" },
+        "frame" : { "rgb" : [0.24, 0.25, 0.27], "a" : 1, "name" : "dark_grey" },
+        "wheel" : { "rgb" : [0.06, 0.06, 0.07], "a" : 1, "name" : "black" },
         "bumper_red" : { "rgb" : [0.85, 0.12, 0.12], "a" : 1, "name" : "red" },
         "bumper_blue" : { "rgb" : [0.12, 0.32, 0.85], "a" : 1, "name" : "blue" },
-        "battery" : { "rgb" : [0.25, 0.25, 0.27], "a" : 1, "name" : "dark_grey" },
+        "battery" : { "rgb" : [0.10, 0.10, 0.11], "a" : 1, "name" : "black" },
         "electronics" : { "rgb" : [0.15, 0.55, 0.30], "a" : 1, "name" : "green" },
         "intake" : { "rgb" : [1.00, 0.55, 0.10], "a" : 1, "name" : "orange" },
         "storage" : { "rgb" : [0.20, 0.70, 0.85], "a" : 1, "name" : "teal" },
         "storageWall" : { "rgb" : [0.20, 0.70, 0.85], "a" : 0.25, "name" : "teal_see_through" },
         "shooter" : { "rgb" : [0.55, 0.35, 0.85], "a" : 1, "name" : "violet" },
         "turret" : { "rgb" : [0.95, 0.78, 0.15], "a" : 1, "name" : "yellow" },
-        "elevator" : { "rgb" : [0.85, 0.30, 0.60], "a" : 1, "name" : "magenta" },
-        "arm" : { "rgb" : [0.55, 0.80, 0.20], "a" : 1, "name" : "lime" },
-        "wrist" : { "rgb" : [0.20, 0.70, 0.85], "a" : 1, "name" : "teal" },
-        "motor" : { "rgb" : [0.22, 0.22, 0.24], "a" : 1, "name" : "charcoal" }
+        "elevator" : { "rgb" : [0.80, 0.82, 0.85], "a" : 1, "name" : "aluminium" },
+        "arm" : { "rgb" : [1.00, 0.60, 0.05], "a" : 1, "name" : "orange" },
+        "wrist" : { "rgb" : [1.00, 0.60, 0.05], "a" : 1, "name" : "orange" },
+        "motor" : { "rgb" : [0.04, 0.04, 0.05], "a" : 1, "name" : "black" },
+        "target" : { "rgb" : [0.72, 0.52, 0.95], "a" : 0.35, "name" : "lilac_see_through" }
     };
+
+// "All": one tint per pose (see-through copies of the moving links), in pose order after the first
+const POSE_TINTS = [[0.15, 0.45, 1.00], [0.10, 0.80, 0.30], [0.95, 0.20, 0.70], [0.00, 0.80, 0.85], [0.95, 0.85, 0.10],
+        [0.60, 0.30, 0.95], [0.95, 0.40, 0.20], [0.40, 0.65, 0.20], [0.30, 0.30, 0.90], [0.85, 0.55, 0.75], [0.20, 0.55, 0.55],
+        [0.75, 0.75, 0.30], [0.55, 0.35, 0.20], [0.50, 0.85, 0.95], [0.95, 0.65, 0.55]];
+const GHOST_A = 0.28;
 
 // the legend, printed once per concept ("CX look ...")
 export function cxLookLine(alliance is string) returns string
@@ -2077,6 +2101,153 @@ export function cxElevatorTime(s is map, from is number, to is number) returns m
 
 // Builds the elevator at home (bodies: the uprights, the carriage, the X60s behind the base). Returns its
 // joints, links, parts (each with its joint and home centroid), connectors (home) and lines.
+// ---- drawn as built (phase 4b part 3, 2026-12-08): rough "Crayola CAD", no fasteners; geometry only -------------
+function mastBox(context is Context, id is Id, s is map, c1 is Vector, c2 is Vector, n is string, kind is string) returns Query
+{
+    fCuboid(context, id, { "corner1" : s.base + c1, "corner2" : s.base + c2 });
+    const q = qCreatedBy(id, EntityType.BODY);
+    opTransform(context, id + "tilt", { "bodies" : q, "transform" : elevTurn(s) });
+    return cxLook(context, q, n, kind);
+}
+
+function mastCyl(context is Context, id is Id, s is map, a is Vector, b is Vector, r is ValueWithUnits, n is string, kind is string) returns Query
+{
+    fCylinder(context, id, { "bottomCenter" : s.base + a, "topCenter" : s.base + b, "radius" : r });
+    const q = qCreatedBy(id, EntityType.BODY);
+    opTransform(context, id + "tilt", { "bodies" : q, "transform" : elevTurn(s) });
+    return cxLook(context, q, n, kind);
+}
+
+// one of elevParts' boxes drawn: a stage's upright (its tube; the left one also carries the stage's crossbars behind,
+// its bearing blocks to the stage outside it, and on the base the gearbox, sprockets and chain), or the carriage
+// as a small frame riding on bearing blocks
+function elevLook(context is Context, id is Id, s is map, pp is map) returns array
+{
+    const n = s.stages;
+    const k = pp.stage;
+    const I = inch;
+    const nm = s.name ~ (k == n ? " carriage" : " stage " ~ (k + 1));
+    if (k == n)
+    {
+        const W = s.carriageW / 2;
+        const z0 = pp.c1[2];
+        const z1 = pp.c2[2];
+        var out = [];
+        for (var sd in [-1, 1])
+        {
+            const tag = sd > 0 ? "left" : "right";
+            out = append(out, mastBox(context, id + ("plate" ~ tag), s, vector(-1 * I, sd * (W - 0.25 * I), z0), vector(1 * I, sd * W, z1), nm ~ " plate " ~ tag, "elevator"));
+            for (var zb in [z0 + 0.25 * I, z1 - 1.75 * I])
+                out = append(out, mastBox(context, id + ("brg" ~ tag ~ (zb == z0 + 0.25 * I ? "B" : "T")), s, vector(-0.75 * I, sd * W, zb),
+                            vector(0.75 * I, sd * (W + 0.25 * I), zb + 1.5 * I), nm ~ " bearing block", "motor"));
+        }
+        for (var zc in [z0, z1 - 1 * I])
+            out = append(out, mastBox(context, id + ("bar" ~ (zc == z0 ? "B" : "T")), s, vector(0 * I, -(W - 0.25 * I), zc), vector(1 * I, W - 0.25 * I, zc + 1 * I),
+                        nm ~ " crossbar", "elevator"));
+        return out;
+    }
+    var out = [mastBox(context, id + "tube", s, pp.c1, pp.c2, nm ~ (pp.side > 0 ? " tube left" : " tube right"), "elevator")];
+    if (pp.side < 0)
+        return out;
+    const yc = (pp.c1[1] + pp.c2[1]) / 2;
+    const z0 = pp.c1[2];
+    const z1 = pp.c2[2];
+    // crossbars behind the tubes, bottom and top
+    for (var zc in [z0, z1 - 1 * I])
+        out = append(out, mastBox(context, id + ("bar" ~ (zc == z0 ? "B" : "T")), s, vector(-1.75 * I, -(yc + 0.5 * I), zc), vector(-1 * I, yc + 0.5 * I, zc + 1 * I),
+                    nm ~ " crossbar", "elevator"));
+    // bearing blocks to the stage outside, at the bottom of this one (each side)
+    if (k > 0)
+        for (var sd in [-1, 1])
+            out = append(out, mastBox(context, id + ("brg" ~ (sd > 0 ? "L" : "R")), s, vector(-0.75 * I, sd * (yc + 0.5 * I), z0 + 0.25 * I),
+                        vector(0.75 * I, sd * (yc + 0.75 * I), z0 + 1.75 * I), nm ~ " bearing block", "motor"));
+    if (k == 0)
+    {
+        // the gearbox the motors face into, a sprocket at the bottom and top, the chain between (both strands)
+        const zt = (1.5 + 2.9 * (s.motors - 1)) * I + KRAKEN[s.kind].r * I + 0.25 * I;
+        out = append(out, mastBox(context, id + "gearbox", s, vector(-1.9 * I, -2.25 * I, 0 * I), vector(-1.0 * I, 2.25 * I, zt), s.name ~ " gearbox", "motor"));
+        for (var zs in [1.5 * I, z1 - 1.5 * I])
+            out = append(out, mastCyl(context, id + ("spr" ~ (zs == 1.5 * I ? "B" : "T")), s, vector(-0.3 * I, -0.15 * I, zs), vector(-0.3 * I, 0.15 * I, zs),
+                        0.75 * I, s.name ~ " sprocket", "wheel"));
+        for (var xs in [-1.05, 0.45])
+            out = append(out, mastCyl(context, id + ("chain" ~ (xs < 0 ? "B" : "F")), s, vector(xs * I, 0 * I, 1.5 * I), vector(xs * I, 0 * I, z1 - 1.5 * I),
+                        0.12 * I, s.name ~ " chain", "wheel"));
+    }
+    return out;
+}
+
+// side plates with rollers between them, filling the box x0..x1 (beam frame from the pivot), w wide, h high
+function rollerBox(context is Context, id is Id, s is map, x0 is ValueWithUnits, x1 is ValueWithUnits, w is ValueWithUnits, h is ValueWithUnits,
+    n is string, kind is string) returns array
+{
+    const P = s.pivot;
+    const I = inch;
+    var out = [];
+    for (var sd in [-1, 1])
+        out = append(out, lBox(context, id + ("plate" ~ (sd > 0 ? "L" : "R")), P + vector(x0, sd * (w / 2 - 0.25 * I), -h / 2), P + vector(x1, sd * w / 2, h / 2),
+                    n ~ " side plate " ~ (sd > 0 ? "left" : "right"), kind));
+    const r = min(1 * I, h / 6);
+    var xs = [(x0 + x1) / 2];
+    if (x1 - x0 > 3.5 * I)
+        xs = [x0 + r + 0.4 * I, x1 - r - 0.4 * I];
+    var i = 0;
+    for (var x in xs)
+        for (var zs in [-1, 1])
+        {
+            const z = zs * (h / 2 - r - 0.25 * I);
+            out = append(out, lCyl(context, id + ("roller" ~ i), P + vector(x, -(w / 2 - 0.25 * I), z), P + vector(x, w / 2 - 0.25 * I, z), r, n ~ " roller", "wheel"));
+            i += 1;
+        }
+    return out;
+}
+
+// an arm link drawn: an effector or a wide beam with no effector (an intake on a wrist) as rollers between side
+// plates; a beam as one tube (up to 2.5 in wide) or two tubes with a crossbar, from a hub on the pivot to the
+// effector, with the driven sprocket on the hub
+function armLook(context is Context, id is Id, s is map, l is map, kind is string) returns array
+{
+    const P = s.pivot;
+    const I = inch;
+    const nm = s.name;
+    if (match(l.name, ".*effector").hasMatch)
+        return rollerBox(context, id, s, s.length - s.effLen, s.length, s.effW, s.effH, nm ~ " effector", kind);
+    if (s.effLen <= 0 * I && s.width >= 4 * I)
+        return rollerBox(context, id, s, -1 * I, s.length, s.width, s.depth, nm ~ " intake", kind);
+    const x1 = s.length - s.effLen;
+    const w = s.width;
+    const d = min(s.depth, 2 * I);
+    var out = [lCyl(context, id + "hub", P + vector(0 * I, -w / 2, 0 * I), P + vector(0 * I, w / 2, 0 * I), max(d / 2 + 0.25 * I, 0.75 * I), nm ~ " hub", kind),
+            lCyl(context, id + "sprocket", P + vector(0 * I, -(w / 2 + 0.75 * I), 0 * I), P + vector(0 * I, -(w / 2 + 0.6 * I), 0 * I), 1.75 * I, nm ~ " sprocket", "wheel")];
+    if (w <= 2.5 * I)
+        return append(out, lBox(context, id + "tube", P + vector(0 * I, -w / 2, -d / 2), P + vector(x1, w / 2, d / 2), nm ~ " tube", kind));
+    for (var sd in [-1, 1])
+        out = append(out, lBox(context, id + ("tube" ~ (sd > 0 ? "L" : "R")), P + vector(0 * I, sd * (w / 2 - 1 * I), -d / 2), P + vector(x1, sd * w / 2, d / 2),
+                    nm ~ " tube " ~ (sd > 0 ? "left" : "right"), kind));
+    const xm = x1 / 2;
+    return append(out, lBox(context, id + "bar", P + vector(xm - 0.5 * I, -(w / 2 - 1 * I), -d / 2), P + vector(xm + 0.5 * I, w / 2 - 1 * I, d / 2), nm ~ " crossbar", kind));
+}
+
+// what holds an arm on its parent: a dead shaft through the pivot, bracket plates either side, a gearbox the motor
+// faces into (the motor moved out by the gearbox's thickness: drawn only, its numbers stay) and a belt to the sprocket
+function armMountLook(context is Context, id is Id, s is map, motor is Query) returns array
+{
+    const P = s.pivot;
+    const I = inch;
+    const w = s.width;
+    const nm = s.name ~ " pivot";
+    const r = KRAKEN[s.kind].r * I;
+    var out = [lCyl(context, id + "shaft", P + vector(0 * I, -(w / 2 + 1 * I), 0 * I), P + vector(0 * I, w / 2 + 1 * I, 0 * I), 0.25 * I, nm ~ " shaft", "frame")];
+    for (var sd in [-1, 1])
+        out = append(out, lBox(context, id + ("bracket" ~ (sd > 0 ? "L" : "R")), P + vector(-1.25 * I, sd * (w / 2 + 0.25 * I), -4 * I),
+                    P + vector(1.25 * I, sd * (w / 2 + 0.5 * I), 1.25 * I), nm ~ " bracket " ~ (sd > 0 ? "left" : "right"), "frame"));
+    const g = P + vector(-2 * I, 0 * I, -2 * I);
+    out = append(out, lBox(context, id + "gearbox", g + vector(-r - 0.25 * I, -(w / 2 + 1.5 * I), -r - 0.25 * I), g + vector(r + 0.25 * I, -(w / 2 + 0.5 * I), r + 0.25 * I),
+                nm ~ " gearbox", "motor"));
+    opTransform(context, id + "motorOut", { "bodies" : motor, "transform" : transform(vector(0 * I, -1.25 * I, 0 * I)) });
+    out = append(out, lCyl(context, id + "belt", vector(g[0], -(w / 2 + 0.7 * I), g[2]), vector(P[0], -(w / 2 + 0.7 * I), P[2]), 0.15 * I, nm ~ " belt", "wheel"));
+    return out;
+}
+
 export function cxElevator(context is Context, id is Id, s is map) returns map
 {
     const joints = cxElevatorJoints(s);
@@ -2121,6 +2292,17 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     }
     for (var m in motors)
         parts = append(parts, mergeMaps(m, { "joint" : pj, "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
+    // drawn as built (phase 4b part 3, the lead: "not real and attached to anything"): the numbers above came from
+    // the envelope boxes; each is now swapped for its look (same joint, mass and centre)
+    var pi = 0;
+    for (var pp in elevParts(s))
+    {
+        const look = elevLook(context, id + ("look" ~ pi), s, pp);
+        opDeleteBodies(context, id + ("env" ~ pi), { "entities" : parts[pi].q });
+        cxMass(context, look, parts[pi].lb, bodies[pi].label);
+        parts[pi].q = qUnion(look);
+        pi += 1;
+    }
     const d = cxElevatorDrive(s);
     const ov = cxElevatorOverlap(s);
     const hold = cxElevatorHold(s);
@@ -2132,7 +2314,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
             ov.line, hold.line,
             motorLine(s.name, "lift", s.kind, s.motors, s.ratio, s.pd / inch)];
     return { "name" : s.name, "joints" : joints, "links" : links, "parts" : parts, "conn" : cxElevatorConn(s), "lines" : lines,
-            "owner" : bodies[0].q, "look" : [], "overlap" : ov, "hold" : hold, "drive" : d, "lb" : lb, "spec" : s };
+            "owner" : qNthElement(parts[0].q, 0), "look" : [], "overlap" : ov, "hold" : hold, "drive" : d, "lb" : lb, "spec" : s };
 }
 
 // =============================================================================================
@@ -2176,19 +2358,23 @@ export function cxHold(piece, at is Vector, deg is number, len, ends is string, 
 }
 
 // the `CX hold` lines of the last arm (home frame, robot coordinates): its holds, or the one its pieceDeg makes
+// the last arm's holds: its own, or the one its pieceDeg makes (none without a pieceDeg and an exit pose)
+export function cxRigHolds(rig is map, s is map, poses is array) returns array
+{
+    if (s.holds != undefined)
+        return s.holds;
+    if (s.pieceDeg == undefined || size(s.exitPoses) == 0)
+        return [];
+    // the way the piece leaves at the first exit pose (cxPieceAxis: downward), carried back to home
+    const q = s.pieceDeg * degree;
+    const a0 = cxRigPlace(rig, cxRigAt(rig, s.exitPoses[0]), s.name ~ ".pivot").linear * vector(cos(q), 0, sin(q));
+    return [cxHold(undefined, vector(s.length, 0 * inch, 0 * inch), a0[2] > 1e-9 ? s.pieceDeg + 180 : s.pieceDeg, undefined,
+                "front", s.placeSpeed, poses)];
+}
+
 export function cxHoldLines(rig is map, s is map, poses is array) returns array
 {
-    var holds = s.holds;
-    if (holds == undefined)
-    {
-        if (s.pieceDeg == undefined || size(s.exitPoses) == 0)
-            return [];
-        // the way the piece leaves at the first exit pose (cxPieceAxis: downward), carried back to home
-        const q = s.pieceDeg * degree;
-        const a0 = cxRigPlace(rig, cxRigAt(rig, s.exitPoses[0]), s.name ~ ".pivot").linear * vector(cos(q), 0, sin(q));
-        holds = [cxHold(undefined, vector(s.length, 0 * inch, 0 * inch), a0[2] > 1e-9 ? s.pieceDeg + 180 : s.pieceDeg, undefined,
-                    "front", s.placeSpeed, poses)];
-    }
+    const holds = cxRigHolds(rig, s, poses);
     var out = [];
     for (var h in holds)
     {
@@ -2378,9 +2564,16 @@ export function cxArm(context is Context, id is Id, s is map) returns map
         const q = qCreatedBy(bid, EntityType.BODY);
         cxLook(context, q, "Concept " ~ l.name, kindLook);
         const p = cxMass(context, [q], l.lb, l.name)[0];
-        parts = append(parts, mergeMaps(p, { "joint" : joint, "c" : evApproximateCentroid(context, { "entities" : q }) }));
+        const c = evApproximateCentroid(context, { "entities" : q });
+        // drawn as built (phase 4b part 3): the envelope box swapped for its look, same joint, mass and centre
+        // (the envelope pinned to its body first: qCreatedBy(bid) would also take the look, made under bid)
+        const env = qUnion(evaluateQuery(context, q));
+        const look = armLook(context, bid + "look", s, l, kindLook);
+        opDeleteBodies(context, bid + "env", { "entities" : env });
+        cxMass(context, look, l.lb, l.name);
+        parts = append(parts, mergeMaps(p, { "q" : qUnion(look), "joint" : joint, "c" : c }));
         if (owner == undefined)
-            owner = q;
+            owner = look[0];
         n += 1;
     }
     // the motor beside the pivot on the parent's side (fixed with the parent), axis along the pivot
@@ -2389,6 +2582,10 @@ export function cxArm(context is Context, id is Id, s is map) returns map
     const mr = KRAKEN[s.kind].r * inch;
     const ml = cxLink(s.name ~ ".motor", s.parentJoint, face + vector(-mr, -KRAKEN[s.kind].len * inch, -mr), face + vector(mr, 0 * inch, mr), KRAKEN[s.kind].lb);
     parts = append(parts, mergeMaps(m, { "joint" : s.parentJoint, "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
+    // drawn: the motor on a gearbox at the pivot, a dead shaft through a bracket on the parent, a belt to the arm's
+    // sprocket (all with the motor's part: they stay with the parent)
+    const mount = armMountLook(context, id + "mount", s, m.q);
+    parts[size(parts) - 1].q = qUnion(append(mount, m.q));
     const lines = ["arch " ~ s.name ~ " kind:arm parent:" ~ s.parent ~ " pivot_in:" ~ inV(s.pivot) ~ " length_in:" ~ r4(s.length / inch)
                 ~ " effector_in:" ~ r4(s.effLen / inch) ~ "x" ~ r4(s.effW / inch) ~ "x" ~ r4(s.effH / inch) ~ " range:" ~ rng(s.range) ~ " stops:" ~ rng(s.stops)
                 ~ " free_deg_s:" ~ r2(KRAKEN[s.kind].free_rpm / s.ratio * 6) ~ " mass_lb:" ~ r2(s.lb + s.effLb + s.motors * KRAKEN[s.kind].lb),
@@ -2448,6 +2645,169 @@ export function cxPieceAxis(Tp is Transform, pieceDeg is number) returns Vector
     return a[2] > 1e-9 ? -a : a;
 }
 
+// ---- drawn only (phase 4b part 3, 2026-12-08): what a student sees in Onshape, no number reads it -----------------
+// The held piece at the shown pose (the last arm's holds, in the pack's colour: d.drawn.pieces); with shown "all" the
+// moving links at every other pose as see-through copies, one tint per pose (POSE_TINTS), and their pieces; the
+// targets and pickups each drawn pose reaches (d.drawn.poses, robot frame, from `python -m cortex.concept drawn`),
+// light and see-through. Every body here carries no mass.
+function drawnLook(context is Context, q is Query, n is string, rgb is array, a is number)
+{
+    cxName(context, q, n);
+    setProperty(context, { "entities" : q, "propertyType" : PropertyType.APPEARANCE, "value" : color(rgb[0], rgb[1], rgb[2], a) });
+    setProperty(context, { "entities" : q, "propertyType" : PropertyType.MATERIAL, "value" : material("Drawn only (no mass)", 1e-6 * kilogram / meter ^ 3) });
+}
+
+// a ball: a half disc revolved about the vertical through its centre (fSphere threw "Execution error" here, 2026-12-08)
+function lBall(context is Context, id is Id, c is Vector, r is ValueWithUnits) returns Query
+{
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(c, vector(0, 1, 0), vector(1, 0, 0)) });
+    skArc(sk, "a", { "start" : vector(0 * inch, -r), "mid" : vector(r, 0 * inch), "end" : vector(0 * inch, r) });
+    skLineSegment(sk, "l", { "start" : vector(0 * inch, r), "end" : vector(0 * inch, -r) });
+    skSolve(sk);
+    opRevolve(context, id + "rev", { "entities" : qSketchRegion(id + "sk"), "axis" : line(c, vector(0, 0, 1)), "angleForward" : 360 * degree });
+    opDeleteBodies(context, id + "del", { "entities" : qCreatedBy(id + "sk", EntityType.BODY) });
+    return qCreatedBy(id + "rev", EntityType.BODY);
+}
+
+// one held piece at home (the last arm's frame at its home placement): a tube back from its leading end, or a ball
+function drawPiece(context is Context, id is Id, s is map, h is map, piece is map) returns Query
+{
+    const at = s.pivot + h.at;
+    const q = h.deg * degree;
+    const dir = vector(cos(q), 0, sin(q));
+    const len = h.len != undefined ? h.len : (piece.len == undefined ? 0 * inch : piece.len);
+    if (len > 0.01 * inch)
+    {
+        fCylinder(context, id + "o", { "bottomCenter" : at - dir * len, "topCenter" : at, "radius" : piece.r });
+        fCylinder(context, id + "i", { "bottomCenter" : at - dir * (len + 0.1 * inch), "topCenter" : at + dir * 0.1 * inch, "radius" : piece.r * 0.89 });
+        opBoolean(context, id + "cut", { "tools" : qCreatedBy(id + "i", EntityType.BODY), "targets" : qCreatedBy(id + "o", EntityType.BODY),
+                    "operationType" : BooleanOperationType.SUBTRACTION });
+        return qCreatedBy(id + "o", EntityType.BODY);
+    }
+    return lBall(context, id + "o", at, piece.r);
+}
+
+// one target or pickup (robot frame): a peg as its axis, an opening as a 1 in plate on its outline, a point as a ball
+function drawShape(context is Context, id is Id, sh is map) returns Query
+{
+    if (sh.kind == "peg")
+    {
+        fCylinder(context, id, { "bottomCenter" : sh.b, "topCenter" : sh.a, "radius" : sh.r * inch });
+        return qCreatedBy(id, EntityType.BODY);
+    }
+    if (sh.kind == "point")
+    {
+        return lBall(context, id, sh.p, sh.r * inch);
+    }
+    var o = vector(0, 0, 0) * inch;
+    for (var p in sh.pts)
+        o += p / size(sh.pts);
+    const n = normalize(sh.n);
+    const x = abs(n[2]) < 0.9 ? normalize(cross(vector(0, 0, 1), n)) : normalize(cross(vector(1, 0, 0), n));
+    const y = cross(n, x);
+    var uv = [];
+    for (var p in sh.pts)
+    {
+        const u = vector(dot(p - o, x), dot(p - o, y));
+        if (size(uv) == 0 || norm(u - uv[size(uv) - 1]) > 0.05 * inch)
+            uv = append(uv, u);
+    }
+    if (size(uv) > 2 && norm(uv[0] - uv[size(uv) - 1]) < 0.05 * inch)
+        uv = resize(uv, size(uv) - 1);
+    const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(o, n, x) });
+    for (var i = 0; i < size(uv); i += 1)
+        skLineSegment(sk, "l" ~ i, { "start" : uv[i], "end" : uv[(i + 1) % size(uv)] });
+    skSolve(sk);
+    opExtrude(context, id + "x", { "entities" : qSketchRegion(id + "sk", true), "direction" : n, "endBound" : BoundingType.BLIND, "endDepth" : 1 * inch });
+    opDeleteBodies(context, id + "del", { "entities" : qCreatedBy(id + "sk", EntityType.BODY) });
+    return qCreatedBy(id + "x", EntityType.BODY);
+}
+
+// the drawn bodies, robot frame (the caller moves them to the stand with the robot)
+export function cxDrawExtras(context is Context, id is Id, rig is map, s is map, parts is array, d is map, shownPose is string, all is boolean) returns array
+{
+    var out = [];
+    const drawn = d.drawn == undefined ? { "pieces" : {}, "poses" : {} } : d.drawn;
+    const holds = cxRigHolds(rig, s, d.poses);
+    const shown = cxRigAt(rig, shownPose);
+    var k = 0;
+    for (var i = 0; i < size(d.poses); i += 1)
+    {
+        const pose = d.poses[i];
+        if (!all && pose != shownPose)
+            continue;
+        const ghost = pose != shownPose;
+        const tint = POSE_TINTS[(i - 1 + size(POSE_TINTS)) % size(POSE_TINTS)];
+        const v = cxRigAt(rig, pose);
+        // the moving links, copied from the shown pose to this one, a joint at a time
+        if (ghost)
+        {
+            // each moving part's largest body only (its tube or plate): the small ones' edges made "All" a tangle
+            var byJoint = {};
+            for (var p in parts)
+                if (p.joint != "robot")
+                {
+                    var big = undefined;
+                    var vol = 0 * meter ^ 3;
+                    for (var b in evaluateQuery(context, p.q))
+                    {
+                        const v = evVolume(context, { "entities" : b });
+                        if (v > vol)
+                        {
+                            vol = v;
+                            big = b;
+                        }
+                    }
+                    if (big != undefined)
+                        byJoint[p.joint] = append(byJoint[p.joint] == undefined ? [] : byJoint[p.joint], big);
+                }
+            var copies = [];
+            for (var jn in keys(byJoint))
+            {
+                const gid = id + ("ghost" ~ k);
+                k += 1;
+                const M = cxRigPlace(rig, v, jn) * inverse(cxRigPlace(rig, shown, jn));
+                opPattern(context, gid, { "entities" : qUnion(byJoint[jn]), "transforms" : [M], "instanceNames" : ["1"] });
+                copies = append(copies, qCreatedBy(gid, EntityType.BODY));
+            }
+            if (size(copies) > 0)
+            {
+                drawnLook(context, qUnion(copies), "pose " ~ pose ~ " (see-through)", tint, GHOST_A);
+                out = concatenateArrays([out, copies]);
+            }
+        }
+        // the piece held at this pose
+        for (var h in holds)
+        {
+            const name = h.piece == undefined ? drawn.main : h.piece;
+            const piece = name == undefined ? undefined : drawn.pieces[name];
+            if (piece == undefined || !isIn(pose, h.poses))
+                continue;
+            const pid = id + ("piece" ~ k);
+            k += 1;
+            const q = drawPiece(context, pid, s, h, piece);
+            opTransform(context, pid + "at", { "bodies" : q, "transform" : cxRigPlace(rig, v, s.name ~ ".pivot") });
+            drawnLook(context, q, name ~ " held (" ~ pose ~ ")", piece.rgb, ghost ? 0.45 : 1);
+            out = append(out, q);
+        }
+        // what this pose reaches
+        const shapes = drawn.poses[pose];
+        if (shapes != undefined)
+            for (var sh in shapes)
+            {
+                const tid = id + ("target" ~ k);
+                k += 1;
+                try silent
+                {
+                    const q = drawShape(context, tid, sh);
+                    drawnLook(context, q, "target " ~ pose ~ " (" ~ sh.kind ~ ")", ghost ? tint : LOOK.target.rgb, LOOK.target.a);
+                    out = append(out, q);
+                }
+            }
+    }
+    return out;
+}
+
 export function cxRigRobot(context is Context, id is Id, d is map, T is Transform) returns map
 {
     var fs = cxFrameSpec(d.length, d.width);
@@ -2499,8 +2859,34 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             links = append(links, b.motorLink);
     }
 
-    // move everything to the shown pose
-    const shown = cxRigAt(rig, d.shown);
+    // drawn only: an arm riding a lift with its pivot past the carriage (a telescope's wrist at the inner tube's end)
+    // gets a bar from the carriage's top to its pivot, so it doesn't float; no mass, no link, no line
+    var bars = [];
+    for (var el in elevs)
+        for (var a in arms)
+            if (a.spec.parentJoint == (el.spec.name ~ ".lift"))
+            {
+                const es = el.spec;
+                const top = elevTurn(es) * (es.base + vector(0 * inch, 0 * inch, es.stages * inch + es.carriageH));
+                if (norm(a.spec.pivot - top) > inch)
+                try
+                {
+                    const bid = id + ("mountBar" ~ a.name);
+                    fCylinder(context, bid, { "bottomCenter" : top, "topCenter" : a.spec.pivot, "radius" : 0.75 * inch });
+                    const q = qCreatedBy(bid, EntityType.BODY);
+                    cxLook(context, q, a.name ~ " mount on " ~ es.name, "elevator");
+                    setProperty(context, { "entities" : q, "propertyType" : PropertyType.MATERIAL, "value" : material("Drawn only (no mass)", 1e-6 * kilogram / meter ^ 3) });
+                    bars = append(bars, { "q" : q, "lb" : 0, "joint" : es.name ~ ".lift", "c" : (top + a.spec.pivot) / 2 });
+                }
+                catch (e)
+                {
+                    println("CX drawn mount_bar error " ~ toString(e));
+                }
+            }
+    // move everything to the shown pose ("all": the first, the others as see-through copies, cxDrawGhosts)
+    const all = d.shown == "all";
+    const shownPose = all ? d.poses[0] : d.shown;
+    const shown = cxRigAt(rig, shownPose);
     var framed = [];
     for (var p in frame.parts)
         framed = append(framed, mergeMaps(p, { "joint" : "robot", "c" : evApproximateCentroid(context, { "entities" : p.q }) }));
@@ -2516,6 +2902,12 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 k += 1;
             }
         }
+    for (var p in bars)
+    {
+        parts = append(parts, p);
+        opTransform(context, id + ("pose" ~ k), { "bodies" : p.q, "transform" : cxRigPlace(rig, shown, p.joint) });
+        k += 1;
+    }
 
     var lines = [];
     var poseList = "";
@@ -2716,11 +3108,14 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         lines = concatenateArrays([lines, cxHoldLines(rig, s, d.poses)]);
     }
     // connectors at the shown pose: a mate connector each and a line
-    var all = [];
+    var bodies = [];
     for (var p in parts)
-        all = append(all, p.q);
-    all = concatenateArrays([all, frame.look]);
-    opTransform(context, id + "stand", { "bodies" : qUnion(all), "transform" : T });
+        bodies = append(bodies, p.q);
+    bodies = concatenateArrays([bodies, frame.look]);
+    // what is drawn only (phase 4b part 3): the held piece, the other poses ("all"), the targets the poses reach
+    if (size(arms) > 0)
+        bodies = concatenateArrays([bodies, cxDrawExtras(context, id + "drawn", rig, arms[size(arms) - 1].spec, parts, d, shownPose, all)]);
+    opTransform(context, id + "stand", { "bodies" : qUnion(bodies), "transform" : T });
     var conns = [["frame", frame.conn, "robot", frame.owner]];
     for (var b in blocks)
     {
@@ -2757,7 +3152,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             {
                 cxName(context, qCreatedBy(mid, EntityType.BODY), cc[0] ~ " " ~ n);
             }
-            lines = append(lines, connLine(cc[0], n, c) ~ " pose:" ~ d.shown);
+            lines = append(lines, connLine(cc[0], n, c) ~ " pose:" ~ shownPose);
         }
     // the frame's envelope body goes (its look stays)
     cxDropGhosts(context, id + "ghosts", [frame]);
@@ -2768,7 +3163,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         for (var c in corners(l.c1, l.c2))
             cs = append(cs, cxRigPlace(rig, shown, l.joint) * c);
     const fb = boundsOf(cs);
-    lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ d.shown);
+    lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ shownPose);
     return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
             "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob, "top" : r.top };
 }

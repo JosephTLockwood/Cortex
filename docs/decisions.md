@@ -262,6 +262,22 @@ history on `phase-c`). What was decided and measured:
   - Cost: about 60 tool calls and 75 minutes, including a usage-limit pause; no Onshape round. The browser pane
     could not show a local file, so the side views were checked by redrawing the SVGs with matplotlib. CLAUDE.md's
     command list still lacks `capability` and `kickoff`: the edit was refused here too (left for the lead).
+- **Phase 4b part 3: looks** (2026-12-08). Drawing only: checks and CX numbers unchanged (A's record gains its `CX hold`
+  line, A and D their `CX look` legend).
+  - Colours by subsystem (frame and drive dark grey, tubes aluminium, arm and wrist orange, motors black, bumpers in
+    the alliance colour, pieces from the pack's `looks:`), parts named for people ("arm stage 2 left").
+  - "Looks buildable" (the lead, after seeing A): a stage is two tubes and crossbars with bearing blocks between
+    stages, a carriage frame, a chain line and a gearbox at the mast's base; an arm is a shaft through brackets, a
+    gearbox block with its motor at the pivot and the tube to the effector; an effector is rollers between plates.
+    The looks replace the envelope after its mass is taken, so the numbers stay the envelope's.
+  - Targets drawn see-through from the pack (`python -m cortex.concept drawn`, a generated `DRAWN` table in each
+    features; about 40 s a switch on D) with "All": see-through copies of the moving links per pose. "All" is still
+    busy on D (15 poses); a single pose reads well.
+  - The concepts import the original "Archetypes" studio again (microversion `3df085a42785844ebb8a38b0`); a commit of
+    Archetypes rewrites the same-document imports' microversion.
+    the original Archetypes: 36/36, same lines as P6.
+  - Cost: about 4 hours over two sessions with a stop in between, about 15 Onshape rounds (several for FeatureScript
+    errors: `fSphere`, ids deleted with the envelope).
 
 ## The chassis (this season)
 

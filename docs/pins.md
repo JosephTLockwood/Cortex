@@ -49,7 +49,6 @@ Feature Studios, click each). An element's microversion is the same in the works
 
 | Feature Studio | Source | Element |
 |---|---|---|
-| Archetypes | `archetypes/archetypes.fs` | `2e201f2b15e0fabe47e264e4` |
 | Motors | `motors.fs` | `da7368015b88f1621cad03fe` |
 | Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |

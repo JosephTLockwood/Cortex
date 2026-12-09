@@ -23,6 +23,11 @@ field_cad:
 
 # How the kickoff page names the capability table's columns and the pieces (the manual's words). A column left out
 # is its marker's words in capitals; a piece left out is its name in capitals.
+# How the concept Part Studios draw the pieces (cortex.concept.drawn): RGB 0..1. CORAL is white PVC (5.7.1); ALGAE
+# a teal playground ball (5.7.2).
+looks:
+  pieces: {coral: [0.95, 0.95, 0.92], algae: [0.15, 0.7, 0.62]}
+
 words:
   pieces: {coral: CORAL, algae: ALGAE}
   columns:

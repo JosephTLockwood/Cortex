@@ -316,6 +316,13 @@ Source: https://cad.onshape.com/help/Content/Assembly/instances_list.htm
 - The `:folder` filter token lists folders.
 - **Unfix all** also reaches into folders, patterns and replicates.
 
+## 10. Configurations driving a custom feature (2026-12-08)
+
+- A Part Studio's list configuration input can drive a custom feature's enum parameter: "Configure Part Studio",
+  add the rows, then "Configure features", pick the feature, click its parameter, Done. Each row's cell is a
+  searchable dropdown of the enum's values.
+- Same-document imports follow commits: committing the imported Feature Studio rewrites the importer's microversion.
+
 ## Sources
 
 - Help:

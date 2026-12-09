@@ -5,6 +5,7 @@
 | report [--game ID] [--target NAME] CX_FILE[=LABEL]...
 | capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
 | kickoff [--game ID] [--no-cycles] CX_FILE[=LABEL]...
+| drawn [--game ID] CX_FILE=CONCEPT_FS...
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
 one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
@@ -13,7 +14,8 @@ prints only those; `capability` prints what each concept can do, a column per ta
 front and back, with no ranking; `kickoff` writes that table as the page students compare concepts on at
 kickoff (a card per concept: side views at each pose, a cycle bar, .cache/report/<game>_kickoff.html); `report`
 writes one HTML page comparing several CX files on the same numbers
-(.cache/report/). Needs: uv sync --extra concept."""
+(.cache/report/); `drawn` writes into each concept's FeatureScript the targets and pickups its poses reach (robot
+frame) and the pieces' colours, which its Part Studio draws see-through. Needs: uv sync --extra concept."""
 import argparse
 import re
 import sys
@@ -169,6 +171,9 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
+    p = sub.add_parser("drawn", help="write the targets each pose reaches into the concept's FeatureScript (Onshape)")
+    p.add_argument("--game")
+    p.add_argument("files", nargs="+", help="CX_FILE=CONCEPT_FS pairs")
     p = sub.add_parser("kickoff", help="the kickoff page: the capability table, a card per concept (one HTML file)")
     p.add_argument("--game")
     p.add_argument("--no-cycles", action="store_true", help="leave out the cycle bars (the slow part)")
@@ -199,6 +204,14 @@ def main(argv=None) -> int:
             rows.append(capability.table(cx.parse(Path(path).read_text(encoding="utf-8")), mesh, game,
                                          label or Path(path).stem, cycles=not args.no_cycles))
         print("\n".join(capability.lines(rows)))
+        return 0
+    if args.cmd == "drawn":
+        from cortex.concept import drawn, field
+        game = pack.choose(args.game)
+        mesh = field.load(game)[0]
+        for spec in args.files:
+            cx_file, _, fs_file = spec.partition("=")
+            print(f"{fs_file}: {drawn.count(drawn.write(Path(cx_file), Path(fs_file), game, mesh))} shapes drawn")
         return 0
     if args.cmd == "kickoff":
         from cortex.concept import field, kickoff
