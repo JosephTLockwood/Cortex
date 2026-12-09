@@ -2218,6 +2218,7 @@ function armLook(context is Context, id is Id, s is map, l is map, kind is strin
     const d = min(s.depth, 2 * I);
     var out = [lCyl(context, id + "hub", P + vector(0 * I, -w / 2, 0 * I), P + vector(0 * I, w / 2, 0 * I), max(d / 2 + 0.25 * I, 0.75 * I), nm ~ " hub", kind),
             lCyl(context, id + "sprocket", P + vector(0 * I, -(w / 2 + 0.75 * I), 0 * I), P + vector(0 * I, -(w / 2 + 0.6 * I), 0 * I), 1.75 * I, nm ~ " sprocket", "wheel")];
+    // all effector (a wrist whose effector starts at the pivot): no tube to draw (a zero-length box failed)
     if (x1 < 0.5 * I)
         return out;
     if (w <= 2.5 * I)
@@ -2242,6 +2243,7 @@ function armMountLook(context is Context, id is Id, s is map, motor is Query) re
     for (var sd in [-1, 1])
         out = append(out, lBox(context, id + ("bracket" ~ (sd > 0 ? "L" : "R")), P + vector(-1.25 * I, sd * (w / 2 + 0.25 * I), -4 * I),
                     P + vector(1.25 * I, sd * (w / 2 + 0.5 * I), 1.25 * I), nm ~ " bracket " ~ (sd > 0 ? "left" : "right"), "frame"));
+    // an arm on the frame pivots on a tower: two uprights from the deck to the pivot (an arm on the frame floated)
     if (s.parentJoint == "robot" && P[2] > 6 * I)
         for (var sd in [-1, 1])
             out = append(out, lBox(context, id + ("tower" ~ (sd > 0 ? "L" : "R")), vector(P[0] - 1 * I, sd * (w / 2 + 0.5 * I), 3 * I),
@@ -2474,6 +2476,7 @@ function slidesOnArm(rig is map, armJoint is string, linkJoint is string) return
 }
 
 // does a link count in the arm's carried load: through a slide (above), or fixed on the arm's own joint but not one
+// of the arm's own parts (a telescope's base rails and lift motors, 2026-12-08: found left out in a dry run)
 function ridesOnArm(rig is map, s is map, l is map) returns boolean
 {
     const armJoint = s.name ~ ".pivot";
@@ -3412,19 +3415,12 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
 // and a wrist on the arm's tip; poses stow, intake, l2, l3, l4. Every number ESTIMATED until a block is
 // calibrated (docs/plan.md, phase 2). A concept file merges its own numbers (targets, limits, values) over these.
 // =============================================================================================
-// the station through a ramp into the stowed claw, so `intake` is the stowed pose.
-// - Elevator: GreyT cascade, one stage and the carriage (2 single-stage kits + 1 extra stage); mast 38 in, stage
-//   39 in, carriage 13.5 in tall and 18 in wide; the mast 4 in ahead of centre on the CC's 28 in frame, 10 in
-//   behind its front, so 3 in ahead on ours. 2 X60 through the WCP single-stage gearbox (8T:62T, 7.75:1) on 22T #25.
-//   The CC's stage tops out at 41.9 in over the floor (its mast hangs between the rails, 2.9 in up); ours stands at
-//   4 in with 37 in tubes, so it stows at 42 in (R104). Travel: 37 - 1 - 13.5 = 22.5 in a stage allows 45 in;
-//   44.5 here (the CC's tubes allow 47), L4 needs 44.03.
-// - Claw: pivot 14.6 in over the frame's bottom (16.4 over the floor) and 3.5 in inside the frame's front, on the
-//   carriage; 14 in from the pivot to the coral rollers (17.9 to the claw's far corner); stowed pointing up and
-//   back (136.8 deg) with its rollers under the ramp. 1 X60 through the SS gearbox (10T:58T, 18T:58T) and a #35
-//   chain, 12T to a 32T (read from its 3.8 in plate: ESTIMATED), 49.8:1.
-// - Poses: the claw's tip on each branch's target; L2/L3 at -53.26 deg (cos = 8.375 / 14), L4 at 55.77 deg
-//   (cos = 7.875 / 14), the lift putting the pivot at target - 14 sin(angle). ESTIMATED: every mass.
+// The rig concept's defaults: a single-stage elevator with a claw on its carriage, on our 26 x 26 frame (an
+// example layout for the blocks, not a recorded robot). `intake` is the stowed pose.
+// - Elevator: GreyT cascade, one stage and the carriage; 37 in tubes, 2 X60 at 7.75:1 on 22T #25; travel 44.5 in.
+// - Claw: on the carriage, 14 in from its pivot to the piece rollers; 1 X60 at 49.8:1.
+// - Poses: the claw's tip on each target; the lift puts the pivot at target - 14 sin(angle).
+// ESTIMATED: every mass. Choose new numbers per game: these were sized for one game's targets.
 export function cxRigDefaults() returns map
 {
     const fs = cxFrameSpec(26 * inch, 26 * inch);
@@ -3817,6 +3813,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
                     && near(cxElevatorDrive(tel).loadLb, 13.75, 1e-9) && near(cxElevatorDrive(onRobot).loadLb, 0, 1e-9),
                     "12.428, 35.025, 0; 13.75 lb on the arm, 0 on the robot"]);
         // 3b what is fixed on the arm's own joint but is not the arm's own part counts too (a telescope's base rails
+        // and lift motors; found left out in a dry run): 2 lb of rails centred 17 in out, the arm level,
         // 2 x 0.45359 x 9.80665 x 0.4318 = 3.8415 N*m; the arm's own beam link on the same joint is armOwn's, not twice
         const rail = cxLink("tele.stage1_r", "arm.pivot", w(-10, -1, 11), w(24, 1, 13), 2);
         const ownBeam = cxLink("arm.beam", "arm.pivot", w(-10, -1, 11), w(14, 1, 13), 4);

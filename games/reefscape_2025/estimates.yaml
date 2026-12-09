@@ -44,7 +44,9 @@ estimates:
   # --- cycle times and success rates (no REEFSCAPE trials or match data yet) ---------------------
   # --- motion profiles (phase 4b): a joint's caps when its block gives none ---------------------------
   joint_accel_revolute:
+    {low: 300, nominal: 600, high: 1500, unit: "deg/s^2", assumption: A-057, basis: "Profiled acceleration of an arm's or wrist's joint. A heavy arm is set gentler, a light wrist harder. Engineering estimate."}
   joint_accel_prismatic:
+    {low: 200, nominal: 400, high: 800, unit: "in/s^2", assumption: A-057, basis: "Profiled acceleration of an elevator's or telescope's lift. Engineering estimate."}
 
   pickup_time_station:
     {low: 0.3, nominal: 0.6, high: 1.2, unit: s, assumption: A-043, basis: "Back against the CORAL STATION, human player drops a CORAL down the CHUTE, it slides into the robot. Engineering estimate."}

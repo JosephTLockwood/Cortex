@@ -21,32 +21,13 @@ Cortex turns a one-line robot idea into a rough robot in Onshape, with a
 Pose dropdown that shows what it can do: where it scores, from which side, how tall it stows.
 It is rough on purpose ("Crayola CAD"): enough to compare ideas, not to build from.
 
-There are two ways to test. Most people only need the first.
+No finished robots are kept in this repo or in the game document, so nobody testing a game starts from a copy of
+someone else's design. Everything you test, you build.
 
-## Try it: look (anyone on the team, about 10 minutes)
-
-You need an Onshape account in **FRC Team 5712** (ask Joe if you can't open the link below).
-
-1. Open **Cortex - REEFSCAPE 2025**: https://cad.onshape.com/documents/8548ffd5eb335576f91b3f07 (the shared code
-   is in **Cortex Library**, https://cad.onshape.com/documents/8fa6f01de0a747cbdbdb4ad9, which holds no game).
-   bottom):
-
-   | Tab | The idea |
-   |---|---|
-
-3. **Switch poses**: use the **Pose** dropdown at the top left, above the feature list: Stow, Intake, L2,
-   checks (slow)" box is for building, not looking: leave it off.
-
-**Tell us** (message Joe, or write it down at the next meeting):
-- Could you tell what each robot is from the picture? Which parts confused you?
-- Does anything look wrong: floating parts, a mechanism that couldn't be built, a pose that hits something?
-- From the poses alone, could you tell what each robot can do (which levels, front or back, which pieces)?
-- What would you want to see that isn't there?
-
-## Try it: build (mentors, with Claude Code, about an hour the first time)
+## Try it (mentors, with Claude Code, about an hour the first time)
 
 This is how ideas get built at kickoff: a student gives a one-line pitch, Claude writes the concept, builds it in
-Onshape with its poses. Claude drives the Onshape page in Chrome; there are no Onshape API calls.
+Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude drives the Onshape page in Chrome; there are no Onshape API calls.
 
 ### Once
 
@@ -93,7 +74,9 @@ Onshape with its poses. Claude drives the Onshape page in Chrome; there are no O
 |---|---|
 | Building a concept from a pitch, debugging a check that fails | Opus |
 | Pushing FeatureScript, driving Onshape, tidying, docs | Sonnet |
+| Read-only questions ("what can this concept score?") | Haiku |
 
+**Rules while testing**: make new tabs, don't edit the existing ones (Archetypes, the benches, other people's concepts); don't
 make versions of Cortex Library or edit its tabs; don't push to GitHub.
 
 **Tell us**: how long a concept took, where Claude got stuck, and whether the result matched the pitch.

@@ -17,21 +17,12 @@ Document `8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`. Versi
 | Intake Detail | Part Studio | intake detail example | shared | not rechecked |
 | Shooter Bench | Part Studio | shooter bench | shared | not rechecked |
 
-They were not in the library when this was read.
 
 ## The game documents
 
-"Move to document" on a concept that imports Archetypes by workspace lists **Archetypes** as a referenced tab to be moved
-with it, which would take it out of the library. So each Concept Feature Studio was first pinned to C0.5 (its import
-now names the version), after which the dialog lists nothing shared. Moved with "Move all referenced tabs", Part Studio
-first (its concept comes along):
-
-  Concept Feature Studios. Each rebuilds there with 0 FAIL (same OK counts as in the library); the Pose dropdown lists
-  L4, Stow, Intake, L2, L3, All.
-  open in the user's other window; after they closed it the move went through (0 FAIL, 28 OK there, Pose dropdown present).
-  The library now holds only the shared studios and benches.
-- **"Cortex - REBUILT 2026"** not made: the trench concept (Feature Studio "Trench C0.4 lean", Part Studio "Trench C0.4
-  run") is in "Cortex Concept Spike C0", which other sessions use; it already imports the library at C0.4.
+Each game gets its own Onshape document that imports the library at a version (`docs/kickoff.md`). The library holds no
+game tabs. "Move to document" on a concept that imports Archetypes by workspace drags Archetypes along: pin the
+concept to a library version first, after which the dialog lists nothing shared.
 
 ## Game-specific content left in shared studios
 

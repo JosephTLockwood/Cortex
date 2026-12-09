@@ -1,7 +1,7 @@
 """Phase 2: joints, the elevator and arm blocks, the turret as a yaw joint.
 
 Recorded in Onshape ("Cortex Library" workspace, 2026-12-07): the joint bench (`joint_bench_cx.txt`) and the
-REEFSCAPE-style concept at L4 (`reef_elevator_arm_cx.txt`). These tests rebuild the chain from the `CX joint` and
+REEFSCAPE-style concept at L4 (`elevator_arm_cx.txt`). These tests rebuild the chain from the `CX joint` and
 `CX link` lines alone, as docs/plan.md ("The CX joint / CX link format") says a reader must, and check it against
 what the CAD printed.
 """
@@ -95,7 +95,7 @@ def pose_values(js: dict, pose: str) -> dict:
     return values(js, {n: j["values"][pose] for n, j in js.items()})
 
 
-REEF = lines("reef_elevator_arm_cx.txt")
+REEF = lines("elevator_arm_cx.txt")
 
 
 def test_the_joint_bench_passes():

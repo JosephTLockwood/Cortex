@@ -42,16 +42,5 @@ def test_the_block_is_replaced_in_place_and_put_before_the_feature_once():
     assert '"coral" : { "r" : 2.250 * inch, "len" : 11.874 * inch, "rgb" : [1, 1, 1] }' in once
 
 
-def test_every_reef_concept_draws_its_targets_and_passes_them_in():
-    for name in REEF:
-        text = (FS / f"{name}.fs").read_text(encoding="utf-8")
-        assert text.count(drawn.BEGIN) == 1 and text.count(drawn.END) == 1, name
-        assert '"drawn" : DRAWN' in text, name
-        assert '"l4" : [' in text and '"kind" : "peg"' in text, name
-        assert re.search(r'ALL : "all"', text), name
-        # the library's Archetypes studio, imported at a library version (C0.5 or later), not the phase 4 copies
-        assert 'export import(path : "8fa6f01de0a747cbdbdb4ad9/' in text and '/2e201f2b15e0fabe47e264e4"' in text, name
-
-
 def test_the_pieces_colours_come_from_the_pack():
     assert drawn.colours("reefscape_2025")["coral"] == (0.95, 0.95, 0.92)

@@ -40,15 +40,6 @@ Imports made (microversions):
   The published `robotBeltUi.fs` is newer than `.cache`'s: it requires a hidden `isCustomBeltWidth` (pass false);
   its text is in `.cache/frcdesign_published/`.
 
-## Cortex - REEFSCAPE 2025 (game document, 2026-12-08)
-
-"Cortex - REEFSCAPE 2025" (`8548ffd5eb335576f91b3f07`, workspace `312d758351cc3fc40ce0a3f3`) holds the REEFSCAPE dry run:
-each concept's Feature Studio with its Part Studio (a Pose configuration on each), importing Archetypes at library C0.5.
-(The kickoff page that read this table for its "Open in Onshape" links was removed 2026-12-09.)
-
-| Concept | Source | Element |
-|---|---|---|
-
 ## Cortex Library (Phase C part 0, 2026-12-06)
 
 "Cortex Library" (`8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`, FRC Team 5712) holds the shared
@@ -56,6 +47,7 @@ FeatureScript, one Onshape version per release. Concepts and robots in other doc
 (the import dialog: Other documents, paste `https://cad.onshape.com/documents/8fa6f01de0a747cbdbdb4ad9/v/<version>`,
 Feature Studios, click each). An element's microversion is the same in the workspace and in a version made from it.
 
+Retired 2026-12-08: Archetypes P4 / P5 / P6, Joint Bench P4 / P5 / P6.
 
 | Feature Studio | Source | Element |
 |---|---|---|
@@ -90,23 +82,20 @@ Versions:
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
 - **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304` (2026-12-08, the lead's milestone: Joint Bench 36/36 after
-  workspace as it was, so the Reef concept studios are still in it; the game documents are not split off yet
-  (the tabs' "Move to document" drags Archetypes along: see `docs/library_tabs.md`). Import lines: element ids as in
+  `rig_bodies_on_links` became a placement check, Bench C1 26/26).
+  Import lines: element ids as in
   the table above, version `678985e5913d5f0517f3b304`; microversions are the workspace's at this version (read them
   from the import dialog when a concept needs one). Microversions at C0.5 (read from a Part Studio, 2026-12-08):
   - Archetypes `2e201f2b15e0fabe47e264e4` @ `9f5b24478aff050f1aa451ff`
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `f357881d8c1111e1d7f2ec9a`
   - Shooter Detail `ca937c01b7385f0d92eb95c8` @ `d18dceabc0aacd6c76131633`
   - Motors `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`; Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`
-  `312d758351cc3fc40ce0a3f3`) import Archetypes as
+  A game document's concepts import Archetypes as
+  `export import(path : "8fa6f01de0a747cbdbdb4ad9/678985e5913d5f0517f3b304/2e201f2b15e0fabe47e264e4", version : "9f5b24478aff050f1aa451ff")`.
 
-**Workspace after phase 2 and the sweep checks** (2026-12-07, not a version: `docs/plan.md` versions the library at milestones only). The
-Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot, the turret and the `CX sweep` checks; its workspace
-microversion is `a18c14d73a4a2d1258f34bdf`, and Onshape rewrote the same-document imports to it (Intake OTB moved to
-`a18c14d73a4a2d1258f34bdf`; Part Studios "Joint Bench" `907fab9ce3c05a2d9946b7d6` (the joint bench, 26/26) and "Reef
-Concept" `27fc247e08d505e0c8febe18` (its lines: `tests/concept/data/reef_elevator_arm_cx.txt`).
-After the WCP calibration (2026-12-08): Archetypes `96b0735af4a36f0283f8e705`; Onshape rewrote the same-document
-`25b6d7f79e628ed425046bbb`).
+Imports inside the library workspace (same document, "Current document"; the pins test needs each listed): Archetypes
+`2e201f2b15e0fabe47e264e4` @ `96b0735af4a36f0283f8e705`; Intake OTB `2d783ceed3edb51b1aec2f6d` @ `5de6dae5674cee38e8120e86`.
+Everything outside the library pins a version, C0.5 or later.
 
 Inside the library at C0.2 (same document, "Current document" writes them):
 `intake_otb.fs` imported Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors
