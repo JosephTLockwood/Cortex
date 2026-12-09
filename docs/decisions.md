@@ -57,6 +57,7 @@ history on `phase-c`). What was decided and measured:
   block was reverted on 2026-12-07; the shooter detail's squeeze line is a warning only.
 - **Bin width leaves room for side drives** (2026-12-07): wall plate, 1 in belt gap, motor plate and an
   X60 each side (`SIDE_DRIVE`): 17.3 in on a 26 in frame. Found by the shooter and hopper detail.
+- **Calibration**: the blocks' defaults are ESTIMATED placeholders; no reference robot is kept in the repo.
 - **The replay comes back kinematic, not physics** (2026-12-07). Cerebellum's replay was kinematic: joints
   pose to pose, pieces on their computed flights, clearance checks on the way. MuJoCo only ran in two
   throwaway spikes, and contact physics predicts how a piece behaves, which the principles keep out of the
