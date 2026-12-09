@@ -1,6 +1,6 @@
 # Cortex Library tabs (2026-12-08)
 
-Document `8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`. Version C0.5 `678985e5913d5f0517f3b304`.
+Document `8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`. Version C0.6 `36ba0cc8c94c3d5fc3950ad2`.
 "Rebuilds" = read from the tab's notices after the Archetypes commit of 2026-12-08.
 
 | Tab | Type | What it is | Game or shared | Rebuilds |
