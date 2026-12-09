@@ -40,7 +40,43 @@ Imports made (microversions):
   The published `robotBeltUi.fs` is newer than `.cache`'s: it requires a hidden `isCustomBeltWidth` (pass false);
   its text is in `.cache/frcdesign_published/`.
 
-## Cortex Library (Phase C part 0, 2026-12-06)
+## Cortex Library (current, 2026-12-09)
+
+"Cortex Library" `37cb9ebabbd2a1ca1883ba26` (workspace `10cdc8031f74146502786752`, FRC Team 5712) is a copy of the old
+library's clean workspace, made when the old one could not lose a version that still held the removed 2025 robot
+studios (Onshape's web UI cannot delete a version). Concepts and robots in other documents import it **at a version**
+(the import dialog: Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`,
+Feature Studios, click each).
+
+**Current version: L1.0 "clean library"** `1d876debf74cb51eb3866725` (2026-12-09). Use it for every new import; a
+microversion is read from the import dialog when a concept needs one. Make the next version at a milestone only
+(before kickoff, at the start of detail), named L1.1, L1.2...
+
+| Tab | Type | Element |
+|---|---|---|
+| Archetypes | Feature Studio | `261b42bd0af409b257a5db40` |
+| Motors | Feature Studio | `5526c4e36e073c2673ef42ee` |
+| Fasteners | Feature Studio | `bb56c3afff2a453e9074d140` |
+| Belts | Feature Studio | `381dbcb0cff9222e5973c2dc` |
+| Intake OTB | Feature Studio | `f9d04336228ebb1f2a4869ae` |
+| Shooter Detail | Feature Studio | `51f12c145b5e1a1c847504ab` |
+| Bench C1 (archetype bench) | Part Studio | `11e5bd2298e95a0d1eb090fb` |
+| Joint Bench | Part Studio | `3d8e083881ef3facfac903be` |
+| Belt Bench | Part Studio | `9095b5e6422f5734ba7bcbc3` |
+| Intake Detail | Part Studio | `df4cfa93dfc9321f6b062a0a` |
+| Shooter Bench | Part Studio | `a37c6be9bfcfc549bec9a40f` |
+
+The feature files in `featurescript/` still hold the old library's workspace microversions in their same-document
+imports; Onshape rewrites them in the new library, so read the moved lines back after the first commit there
+(`cx.microversions()` from a Part Studio lists every studio that defines a feature; Fasteners defines none).
+
+## Old Cortex Library (retired 2026-12-09, `8fa6f01de0a747cbdbdb4ad9`)
+
+Sent to Onshape's trash. Its version C0.5 still held the removed 2025 robot studios; C0.1 to C0.4 did not.
+library when that concept is rebuilt. Everything below is the old library's record, kept because the repo's feature
+files and the pins test refer to these versions.
+
+### Old library: Phase C part 0, 2026-12-06
 
 "Cortex Library" (`8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`, FRC Team 5712) holds the shared
 FeatureScript, one Onshape version per release. Concepts and robots in other documents import it **at a version**
@@ -81,12 +117,8 @@ Versions:
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
-- **C0.6 "no recorded robots"** `36ba0cc8c94c3d5fc3950ad2` (2026-12-09): made from the workspace after the 2025 robot
-  designs were removed. Its tabs are the shared Feature Studios and benches only (Archetypes, Motors, Fasteners, Belts,
-  Intake OTB, Shooter Detail, Bench C1, Joint Bench, Belt Bench, Intake Detail, Shooter Bench). **Use this version for
-  every new import.** Element ids are as in the table above; read a microversion from the import dialog when a concept
-  needs one.
-- **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304`: still contains the removed Reef concept studios. Do not import it.
+- **C0.6** `36ba0cc8c94c3d5fc3950ad2` (2026-12-09) cleaned the old workspace; superseded by the new library's L1.0.
+- **C0.5** `678985e5913d5f0517f3b304` still contains the removed Reef concept studios. Do not import it.
 - **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304` (2026-12-08, the lead's milestone: Joint Bench 36/36 after
   `rig_bodies_on_links` became a placement check, Bench C1 26/26).
   Import lines: element ids as in
@@ -101,7 +133,7 @@ Versions:
 
 Imports inside the library workspace (same document, "Current document"; the pins test needs each listed): Archetypes
 `2e201f2b15e0fabe47e264e4` @ `96b0735af4a36f0283f8e705`; Intake OTB `2d783ceed3edb51b1aec2f6d` @ `5de6dae5674cee38e8120e86`.
-Everything outside the library pins a version, C0.5 or later.
+Everything outside the library pins a version.
 
 Inside the library at C0.2 (same document, "Current document" writes them):
 `intake_otb.fs` imported Archetypes `2e201f2b15e0fabe47e264e4` @ `f0143a97a4feccd79717980c`, Motors

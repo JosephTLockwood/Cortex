@@ -85,8 +85,8 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
   - Worked examples of detail built with the helpers: `intake_otb.fs` (`cxIntakeDetail`, the over-the-bumper
     intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
     to the block any more (`docs/decisions.md`, "Block CAD").
-- **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`): the shared Feature Studios at versions C0.1 to C0.4
-  to C0.6 `36ba0cc8c94c3d5fc3950ad2` (`docs/pins.md`); its workspace matches this branch at C0.6.
+- **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios at versions C0.1 to C0.4
+  to L1.0 `1d876debf74cb51eb3866725` (`docs/pins.md`); its workspace matches this branch at L1.0.
   Game concepts live in their own documents and import the library at a version
   (`docs/library_tabs.md`); the library holds no game tabs. No finished robot design is kept in the repo. The trench concept is still in "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`, with
   older copies); no "Cortex - REBUILT 2026" yet. The old Feature Studios in "AI Design" export `axon...` names.

@@ -10,7 +10,7 @@ what the robot must do before ideas are tried.
 1. `uv sync --extra concept`, `uv run pytest`, `uv run ruff check .` are green on branch `lean`.
 2. Chrome is signed in to Onshape (FRC Team 5712) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`8fa6f01de0a747cbdbdb4ad9`) is at the version in `docs/pins.md` (C0.6). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.0). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
