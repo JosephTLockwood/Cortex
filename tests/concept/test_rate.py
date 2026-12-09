@@ -8,7 +8,7 @@ from cortex.calc.motors import Motor, motor
 from cortex.calc.source import CalcError
 from cortex.concept import cx
 from cortex.concept.flight.fly import piece
-from cortex.concept.rate import tests
+from cortex.concept.rate import cycles
 from cortex.concept.rate.budget import FT, IN, Budget, drive_seconds, power, slots, wheel_for
 
 GAME = "rebuilt_2026"
@@ -94,7 +94,7 @@ def test_tests_yaml_loads_and_a_bad_test_is_reported(tmp_path):
     marks = {"t": {}, "p": {}}
     (tmp_path / "g").mkdir()
     (tmp_path / "g" / "tests.yaml").write_text("tests:\n  ok: {target: t, pickup: p}\n  bad: {target: t, pickup: q}\n")
-    got, problems = tests.load("g", marks, tmp_path)
+    got, problems = cycles.load("g", marks, tmp_path)
     assert list(got) == ["ok"] and "missing marker" in problems[0]
 
 

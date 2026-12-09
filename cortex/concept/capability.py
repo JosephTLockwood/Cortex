@@ -82,8 +82,8 @@ def columns(marks: dict) -> list[dict]:
 
 
 def main_piece(game: str, marks: dict, root: Path = pack.GAMES) -> str | None:
-    from cortex.concept.rate import tests
-    found, _ = tests.load(game, marks, root)
+    from cortex.concept.rate import cycles
+    found, _ = cycles.load(game, marks, root)
     first = next(iter(found.values()), None)
     return marks[first["target"]]["piece"] if first else None
 
@@ -293,8 +293,8 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
         row["cells"][col["label"]] = (target(concept, field, col, mark, hs, game, root) if col["use"] == "target"
                                       else pickup(concept, field, col, mark, hs, rad.get(col["piece"], 0.0)))
     # the main pickup (the pack tests') and its pose: the cells' moves start there
-    from cortex.concept.rate import tests
-    found, _ = tests.load(game, marks, root)
+    from cortex.concept.rate import cycles
+    found, _ = cycles.load(game, marks, root)
     first = next(iter(found.values()), None)
     pick = None
     if first:
@@ -314,7 +314,7 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
         a, b, m = max(moves, key=lambda t: t[2]["t_s"])
         row["slowest"] = {"from": a, "to": b, "t_s": m["t_s"], "joint": m["slowest"]}
     if cycles:
-        done, _ = tests.results(concept, field, marks, game, root=root)
+        done, _ = cycles.results(concept, field, marks, game, root=root)
         row["cycles"] = {r["name"]: (r["cycle"]["total"] if r["cycle"] else None) for r in done}
         row["tests"] = done
     return row

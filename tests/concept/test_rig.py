@@ -1,16 +1,15 @@
-"""Phase 4, step 1: `fly`, `rate` and `report` read the `CX joint` / `CX link` / `CX sweep` / `CX move` lines
+"""Phase 4, step 1: `fly` and `rate` read the `CX joint` / `CX link` / `CX sweep` / `CX move` lines
 (cortex.concept.rig), on the recorded reef concept, the joint bench's rig and the trench records."""
 import re
-from html import escape as html_escape
 from pathlib import Path
 
 import numpy as np
 import pytest
-from cortex.concept import cx, report, rig
+from cortex.concept import cx, rig
 from cortex.concept.field import markers
 from cortex.concept.flight import reach
 from cortex.concept.flight.fly import piece
-from cortex.concept.rate import tests
+from cortex.concept.rate import cycles
 from cortex.concept.rate.budget import Budget
 
 GAME = "reefscape_2025"
@@ -130,47 +129,12 @@ def test_a_placing_robots_release_is_its_joints_out_and_back_and_the_packs_place
 def test_the_tests_say_which_setting_they_place_from():
     c = cx.parse(with_axis(text("reef_elevator_arm_cx.txt"), 26))
     marks = markers.load(GAME)
-    done, problems = tests.results(c, None, marks, GAME)
+    done, problems = cycles.results(c, None, marks, GAME)
     assert not problems
     got = {t["name"]: t for t in done}
     assert got["l4"]["setting"] == "arm_l4" and got["l4"]["firm"]
     assert got["l1"]["cycle"] is None          # the claw has no L1 pose
     assert "pickup_time_station" in got["l4"]["text"]
-
-
-@pytest.mark.slow
-def test_the_report_sets_a_joint_robot_beside_a_shooter(tmp_path):
-    """No field, but the shooter's reach search takes about a minute: the reef concept's joints section, its joint
-    columns, the shooter's dashes."""
-    src = tmp_path / "reef_cx.txt"
-    src.write_text(with_axis(text("reef_elevator_arm_cx.txt"), 26), encoding="utf-8")
-                              "red_reef_f1_a_l4", None, out=tmp_path)
-    page = dest.read_text(encoding="utf-8")
-    reef, trench = rows
-    assert reef["rig"]["sweeps_ok"] == (5, 5) and trench["rig"] is None
-    assert reef["height"] == pytest.approx(73.4063) and reef["stowed"] == pytest.approx(42)
-    assert "Reef: joints" in page and "Trench: joints" not in page
-    for m in reef["rig"]["moves"]:
-        assert f"{m['from']} &rarr; {m['to']}" in page
-    assert "elevator.stage2_r/arm.effector" in page
-    assert f">{reef['rig']['slowest']['calc']['t_s']:.2f}<" in page
-    assert "l4: robust from 0 in" in page          # the L4 tip's reach to its branch
-    assert "CORAL a second over a cycle" in page and "FUEL" not in page
-
-
-def test_the_report_shows_a_joint_robots_sweeps_and_motion_times(tmp_path):
-    """The fast half of the page test: one joint robot, no field."""
-    src = tmp_path / "reef_cx.txt"
-    src.write_text(with_axis(text("reef_elevator_arm_cx.txt"), 26), encoding="utf-8")
-    dest, (reef,) = report.write([f"{src}=Reef"], GAME, "red_reef_f1_a_l4", None, out=tmp_path)
-    page = dest.read_text(encoding="utf-8")
-    assert "Least gap" in page and "Slowest move" in page and "Block's time" in page
-    for m in reef["rig"]["moves"]:
-        assert f"{m['from']} &rarr; {m['to']}" in page
-        if m["block"]["t_s"]:
-            assert f">{m['block']['t_s']:.2f}<" in page
-    for name, j in reef["rig"]["joints"].items():
-        assert f">{html_escape(name)}</th>" in page and f">{j['longest_s']:.2f}" in page
 
 
 # ---- phase 4, step 2: the dry run's three REEFSCAPE concepts, recorded in Onshape (Cortex Library workspace,
@@ -215,7 +179,7 @@ def test_the_dry_runs_verdicts_on_the_branches():
     marks = markers.load(GAME)
     got = {}
     for key, name in DRY.items():
-        done, _ = tests.results(cx.parse(text(name)), None, marks, GAME)
+        done, _ = cycles.results(cx.parse(text(name)), None, marks, GAME)
         got[key] = {t["name"] for t in done if t["cycle"] and t["firm"]}
     assert got == {"a": {"l2", "l3", "l4"}, "b": {"l2", "l3", "l4"}, "c": {"l2", "l3", "l4"}}
 
@@ -263,7 +227,7 @@ def test_the_benchs_telescope_robot_reads_back():
     assert len(places) == 3 and all(x.endswith(" OK") and "release_gap_in:6.7" in x for x in places)
     marks = markers.load(GAME)
     got = {}
-        done, _ = tests.results(cx.parse(text(name)), None, marks, GAME)
+        done, _ = cycles.results(cx.parse(text(name)), None, marks, GAME)
         got[key] = {t["name"] for t in done if t["cycle"] and t["firm"]}
     assert got == {"d": {"l2", "l4"}, "e": {"l2", "l3", "l4"}}
     bench = text("joint_bench_p5_cx.txt").splitlines()

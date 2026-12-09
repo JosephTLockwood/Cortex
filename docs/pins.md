@@ -44,7 +44,7 @@ Imports made (microversions):
 
 "Cortex - REEFSCAPE 2025" (`8548ffd5eb335576f91b3f07`, workspace `312d758351cc3fc40ce0a3f3`) holds the REEFSCAPE dry run:
 each concept's Feature Studio with its Part Studio (a Pose configuration on each), importing Archetypes at library C0.5.
-`cortex/concept/kickoff.py` reads this table for the page's "Open in Onshape" links.
+(The kickoff page that read this table for its "Open in Onshape" links was removed 2026-12-09.)
 
 | Concept | Source | Element |
 |---|---|---|

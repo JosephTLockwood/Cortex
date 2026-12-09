@@ -16,7 +16,6 @@ from .chains import chain_centers, chain_for
 from .gears import gear_mesh
 from .motors import motor
 from .ratio import gear_ratio
-from .ratio_finder import find_ratios
 from .source import CalcError
 
 __all__ = [
@@ -25,7 +24,6 @@ __all__ = [
     "belt_for",
     "chain_centers",
     "chain_for",
-    "find_ratios",
     "gear_mesh",
     "gear_ratio",
     "motor",

@@ -65,9 +65,12 @@ uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onsha
 uv run python -m cortex.concept fly --game rebuilt_2026 --target red_hub --watch   # fly the page's CX lines
 uv run python -m cortex.concept rate --game rebuilt_2026 --target red_hub --watch  # rates and cycle times only
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
-uv run python -m cortex.concept report --game rebuilt_2026 --target red_hub a_cx.txt "b_cx.txt=Label"  # comparison page, .cache/report/
 uv run python -m cortex.concept capability --game reefscape_2025 a_cx.txt "b_cx.txt=Label"   # what each concept can do (text)
-uv run python -m cortex.concept kickoff --game reefscape_2025 a_cx.txt "b_cx.txt=Label"      # the kickoff page, .cache/report/
+uv run python -m cortex.concept drawn --game reefscape_2025 a_cx.txt=concept.fs   # write the reached targets and pickups into a concept's .fs
+uv run python -m cortex.concept games                    # list the game packs (* = active)
+uv run python -m cortex.concept brief --game reefscape_2025   # rules, pieces, scoring and markers on one screen
+uv run python -m cortex.concept fetch --game reefscape_2025   # download the manual at its pinned checksum (ask first; --all for every pack)
+uv run python -m cortex.concept field --game reefscape_2025   # field STEP to mesh, check the markers (--all, --force)
 ```
 
 ## Where things are
@@ -92,7 +95,8 @@ uv run python -m cortex.concept kickoff --game reefscape_2025 a_cx.txt "b_cx.txt
   `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a whole round: `docs/playbook.md`, "One round").
 - `cortex/concept/`: game packs (`pack`, `quotes`, `brief`), the field STEP as a mesh with its markers (`field/`),
   pieces flown against it and the reach search (`flight/`), the concept read from its CX lines (`cx`), the
-  comparison page (`report`), the rate budget on the `CX motor` lines and the Kraken curves (`rate/`).
+  `capability` (what each concept can do, text only; no HTML pages), `drawn` (the targets and pickups written into a
+  concept's `.fs`, read by `archetypes.fs`), the rate budget on the `CX motor` lines and the Kraken curves (`rate/`).
   `games/<id>/`: the packs (manuals and field STEPs are git-ignored). Games are data: no game is named in
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0), FRCDesign (MIT).
   `mechanism_checklist.md` (run once when a mechanism is finished), `build_guide/` (how strong teams build),

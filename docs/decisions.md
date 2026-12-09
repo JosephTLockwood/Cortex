@@ -354,3 +354,5 @@ and its decisions were agreed; it is **not** the template for new robots.
   PlanetaryX 16:1 + 18T:76T sector) and the straight-through indexer (pan cut-out, 30 deg ramp,
   fires over the back). A rigid NOTE can't reach the concept's original pivot height, and a storing
   back shooter overhangs about 12 in.
+
+2026-12-09 strip: done (72ed197 + this commit), pages removed.
