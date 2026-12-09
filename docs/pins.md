@@ -79,6 +79,12 @@ Versions:
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
+- **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304` (2026-12-08, the lead's milestone: Joint Bench 36/36 after
+  workspace as it was, so the Reef concept studios are still in it; the game documents are not split off yet
+  (the tabs' "Move to document" drags Archetypes along: see `docs/library_tabs.md`). Import lines: element ids as in
+  the table above, version `678985e5913d5f0517f3b304`; microversions are the workspace's at this version (read them
+  from the import dialog when a concept needs one).
+
 **Workspace after phase 2 and the sweep checks** (2026-12-07, not a version: `docs/plan.md` versions the library at milestones only). The
 Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot, the turret and the `CX sweep` checks; its workspace
 microversion is `a18c14d73a4a2d1258f34bdf`, and Onshape rewrote the same-document imports to it (Intake OTB moved to
