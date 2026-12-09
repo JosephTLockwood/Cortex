@@ -321,6 +321,7 @@ Source: https://cad.onshape.com/help/Content/Assembly/instances_list.htm
 - A Part Studio's list configuration input can drive a custom feature's enum parameter: "Configure Part Studio",
   add the rows, then "Configure features", pick the feature, click its parameter, Done. Each row's cell is a
   searchable dropdown of the enum's values.
+- The selector sits above the feature list; a switch regenerates the feature (about 40 s with 15 sweeps).
 - Same-document imports follow commits: committing the imported Feature Studio rewrites the importer's microversion.
 
 ## Sources

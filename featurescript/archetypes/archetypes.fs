@@ -3743,6 +3743,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);
         // PHASE 4B (2026-12-08). 1 a piece let go short: its leading end 2.6 in short along its way and 2.74 in off its
+        // line (a placing concept at L2) passes 2.74 in from the target with a 6.7 in gap; with none, the tip is 3.777 in off
         const r0 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 0 * inch);
         const r1 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 6.7 * inch);
         const r2g = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(9, 0, 0), 6.7 * inch);
