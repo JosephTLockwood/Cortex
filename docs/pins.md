@@ -83,7 +83,13 @@ Versions:
   workspace as it was, so the Reef concept studios are still in it; the game documents are not split off yet
   (the tabs' "Move to document" drags Archetypes along: see `docs/library_tabs.md`). Import lines: element ids as in
   the table above, version `678985e5913d5f0517f3b304`; microversions are the workspace's at this version (read them
-  from the import dialog when a concept needs one).
+  from the import dialog when a concept needs one). Microversions at C0.5 (read from a Part Studio, 2026-12-08):
+  - Archetypes `2e201f2b15e0fabe47e264e4` @ `9f5b24478aff050f1aa451ff`
+  - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `f357881d8c1111e1d7f2ec9a`
+  - Shooter Detail `ca937c01b7385f0d92eb95c8` @ `d18dceabc0aacd6c76131633`
+  - Motors `da7368015b88f1621cad03fe` @ `f929807614bd232e9d09cb9e`; Belts `5ef4f66bb9639f0138a34c45` @ `1065054c74915d0955540a48`
+  `312d758351cc3fc40ce0a3f3`) import Archetypes as
+  `export import(path : "8fa6f01de0a747cbdbdb4ad9/678985e5913d5f0517f3b304/2e201f2b15e0fabe47e264e4", version : "9f5b24478aff050f1aa451ff")`;
 
 **Workspace after phase 2 and the sweep checks** (2026-12-07, not a version: `docs/plan.md` versions the library at milestones only). The
 Archetypes studio gained the joint helper, `cxElevator`, `cxArm`, the rig robot, the turret and the `CX sweep` checks; its workspace

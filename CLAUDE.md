@@ -83,8 +83,10 @@ uv run python -m cortex.concept kickoff --game reefscape_2025 a_cx.txt "b_cx.txt
     intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
     to the block any more (`docs/decisions.md`, "Block CAD").
 - **"Cortex Library"** (Onshape `8fa6f01de0a747cbdbdb4ad9`): the shared Feature Studios at versions C0.1 to C0.4
-  "lean" (`docs/pins.md`); its workspace matches this branch at C0.4. "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`)
-  holds older copies and the concept runs. The old Feature Studios in "AI Design" export `axon...` names.
+  to C0.5 "game-agnostic" `678985e5913d5f0517f3b304` (`docs/pins.md`); its workspace matches this branch at C0.5.
+  Game concepts live in their own documents and import the library at a version: "Cortex - REEFSCAPE 2025"
+  see `docs/library_tabs.md`). The trench concept is still in "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`, with
+  older copies); no "Cortex - REBUILT 2026" yet. The old Feature Studios in "AI Design" export `axon...` names.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.push(file, studio)` + a real ctrl+s +
   `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a whole round: `docs/playbook.md`, "One round").

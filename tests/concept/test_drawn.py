@@ -49,8 +49,8 @@ def test_every_reef_concept_draws_its_targets_and_passes_them_in():
         assert '"drawn" : DRAWN' in text, name
         assert '"l4" : [' in text and '"kind" : "peg"' in text, name
         assert re.search(r'ALL : "all"', text), name
-        # the original Archetypes studio, no longer the phase 4 copies
-        assert 'export import(path : "2e201f2b15e0fabe47e264e4"' in text, name
+        # the library's Archetypes studio, imported at a library version (C0.5 or later), not the phase 4 copies
+        assert 'export import(path : "8fa6f01de0a747cbdbdb4ad9/' in text and '/2e201f2b15e0fabe47e264e4"' in text, name
 
 
 def test_the_pieces_colours_come_from_the_pack():

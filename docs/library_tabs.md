@@ -19,11 +19,17 @@ Document `8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`. Versi
 
 They were not in the library when this was read.
 
-## Not done: the game documents
+## The game documents
 
-imports Archetypes by workspace). Moving would take Archetypes out of the library. Nothing was moved. The way
-forward is copy (tab menu "Copy to clipboard", paste into the new document), re-import Archetypes at C0.5 in the copy,
-check it rebuilds, then delete the original.
+"Move to document" on a concept that imports Archetypes by workspace lists **Archetypes** as a referenced tab to be moved
+with it, which would take it out of the library. So each Concept Feature Studio was first pinned to C0.5 (its import
+now names the version), after which the dialog lists nothing shared. Moved with "Move all referenced tabs", Part Studio
+first (its concept comes along):
+
+  Concept Feature Studios. Each rebuilds there with 0 FAIL (same OK counts as in the library); the Pose dropdown lists
+  L4, Stow, Intake, L2, L3, All.
+- **"Cortex - REBUILT 2026"** not made: the trench concept (Feature Studio "Trench C0.4 lean", Part Studio "Trench C0.4
+  run") is in "Cortex Concept Spike C0", which other sessions use; it already imports the library at C0.4.
 
 ## Game-specific content left in shared studios
 
