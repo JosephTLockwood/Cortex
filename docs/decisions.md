@@ -290,6 +290,14 @@ history on `phase-c`). What was decided and measured:
     which tabs a Feature Studio feeds: only the retired ones). Archetype bench 26/26 (Bench C1), joint bench 36/36.
   - Cost: about 2 hours, about 12 Onshape rounds (three Archetypes pushes), most of it the configuration tables.
 
+## No HTML comparison page (2026-12-09, the lead)
+
+The `report` and `kickoff` HTML pages go. The Onshape Part Studios with their Pose configurations show what each
+concept can do, which is enough to compare ideas at kickoff. The `capability` text command stays for Claude to
+answer "what can it do". If more is needed later, the next step is exporting concepts to simulation software and
+testing there before the final CAD, not a richer page. The library also holds no game now: REEFSCAPE concepts live in
+"Cortex - REEFSCAPE 2025", and each game gets its own document importing the library at a version.
+
 ## The chassis (this season)
 
 - 26 x 26 in frame perimeter, SDS MK5n swerve, rails 2x1 on edge per SDS's MK5n guide, centre

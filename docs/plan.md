@@ -20,12 +20,15 @@ turret as a yaw joint, sweep checks in FeatureScript (2); replay dropped (3); RE
 **Before kickoff (from testers' feedback)**:
 - A fixed-guide block (funnel, ramp, chute: a fixed link the piece passes through). WCP's CC has a ramp from the
   station into its claw; the reef concept left it out because no block draws one.
-- Strip what nothing uses (listed for the lead's OK, never deleted blind); one comparison page, not two.
+- Strip what nothing uses (listed for the lead's OK, never deleted blind); remove the HTML pages (`report`, `kickoff`):
+  the Onshape poses show what each concept does (the lead, 2026-12-09).
 - Looks reach up to ~3 in past the link envelopes the sweep checks use; decide whether the sweeps should see the looks.
 - Whatever the testers find.
+- Later, if the poses are not enough: export the chosen concepts to simulation software and test there before
+  the final CAD, not a richer page.
 
 **Kickoff week (2027-01-09 to 16)**: game pack and field markers (days 1 to 2); students' survey, about 30 ideas
-grouped, each group built roughly from a pitch (days 2 to 5); the team picks one from the page and Onshape (by day 7).
+grouped, each group built roughly from a pitch (days 2 to 5); the team picks one from the Onshape poses (by day 7).
 
 **Weeks 2 to 4**: detail the chosen robot with the helpers from the concept's numbers; `docs/mechanism_checklist.md`
 once per mechanism. **Season**: revisions from prototypes and testing; a new case in `test_bench.fs` per surprise.
