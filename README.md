@@ -48,9 +48,10 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
    uv run pytest
    ```
    The tests should all pass (a few minutes).
-5. **Field data** (git-ignored, so not in the clone): the REEFSCAPE field files live in `games/reefscape_2025/field`
-   and `manual`. Ask Joe for them, or skip them for a first try.
-6. Sign in to Onshape in Chrome and open Cortex Library and Cortex - REEFSCAPE 2025 once.
+5. **Field data** (git-ignored, so not in the clone): each game's field files live in `games/<game>/field` and
+   `manual`. Ask Joe for them, or run `uv run python -m cortex.concept fetch --game <game>` (it asks before it
+   downloads). `uv run python -m cortex.concept games` lists the packs.
+6. Sign in to Onshape in Chrome and open Cortex Library (`docs/library_tabs.md`) once.
 
 ### Each session
 
@@ -58,10 +59,14 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
    ```powershell
    uv run python tools/fs_serve.py
    ```
-2. Open the `Cortex` folder in the Claude desktop app's Code tab and ask, for example:
+2. Open the `Cortex` folder in the Claude desktop app's Code tab and ask, for example (swap in your game and pitch):
 
-   > Build a REEFSCAPE concept from this pitch: "a single-stage elevator with a pivoting claw and a floor intake".
-   > Follow docs/playbook.md, put it in Cortex - REEFSCAPE 2025 as new tabs.
+   > Build a concept for the `<game>` pack from this pitch: "<one line: what it scores, how it picks up>".
+   > Read CLAUDE.md, docs/kickoff.md and docs/playbook.md first, and run `brief --game <game>`.
+   > Make a new Onshape document that imports Cortex Library at its current version (docs/pins.md); don't edit the library.
+   > Build it, post its CX lines, run `fly`, `rate` and `capability`, and tell me what it can and can't do, in inches.
+
+   For a first look, ask for three different concepts and a pick between them with the numbers.
 
    Claude reads `CLAUDE.md` and the docs, writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
    its lines in `tests/concept/data/`, and tells you what it can do (`capability`). A concept takes about 15 minutes.
