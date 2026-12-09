@@ -10,7 +10,8 @@ There are two ways to test. Most people only need the first.
 
 You need an Onshape account in **FRC Team 5712** (ask Joe if you can't open the link below).
 
-1. Open **Cortex Library**: https://cad.onshape.com/documents/8fa6f01de0a747cbdbdb4ad9
+1. Open **Cortex - REEFSCAPE 2025**: https://cad.onshape.com/documents/8548ffd5eb335576f91b3f07 (the shared code
+   is in **Cortex Library**, https://cad.onshape.com/documents/8fa6f01de0a747cbdbdb4ad9, which holds no game).
    bottom):
 
    | Tab | The idea |
@@ -54,7 +55,7 @@ Onshape and adds it to the page. Claude drives the Onshape page in Chrome; there
    The tests should all pass (a few minutes).
 5. **Field data** (git-ignored, so not in the clone): the REEFSCAPE field files live in `games/reefscape_2025/field`
    and `manual`. Ask Joe for them, or skip: the comparison page works from the recorded concepts without them.
-6. Sign in to Onshape in Chrome and open Cortex Library once.
+6. Sign in to Onshape in Chrome and open Cortex Library and Cortex - REEFSCAPE 2025 once.
 
 ### Each session
 
@@ -65,7 +66,7 @@ Onshape and adds it to the page. Claude drives the Onshape page in Chrome; there
 2. Open the `Cortex` folder in the Claude desktop app's Code tab and ask, for example:
 
    > Build a REEFSCAPE concept from this pitch: "a single-stage elevator with a pivoting claw and a floor intake".
-   > Follow docs/playbook.md, put it in Cortex Library as new tabs, and add it to the kickoff page.
+   > Follow docs/playbook.md, put it in Cortex - REEFSCAPE 2025 as new tabs, and add it to the kickoff page.
 
    Claude reads `CLAUDE.md` and the docs, writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
    its lines in `tests/concept/data/`, and rebuilds the comparison page. A concept takes about 15 minutes.
@@ -84,6 +85,6 @@ To rebuild the comparison page from the five recorded concepts (about 2.5 minute
 | Building a concept from a pitch, debugging a check that fails | Opus |
 | Pushing FeatureScript, driving Onshape, tidying, docs, the comparison page | Sonnet |
 
-make versions of Cortex Library; don't push to GitHub.
+make versions of Cortex Library or edit its tabs; don't push to GitHub.
 
 **Tell us**: how long a concept took, where Claude got stuck, and whether the result matched the pitch.

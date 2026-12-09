@@ -40,6 +40,15 @@ Imports made (microversions):
   The published `robotBeltUi.fs` is newer than `.cache`'s: it requires a hidden `isCustomBeltWidth` (pass false);
   its text is in `.cache/frcdesign_published/`.
 
+## Cortex - REEFSCAPE 2025 (game document, 2026-12-08)
+
+"Cortex - REEFSCAPE 2025" (`8548ffd5eb335576f91b3f07`, workspace `312d758351cc3fc40ce0a3f3`) holds the REEFSCAPE dry run:
+each concept's Feature Studio with its Part Studio (a Pose configuration on each), importing Archetypes at library C0.5.
+`cortex/concept/kickoff.py` reads this table for the page's "Open in Onshape" links.
+
+| Concept | Source | Element |
+|---|---|---|
+
 ## Cortex Library (Phase C part 0, 2026-12-06)
 
 "Cortex Library" (`8fa6f01de0a747cbdbdb4ad9`, workspace `e2a6bb6318947337cc46ecb2`, FRC Team 5712) holds the shared
@@ -50,6 +59,7 @@ Feature Studios, click each). An element's microversion is the same in the works
 
 | Feature Studio | Source | Element |
 |---|---|---|
+| Archetypes (the concepts in game documents import it at C0.5) | `archetypes/archetypes.fs` | `2e201f2b15e0fabe47e264e4` |
 | Motors | `motors.fs` | `da7368015b88f1621cad03fe` |
 | Fasteners | `fasteners.fs` | `147e5dedb68e9fff69d618c1` |
 | Belts | `belts.fs` | `5ef4f66bb9639f0138a34c45` |

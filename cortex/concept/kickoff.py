@@ -146,34 +146,32 @@ def cycle_bars(row: dict, marks: dict, w: dict, scale_s: float) -> str:
 
 # ---- Onshape links -----------------------------------------------------------------------------------------------
 def onshape_links(pins: Path = PINS) -> dict:
-    """{source stem: Onshape URL} from docs/pins.md's Cortex Library table: a concept's Part Studio when its row
-    names one, else the row's element."""
+    """{source stem: Onshape URL} from docs/pins.md's document tables (Cortex Library, each game document): a
+    concept's Part Studio when its row names one, else the row's element."""
     if not pins.exists():
         return {}
     text = pins.read_text(encoding="utf-8")
-    lib = re.search(r'"Cortex Library" \(`(\w+)`, workspace `(\w+)`', text)
-    if not lib:
-        return {}
-    doc, ws = lib.groups()
-    part = text[lib.start():]
-    part = part[: part.find("\n## ", 1)] if "\n## " in part[1:] else part
     out = {}
-    for line in part.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 3:
-            continue
-        desc, src, elem = cells[:3]
-        stems = [Path(s).stem for s in re.findall(r"[\w/]+\.fs", src)]
-        studios = re.findall(r'Part Studio "[^"]+" `(\w{24})`', desc)
-        elems = re.findall(r"`(\w{24})`", elem)
-        if len(stems) == 1 and studios:
-            ids = studios[:1]
-        elif len(elems) >= len(stems):
-            ids = elems[: len(stems)]
-        else:
-            continue
-        for s, i in zip(stems, ids, strict=False):
-            out.setdefault(s, f"https://cad.onshape.com/documents/{doc}/w/{ws}/e/{i}")
+    for doc_m in re.finditer(r'^"[^"]+" \(`(\w{24})`, workspace `(\w{24})`', text, re.M):
+        doc, ws = doc_m.groups()
+        part = text[doc_m.start():]
+        part = part[: part.find("\n## ")] if "\n## " in part else part
+        for line in part.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) < 3:
+                continue
+            desc, src, elem = cells[:3]
+            stems = [Path(s).stem for s in re.findall(r"[\w/]+\.fs", src)]
+            studios = re.findall(r'Part Studio "[^"]+" `(\w{24})`', desc)
+            elems = re.findall(r"`(\w{24})`", elem)
+            if len(stems) == 1 and studios:
+                ids = studios[:1]
+            elif len(elems) >= len(stems):
+                ids = elems[: len(stems)]
+            else:
+                continue
+            for s, i in zip(stems, ids, strict=False):
+                out.setdefault(s, f"https://cad.onshape.com/documents/{doc}/w/{ws}/e/{i}")
     return out
 
 
