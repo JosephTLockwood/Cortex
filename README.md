@@ -3,6 +3,8 @@
 FRC 5712's robot CAD flow in Onshape. Code does everything that can be computed and everything that
 doesn't move; FRCShaper connects what moves. No Onshape API calls.
 
+**Testing before kickoff? Start with [TESTING.md](TESTING.md).**
+
 - **`featurescript/`**: our features. Each makes a subsystem's custom parts, places its COTS
   (shafts and spacers from FRCDesign's generators, bearings and motors from FRCDesignLib by
   Onshape's instantiator, with their part numbers), and prints its checks on `CX ...` lines.
