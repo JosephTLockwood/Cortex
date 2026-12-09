@@ -11,7 +11,7 @@ reasons are in `docs/decisions.md`.
 - [ ] Fixed-guide block (funnel, ramp, chute: a fixed link the piece passes through).
 - [ ] Decide whether the sweep checks should see the looks (they reach up to ~3 in past the link envelopes).
 - [ ] Re-test FRCShaper 0.329.1 / Beta 8 on bench cases 15 and 18 (`docs/capabilities.md`).
-- [ ] Fix what the testers find (`TESTING.md`).
+- [ ] Fix what the testers find (from the README's "Tell us" questions).
 
 ## Kickoff week (2027-01-09 to 16)
 

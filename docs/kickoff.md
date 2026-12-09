@@ -12,7 +12,7 @@ what the robot must do before ideas are tried.
    tools/fs_serve.py` runs in its own terminal.
 3. **Cortex Library** (`8fa6f01de0a747cbdbdb4ad9`) is at the version in `docs/pins.md` (C0.5). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
-4. Pick the models (`TESTING.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
+4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
 
 ## Days 1 to 2: the game pack
@@ -38,7 +38,7 @@ what the robot must do before ideas are tried.
 3. Per group, from a one-line pitch: Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`, `cxElevator`, `cxArm`), pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
-   a Pose dropdown. About 15 minutes each (`TESTING.md`, "Build"). New tabs only; never edit another concept's.
+   a Pose dropdown. About 15 minutes each (`README.md`, "Try it: build"). New tabs only; never edit another concept's.
 4. Record its CX lines in `tests/concept/data/<name>_cx.txt` (a checked run, "Run the checks (slow)" ticked).
 5. `python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label" ...`: what each concept can do, per
    target and pickup, front and back. `fly` / `rate` give reach and cycle times. Nothing is ranked or passed.
