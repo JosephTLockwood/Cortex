@@ -81,6 +81,12 @@ Versions:
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
 
+- **C0.6 "no recorded robots"** `36ba0cc8c94c3d5fc3950ad2` (2026-12-09): made from the workspace after the 2025 robot
+  designs were removed. Its tabs are the shared Feature Studios and benches only (Archetypes, Motors, Fasteners, Belts,
+  Intake OTB, Shooter Detail, Bench C1, Joint Bench, Belt Bench, Intake Detail, Shooter Bench). **Use this version for
+  every new import.** Element ids are as in the table above; read a microversion from the import dialog when a concept
+  needs one.
+- **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304`: still contains the removed Reef concept studios. Do not import it.
 - **C0.5 "game-agnostic"** `678985e5913d5f0517f3b304` (2026-12-08, the lead's milestone: Joint Bench 36/36 after
   `rig_bodies_on_links` became a placement check, Bench C1 26/26).
   Import lines: element ids as in
