@@ -39,25 +39,15 @@ The 2910 STEP file is named `11 - 2024 Robot.step`, but the robot is 2910's.
 Rule ids (F1, M2, ...) never change once written, so later seasons can refer to them. A rule that
 a later season contradicts is kept, marked **contradicted (2025)**, with the new evidence.
 
-## How the numbers were measured (2024, with the old Axon project's tools)
+## How the numbers were measured (2024)
 
-- The teams' STEP files are read without a CAD kernel by `axon/stepinfo.py`: the assembly tree,
-  every placement, each part's own box (exact for plates and tubes), circular edges (belt arcs
-  give pulley centres), and planar faces with their loops (pocket webs). `axon/teardown.py`
-  classifies parts by name (fastener, bearing, motor, ...) and sorts plates by stock thickness
-  and tubes by section. `examples/teardown_2024.py` drives it.
-- Heights are from the floor = the bottom of the drive wheels in each file.
-- Ratios are checked with `axon.calc`: each belt's two arc centres give the centre distance, and
-  `axon.calc.belts.belt_for` gives the pulley pair that a belt of that tooth count puts there.
-- Pocket webs: the smallest distance from each pocket to the next pocket or the plate's outline,
-  on the plate's broad face, to 0.5 mm (0.02 in). Round holes are not pockets.
-- Tube walls: the offset between a tube's outer and inner planar faces.
-- Pictures are SolidCraft 0.53.0 snapshots of light copies of the files (fasteners and wiring
-  left out; slow vendor models drawn as boxes, see `designs/teardown_2024/*/step/*.standins.json`).
+Measured in the old project from the teams' STEP files (those tools and files are not in this repo): plate
+and tube sizes from each part's box and faces, pulley centres from belt arcs, ratios checked against the belt
+calculator (now `cortex.calc.belts.belt_for`), pocket webs to 0.5 mm (0.02 in), heights from the bottom of the
+drive wheels.
 
 Sources are cited as: CD thread post (`.../464838/97`), binder page (`2056 B p.4`), drawing page
-(`2056 D p.46`), tech brief page (`2910 TB p.5`). The source notes with every citation are in
-`designs/teardown_2024/sources/` (generated, not in git).
+(`2056 D p.46`), tech brief page (`2910 TB p.5`). The source notes were generated and are not in git.
 
 ## Adding a season
 

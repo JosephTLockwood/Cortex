@@ -16,9 +16,6 @@ from cortex.calc import parts
 from cortex.calc.source import CalcError, cite, teeth
 from cortex.units import inches
 
-# The diametral pitches ReCalc's Ratio Finder meshes (ratioFinder.worker.ts L595-602).
-DPS = (20, 32)
-
 
 def spacing_in(t1: int, t2: int, dp: float) -> float:
     """gears.ts L3-16, in inches as ReCalc returns it (0 for a zero input)."""

@@ -14,7 +14,6 @@ TWO = [REG["reference"], "reefscape_2025"]
 def test_units():
     assert units.to_si(1, "in") == pytest.approx(0.0254)
     assert units.to_si({"width": 12, "length": 24}, "in") == pytest.approx({"width": 0.3048, "length": 0.6096})
-    assert units.pounds(units.to_si(125.5, "lb")) == pytest.approx(125.5)
     assert units.to_si("foam", "text") == "foam"
     with pytest.raises(ValueError, match="unknown unit"):
         units.to_si(1, "furlong")

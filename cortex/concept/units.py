@@ -39,7 +39,3 @@ def to_si(value, unit: str):
 
 def inches(metres: float) -> float:
     return metres / IN
-
-
-def pounds(kilograms: float) -> float:
-    return kilograms / LB

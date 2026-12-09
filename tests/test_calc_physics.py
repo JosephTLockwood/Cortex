@@ -1,4 +1,4 @@
-"""cortex.calc stage 2 (physics): motors, arm, flywheel, linear, intake against ReCalc's outputs.
+"""cortex.calc stage 2 (physics): motors, arm, flywheel, linear against ReCalc's outputs.
 
 Expected values, cited on each test:
 - ReCalc's unit tests and snapshots at commit 08bfa53 (`app/lib/math/*.test.ts`, `__snapshots__`),
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from cortex.calc import arm, flywheel, intake, linear, motors, quantities, wpilib
+from cortex.calc import arm, flywheel, linear, motors, quantities, wpilib
 from cortex.calc.motors import RECALC
 from cortex.calc.source import CalcError, recalc_root
 
@@ -506,66 +506,6 @@ def test_linear_bad_input(kwargs, message):
     args = dict(motor="Kraken X60", reduction="2:1", spool_diameter="1 in", load="5 lb") | kwargs
     with pytest.raises(CalcError, match=re.escape(message)):
         linear.linear(**args)
-
-
-# --- intake: app/lib/math/intake.test.ts and the site ------------------------------------
-
-
-def test_intake_recalc_unit_tests():
-    # intake.test.ts L13-21 (25.237 ft/s), L45-57 (1.803), L60-72 (zero speed -> 1), L174-200
-    assert intake.surface_speed(FOC, 2, 2 * IN) / 0.3048 == pytest.approx(25.237, abs=5e-4)
-    assert intake.surface_speed(FOC, 0, 2 * IN) == 0
-    assert intake.recommended_reduction(FOC, 14 * 0.3048, 2 * IN) == pytest.approx(1.803, abs=5e-4)
-    assert intake.recommended_reduction(FOC, 0, 2 * IN) == 1
-    r = intake.recommended_reduction(FOC, 14 * 0.3048, 2 * IN)
-    assert intake.stall_torque(FOC, r, 1000) == pytest.approx(
-        linear.motor_torque_at_current(FOC, FOC.stall_current) * r, abs=1e-6
-    )
-    assert intake.stall_torque(FOC, r, FOC.free_current) == pytest.approx(0, abs=1e-9)
-    assert intake.stall_torque(FOC.times(2), r, 30) == pytest.approx(
-        2 * intake.stall_torque(FOC, r, 30)
-    )
-
-
-def test_intake_matches_site_defaults():
-    # reca.lc/intake defaults (2026-12-01): 2 in roller, 17.6 ft/s drivetrain, 30 A. Table rows:
-    # Kraken X60 1.50 / 0.79 N*m, X44 1.92 / 0.77, X60 FOC 1.43 / 0.75, X44 FOC 1.83 / 0.75
-    site = {
-        "Kraken X60": (1.50, 0.79),
-        "Kraken X44": (1.92, 0.77),
-        "Kraken X60 FOC": (1.43, 0.75),
-        "Kraken X44 FOC": (1.83, 0.75),
-    }
-    for name, (red, torque) in site.items():
-        m = RECALC[name]
-        rr = intake.recommended_reduction(m, 17.6 * 0.3048, 2 * IN)
-        assert (round(rr, 2), round(intake.stall_torque(m, rr, 30), 2)) == (red, torque)
-    res = intake.intake("Kraken X60 FOC", "1.5:1", "2 in", "17.6 ft/s")
-    assert [o.motor for o in res.recommended] == list(motors.MOTORS)
-    assert "recommended" in res.report()
-
-
-@pytest.mark.parametrize(
-    "kwargs, message",
-    [
-        (dict(drivetrain_speed="17.6"), "cannot read drivetrain_speed '17.6'"),
-        (dict(drivetrain_speed="17.6 mph"), "unknown unit 'mph'"),
-        (dict(roller_diameter="-2 in"), "roller_diameter must be more than zero"),
-        (dict(stator_limit="2 A"), "is at or below the free current"),
-    ],
-)
-def test_intake_bad_input(kwargs, message):
-    args = (
-        dict(
-            motor="Kraken X60",
-            reduction="1.5:1",
-            roller_diameter="2 in",
-            drivetrain_speed="17.6 ft/s",
-        )
-        | kwargs
-    )
-    with pytest.raises(CalcError, match=re.escape(message)):
-        intake.intake(**args)
 
 
 def test_quantities():

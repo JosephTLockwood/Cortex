@@ -9,7 +9,6 @@ dependencies = []
 [project.optional-dependencies]
 concept = [
     "cadquery-ocp-novtk>=8.0.1.1",
-    "matplotlib>=3.11",
     "numpy>=2.5",
     "open3d>=0.20.0",
     "pymupdf>=2.1",

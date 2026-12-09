@@ -19,7 +19,7 @@ from cortex.units import UnitError, length_mm
 
 RECALC_REPO = "https://github.com/tervay/recalc"
 RECALC_COMMIT = "08bfa53c4fd351e62fac740012a24fc61bf4ff9a"
-RECALC_TARBALL = f"https://codeload.github.com/tervay/recalc/tar.gz/{RECALC_COMMIT}"
+# the tarball: https://codeload.github.com/tervay/recalc/tar.gz/<RECALC_COMMIT>
 RECALC_TARBALL_SHA256 = "8791c7e98b7436383126dd7f0745fa04fa70eadcc8a4d81b31394e7df302f028"
 
 

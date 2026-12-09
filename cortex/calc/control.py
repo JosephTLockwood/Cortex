@@ -31,10 +31,6 @@ def eye(n: int) -> Matrix:
     return [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
 
 
-def mat(rows) -> Matrix:
-    return [[float(v) for v in r] for r in rows]
-
-
 def mul(a: Matrix, b: Matrix) -> Matrix:
     return [
         [sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))]

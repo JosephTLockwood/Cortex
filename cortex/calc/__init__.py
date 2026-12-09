@@ -5,10 +5,10 @@ Copyright 2026 Justin Tervay; the MIT notice is in `LICENSE-RECALC.txt`. Ported 
 
 Stage 1 (geometry): belts (GT2, HTD, RT25), chains (#25, #35), gears, ratio, Ratio Finder, with
 West Coast Products parts only (`data/wcp.json`, from ReCalc's tables).
-Stage 2 (physics): arm, flywheel, linear mechanism, intake, on Kraken X60 / X44 constants from
+Stage 2 (physics): arm, flywheel, linear mechanism, on Kraken X60 / X44 constants from
 CTRE's dyno data (`motors.py`), with the WPILib simulation pieces ReCalc uses (`wpilib.py`, BSD,
 notice in `LICENSE-WPILIB.md`). Physics calculators share their module's name, so import them
-from it: `from cortex.calc.arm import arm` (likewise flywheel, linear, intake).
+from it: `from cortex.calc.arm import arm` (likewise flywheel, linear).
 """
 
 from .belts import belt_centers, belt_for

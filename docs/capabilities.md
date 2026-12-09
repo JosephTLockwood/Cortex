@@ -3,7 +3,7 @@
 Written 2026-12-04 from a read-only catalogue (FRCShaper's guides and Chief Delphi thread,
 FRCDesign's FeatureScripts, Onshape's help) and a test bench run in "AI Design" (Part Studio and
 Assembly "Test Bench", 0 API calls). Full catalogues, with sources:
-`docs/onshape-research/research-frcshaper.md`, `research-featurescripts.md`,
+`docs/research/research-frcshaper.md`, `research-featurescripts.md`,
 `research-onshape-builtins.md`. Rebuild plan: `docs/onshape-rebuild-plan.md`.
 
 **Rule: never hand-mate with offsets when a row below says a one-shot tool does it.** Hand mates are
@@ -22,7 +22,7 @@ Tested: **yes** = done on the bench on 2026-12-04 and checked; **no** = from the
 | Bearings + shaft from two empty holes | Click two empty 1.125 in holes on one axis | Two bearings + shaft | | no |
 | Gear / pulley / sprocket on a shaft | Click a **bearing face or hex spacer face** on the shaft (not the shaft body): card "Add motion part (1/2 in hex)". `shift+left/right` moves between pills, `left/right` changes one: Kind (20 DP, 10 DP gear, 9/15 mm HTD pulley, #25/#35 sprocket), Teeth (steps of 1-2: read the card), Style, Offset (1/16 in steps then 1/8; **Spacers On** fills the offset with hex spacers) | Part + spacers, Fastened; gears turned into mesh with any gear they touch | The card remembers the last Kind/Teeth/Offset. Clicking the shaft body gives no card | **yes** (48T and 18T 20 DP, 1/2 in offset, meshed; 30T HTD) |
 | Pinion pulley/gear on a motor | Click the motor's **spline shaft** | "Add motion part: Pinion pulley 16T 9 mm, Offset 0" | | **yes** (X44 16T SplineXS) |
-| Belt between two pulleys | Select both pulleys **in the canvas** (first, then shift-click) | "50T belt, 16T to 30T": nearest tooth count, warns if > 0.010 in off | Selecting in the tree gives no card | **yes** (matches axon.calc 50T, 2.6207 in) |
+| Belt between two pulleys | Select both pulleys **in the canvas** (first, then shift-click) | "50T belt, 16T to 30T": nearest tooth count, warns if > 0.010 in off | Selecting in the tree gives no card | **yes** (matches cortex.calc 50T, 2.6207 in) |
 | Chain between two sprockets | Select two sprockets of one chain size | Even link count, warns if > 0.020 in off | | no |
 | Kraken on a plate | Motor holes: pilot + 4 x #10 on 2 in (X60) or 1.375 in (X44). Through `shift+A`: plan Motors row, **Flip** to put the body outboard | Motor + 4 button-head bolts, mated | **The per-click motor card (pilot edge, then a bolt hole) did not appear** on the belt plate; the plan card placed it. A motor body that would hit anything is left out (the X60 when the frame sat on it) | **part** (X44 x2, X60 via plan) |
 | Kraken + planetary | Motors on a 2 in circle get "<motor> + planetary": Gearbox (MAXPlanetary, PlanetaryX), Stage 1/2/3 ratios | Gearbox on the plate, motor on the gearbox | | no |
@@ -72,7 +72,7 @@ Tested: **yes** = done on the bench on 2026-12-04 and checked; **no** = from the
   (overdefined, 11-15); standoff bolts with no nuts (bench); the plan re-lists placed rivets and
   bolts (bench); tidy tree filed "drivetrain" under fasteners (fix promised); `shift+F` failing on
   some browsers.
-- Full catalogue: `docs/onshape-research/research-frcshaper.md`.
+- Full catalogue: `docs/research/research-frcshaper.md`.
 
 ### FRCDesign FeatureScripts (MIT, cached in `.cache/featurescripts/frcdesignapp-3f68be7/`)
 

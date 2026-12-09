@@ -1,4 +1,4 @@
-# Game packs in games/ (frc/game/pack.py finds them by folder; this list is for reading).
+# Game packs in games/ (cortex/concept/pack.py finds them by folder; this list is for reading).
 # `active`: the game shared tools use when neither --game nor FRC_GAME is given. At kickoff,
 # set it to the new game.
 # `reference`: the pack the shared tests are written against (stays put when `active` changes).

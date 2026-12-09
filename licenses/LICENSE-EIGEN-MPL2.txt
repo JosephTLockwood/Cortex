@@ -8,7 +8,7 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-The matrix exponential in axon/calc/control.py (expm, _pade) is a Python port of
+The matrix exponential in cortex/calc/control.py (expm, _pade) is a Python port of
 unsupported/Eigen/src/MatrixFunctions/MatrixExponential.h as bundled with WPILib at
 https://github.com/wpilibsuite/allwpilib/blob/b9a95522852c2bb57a8699b1a2e4de260513477d/wpimath/src/main/native/thirdparty/eigen/include/unsupported/Eigen/src/MatrixFunctions/MatrixExponential.h
 and is covered by the Mozilla Public License 2.0 above (https://mozilla.org/MPL/2.0/).

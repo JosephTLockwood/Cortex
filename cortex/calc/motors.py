@@ -26,7 +26,7 @@ from dataclasses import dataclass, replace
 
 from cortex.calc.source import CalcError
 
-CTRE_PAGE = "https://motors.ctr-electronics.com/dyno/dynometer-testing/"
+# CTRE's dyno page: https://motors.ctr-electronics.com/dyno/dynometer-testing/
 CTRE_CSV = "https://motors.ctr-electronics.com/assets/motor_data/data_{}.csv"
 NOMINAL_V = 12.0
 

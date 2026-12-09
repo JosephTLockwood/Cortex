@@ -207,11 +207,11 @@ ours: a custom 1/2 in rounded hex, 6 in, at a mate connector our code makes. It 
 `featurescript/frame_26x26.fs` (Feature Studio 3, used in Part Studio 2) makes the four rails and
 one mate connector per corner (on the rail top at the corner point, y along the rail that starts
 there, z up). It printed `CX frame rails=4 rail_len_in=17.5 volume_in3=23.9366 hole_faces=560
-module_bolts_on_holes=16/16` (the old Axon model's value: 23.9363 in^3). Assembly 1 holds the rails and
+module_bolts_on_holes=16/16` (the earlier model's value: 23.9363 in^3). Assembly 1 holds the rails and
 four SDS MK5n from FRCDesignLib (Swerve document, V238, the team's pinned version), each fastened
 to its corner: A at front-left and back-right, B at front-right and back-left. Onshape's
 interference check then found nothing against the rails; what remains is inside each module
-(FRCDesignLib's simplified model, which the old Axon model left out too).
+(FRCDesignLib's simplified model, which the earlier model left out too).
 
 How, without picking anything small in the 3D view:
 

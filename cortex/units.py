@@ -1,8 +1,6 @@
 """Lengths at the API are strings with a unit ("2 in", "1/16 in", "50.8 mm").
 
-Inside, everything is mm.
-
-SolidCraft works in mm too, so mm is the internal unit (SI, scaled). Bare numbers are refused at the
+Inside, everything is mm (SI, scaled). Bare numbers are refused at the
 API so an inch value can never be read as mm by accident.
 """
 
@@ -37,16 +35,6 @@ def length_mm(value: str) -> float:
     if m.group("sign") == "-":
         number = -number
     return float(number) * MM_PER[unit]
-
-
-def point_mm(point) -> tuple[float, float, float]:
-    """A 2D or 3D point of length strings, e.g. ("13.75 in", "0 in"), as an (x, y, z) mm tuple."""
-    if len(point) not in (2, 3):
-        raise UnitError(f"point {point!r} must have 2 or 3 coordinates")
-    xyz = [length_mm(c) for c in point]
-    if len(xyz) == 2:
-        xyz.append(0.0)
-    return (xyz[0], xyz[1], xyz[2])
 
 
 def inches(mm: float) -> float:

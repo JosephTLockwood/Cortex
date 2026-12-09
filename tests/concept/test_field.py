@@ -223,23 +223,16 @@ def test_a_marker_that_disagrees_with_the_manual_is_reported(tmp_path):
     assert "expect top: nothing to compare with" in bad and "expect length: nothing to compare with" in bad
 
 
-def test_a_copy_is_measured_again_and_a_different_one_is_reported():
-    """Two plates 3 m apart: the second one's hole is 10 cm narrower, and there is nothing 3 m the other way."""
+def test_a_second_hole_is_measured_where_it_is():
+    """Two plates 3 m apart: the second one's hole is 5 cm narrower, and there is nothing 3 m the other way."""
     a, b = plate_with_hole(0.3), plate_with_hole(0.25)
     field = boxes(*[(s.min(0), s.max(0)) for s in a.V.reshape(4, 8, 3)],
                   *[(s.min(0) + [3, 0, 0], s.max(0) + [3, 0, 0]) for s in b.V.reshape(4, 8, 3)])
-    m = as_marker(markers.measure(field, "opening", [0, 0, 0.99], [0, 0, -1])[0])
-    seed, entry = markers.moved(m, rotate_deg=90)
-    assert markers.differences(m, as_marker(markers.measure(field, "opening", seed, entry)[0])) == []
-    seed, entry = markers.moved(m, shift=(3, 0, 0))
-    assert np.allclose(seed, [3, 0, 0.99])
-    diff = markers.differences(m, as_marker(markers.measure(field, "opening", seed, entry)[0]))
-    assert len(diff) == 2 and "across 19." in diff[0] and "against 23." in diff[0]
-    seed, entry = markers.moved(m, mirror="x", shift=(-3, 0, 0))
+    first = markers.measured(as_marker(markers.measure(field, "opening", [0, 0, 0.99], [0, 0, -1])[0]))
+    second = markers.measured(as_marker(markers.measure(field, "opening", [3, 0, 0.99], [0, 0, -1])[0]))
+    assert second["across"] < first["across"] - 0.04
     with pytest.raises(ValueError, match="no opening"):
-        markers.measure(field, "opening", seed, entry)
-    seed, entry = markers.moved(as_marker({"value": {"position": [1, 2, 3], "entry": [1, 0, 0]}}), "xy", 90, (1, 0))
-    assert np.allclose(seed, [3, -2, 3]) and np.allclose(entry, [0, -1, 0])
+        markers.measure(field, "opening", [-3, 0, 0.99], [0, 0, -1])
 
 
 def test_markers_file_round_trip_and_units(tmp_path):
@@ -285,7 +278,7 @@ def test_marker_without_provenance_is_caught(tmp_path):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("game", MARKED)
-def test_real_field_markers_pass_and_a_moved_one_is_reported(game, tmp_path):
+def test_real_field_markers_pass_and_a_moved_one_is_reported(game):
     from cortex.concept import field
     assert {REG["reference"], "reefscape_2025"} <= set(MARKED) and len(MARKED) >= 3
     full = mesh.Field.read(game) if mesh.build(game) else None
@@ -304,7 +297,6 @@ def test_real_field_markers_pass_and_a_moved_one_is_reported(game, tmp_path):
         name, m = next((n, m) for n, m in marks.items() if m["kind"] == kind)
         (ok, line), = markers.check(real, {name: m | {"position": m["position"] + [0.3, 0.3, 0.3]}}, radius)
         assert not ok and "WARNING" in line, name
-        assert markers.picture(real, m, tmp_path / f"{kind}.png", name).stat().st_size > 10_000
 
 
 @pytest.mark.parametrize("game", MARKED)

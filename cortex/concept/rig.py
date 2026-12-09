@@ -21,7 +21,6 @@ import numpy as np
 from cortex.concept.cx import PAIR
 
 IN, LB = 0.0254, 0.45359237
-MOVE_STEPS = 24          # the FeatureScript's cap on a sweep's steps (docs/plan.md)
 
 
 def _vec(s: str) -> np.ndarray:

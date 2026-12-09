@@ -27,7 +27,6 @@ from cortex.calc.source import CalcError, cite, ratio, teeth
 MOTOR_BORES = ("8mm", "BAG", "Falcon", "RS550", "RS775", "SplineXS", "Vortex")
 
 FAMILIES = ("Gear", "Belt", "Chain", "Planetary")  # StageFamily (app/lib/types/common.ts)
-SKU_FAMILY = {"Gear": "Gear", "Belt": "Pulley", "Chain": "Sprocket", "Planetary": "Planetary"}
 
 # ReCalc's filters with the Ratio Finder page's defaults (app/routes/ratio-finder.tsx L62-100).
 DEFAULT_FILTERS = {

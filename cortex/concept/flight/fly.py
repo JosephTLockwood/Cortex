@@ -203,20 +203,3 @@ def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | No
         p[i], v[i] = new, vel
         live[i[done]] = False
     return {"code": code, "why": why, "closest": closest, "off": off, "square": square}
-
-
-def trace(pc: Piece, p0, v0, mark: dict, step: float = 0.01) -> np.ndarray:
-    """The path of one release for the replay: points every `step` seconds until the piece is as close to the
-    marker as it gets (no field; the release has already been judged)."""
-    k = 0.5 * pc.rho * pc.cd[1] * pc.area / pc.mass
-    p, v = np.array(p0, float), np.array(v0, float)
-    path, gap = [p.copy()], np.linalg.norm(p - mark["position"])
-    while len(path) < TMAX_S / step:
-        acc = -k * np.linalg.norm(v) * v - [0, 0, G]
-        p, v = p + v * step + 0.5 * acc * step * step, v + acc * step
-        now = np.linalg.norm(p - mark["position"])
-        if now > gap and gap < pc.reach + 0.3:
-            break
-        path.append(p.copy())
-        gap = min(gap, now)
-    return np.array(path)
