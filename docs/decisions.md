@@ -278,6 +278,17 @@ history on `phase-c`). What was decided and measured:
     the original Archetypes: 36/36, same lines as P6.
   - Cost: about 4 hours over two sessions with a stop in between, about 15 Onshape rounds (several for FeatureScript
     errors: `fSphere`, ids deleted with the envelope).
+- **Finish for testers** (2026-12-08, `docs/plan.md` steps 1 to 6).
+    Two looks failed and are fixed: B's wrist is all effector (a zero-length tube box), and C's arm floated (an arm
+    on the frame now stands on a tower). A look that fails now leaves its box and prints `CX drawn look_error`.
+  - View mode: a concept feature runs the moves' sweeps and times only with "Run the checks (slow)" ticked (off by
+    default); a switch takes a few seconds instead of about 40. The CX records are the checked runs, unchanged.
+    The rig's mate connectors are made only when asked (`d.connectors`), so students see none.
+  - "All" shows the stowed robot and the scoring poses (the last arm's exit poses) only, fainter: readable on A.
+  - The kickoff page lost its side views (Onshape shows the robot); "Open in Onshape" goes to each concept's Part
+    Studio (`docs/pins.md` rows now name them). 27 KB for five concepts.
+    which tabs a Feature Studio feeds: only the retired ones). Archetype bench 26/26 (Bench C1), joint bench 36/36.
+  - Cost: about 2 hours, about 12 Onshape rounds (three Archetypes pushes), most of it the configuration tables.
 
 ## The chassis (this season)
 

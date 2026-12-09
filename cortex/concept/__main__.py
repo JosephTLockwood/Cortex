@@ -12,7 +12,7 @@ one line each: every lane as it stands, the FeatureScript's own flight against t
 from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
 prints only those; `capability` prints what each concept can do, a column per target and pickup the pack names,
 front and back, with no ranking; `kickoff` writes that table as the page students compare concepts on at
-kickoff (a card per concept: side views at each pose, a cycle bar, .cache/report/<game>_kickoff.html); `report`
+kickoff (a card per concept: its numbers, a cycle bar, Open in Onshape; .cache/report/<game>_kickoff.html); `report`
 writes one HTML page comparing several CX files on the same numbers
 (.cache/report/); `drawn` writes into each concept's FeatureScript the targets and pickups its poses reach (robot
 frame) and the pieces' colours, which its Part Studio draws see-through. Needs: uv sync --extra concept."""

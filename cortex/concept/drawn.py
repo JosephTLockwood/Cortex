@@ -2,8 +2,7 @@
 robot's frame, and the game's pieces (radius, colour), written as a FeatureScript table into the concept's own file.
 
 The capability table (`cortex.concept.capability`) already says, per pose, which marker it reaches and where the robot
-stands for it; this module turns each into a simple solid's numbers, as the kickoff page draws them
-(`kickoff.side_view`):
+stands for it; this module turns each into a simple solid's numbers:
 - a peg (a BRANCH): its axis from the marker's position along its entry, its radius;
 - an opening (the station's chute, the processor): its outline, and the way a piece goes in;
 - a point (a piece on the floor or on a field element): a ball of the piece's radius where the piece sits.
