@@ -4,14 +4,30 @@ Written 2026-12-07 with the lead. Two jobs only: **compare robot ideas fast in b
 robot with the hardware helpers** (`cxMotor`, `cxFasteners`, `cxBelt`). Anything that serves neither is out.
 Decisions behind this are in `docs/decisions.md` ("Block CAD"); kickoff is expected on Saturday 2027-01-09.
 
-## Phases
+## To do (rewritten 2026-12-08)
 
-| # | When | Delivers | Done when | Cost |
-|---|---|---|---|---|
-| 3 | (dropped 2026-12-08) | ~~Flights and an optional replay~~: not needed (below). Field reach and flights stay in `cortex/concept/flight` as they are; Onshape's assembly animates a joint or steps through saved positions to show a design. | | 0 |
-| 5 | Kickoff week (Jan 9 to 16) | Game pack and field markers (days 1 to 2), concepts from the team's pitches (days 2 to 5), one chosen (by day 7). Missing blocks added as the game needs them (a hopper is described per game). | The team picks a concept from the report page | |
-| 6 | Weeks 2 to 4 | **Detail the chosen robot**: frame, then each subsystem with the helpers, starting from the concept's numbers (no contract back to the blocks). `docs/mechanism_checklist.md` once per mechanism. | Every subsystem built, checked, part-numbered; the whole robot assembled | about 100 tool calls a subsystem, a robot about a day |
-| 7 | Build season and after | Revisions from prototypes and testing; a new case in `test_bench.fs` per surprise; blocks updated only where a concept was wrong. | | as needed |
+**Done** (details in `docs/decisions.md`): library in step, C0.4 (phase 1); joints, `cxElevator`, `cxArm`, the
+turret as a yaw joint, sweep checks in FeatureScript (2); replay dropped (3); REEFSCAPE dry run, five concepts A to E
+
+**Now: finish for testers (tonight, 2026-12-08)**, one session, small steps:
+2. Hide the mate connectors in what students see.
+3. Pose switching fast: a view-only mode that skips the checks.
+4. "All" on scoring poses only, lighter; dropped if still cluttered.
+5. The kickoff page: no 2D drawings; the capability table, the cycle bars and "Open in Onshape" per concept.
+   lead approves).
+7. `TESTING.md`: install and setup for mentors and students testing it, and the pitch-to-concept runbook.
+
+**Before kickoff (from testers' feedback)**:
+- A fixed-guide block (funnel, ramp, chute: a fixed link the piece passes through). WCP's CC has a ramp from the
+  station into its claw; the reef concept left it out because no block draws one.
+- Strip what nothing uses (listed for the lead's OK, never deleted blind); one comparison page, not two.
+- Whatever the testers find.
+
+**Kickoff week (2027-01-09 to 16)**: game pack and field markers (days 1 to 2); students' survey, about 30 ideas
+grouped, each group built roughly from a pitch (days 2 to 5); the team picks one from the page and Onshape (by day 7).
+
+**Weeks 2 to 4**: detail the chosen robot with the helpers from the concept's numbers; `docs/mechanism_checklist.md`
+once per mechanism. **Season**: revisions from prototypes and testing; a new case in `test_bench.fs` per surprise.
 
 Not planned: MuJoCo contact physics (below), a block-to-detail contract, a staged robot build, KrayonCAD.
 
