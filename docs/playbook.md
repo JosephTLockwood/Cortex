@@ -89,6 +89,7 @@ Load the helper (`fetch` + `(0, eval)`, `cx.k = 1488 / innerWidth`), then in **o
    A studio that already has the feature is only read. Two studios defining the same name: it takes the one
    `cx.pushed` last, or `{ from: '<element id>' }`.
 
+Measured on a two-lane shooter concept (library C0.1): push to posted lines in one browser call, 11 s; then `diff` or
 `fly` (one more). Limits: a javascript call gets 45 s (`cx.run` returns before that: call it again if the dialog
 is still open); the tab bar holds every tab's DOM, so the helper looks only at what's visible.
 

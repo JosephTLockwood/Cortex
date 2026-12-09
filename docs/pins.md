@@ -73,7 +73,8 @@ imports; Onshape rewrites them in the new library, so read the moved lines back 
 ## Old Cortex Library (retired 2026-12-09, `8fa6f01de0a747cbdbdb4ad9`)
 
 Sent to Onshape's trash. Its version C0.5 still held the removed 2025 robot studios; C0.1 to C0.4 did not.
-library when that concept is rebuilt. Everything below is the old library's record, kept because the repo's feature
+A concept in "Cortex Concept Spike C0" still imports the old library at C0.4: re-import the new library when it is
+rebuilt. Everything below is the old library's record, kept because the repo's feature
 files and the pins test refer to these versions.
 
 ### Old library: Phase C part 0, 2026-12-06
@@ -95,11 +96,11 @@ Retired 2026-12-08: Archetypes P4 / P5 / P6, Joint Bench P4 / P5 / P6.
 | Shooter Detail | `shooter_detail.fs` | `ca937c01b7385f0d92eb95c8` |
 
 Part Studios: "Bench" and "Bench C1" (the archetype bench: 31/31 at C0.2, 40/40 at C0.3, 26/26 at C0.4), "Belt Bench"
-(5/5), "Intake Detail", "Shooter Bench". Deleted at C0.4 (2026-12-07, the lead): the staged robot ("Robot Detail",
-"Trench Robot", "Trench Robot Shooter", "Frame Detail"), "Trench Detail", the empty "Part Studio 1" and "Assembly 1".
+(5/5), "Intake Detail", "Shooter Bench". Deleted at C0.4 (2026-12-07, the lead): the staged robot and its detail studios, the empty "Part Studio 1" and "Assembly 1".
 
 Versions:
 
+- **C0.1** `1ec803c40f03fe0a91b3009d` (archetypes, motors, fasteners, intake_otb).:
   `export import(path : "8fa6f01de0a747cbdbdb4ad9/1ec803c40f03fe0a91b3009d/2e201f2b15e0fabe47e264e4", version : "f0143a97a4feccd79717980c")`.
   Intake OTB at C0.1: `bdb9ada2e85f8cbcdf4a6d44` (no belt).
 - **C0.2** `0e6700cc0ad2b90b879c7e8b` (adds Belts; Intake OTB with its belt). Import lines:
@@ -109,10 +110,11 @@ Versions:
   - Belts `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/5ef4f66bb9639f0138a34c45"` @ `1065054c74915d0955540a48`
   - Intake OTB `"8fa6f01de0a747cbdbdb4ad9/0e6700cc0ad2b90b879c7e8b/2d783ceed3edb51b1aec2f6d"` @ `60168c97265f116e0a783d3b`
 - **C0.3** `50e5db989ad1d9c37cda8a66` (Phase C part 1, 2026-12-07: the archetype looks; Archetypes changed, the rest
-  `concepts/turrets.fs` (Spike C0 Feature Studio 4, moved off Spike C0's copy):
+  as C0.2; Intake OTB still imports the C0.2 Archetypes).:
   - Archetypes `"8fa6f01de0a747cbdbdb4ad9/50e5db989ad1d9c37cda8a66/2e201f2b15e0fabe47e264e4"` @ `2c3d85b132f9d9ce664d102c`
 - **C0.4 "lean"** `85799366e7af09a5cc979994` (2026-12-07, `docs/plan.md` phase 1: no turret, spindexer or cross hopper
-  "Trench C0.4 lean" `afe94999f0ec2dff3104b24f`, run in Part Studio "Trench C0.4 run" `40c64fdd8640380689a4f5a5`;
+  blocks; the staged robot and stale elements gone).
+  Import lines (element @ microversion):
   - Archetypes `"8fa6f01de0a747cbdbdb4ad9/85799366e7af09a5cc979994/2e201f2b15e0fabe47e264e4"` @ `0fd9f0c2d96ec7498c653d7e`
   - Intake OTB `2d783ceed3edb51b1aec2f6d` @ `b03b82985ba79aa7e33af1be`; Motors, Fasteners, Belts as at C0.2
   - Shooter Detail `ca937c01b7385f0d92eb95c8` (its microversion: read it from the import dialog when a concept needs it)
@@ -152,10 +154,10 @@ Releasing: push the changed files (`cx.push`), re-import any studio that imports
 
 In "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`; same document, so "Current document" writes them).
 **Superseded by the library** (Phase C part 0): Feature Studios 2, 5, 6, 7 are Phase B's copies, kept so Phase B's Part
-importing the library; its runs are Part Studios "Trench C0.1 run", "Trench timed run", "Trench timed run 2".
+Studios still rebuild.
 
 - The archetypes (Feature Studio 2, `archetypes/archetypes.fs`): `7faf499f2b6f53874ade25c5` at
-  `fd84fe1539595249b3aae123` (Phase B part 3, `intakeBuild`; `intake_otb.fs`), `aec8833a7a5305f499b05043`
+  `fd84fe1539595249b3aae123` (Phase B part 3, `intakeBuild`; `intake_otb.fs`).
 - The shared placers, pushed here because "AI Design" has no version since "Start" and a Feature Studio can only
   be imported from another document at a version (Phase B part 3, 2026-12-06): `motors.fs` as Feature Studio 6,
   `Motors::import(path : "5734e6955f1b17982df84492", version : "482e5f0dfd1f6e56d9f33ce4")`; `fasteners.fs` as

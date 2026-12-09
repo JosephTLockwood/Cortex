@@ -248,9 +248,3 @@ def test_the_turret_is_a_yaw_joint():
     # the reach search still reads the old line
     tur = next(x for x in got if x.startswith("CX arch turret "))
     assert "yaw_deg:30" in tur and "travel_deg:-200..200" in tur
-
-
-def test_the_trench_concept_is_unchanged_by_phase_2():
-    def body(name):
-        return [x for x in lines(name) if not x.startswith("Regeneration")]
-

@@ -17,6 +17,7 @@ from cortex.concept.cx import Concept, Exits, _turn
 from cortex.concept.flight.fly import CLEAN, PEG_TILT_MAX_DEG, RIM, WHY, fly, piece
 
 # horizontal distances from the first exit to the target that are tried: every inch for a toss, every 0.25 m for a
+# shot (the 0.5 m steps beyond 2 m hid a long shot's band)
 DISTANCES_M = (*np.arange(0.0, 0.6, 0.025).round(3), 0.6, 0.7, 0.8, *np.arange(1.0, 6.01, 0.25).round(3))
 BEARINGS_DEG = (0, 90, 180, 270)   # sides tried when a target can be approached from any side
 SPEED_STEP = 0.25                  # m/s between release speeds tried; a speed window is counted in these steps
@@ -181,6 +182,7 @@ def _pitched(d, by):
 
 
 # the speed and pitch errors are independent, each 1 sigma: they are tried on their 1-sigma ellipse (each alone, and
+# both at 0.707), not at the corners of the box (both at 1 sigma together is 1.4 sigma, which called a good shooter bad)
 SCATTER = ((1, 0), (-1, 0), (0, 1), (0, -1), *((a * 0.7071, b * 0.7071) for a in (-1, 1) for b in (-1, 1)))
 
 
@@ -210,6 +212,7 @@ def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
     """Which of these release speeds (at nominal drag) still go in clean with shot-to-shot scatter: a speed and pitch
     error, a heading error, the robot standing a little short or long. Drag is not scatter: a team tunes its speeds
     on real pieces, so the drag the pack is unsure of (low, high) must each leave *some* speed that survives the
+    scatter, not the same one (one speed for both called long shots bad). `blame` counts which
     error broke the others."""
     ok = _survives(field, pc, mark, p, d, a, speeds, err, None, blame)
     if not ok.any():

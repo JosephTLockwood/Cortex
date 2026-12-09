@@ -81,6 +81,7 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
     "Cortex belt bench"), `frame_26x26.fs`. Their benches: `placer_test.fs`, `fastener_test.fs`, `test_bench.fs`.
   - Block CAD: `archetypes/archetypes.fs` (the blocks `cxFrame`, `cxIntake`, `cxHopper`, `cxShooter`; the
     hand-off check; "Cortex concept" and "Cortex archetype bench"). `cxConceptDefaults()` + `cxConceptBuild()`
+    keep a concept file short: a concept file. The turret, spindexer and cross hopper blocks were
     deleted on 2026-12-07 (they are in git and library C0.3); the turret returns as a yaw joint (`docs/decisions.md`).
   - Worked examples of detail built with the helpers: `intake_otb.fs` (`cxIntakeDetail`, the over-the-bumper
     intake) and `shooter_detail.fs` (`cxShooterDetail`). They start from the block's numbers; nothing ties them
@@ -88,8 +89,8 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
 - **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios at versions C0.1 to C0.4
   to L1.0 `1d876debf74cb51eb3866725` (`docs/pins.md`); its workspace matches this branch at L1.0.
   Game concepts live in their own documents and import the library at a version
-  (`docs/library_tabs.md`); the library holds no game tabs. No finished robot design is kept in the repo. The trench concept is still in "Cortex Concept Spike C0" (`7f6aaea9a5efda226b1ac1a4`, with
-  older copies); no "Cortex - REBUILT 2026" yet. The old Feature Studios in "AI Design" export `axon...` names.
+  (`docs/library_tabs.md`); the library holds no game tabs. No finished robot design is kept in the repo.
+  The old Feature Studios in "AI Design" export `axon...` names.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which takes the page's `CX` lines into
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`; `cx.push(file, studio)` + a real ctrl+s +
   `cx.pushed(studio)` + `cx.run(feature, partStudio)` is a whole round: `docs/playbook.md`, "One round").
@@ -98,7 +99,9 @@ uv run python -m cortex.concept field --game reefscape_2025   # field STEP to me
   `capability` (what each concept can do, text only; no HTML pages), `drawn` (the targets and pickups written into a
   concept's `.fs`, read by `archetypes.fs`), the rate budget on the `CX motor` lines and the Kraken curves (`rate/`).
   `games/<id>/`: the packs (manuals and field STEPs are git-ignored). Games are data: no game is named in
+  `cortex/concept` (a test checks it).
 - `cortex/calc/`: the calculators; `licenses/`: ReCalc (MIT), WPILib (BSD), Eigen (MPL 2.0), FRCDesign (MIT).
+- `docs/`: `kickoff.md`, `plan.md` (the to-do list), `cx_format.md`, `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`,
   `mechanism_checklist.md` (run once when a mechanism is finished), `build_guide/` (how strong teams build),
   `research/` (2026-12-04 research notes).
 

@@ -1,0 +1,6 @@
+CX concept stand:-4.5,3.0 heading_deg:-70 pose:SCORE hood_deg:55 speed:7.5 lanes:1 name:synthetic shooter
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch shooter lanes:1 width_in:10 axle_in:-8,0,15 wheel_d_in:4 hood_deg:55 hood_range_deg:45..65 settings:2 hood_top_in:20..22 mass_lb:10
+CX footprint box_in:-16.25,-16.25,1,16.25,16.25,22 pose:SCORE
+CX exit lane:1 p:-4.5,3.0,0.5 d:0.2,-0.57,0.8 speed:7.5 setting:hood_55
+CX exit lane:1 p:-4.5,3.0,0.5 d:0.18,-0.5,0.85 speed:7.5 setting:hood_60

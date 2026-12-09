@@ -36,6 +36,7 @@ ROLLER_GRIP = (0.4, 0.5, 0.8)              # ESTIMATED piece speed / surface spe
                                            # on the other rolls at half the surface speed (belts both sides: nearer
                                            # 1); none measured
 FLYWHEEL_LB_PER_LANE = (0.5, 1.0, 1.5)     # ESTIMATED flywheel mass per piece-width of wheel; basis: none
+                                           # measured
 DRIVE_SPEED = (3.0, 4.0, 5.0)              # ESTIMATED m/s top speed when the pack has none (Cerebellum's)
 PICKUP_SECONDS = (0.4, 0.7, 1.2)           # ESTIMATED per piece when the pack has no intake rate (Cerebellum's)
 MOTOR_LIMIT_A, SPEED_FRACTION = 60.0, 0.8  # ESTIMATED when the pack has no motor_current_limit /

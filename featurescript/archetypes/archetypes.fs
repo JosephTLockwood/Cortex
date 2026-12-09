@@ -23,7 +23,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 //   - Kraken slots (X60 / X44 only, team rule) with the reduction, as envelope bodies;
 //   - "CX ..." report lines (returned as text; the feature prints them);
 //   - a detail recipe in its header: how the real one is built (placer, fasteners, FRCShaper).
-// mass and no materials, so every mass stays ESTIMATED.
+// Every number marked ESTIMATED is a placeholder until it is calibrated. Masses are always ESTIMATED.
 
 // --- Krakens (team rule: X60 and X44 only) ----------------------------------------------------
 // free_rpm: cortex/calc/motors.py (ReCalc Motor.ts L326-339, L396-409). r: housing radius measured
@@ -556,8 +556,10 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
 // =============================================================================================
 export function cxShooterSpec(frame is map, lanes is number) returns map
 {
-    // inputs. Still big_shooter's (Cerebellum robots/big_shooter/robot.py): the axle 8 in behind
-    // 6 lb + 2.5 lb a lane with motors.
+    // Defaults: axle 18.8 in up, 4 in wheel. Flywheel drive: 3 lanes or more, 4 X60, 18T:24T belts = 1.333:1;
+    // fewer lanes, 2 X60, 28T:42T gears = 1.5:1. The hood range is the concept's input. The axle 8 in behind
+    // centre, the exit 3 in out along the hood and 0.4 piece above it. Mass ESTIMATED 6 lb + 2.5 lb a lane
+    // with motors.
     return { "lanes" : lanes, "piece" : 5.91 * inch, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
             "hood" : 77 * degree, "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree,
             "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes };
@@ -718,6 +720,8 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 export function cxHopperSpec(frame is map, lanes is number) returns map
 {
+    // Defaults: a roller floor, an X60 12T:36T (3:1) belted 1:1 to 2 in flex wheels (17.6 ft/s free); the
+    // feeder near upright, 6 deg. cxRobot places the feeder so its top
     // meets the shooter's handoff_in (feederX, feederLen below are for a hopper on its own).
     // ESTIMATED: inlet 2 in behind the frame front (the intake's handoff_out); bin as wide as the
     // frame less the floor X60 and 1/2 in each side, 10 in walls; feeder X60 3:1; 8 lb.
@@ -1201,6 +1205,7 @@ const X_BOUNDS = { (meter) : [-8.2, -4.645, 8.2] } as LengthBoundSpec;
 const Y_BOUNDS = { (meter) : [-4.0, 0.2252, 4.0] } as LengthBoundSpec;
 const HEADING_BOUNDS = { (degree) : [-180, 0, 180] } as AngleBoundSpec;
 const FRAME_BOUNDS = { (inch) : [15, 26, 40] } as LengthBoundSpec;
+// defaults: a hood at 73 deg, range 45 to 86
 const HOOD_BOUNDS = { (degree) : [10, 73, 89] } as AngleBoundSpec;
 const HOOD_MIN_BOUNDS = { (degree) : [10, 45, 89] } as AngleBoundSpec;
 const HOOD_MAX_BOUNDS = { (degree) : [10, 86, 89] } as AngleBoundSpec;
@@ -1208,6 +1213,7 @@ const HOOD_STEP_BOUNDS = { (degree) : [1, 5, 30] } as AngleBoundSpec;
 const STOW_BOUNDS = { (degree) : [0, 100, 150] } as AngleBoundSpec;
 const DOWN_BOUNDS = { (degree) : [-90, -20, 45] } as AngleBoundSpec;
 const SPEED_BOUNDS = { (unitless) : [0.5, 6.25, 20] } as RealBoundSpec;
+// 3 lanes: 4 put the outer lanes 8.9 in off centre, and they missed
 const LANE_BOUNDS = { (unitless) : [1, 3, 6] } as IntegerBoundSpec;
 
 // The concept's game, for the drawn arcs only (Python flies the real checks on the field mesh):

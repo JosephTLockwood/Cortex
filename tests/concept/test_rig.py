@@ -1,5 +1,5 @@
 """Phase 4, step 1: `fly` and `rate` read the `CX joint` / `CX link` / `CX sweep` / `CX move` lines
-(cortex.concept.rig), on a generic elevator and arm, the joint bench's rig and the trench records."""
+(cortex.concept.rig), on a generic elevator and arm, the joint bench's rig and a synthetic shooter."""
 import re
 from pathlib import Path
 
@@ -41,7 +41,7 @@ def with_axis(src: str, piece_deg: float) -> str:
 
 
 def test_a_shooter_has_no_rig():
-        assert cx.parse(text(name)).rig is None
+    assert cx.parse(text("shooter_cx.txt")).rig is None
 
 
 def test_the_reef_rig_reads_its_chain_sweeps_and_moves():
@@ -123,6 +123,7 @@ def test_a_placing_robots_release_is_its_joints_out_and_back_and_the_packs_place
     assert put["there"]["slowest"] == "elevator.lift"
     assert n["binding"] == "place" and n["firing"] == pytest.approx(1 / put["total"])
     # a shooter keeps its feed
+    s = cx.parse(text("shooter_cx.txt"))
     assert "placing" not in Budget(s, "rebuilt_2026", piece("rebuilt_2026", "fuel"), "red_hub").numbers(7.6)
 
 

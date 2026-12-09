@@ -413,7 +413,7 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
     return { "name" : "shooter", "parts" : [{ "q" : all, "lb" : lb }], "owner" : plateR, "hood" : hood, "conn" : cxShooterConn(s), "lines" : lines, "settings" : settings };
 }
 
-// The detailed shooter alone on a 26 x 26 concept frame, at the trench concept's axle (15 in) and hood (55 deg).
+// The detailed shooter alone on a 26 x 26 concept frame, at an axle 15 in up and hood (55 deg).
 annotation { "Feature Type Name" : "Cortex shooter detail" }
 export const cxShooterDetailFeature = defineFeature(function(context is Context, id is Id, definition is map)
     precondition

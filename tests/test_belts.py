@@ -60,23 +60,6 @@ def test_the_belt_bench_passes_and_its_ideal_centres_are_belt_for():
         assert float(f["ideal_in"]) == pytest.approx(centre_in(a, b, int(f["teeth"])), abs=5e-5), ln
 
 
-def test_the_intakes_belt_is_on_its_centres_with_the_wcp_part():
-    lines = (DATA / "trench_detail_belt_cx.txt").read_text(encoding="utf-8").splitlines()
-    (belt,) = [ln for ln in lines if ln.startswith("CX belt intake_roller ")]
-    f = fields(belt)
-    assert " OK " in belt + " " and "WARNING" not in belt
-    assert f["teeth"] == "50" and f["pulleys"] == "30T/16T"
-    assert float(f["centre_in"]) == pytest.approx(centre_in(30, 16, 50), abs=0.005)
-    assert f["pn"] == wcp_table(9)[50] == "WCP-0615"
-    assert float(f["standoff_clear_in"]) > 0.03
-
-
-def test_the_library_concept_is_phase_bs():
-    """The trench concept imported from "Cortex Library" C0.1 rebuilt with Phase B's lines
-    (identical); this checks the concept file still points at the library."""
-    assert '"8fa6f01de0a747cbdbdb4ad9/' in src
-
-
 PAGE = (ROOT / "tools" / "onshape_page.js").read_text(encoding="utf-8")
 
 
