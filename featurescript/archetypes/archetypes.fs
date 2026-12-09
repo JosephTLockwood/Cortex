@@ -183,7 +183,7 @@ const LOOK = {
 const POSE_TINTS = [[0.15, 0.45, 1.00], [0.10, 0.80, 0.30], [0.95, 0.20, 0.70], [0.00, 0.80, 0.85], [0.95, 0.85, 0.10],
         [0.60, 0.30, 0.95], [0.95, 0.40, 0.20], [0.40, 0.65, 0.20], [0.30, 0.30, 0.90], [0.85, 0.55, 0.75], [0.20, 0.55, 0.55],
         [0.75, 0.75, 0.30], [0.55, 0.35, 0.20], [0.50, 0.85, 0.95], [0.95, 0.65, 0.55]];
-const GHOST_A = 0.28;
+const GHOST_A = 0.18;
 
 // the legend, printed once per concept ("CX look ...")
 export function cxLookLine(alliance is string) returns string
@@ -2218,6 +2218,8 @@ function armLook(context is Context, id is Id, s is map, l is map, kind is strin
     const d = min(s.depth, 2 * I);
     var out = [lCyl(context, id + "hub", P + vector(0 * I, -w / 2, 0 * I), P + vector(0 * I, w / 2, 0 * I), max(d / 2 + 0.25 * I, 0.75 * I), nm ~ " hub", kind),
             lCyl(context, id + "sprocket", P + vector(0 * I, -(w / 2 + 0.75 * I), 0 * I), P + vector(0 * I, -(w / 2 + 0.6 * I), 0 * I), 1.75 * I, nm ~ " sprocket", "wheel")];
+    if (x1 < 0.5 * I)
+        return out;
     if (w <= 2.5 * I)
         return append(out, lBox(context, id + "tube", P + vector(0 * I, -w / 2, -d / 2), P + vector(x1, w / 2, d / 2), nm ~ " tube", kind));
     for (var sd in [-1, 1])
@@ -2240,6 +2242,10 @@ function armMountLook(context is Context, id is Id, s is map, motor is Query) re
     for (var sd in [-1, 1])
         out = append(out, lBox(context, id + ("bracket" ~ (sd > 0 ? "L" : "R")), P + vector(-1.25 * I, sd * (w / 2 + 0.25 * I), -4 * I),
                     P + vector(1.25 * I, sd * (w / 2 + 0.5 * I), 1.25 * I), nm ~ " bracket " ~ (sd > 0 ? "left" : "right"), "frame"));
+    if (s.parentJoint == "robot" && P[2] > 6 * I)
+        for (var sd in [-1, 1])
+            out = append(out, lBox(context, id + ("tower" ~ (sd > 0 ? "L" : "R")), vector(P[0] - 1 * I, sd * (w / 2 + 0.5 * I), 3 * I),
+                        vector(P[0] + 1 * I, sd * (w / 2 + 1.5 * I), P[2] + 1 * I), nm ~ " tower " ~ (sd > 0 ? "left" : "right"), "frame"));
     const g = P + vector(-2 * I, 0 * I, -2 * I);
     out = append(out, lBox(context, id + "gearbox", g + vector(-r - 0.25 * I, -(w / 2 + 1.5 * I), -r - 0.25 * I), g + vector(r + 0.25 * I, -(w / 2 + 0.5 * I), r + 0.25 * I),
                 nm ~ " gearbox", "motor"));
@@ -2297,10 +2303,24 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     var pi = 0;
     for (var pp in elevParts(s))
     {
-        const look = elevLook(context, id + ("look" ~ pi), s, pp);
-        opDeleteBodies(context, id + ("env" ~ pi), { "entities" : parts[pi].q });
-        cxMass(context, look, parts[pi].lb, bodies[pi].label);
-        parts[pi].q = qUnion(look);
+        // a look that fails leaves its envelope box drawn (printed), never the concept failed
+        var look = [];
+        try silent
+        {
+            look = elevLook(context, id + ("look" ~ pi), s, pp);
+        }
+        catch (e)
+        {
+            println("CX drawn look_error " ~ bodies[pi].label ~ " (its box stays)");
+            opDeleteBodies(context, id + ("lookX" ~ pi), { "entities" : qCreatedBy(id + ("look" ~ pi), EntityType.BODY) });
+            look = [];
+        }
+        if (size(look) > 0)
+        {
+            opDeleteBodies(context, id + ("env" ~ pi), { "entities" : parts[pi].q });
+            cxMass(context, look, parts[pi].lb, bodies[pi].label);
+            parts[pi].q = qUnion(look);
+        }
         pi += 1;
     }
     const d = cxElevatorDrive(s);
@@ -2568,12 +2588,28 @@ export function cxArm(context is Context, id is Id, s is map) returns map
         // drawn as built (phase 4b part 3): the envelope box swapped for its look, same joint, mass and centre
         // (the envelope pinned to its body first: qCreatedBy(bid) would also take the look, made under bid)
         const env = qUnion(evaluateQuery(context, q));
-        const look = armLook(context, bid + "look", s, l, kindLook);
-        opDeleteBodies(context, bid + "env", { "entities" : env });
-        cxMass(context, look, l.lb, l.name);
-        parts = append(parts, mergeMaps(p, { "q" : qUnion(look), "joint" : joint, "c" : c }));
+        // a look that fails leaves its envelope box drawn (printed), never the concept failed
+        var look = [];
+        try silent
+        {
+            look = armLook(context, bid + "look", s, l, kindLook);
+        }
+        catch (e)
+        {
+            println("CX drawn look_error " ~ l.name ~ " (its box stays)");
+            opDeleteBodies(context, bid + "lookX", { "entities" : qCreatedBy(bid + "look", EntityType.BODY) });
+            look = [];
+        }
+        if (size(look) > 0)
+        {
+            opDeleteBodies(context, bid + "env", { "entities" : env });
+            cxMass(context, look, l.lb, l.name);
+            parts = append(parts, mergeMaps(p, { "q" : qUnion(look), "joint" : joint, "c" : c }));
+        }
+        else
+            parts = append(parts, mergeMaps(p, { "q" : env, "joint" : joint, "c" : c }));
         if (owner == undefined)
-            owner = look[0];
+            owner = size(look) > 0 ? look[0] : env;
         n += 1;
     }
     // the motor beside the pivot on the parent's side (fixed with the parent), axis along the pivot
@@ -2584,8 +2620,16 @@ export function cxArm(context is Context, id is Id, s is map) returns map
     parts = append(parts, mergeMaps(m, { "joint" : s.parentJoint, "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
     // drawn: the motor on a gearbox at the pivot, a dead shaft through a bracket on the parent, a belt to the arm's
     // sprocket (all with the motor's part: they stay with the parent)
-    const mount = armMountLook(context, id + "mount", s, m.q);
-    parts[size(parts) - 1].q = qUnion(append(mount, m.q));
+    try silent
+    {
+        const mount = armMountLook(context, id + "mount", s, m.q);
+        parts[size(parts) - 1].q = qUnion(append(mount, m.q));
+    }
+    catch (e)
+    {
+        println("CX drawn look_error " ~ s.name ~ " pivot mount (left out)");
+        opDeleteBodies(context, id + "mountX", { "entities" : qCreatedBy(id + "mount", EntityType.BODY) });
+    }
     const lines = ["arch " ~ s.name ~ " kind:arm parent:" ~ s.parent ~ " pivot_in:" ~ inV(s.pivot) ~ " length_in:" ~ r4(s.length / inch)
                 ~ " effector_in:" ~ r4(s.effLen / inch) ~ "x" ~ r4(s.effW / inch) ~ "x" ~ r4(s.effH / inch) ~ " range:" ~ rng(s.range) ~ " stops:" ~ rng(s.stops)
                 ~ " free_deg_s:" ~ r2(KRAKEN[s.kind].free_rpm / s.ratio * 6) ~ " mass_lb:" ~ r2(s.lb + s.effLb + s.motors * KRAKEN[s.kind].lb),
@@ -2737,6 +2781,9 @@ export function cxDrawExtras(context is Context, id is Id, rig is map, s is map,
         if (!all && pose != shownPose)
             continue;
         const ghost = pose != shownPose;
+        // "All" draws the scoring poses only (the last arm's exit poses): every pose was a tangle (testers, 2026-12-08)
+        if (ghost && !isIn(pose, s.exitPoses))
+            continue;
         const tint = POSE_TINTS[(i - 1 + size(POSE_TINTS)) % size(POSE_TINTS)];
         const v = cxRigAt(rig, pose);
         // the moving links, copied from the shown pose to this one, a joint at a time
@@ -2924,8 +2971,9 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     for (var l in links)
         lines = append(lines, cxLinkLine(rig, l));
 
-    // the moves: each pose to the next and back to the first, swept (cxSweepMove)
-    const pairs = cxMoves(d.poses);
+    // the moves: each pose to the next and back to the first, swept (cxSweepMove); none in view mode (d.view: the
+    // pose drawn fast, the moves' checks and times skipped)
+    const pairs = d.view == true ? [] : cxMoves(d.poses);
     var swept = [];
     var sweeps = [];
     for (var pr in pairs)
@@ -3147,10 +3195,14 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             const c = { "p" : P * c0.p, "x" : P.linear * c0.x, "z" : P.linear * c0.z };
             const mid = id + ("mc" ~ ci);
             ci += 1;
-            opMateConnector(context, mid, { "coordSystem" : coordSystem(T * c.p, T.linear * c.x, T.linear * c.z), "owner" : cc[3] });
-            try silent
+            // the mate connectors only when asked (d.connectors): students don't need them, and they clutter the view
+            if (d.connectors == true)
             {
-                cxName(context, qCreatedBy(mid, EntityType.BODY), cc[0] ~ " " ~ n);
+                opMateConnector(context, mid, { "coordSystem" : coordSystem(T * c.p, T.linear * c.x, T.linear * c.z), "owner" : cc[3] });
+                try silent
+                {
+                    cxName(context, qCreatedBy(mid, EntityType.BODY), cc[0] ~ " " ~ n);
+                }
             }
             lines = append(lines, connLine(cc[0], n, c) ~ " pose:" ~ shownPose);
         }
@@ -3178,6 +3230,8 @@ export function cxRigConceptBuild(context is Context, id is Id, d is map, name i
     const r = cxRigRobot(context, id + "robot", d, T);
     println("CX concept stand:" ~ r4(d.standX / meter) ~ "," ~ r4(d.standY / meter) ~ " heading_deg:" ~ r4(d.heading / degree)
             ~ " pose:" ~ d.shown ~ " name:" ~ name);
+    if (d.view == true)
+        println("CX view only: the moves are not swept or timed (tick \"Run the checks\" for every line)");
     for (var l in r.lines)
         println("CX " ~ l);
     println("CX " ~ cxRigLookLine(r.fs.alliance));

@@ -273,7 +273,7 @@ history on `phase-c`). What was decided and measured:
   - Targets drawn see-through from the pack (`python -m cortex.concept drawn`, a generated `DRAWN` table in each
     features; about 40 s a switch on D) with "All": see-through copies of the moving links per pose. "All" is still
     busy on D (15 poses); a single pose reads well.
-  - The concepts import the original "Archetypes" studio again (microversion `3df085a42785844ebb8a38b0`); a commit of
+  - The concepts import the original "Archetypes" studio again (microversion `e260a2c7203b99fd0066b493`); a commit of
     Archetypes rewrites the same-document imports' microversion.
     the original Archetypes: 36/36, same lines as P6.
   - Cost: about 4 hours over two sessions with a stop in between, about 15 Onshape rounds (several for FeatureScript
