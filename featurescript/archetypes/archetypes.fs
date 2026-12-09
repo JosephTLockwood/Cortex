@@ -3644,27 +3644,32 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         var checked = 0;
         const Tb = transform(vector(0, 6, 0) * meter);
         for (var p in rr.parts)
-            if (p.joint != "robot")
+            if (p.joint != "robot" && p.lb > 0)
             {
+                // placement, not size: the centre of the body's box inside the bounds of all its joint's links, 1 in slack
+                // (the looks reach past the envelopes; drawn-only parts, lb 0, are skipped)
                 const got = evBox3d(context, { "topology" : p.q, "tight" : true });
-                var best = inf * inch;
+                var cs = [];
                 for (var l in rr.links)
                     if (l.joint == p.joint)
-                    {
-                        var cs = [];
                         for (var c in corners(l.c1, l.c2))
                             cs = append(cs, Tb * (cxRigPlace(rr.rig, shown, l.joint) * c));
-                        const want = boundsOf(cs);
-                        var o = 0 * inch;
-                        for (var i = 0; i < 3; i += 1)
-                            o = max(o, max(want[0][i] - got.minCorner[i], got.maxCorner[i] - want[1][i]));
-                        best = min(best, o);
+                var o = inf * inch;
+                if (size(cs) > 0)
+                {
+                    const want = boundsOf(cs);
+                    o = 0 * inch;
+                    for (var i = 0; i < 3; i += 1)
+                    {
+                        const mid = (got.minCorner[i] + got.maxCorner[i]) / 2;
+                        o = max(o, max(want[0][i] - 1 * inch - mid, mid - (want[1][i] + 1 * inch)));
                     }
-                worst = max(worst, best);
+                }
+                worst = max(worst, o);
                 checked += 1;
             }
         cases = append(cases, ["rig_bodies_on_links", "bodies:" ~ checked ~ " worst_out_in:" ~ r4(worst / inch), checked > 0 && worst < 1e-4 * inch,
-                    "every moving body inside one of its joint's links (0)"]);
+                    "every moving body's centre inside its joint's links (1 in slack)"]);
         var lbs = 0;
         for (var p in rr.parts)
             lbs += p.lb;

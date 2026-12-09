@@ -21,6 +21,7 @@ turret as a yaw joint, sweep checks in FeatureScript (2); replay dropped (3); RE
 - A fixed-guide block (funnel, ramp, chute: a fixed link the piece passes through). WCP's CC has a ramp from the
   station into its claw; the reef concept left it out because no block draws one.
 - Strip what nothing uses (listed for the lead's OK, never deleted blind); one comparison page, not two.
+- Looks reach up to ~3 in past the link envelopes the sweep checks use; decide whether the sweeps should see the looks.
 - Whatever the testers find.
 
 **Kickoff week (2027-01-09 to 16)**: game pack and field markers (days 1 to 2); students' survey, about 30 ideas
