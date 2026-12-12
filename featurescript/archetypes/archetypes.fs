@@ -1,13 +1,13 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 
-// Cortex concept archetypes (docs/concept_plan.md, step 3, 2026-12-05). One Feature Studio:
+// Cortex concept archetypes. One Feature Studio:
 //   cxFrame     - swerve frame block (26 x 26 in MK5n by default, any size), deck, bumper envelope
 //   cxIntake    - over-the-bumper roller intake on a pivot, poses stow / intake, Kraken X44 roller
 //   cxShooter   - hooded flywheel, `lanes` pieces wide, Kraken X60 slot(s), its exits at every hood
 //                 setting across its range
 //   cxHopper    - hopper / indexer: bin, floor rollers (X60), near-upright feeder (X60) into the shooter;
-//                 pieces held (Phase A part 1)
+//                 pieces held
 //   cxHandoff   - does one archetype's handoff_out meet the next one's handoff_in (a warning)
 // and two features: "Cortex concept" (the robot at a stand in the FIELD FRAME, its CX lines read by
 // `uv run python -m cortex.concept fly`) and "Cortex archetype bench" (cases with PASS/FAIL lines).
@@ -29,7 +29,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // free_rpm: cortex/calc/motors.py (ReCalc Motor.ts L326-339, L396-409). r: housing radius measured
 // on FRCDesignLib's models (motors.fs bench, docs/capabilities.md). lb: X44 0.75 (FRCDesignLib's
 // WCP-0941 properties); X60 1.2 ESTIMATED. len (face to back cap) ESTIMATED.
-// stall_nm / stall_a: CTRE's dyno stall row (cortex/calc/motors.py, non-FOC), for the phase 2 joints' torque checks
+// stall_nm / stall_a: CTRE's dyno stall row (cortex/calc/motors.py, non-FOC), for the joints' torque checks
 // and move times (the stator current limit makes kT x limit the most a motor gives: STATOR_A, ReCalc's default).
 const KRAKEN = {
         "X60" : { "free_rpm" : 6065, "r" : 1.3479, "len" : 2.6, "lb" : 1.2, "stall_nm" : 7.157, "stall_a" : 374.38 },
@@ -89,7 +89,7 @@ function cl(x, lo, hi)
 }
 
 // a part's name in the Parts list: "Concept " dropped, a block's link named in words ("tele.stage2_l" -> "tele stage 2
-// left"), phase 4b part 3
+// left")
 function cxName(context is Context, q is Query, n is string)
 {
     setProperty(context, { "entities" : q, "propertyType" : PropertyType.NAME, "value" : cxPartName(n) });
@@ -151,14 +151,14 @@ function cxMotorBody(context is Context, id is Id, kind is string, role is strin
     return cxMass(context, [q], k.lb, "Kraken " ~ kind)[0];
 }
 
-// --- looks (Phase C part 1, 2026-12-07) -------------------------------------------------------
-// What each archetype is drawn as, KrayonCAD's way: rails, modules, rollers, see-through walls,
+// --- looks -------------------------------------------------------
+// What each archetype is drawn as: rails, modules, rollers, see-through walls,
 // flywheels, a hood arc. The envelope bodies still carry every number (mass, centre of mass, boxes,
 // connectors are pure math); an archetype returns the envelope bodies its look replaces as `ghost`,
 // and the concept deletes them once its lines are printed (cxDropGhosts). Its `look` is everything
 // left to see; the concept moves it with the envelope. One appearance per subsystem, in every concept.
 // Proportions of the MK5n, battery and roboRIO are ESTIMATED (drawn only; the numbers are the frame's).
-// Phase 4b part 3 (2026-12-08, the lead: "pretty darn ugly"): frame and drive dark grey, elevator and telescope tubes
+// Frame and drive dark grey, elevator and telescope tubes
 // aluminium, arm and wrist one accent, motors black, bumpers the alliance's; pieces in the pack's colours (DRAWN).
 const LOOK = {
         "frame" : { "rgb" : [0.24, 0.25, 0.27], "a" : 1, "name" : "dark_grey" },
@@ -295,10 +295,10 @@ export function motorLine(arch is string, role is string, kind is string, count 
 // =============================================================================================
 export function cxFrameSpec(length, width) returns map
 {
-    // bumper: within the pack's limits for REBUILT (rules.yaml: depth <= 4.0 in, zone 2.5 to 5.75 in
-    // filled); 2.5 in padding + 3/4 in backing. Masses ESTIMATED: drive base with MK5n, battery and
-    // electronics 55 lb, bumpers 14 lb.
-    return { "length" : length, "width" : width, "bottom" : 1 * inch, "deck" : 5 * inch,
+    // bumper: within the game pack's limits (depth <= 4.0 in, zone 2.5 to 5.75 in filled); 2.5 in padding
+    // + 3/4 in backing. Masses ESTIMATED: drive base with MK5n, battery and electronics 55 lb, bumpers
+    // 14 lb. piece: the game piece's size, read by the intake, hopper and shooter (a concept sets it).
+    return { "length" : length, "width" : width, "bottom" : 1 * inch, "deck" : 5 * inch, "piece" : 5.91 * inch,
             "bumperDepth" : 3.25 * inch, "bumperBottom" : 1.5 * inch, "bumperHeight" : 4.5 * inch,
             "lb" : 55, "bumperLb" : 14, "alliance" : "red" };
 }
@@ -395,7 +395,7 @@ export function cxFrame(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 // OVER-THE-BUMPER ROLLER INTAKE. Two arms on a pivot carry a roller across the front; in `intake`
 // the roller is out past the bumper near the floor, in `stow` it is folded inside the frame.
-// Detail recipe: intake_otb.fs is the worked example; the low_shooter intake (git history) was the pattern (side plates with 1.125 in bearing holes,
+// Detail recipe: intake_otb.fs is the worked example; the low_shooter intake was the pattern (side plates with 1.125 in bearing holes,
 // 1/2 in hex shaft and 2 in roller tube, stack-up filled with stock spacers); cxMotor (motors.fs)
 // places the X44 at the motor plate's pilot; cxFasteners (fasteners.fs) bolts every joint;
 // FRCShaper: belt card for the roller drive, a revolute for the pivot, shift+L to check.
@@ -407,14 +407,14 @@ export function cxFrame(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 export function cxIntakeSpec(frame is map) returns map
 {
-    // ESTIMATED until calibrated: pivot 1.5 in behind the frame front and 9 in up (Cerebellum's
-    // big_shooter), 10 in arm, 2 in roller, 2 in less than the frame's width; 9 lb with motors;
-    // roller X44 16T:30T 1.875:1 (low_shooter's measured drive); pivot X60 45:1.
+    // ESTIMATED until calibrated: pivot 1.5 in behind the frame front and 9 in up,
+    // 10 in arm, 2 in roller, 2 in less than the frame's width; 9 lb with motors;
+    // roller X44 16T:30T 1.875:1; pivot X60 45:1.
     return { "frontX" : frame.length / 2, "width" : frame.width - 2 * inch, "pivot" : vector(frame.length / 2 - 1.5 * inch, 0 * inch, 9 * inch),
             "reach" : 10 * inch, "rollerD" : 2 * inch, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
-            "deck" : frame.deck, "piece" : 5.91 * inch, "handoffBack" : 2 * inch, "lb" : 9,
+            "deck" : frame.deck, "piece" : frame.piece, "handoffBack" : 2 * inch, "lb" : 9,
             "rollerReduction" : 1.875, "pivotReduction" : 45,
-            // the side rails under the towers' feet (2x1 on edge, centre lines 0.5 in in: frame_26x26.fs), Phase C part 2
+            // the side rails under the towers' feet (2x1 on edge, centre lines 0.5 in in: frame_26x26.fs)
             "railTop" : frame.bottom + 2 * inch, "railY" : frame.width / 2 - 0.5 * inch,
             "bumper" : { "x0" : frame.length / 2, "x1" : frame.length / 2 + frame.bumperDepth, "z0" : frame.bumperBottom, "z1" : frame.bumperBottom + frame.bumperHeight } };
 }
@@ -560,7 +560,7 @@ export function cxShooterSpec(frame is map, lanes is number) returns map
     // fewer lanes, 2 X60, 28T:42T gears = 1.5:1. The hood range is the concept's input. The axle 8 in behind
     // centre, the exit 3 in out along the hood and 0.4 piece above it. Mass ESTIMATED 6 lb + 2.5 lb a lane
     // with motors.
-    return { "lanes" : lanes, "piece" : 5.91 * inch, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
+    return { "lanes" : lanes, "piece" : frame.piece, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
             "hood" : 77 * degree, "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree,
             "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes };
 }
@@ -700,18 +700,16 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
 }
 
 // =============================================================================================
-// HOPPER / INDEXER (Phase A part 1, 2026-12-05). A bin on the deck between the intake and the
+// HOPPER / INDEXER. A bin on the deck between the intake and the
 // shooter, open at the front where the intake feeds it; a floor belt carries pieces back to a feeder
 // that leans back `lean` from vertical and lifts them, one per lane, into the shooter's handoff_in.
-// Capacity is the pack's own method (games/rebuilt_2026/estimates.yaml fuel_per_trip): the bin's
+// Capacity is the pack's own method (estimates.yaml, pieces per trip): the bin's
 // volume x 0.6 random packing / one piece's volume, plus the pieces standing in the feeder.
-// KrayonCAD was looked at for this and not used (docs/krayoncad.md); its Spindexer's inputs (piece,
-// count, spacing, heights) are the same idea.
 // Detail recipe: bin sides 1/16 in polycarbonate on 1x1 tube; floor of 2 in rollers (or a belt) on
 // 1/2 in hex shafts in WCP-0783 bearings (pins.md), driven by the X44 slot through a belt (cxMotor
 // places it, FRCShaper belt card); feeder: two 1/4 in side plates at `lean` with stacked 2 in
-// rollers or a belt run per lane, X60 at its pilot; cxFasteners for every plate joint. REBUILT
-// (rules.yaml): the hopper must empty by hand unpowered, and no pinch points on the piece's path.
+// rollers or a belt run per lane, X60 at its pilot; cxFasteners for every plate joint. Check the
+// game's rules for emptying by hand and pinch points on the piece's path.
 // s: piece, lanes, inletX (handoff_in), deck, binW, wall, feederX (piece centre at the feeder's
 //    foot), lean, feederLen (foot to top, along the feeder), rollerD, floorReduction,
 //    feederReduction, lb, facing (1: inlet at the front; -1: the hopper turned round)
@@ -725,7 +723,7 @@ export function cxHopperSpec(frame is map, lanes is number) returns map
     // meets the shooter's handoff_in (feederX, feederLen below are for a hopper on its own).
     // ESTIMATED: inlet 2 in behind the frame front (the intake's handoff_out); bin as wide as the
     // frame less the floor X60 and 1/2 in each side, 10 in walls; feeder X60 3:1; 8 lb.
-    return { "piece" : 5.91 * inch, "lanes" : lanes, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck,
+    return { "piece" : frame.piece, "lanes" : lanes, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck,
             "binW" : frame.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch, "wall" : 10 * inch,
             "feederX" : -frame.length / 2 + 5.75 * inch, "lean" : 6 * degree, "feederLen" : 7.38 * inch,
             "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1 };
@@ -863,7 +861,7 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
 }
 
 // =============================================================================================
-// TURRET (phase 2: back as a yaw joint, 2026-12-07). The shooter on a ring that turns about a vertical axis
+// TURRET. The shooter on a ring that turns about a vertical axis
 // through its handoff_in (the piece is fed up the axis, so the hand-offs are made at yaw 0). Yaw 0 fires along
 // the robot's +x; at `score` the turret aims at the target within its travel, at the other poses it sits at 0.
 // The yaw it needs at the concept's stand is a check; the reach search (cortex/concept/flight/reach.py) turns
@@ -874,7 +872,7 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
 // =============================================================================================
 export function cxTurretSpec(ss is map) returns map
 {
-    // ESTIMATED (Phase B part 2b's turret): travel +-200 deg, X44 at 100:1, 3 lb, an 8 in ring
+    // ESTIMATED: travel +-200 deg, X44 at 100:1, 3 lb, an 8 in ring
     const h = cxShooterConn(ss).handoff_in.p;
     return { "axis" : vector(h[0], h[1], 0 * inch), "travelMin" : -200 * degree, "travelMax" : 200 * degree, "yawReduction" : 100, "lb" : 3,
             "ringR" : 4 * inch };
@@ -962,8 +960,7 @@ export function cxTurret(context is Context, id is Id, t is map, shooter is map,
 }
 
 // =============================================================================================
-// WEIGHT CHECK (Phase B part 1). The game's limits, as games/rebuilt_2026/rules.yaml quotes them
-// (tests/concept/test_archetype_constants.py checks these numbers against the pack):
+// WEIGHT CHECK. The game's limits, as the pack's rules.yaml quotes them:
 //   weight_max (R103): "The ROBOT weight must not exceed 115.0lb", without BUMPERS and the battery
 //   with its half of the Anderson connector (R103 A-B);
 //   weight_with_bumpers_max (R408): the ROBOT "(as described in R103) with BUMPERS must not exceed
@@ -1007,7 +1004,7 @@ export function cxHandoff(label is string, out is map, inn is map, gap is ValueW
     const dist = norm(d);
     const ang = acos(cl(dot(out.z, inn.z), -1, 1));
     var s = "handoff " ~ label ~ " gap_in:" ~ r4(dist / inch) ~ " dx_in:" ~ r4(d[0] / inch) ~ " dy_in:" ~ r4(d[1] / inch) ~ " dz_in:" ~ r4(d[2] / inch) ~ " turn_deg:" ~ r2(ang / degree);
-    // 0.01 deg of slack: a 45 deg turn against a 45 deg limit read 45.000001 (bench, 2026-12-05)
+    // 0.01 deg of slack: a 45 deg turn against a 45 deg limit read 45.000001
     const res = { "dist" : dist, "turn" : ang, "far" : dist > gap, "turned" : ang > turn + 0.01 * degree };
     if (!res.far && !res.turned)
         return mergeMaps(res, { "ok" : true, "line" : s ~ " OK" });
@@ -1097,7 +1094,7 @@ function cxRobotTail(context is Context, d is map, T is Transform, fs is map, fr
     {
         env ~= (height > d.heightMax ? " WARNING taller than " ~ r2(d.heightMax / inch) ~ " in stowed (starting height)" : " start_height OK");
         // starting configuration: nothing but bumpers outside the frame perimeter (rules.yaml
-        // starting_overhang_max 0). Surprise 2026-12-05: big_shooter's piece path round the back of
+        // starting_overhang_max 0). The piece path round the back of
         // the wheel (axle 8 in back) runs 2.41 in past a 28 in frame, 3.41 in past 26 in
         env ~= (over > 0.01 * inch ? " WARNING sticks " ~ r2(over / inch) ~ " in out of the frame perimeter stowed (starting overhang)" : " start_overhang OK");
     }
@@ -1108,8 +1105,8 @@ function cxRobotTail(context is Context, d is map, T is Transform, fs is map, fr
     const all = evBox3d(context, { "topology" : qUnion(bodies), "tight" : true, "cSys" : coordSystem(T * (vector(0, 0, 0) * meter), T.linear * vector(1, 0, 0), vector(0, 0, 1)) });
     lines = append(lines, "footprint box_in:" ~ inV(all.minCorner) ~ "," ~ inV(all.maxCorner) ~ " pose:" ~ toString(d.pose));
     // the hood settings the robot may take: everything but the hood stays as posed, the hood's top
-    // moves with the setting; a setting taller than the limit gets no exits (Cerebellum's "own
-    // limits": it never offered such a setting to the reach search)
+    // moves with the setting; a setting taller than the limit gets no exits (never offered to
+    // the reach search)
     const rest = evBox3d(context, { "topology" : qSubtraction(robotOnly, shooter.hood), "tight" : true, "cSys" : coordSystem(T * (vector(0, 0, 0) * meter), T.linear * vector(1, 0, 0), vector(0, 0, 1)) });
     var allowed = [];
     for (var a in cxHoodSettings(ss))
@@ -1124,8 +1121,7 @@ function cxRobotTail(context is Context, d is map, T is Transform, fs is map, fr
 }
 
 // the shooter spec at a pose: stowed, the hood sits at the setting with the lowest top. Not the
-// flattest: the plate reaches back past the axle, so a flat hood lifts its far end highest (bench,
-// 2026-12-05)
+// flattest: the plate reaches back past the axle, so a flat hood lifts its far end highest
 function cxShooterAtPose(ss is map, pose is CxPose) returns map
 {
     var hood = ss.hood;
@@ -1143,7 +1139,9 @@ function cxShooterAtPose(ss is map, pose is CxPose) returns map
 
 function cxRobot(context is Context, id is Id, d is map, T is Transform) returns map
 {
-    const fs = cxFrameSpec(d.length, d.width);
+    var fs = cxFrameSpec(d.length, d.width);
+    if (d.piece != undefined)
+        fs.piece = d.piece;
     var ins = cxIntakeSpec(fs);
     ins.stowDeg = d.stowDeg;
     ins.intakeDeg = d.intakeDeg;
@@ -1152,7 +1150,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     ss.hoodMin = d.hoodMin;
     ss.hoodMax = d.hoodMax;
     ss.hoodStep = d.hoodStep;
-    // the axle height as a concept input (Phase B part 1: a robot that drives under the TRENCH)
+    // the axle height as a concept input
     if (d.axleZ != undefined)
         ss.axle = vector(ss.axle[0], ss.axle[1], d.axleZ);
     const ssPose = cxShooterAtPose(ss, d.pose);
@@ -1165,7 +1163,7 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
         hs.wall = d.hopperWall;
     const hopper = cxHopper(context, id + "hopper", hs);
     var shooter = cxShooter(context, id + "shooter", ssPose);
-    // the turret (phase 2): a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
+    // the turret: a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
     const feedConn = shooter.conn;
     var tr = undefined;
     if (d.turret != undefined)
@@ -1216,28 +1214,20 @@ const SPEED_BOUNDS = { (unitless) : [0.5, 6.25, 20] } as RealBoundSpec;
 // 3 lanes: 4 put the outer lanes 8.9 in off centre, and they missed
 const LANE_BOUNDS = { (unitless) : [1, 3, 6] } as IntegerBoundSpec;
 
-// The concept's game, for the drawn arcs only (Python flies the real checks on the field mesh):
-// REBUILT's FUEL and air as Cerebellum's pack has them, and its red_hub marker (field frame, m).
-const BALL = 5.91 * inch;
-const BALL_KG = 0.227;
-const CD = 0.5;
+const WALL_BOUNDS = { (inch) : [1, 10, 20] } as LengthBoundSpec;
+
+// the air and the flight step, for the drawn arcs only (Python flies the real checks on the field mesh)
 const RHO = 1.18;
 const G = 9.80665;
 const DT = 0.02;
 const TMAX = 4.0;
-const HUB = vector(-3.6449, 0.0, 1.825);
-// its rules (games/rebuilt_2026/rules.yaml: starting_height_max R105 30 in, extension_max 12 in)
-const HEIGHT_MAX = 30 * inch;
-const EXT_MAX = 12 * inch;
-// rules.yaml fuel_preload_max: 8 FUEL may be preloaded in each robot (the hopper should hold them)
-const PRELOAD = 8;
-const WALL_BOUNDS = { (inch) : [1, 10, 20] } as LengthBoundSpec;
 
-// Spike C0's flight (git history) (Cerebellum's update, 0.02 s): metres and m/s in, points out
-function fly(p0 is Vector, v0 is Vector) returns map
+// a piece's flight with drag, 0.02 s steps: metres and m/s in, points out; g: the concept's game keys
+function fly(p0 is Vector, v0 is Vector, g is map) returns map
 {
-    const dd = BALL / meter;
-    const k = 0.5 * RHO * CD * (PI / 4 * dd * dd) / BALL_KG;
+    const aim = g.target;
+    const dd = g.piece / meter;
+    const k = 0.5 * RHO * g.drag * (PI / 4 * dd * dd) / g.pieceKg;
     var p = p0;
     var v = v0;
     var t = 0;
@@ -1251,10 +1241,10 @@ function fly(p0 is Vector, v0 is Vector) returns map
         const np = p + v * DT + a * (0.5 * DT * DT);
         v = v + a * DT;
         t += DT;
-        closest = min(closest, norm(np - HUB));
+        closest = min(closest, norm(np - aim));
         apex = max(apex, np[2]);
         pts = append(pts, np * meter);
-        if ((p[2] > HUB[2] && np[2] <= HUB[2]) || np[2] < -0.5)
+        if ((p[2] > aim[2] && np[2] <= aim[2]) || np[2] < -0.5)
             break;
         p = np;
     }
@@ -1265,33 +1255,38 @@ function robotInputs(definition is map) returns map
 {
     return { "pose" : definition.pose, "length" : definition.length, "width" : definition.width, "lanes" : definition.lanes,
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
-            "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
-            "hopperWall" : definition.hopperWall, "preload" : PRELOAD, "axleZ" : definition.axleZ, "turret" : definition.turret };
+            "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : definition.heightMax, "extMax" : definition.extMax,
+            "hopperWall" : definition.hopperWall, "preload" : definition.preload, "axleZ" : definition.axleZ, "turret" : definition.turret,
+            "piece" : definition.piece };
 }
 
-// A concept's inputs: the calibrated defaults (the bounds' defaults above; Phase A part 3). A short
-// concept file (featurescript/concepts/*.fs) merges its own numbers over these and calls cxConceptBuild.
-// axleZ undefined: the shooter spec's measured 18.8 in.
+// A concept's inputs (the bounds' defaults above). A short concept file (featurescript/concepts/*.fs)
+// merges its own numbers over these and calls cxConceptBuild. axleZ undefined: the shooter spec's 18.8 in.
+// The game, set from its pack at kickoff: target (the marker the arcs aim at, field frame, m), the piece
+// (diameter, kg, drag coefficient), and the rules: starting height, extension past the frame, preload.
 export function cxConceptDefaults() returns map
 {
     return { "pose" : CxPose.SCORE, "standX" : -4.645 * meter, "standY" : 0.2252 * meter, "heading" : 0 * degree,
             "length" : 26 * inch, "width" : 26 * inch, "lanes" : 3, "hood" : 73 * degree, "hoodMin" : 45 * degree,
             "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
-            "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined };
+            "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined,
+            "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch, "pieceKg" : 0.227, "drag" : 0.5,
+            "heightMax" : 30 * inch, "extMax" : 12 * inch, "preload" : 8 };
 }
 
 // The robot at its stand in the field frame, its CX lines printed, the shot drawn. `name` goes on the
-// first line.
-export function cxConceptBuild(context is Context, id is Id, definition is map, name is string)
+// first line. Keys the definition leaves out come from cxConceptDefaults().
+export function cxConceptBuild(context is Context, id is Id, def is map, name is string)
 {
+    const definition = mergeMaps(cxConceptDefaults(), def);
     const at = vector(definition.standX, definition.standY, 0 * meter);
     const fwd = vector(cos(definition.heading), sin(definition.heading), 0);
     const T = toWorld(coordSystem(at, fwd, vector(0, 0, 1)));
     var ins = robotInputs(definition);
     if (definition.turret != undefined)
     {
-        // the yaw the turret needs: from its axis to the HUB, in the robot frame
-        const hub = inverse(T) * (HUB * meter);
+        // the yaw the turret needs: from its axis to the target, in the robot frame
+        const hub = inverse(T) * (definition.target * meter);
         const ax = definition.turret.axis;
         ins.yawWant = atan2(hub[1] - ax[1], hub[0] - ax[0]);
     }
@@ -1303,7 +1298,7 @@ export function cxConceptBuild(context is Context, id is Id, definition is map, 
     for (var l in r.lines)
         println("CX " ~ l);
     println("CX " ~ cxLookLine(r.fs.alliance));
-    // every line is printed: the envelope bodies the looks replace go (Phase C part 1)
+    // every line is printed: the envelope bodies the looks replace go
     cxDropGhosts(context, id + "ghosts", r.archs);
     // the exits at every hood setting, field frame (m): what the reach search tries
     for (var a in r.allowed)
@@ -1318,7 +1313,7 @@ export function cxConceptBuild(context is Context, id is Id, definition is map, 
     {
         const p = (TS * shot[k].p) / meter;
         const dd = TS.linear * shot[k].d;
-        const f = fly(p, dd * definition.speed);
+        const f = fly(p, dd * definition.speed, definition);
         opFitSpline(context, id + ("arc" ~ k), { "points" : f.pts });
         println("CX arc lane:" ~ (k + 1) ~ " closest_m:" ~ r4(f.closest) ~ " apex_m:" ~ r4(f.apex) ~ " t_s:" ~ r4(f.t) ~ " points:" ~ size(f.pts) ~ " setting:hood_" ~ r2(definition.hood / degree));
     }
@@ -1364,9 +1359,9 @@ export const cxConcept = defineFeature(function(context is Context, id is Id, de
     });
 
 // =============================================================================================
-// JOINTS (phase 2, 2026-12-07). One revolute or prismatic joint on a parent connector, with a range, hard
+// JOINTS. One revolute or prismatic joint on a parent connector, with a range, hard
 // stops and a value per pose; the poses are a list of names per concept. The line format is fixed in
-// docs/plan.md ("The CX joint / CX link format"): the replay rebuilds the chain from it without the CAD.
+// docs/cx_format.md: Python rebuilds the chain from it without the CAD.
 // Values are plain numbers: degrees for a revolute, inches for a prismatic. A rig is the joints in chain
 // order, { order, j }; home is every joint at 0; a link is a box at home (robot frame) moved by its joint.
 // =============================================================================================
@@ -1464,7 +1459,7 @@ export function cxRigPlace(rig is map, vals is map, name is string) returns Tran
     return cxRigPlace(rig, vals, j.parentJoint) * cxScrew(j, vals[name]);
 }
 
-// the most steps a move is checked in (the lead, 2026-12-07: sweeps in FeatureScript, rebuilds kept fast)
+// the most steps a move is checked in (the lead: sweeps in FeatureScript, rebuilds kept fast)
 const SWEEP_MAX = 24;
 
 // the value maps from pose a to pose b: every driven joint linearly, together, in 2.5 deg / 0.5 in steps, at most
@@ -1670,7 +1665,7 @@ function reachVerdict(r is map, extMax is ValueWithUnits) returns string
     return size(why) == 0 ? " OK" : " WARNING " ~ t;
 }
 
-// --- a move swept (the lead, 2026-12-07) ----------------------------------------------------------
+// --- a move swept ----------------------------------------------------------
 // The moves are the poses in their list's order and back from the last to the first. At each step of a move:
 // every joint inside its range and stops; the least clearance between links (a link and its own joint's, or
 // its parent joint's, skipped: a fixed link counts as a parent only for its own block, an elevator's base under
@@ -1906,7 +1901,7 @@ const LBF_N = 4.4482216;
 const MARGIN_MIN = 2;
 
 // =============================================================================================
-// ELEVATOR (phase 2). WCP's GreyT Elevator (Cascade) V4 by default (docs/plan.md, phase 2: 2x1 tube 1/16 in
+// ELEVATOR. WCP's GreyT Elevator (Cascade) V4 by default (2x1 tube 1/16 in
 // wall, each stage's top 1 in above the one it sits in, carriage at least 8 in wide, the first stage on #25H
 // chain from 22T sprockets, any gearbox with a 1/2 in hex output: the Single Stage at 5:1 with X60s).
 // `stages` counts what moves, the carriage included: 1 is a carriage on a fixed mast, 2 one moving stage and
@@ -1922,7 +1917,7 @@ const MARGIN_MIN = 2;
 //    overlapMin, payloadLb (what the carriage carries), motors, kind, ratio, pd (sprocket pitch diameter),
 //    baseLb, stageLb (a moving stage), carriageLb, values (pose -> carriage travel, in)
 // Connectors: mount (the base, on the deck), carriage (moves: its front face centre).
-// A TELESCOPE (2026-12-08) is the same block on an arm: parentJoint (default "robot") names the arm's joint, and
+// A TELESCOPE is the same block on an arm: parentJoint (default "robot") names the arm's joint, and
 // base and tilt place it at home in the robot frame (tilt 90 deg: along an arm at 0 deg, the +x). Its stages and
 // carriage then turn with the arm. Gravity along it changes with the arm's angle: its hold and its time take the
 // worst, the whole load along it (ESTIMATED). Put its spec in the rig robot's `arms`, in chain order (the arm it
@@ -2107,7 +2102,7 @@ export function cxElevatorTime(s is map, from is number, to is number) returns m
 
 // Builds the elevator at home (bodies: the uprights, the carriage, the X60s behind the base). Returns its
 // joints, links, parts (each with its joint and home centroid), connectors (home) and lines.
-// ---- drawn as built (phase 4b part 3, 2026-12-08): rough "Crayola CAD", no fasteners; geometry only -------------
+// ---- drawn as built: rough "Crayola CAD", no fasteners; geometry only -------------
 function mastBox(context is Context, id is Id, s is map, c1 is Vector, c2 is Vector, n is string, kind is string) returns Query
 {
     fCuboid(context, id, { "corner1" : s.base + c1, "corner2" : s.base + c2 });
@@ -2306,7 +2301,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
     }
     for (var m in motors)
         parts = append(parts, mergeMaps(m, { "joint" : pj, "c" : evApproximateCentroid(context, { "entities" : m.q }) }));
-    // drawn as built (phase 4b part 3, the lead: "not real and attached to anything"): the numbers above came from
+    // drawn as built: the numbers above came from
     // the envelope boxes; each is now swapped for its look (same joint, mass and centre)
     var pi = 0;
     for (var pp in elevParts(s))
@@ -2346,7 +2341,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
 }
 
 // =============================================================================================
-// ARM (phase 2). A beam on a pivot: on the frame, on an elevator's `carriage`, or on another arm's `tip` (a
+// ARM. A beam on a pivot: on the frame, on an elevator's `carriage`, or on another arm's `tip` (a
 // wrist). At 0 deg it points along the robot's +x, level; its value turns it about -y (up for a forward arm)
 // relative to its parent. WCP: the Rotation SS gearbox (4:1 to 24.17:1) times a chain or sector stage, a
 // friction brake to hold; build guide PV1 to PV3: a hard stop on every pivot (it homes the encoder), a large
@@ -2374,7 +2369,7 @@ export function cxArmSpec(name is string, parent is string, parentJoint is strin
             "releaseGap" : 0 * inch, "accel" : undefined, "vel" : undefined, "holds" : undefined };
 }
 
-// One thing an arm's effector holds (phase 4b), for the capability table: piece (the pack's name; undefined: the
+// One thing an arm's effector holds, for the capability table: piece (the pack's name; undefined: the
 // game's main piece), at (where it is held, beam frame from the pivot: x along the beam, z square to it in the
 // arm's plane; a tube's leading end, a ball's centre), deg (the way it leaves, turned from the beam about the pivot
 // axis), len (a tube's length back from `at` against that way; undefined: the pack's, 0: a ball), ends ("front", or
@@ -2482,7 +2477,7 @@ function slidesOnArm(rig is map, armJoint is string, linkJoint is string) return
 }
 
 // does a link count in the arm's carried load: through a slide (above), or fixed on the arm's own joint but not one
-// of the arm's own parts (a telescope's base rails and lift motors, 2026-12-08: found left out in a dry run)
+// of the arm's own parts (a telescope's base rails and lift motors: found left out in a dry run)
 function ridesOnArm(rig is map, s is map, l is map) returns boolean
 {
     const armJoint = s.name ~ ".pivot";
@@ -2549,14 +2544,9 @@ export function cxArmTorqueCarrying(rig is map, s is map, sweeps is array, links
                 ~ (ok ? " OK" : " WARNING under " ~ MARGIN_MIN ~ "x gravity at " ~ STATOR_A ~ " A stator (ESTIMATED margin)") };
 }
 
-// the time to turn from one angle to another: the worse end's gravity against the whole move (ESTIMATED)
-export function cxArmTime(rig is map, s is map, va is map, vb is map) returns map
-{
-    return cxArmTimeCarrying(rig, s, va, vb, []);
-}
-
-// the same, with the links riding on it through a slide where they are at the worse end (more gravity, more
-// inertia: a telescope extended)
+// the time to turn from one angle to another: the worse end's gravity against the whole move (ESTIMATED), with
+// the links riding on it through a slide where they are at the worse end (more gravity, more inertia: a
+// telescope extended)
 export function cxArmTimeCarrying(rig is map, s is map, va is map, vb is map, links is array) returns map
 {
     const n = s.name ~ ".pivot";
@@ -2594,7 +2584,7 @@ export function cxArm(context is Context, id is Id, s is map) returns map
         cxLook(context, q, "Concept " ~ l.name, kindLook);
         const p = cxMass(context, [q], l.lb, l.name)[0];
         const c = evApproximateCentroid(context, { "entities" : q });
-        // drawn as built (phase 4b part 3): the envelope box swapped for its look, same joint, mass and centre
+        // drawn as built: the envelope box swapped for its look, same joint, mass and centre
         // (the envelope pinned to its body first: qCreatedBy(bid) would also take the look, made under bid)
         const env = qUnion(evaluateQuery(context, q));
         // a look that fails leaves its envelope box drawn (printed), never the concept failed
@@ -2649,10 +2639,10 @@ export function cxArm(context is Context, id is Id, s is map) returns map
 
 // ESTIMATED: how far a held piece's axis may be off a peg's slope and still go on. The peg's tip need only enter
 // the bore; then gravity lines the piece up. A piece's slack on its peg (11.2 deg for CORAL) is how far it leans
-// once seated, not the angle it must arrive at (2026-12-08). `fly` holds the same limit (PEG_TILT_MAX_DEG).
+// once seated, not the angle it must arrive at. `fly` holds the same limit (PEG_TILT_MAX_DEG).
 export const PIECE_DEG_TOL = 25;
 
-// a piece let go `gap` short of its target (phase 4b): it travels on from the tip along `dir` (its exit direction) up
+// a piece let go `gap` short of its target: it travels on from the tip along `dir` (its exit direction) up
 // to `gap`; {along: how far it travels before it is nearest the target, off: how far from the target it passes}.
 // gap 0: the tip itself
 export function cxReleaseOff(tip is Vector, dir is Vector, target is Vector, gap is ValueWithUnits) returns map
@@ -2667,7 +2657,7 @@ export function cxPieceAngleOk(below is number, want is number, tol is number) r
 }
 
 // =============================================================================================
-// A RIG ROBOT (phase 2): the frame, an elevator (or none) and a chain of arms (an arm, then a wrist on its
+// A RIG ROBOT: the frame, an elevator (or none) and a chain of arms (an arm, then a wrist on its
 // tip...), with a list of poses. Every check at every pose and swept between every two poses; the CX joint /
 // CX link lines; the tip of the last arm at its exit poses as `CX exit` lines. Built at home, then moved to
 // the shown pose and the stand.
@@ -2698,7 +2688,7 @@ export function cxPieceAxis(Tp is Transform, pieceDeg is number) returns Vector
     return a[2] > 1e-9 ? -a : a;
 }
 
-// ---- drawn only (phase 4b part 3, 2026-12-08): what a student sees in Onshape, no number reads it -----------------
+// ---- drawn only: what a student sees in Onshape, no number reads it -----------------
 // The held piece at the shown pose (the last arm's holds, in the pack's colour: d.drawn.pieces); with shown "all" the
 // moving links at every other pose as see-through copies, one tint per pose (POSE_TINTS), and their pieces; the
 // targets and pickups each drawn pose reaches (d.drawn.poses, robot frame, from `python -m cortex.concept drawn`),
@@ -2710,7 +2700,7 @@ function drawnLook(context is Context, q is Query, n is string, rgb is array, a 
     setProperty(context, { "entities" : q, "propertyType" : PropertyType.MATERIAL, "value" : material("Drawn only (no mass)", 1e-6 * kilogram / meter ^ 3) });
 }
 
-// a ball: a half disc revolved about the vertical through its centre (fSphere threw "Execution error" here, 2026-12-08)
+// a ball: a half disc revolved about the vertical through its centre (fSphere threw "Execution error" here)
 function lBall(context is Context, id is Id, c is Vector, r is ValueWithUnits) returns Query
 {
     const sk = newSketchOnPlane(context, id + "sk", { "sketchPlane" : plane(c, vector(0, 1, 0), vector(1, 0, 0)) });
@@ -2790,7 +2780,7 @@ export function cxDrawExtras(context is Context, id is Id, rig is map, s is map,
         if (!all && pose != shownPose)
             continue;
         const ghost = pose != shownPose;
-        // "All" draws the scoring poses only (the last arm's exit poses): every pose was a tangle (testers, 2026-12-08)
+        // "All" draws the scoring poses only (the last arm's exit poses): every pose was a tangle
         if (ghost && !isIn(pose, s.exitPoses))
             continue;
         const tint = POSE_TINTS[(i - 1 + size(POSE_TINTS)) % size(POSE_TINTS)];
@@ -2939,7 +2929,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                     println("CX drawn mount_bar error " ~ toString(e));
                 }
             }
-    // move everything to the shown pose ("all": the first, the others as see-through copies, cxDrawGhosts)
+    // move everything to the shown pose ("all": the first, the others as see-through copies, cxDrawExtras)
     const all = d.shown == "all";
     const shownPose = all ? d.poses[0] : d.shown;
     const shown = cxRigAt(rig, shownPose);
@@ -3169,7 +3159,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     for (var p in parts)
         bodies = append(bodies, p.q);
     bodies = concatenateArrays([bodies, frame.look]);
-    // what is drawn only (phase 4b part 3): the held piece, the other poses ("all"), the targets the poses reach
+    // what is drawn only: the held piece, the other poses ("all"), the targets the poses reach
     if (size(arms) > 0)
         bodies = concatenateArrays([bodies, cxDrawExtras(context, id + "drawn", rig, arms[size(arms) - 1].spec, parts, d, shownPose, all)]);
     opTransform(context, id + "stand", { "bodies" : qUnion(bodies), "transform" : T });
@@ -3217,8 +3207,6 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         }
     // the frame's envelope body goes (its look stays)
     cxDropGhosts(context, id + "ghosts", [frame]);
-    // the whole robot with bumpers at the shown pose, robot frame
-    const r = cxReach(rig, links, [shown], ob);
     var cs = [];
     for (var l in links)
         for (var c in corners(l.c1, l.c2))
@@ -3226,7 +3214,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     const fb = boundsOf(cs);
     lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ shownPose);
     return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
-            "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob, "top" : r.top };
+            "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob };
 }
 
 // The rig robot at its stand in the field frame, its CX lines printed; the last arm's tip at its exit poses as
@@ -3294,8 +3282,8 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         var out = [];
         var pass = 0;
         const d = { "pose" : CxPose.STOW, "length" : 28 * inch, "width" : 24 * inch, "lanes" : 3, "hood" : 77 * degree,
-                "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX,
-                "preload" : PRELOAD };
+                "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree, "heightMax" : cxConceptDefaults().heightMax,
+                "extMax" : cxConceptDefaults().extMax, "preload" : cxConceptDefaults().preload };
         const T = transform(vector(0, 6, 0) * meter);
         const r = cxRobot(context, id + "robot", d, T);
         var cases = [];
@@ -3319,7 +3307,7 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             sl ~= r2(a / degree) ~ "/";
         cases = append(cases, ["hood_settings", sl, size(st) == 10, "50/55/60/65/70/75/77/80/85/86/"]);
         // 5 the exit at hood 77 is spike C0's (field lane 1 -4.8896,0,0.672 m at stand -4.645,0.2252),
-        // 4.2 in (0.10668 m) lower since the axle went from 23 to 18.8 in (Phase A part 3)
+        // 4.2 in (0.10668 m) lower since the axle went from 23 to 18.8 in
         var s4 = r.ss;
         s4.lanes = 4;
         const e = cxShooterExits(s4, 77 * degree)[0];
@@ -3339,8 +3327,7 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             lb += b.lb;
         cases = append(cases, ["mass_table", r2(lb) ~ " lb", abs(lb - 99.5) < 0.01, "99.5 lb with bumpers"]);
         // 8 stowed, the hood goes to its lowest top (86 deg here), and the robot stays under 30 in.
-        // Surprise 2026-12-05: stowing at the flattest setting (50 deg) left it 30.52 in tall (26.32
-        // since the axle came down 4.2 in, Phase A part 3)
+        // Stowing at the flattest setting (50 deg) leaves it 26.32 in tall
         cases = append(cases, ["stow_hood", "hood_deg:" ~ r2(r.stowHood / degree) ~ " height_in:" ~ r4(r.height / inch) ~ " top_at_50_in:" ~ r4(hoodTop(r.ss, 50 * degree) / inch),
                     abs(r.stowHood / degree - 86) < 1e-6 && r.height <= 30 * inch, "86 deg, height <= 30 (50 deg: 26.32)"]);
         // 10 stowed overhang: the shooter's back plates (axle 8 in back, path R + piece behind it)
@@ -3349,8 +3336,8 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         // 9 a 45 deg turn against a 45 deg limit is OK (floating point read it 45.000001 and warned)
         const h4 = cxHandoff("at_limit", o, conn(w(-1, 0, 1), vector(0, 1, 0), vector(-1, 0, 1)), 3 * inch, 45 * degree);
         cases = append(cases, ["handoff_at_limit", h4.line, h4.ok, "OK (45 deg allowed)"]);
-        // 11 hopper / indexer (Phase A part 1). Near: on the bench robot the intake's handoff_out is
-        // the hopper's inlet, and (since Phase A part 3, cxHopperMeet) the feeder's top is the
+        // 11 hopper / indexer. Near: on the bench robot the intake's handoff_out is
+        // the hopper's inlet, and (cxHopperMeet) the feeder's top is the
         // shooter's handoff_in: 0 in, the 6 deg feeder turning 39 deg into the 45 deg entry
         cases = append(cases, ["hopper_in_near", r.handoff.line, r.handoff.ok && r.handoff.dist < 0.001 * inch, "OK (0 in, 0 deg)"]);
         cases = append(cases, ["hopper_out_near", r.handoff2.line, r.handoff2.ok && r.handoff2.dist < 0.001 * inch && abs(r.handoff2.turn / degree - 39) < 0.01,
@@ -3374,15 +3361,15 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         var hsLow = r.hs;
         hsLow.wall = 1 * inch;
         hsLow.lanes = 1;
-        const hl = cxHopperCheck(cxHopperHolds(hsLow), PRELOAD);
+        const hl = cxHopperCheck(cxHopperHolds(hsLow), cxConceptDefaults().preload);
         cases = append(cases, ["hopper_below_preload", hl.line, !hl.ok && cxHopperHolds(hsLow).total == 2, "2, WARNING under 8"]);
-        // 12 weight (Phase B part 1): the bench robot, 99.5 lb with bumpers, weighs 99.5 - 14 - 13.01 = 72.49
+        // 12 weight: the bench robot, 99.5 lb with bumpers, weighs 99.5 - 14 - 13.01 = 72.49
         // by R103 (margin 42.51), OK; 133 lb with 14 of bumpers weighs 105.99, 9.01 under 115: a WARNING
         const mOk = cxMassCheck(lb, r.fs.bumperLb);
         cases = append(cases, ["mass_check", mOk.line, mOk.ok && abs(mOk.robot - 72.49) < 0.01, "OK (72.49 lb, 42.51 under 115)"]);
         const mNear = cxMassCheck(133, 14);
         cases = append(cases, ["mass_check_near", mNear.line, !mNear.ok && abs(mNear.margin - 9.01) < 0.01, "WARNING (105.99 lb, 9.01 under 115)"]);
-        // 13 looks (Phase C part 1): each archetype's look stays on its envelope (within 0.5 in; the
+        // 13 looks: each archetype's look stays on its envelope (within 0.5 in; the
         // frame's wheels reach the carpet), and no connector is owned by a body the concept deletes, so
         // every connector is still there once the envelopes are gone
         const lookArchs = [[r.frame, "frame"], [r.intake, "intake"], [r.hopper, "hopper"], [r.shooter, "shooter"]];
@@ -3417,9 +3404,9 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
     });
 
 // =============================================================================================
-// A RIG CONCEPT's inputs (phase 2): a 26 x 26 frame, a two-stage GreyT cascade elevator, an arm on its carriage
+// A RIG CONCEPT's inputs: a 26 x 26 frame, a two-stage GreyT cascade elevator, an arm on its carriage
 // and a wrist on the arm's tip; poses stow, intake, l2, l3, l4. Every number ESTIMATED until a block is
-// calibrated (docs/plan.md, phase 2). A concept file merges its own numbers (targets, limits, values) over these.
+// calibrated. A concept file merges its own numbers (targets, limits, values) over these.
 // =============================================================================================
 // The rig concept's defaults: a single-stage elevator with a claw on its carriage, on our 26 x 26 frame (an
 // example layout for the blocks, not a recorded robot). `intake` is the stowed pose.
@@ -3460,7 +3447,7 @@ export function cxRigDefaults() returns map
             "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : PIECE_DEG_TOL, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
 }
 
-// the joint bench's rig (phase 2): an elevator, an arm on its carriage and a wrist on the arm's tip; the bench's
+// the joint bench's rig: an elevator, an arm on its carriage and a wrist on the arm's tip; the bench's
 // cases are worked on it, so it stays as it was when the concept defaults moved to the WCP layout
 function cxRigFixture() returns map
 {
@@ -3495,7 +3482,7 @@ function cxRigFixture() returns map
 }
 
 // =============================================================================================
-// JOINT BENCH (phase 2): the joint helper, the elevator, the arm and the turret on cases with known answers
+// JOINT BENCH: the joint helper, the elevator, the arm and the turret on cases with known answers
 // (worked by hand in the comments), then a rig robot built 6 m off the field's side whose bodies must sit
 // where its link lines say. Each case prints "CX bench <case> ... PASS|FAIL".
 // =============================================================================================
@@ -3540,7 +3527,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
             fs ~= r4(v) ~ "/";
         cases = append(cases, ["joint_followers", fs, near(fv[0], 11.5, 1e-9) && near(fv[1], 10, 1e-9) && near(fv[2], 20, 1e-9) && near(fv[3], 10, 1e-9)
                         && near(fv[4], 30, 1e-9) && near(fv[5], 0, 1e-9) && near(fv[6], 0, 1e-9), "11.5/10/20/10/30/0/0/"]);
-        // 3 the lines as docs/plan.md's example prints them
+        // 3 the lines as docs/cx_format.md's example prints them
         const ej = cxJoint("elevator", "lift", "prismatic", "elevator.mount", "robot", vector(0, 0, 1), w(-4, 0, 5), [0, 46], [-0.25, 46.5],
             { "stow" : 0, "intake" : 0, "l4" : 46 });
         const jl = cxJointLine(ej, ["stow", "intake", "l4"]);
@@ -3685,7 +3672,8 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         // 15 a robot with a turret, the HUB 30 deg to its left: the shooter turns 30 deg at score and its exits with it;
         // the hopper still meets it (fed at yaw 0)
         var td = { "pose" : CxPose.SCORE, "length" : 26 * inch, "width" : 26 * inch, "lanes" : 1, "hood" : 60 * degree, "hoodMin" : 50 * degree, "hoodMax" : 70 * degree,
-            "hoodStep" : 10 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree, "heightMax" : HEIGHT_MAX, "extMax" : EXT_MAX, "preload" : PRELOAD };
+            "hoodStep" : 10 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree, "heightMax" : cxConceptDefaults().heightMax, "extMax" : cxConceptDefaults().extMax,
+            "preload" : cxConceptDefaults().preload };
         var ssT = cxShooterSpec(cxFrameSpec(26 * inch, 26 * inch), 1);
         ssT.axle = vector(ssT.axle[0], ssT.axle[1], 15 * inch);
         td.axleZ = 15 * inch;
@@ -3697,7 +3685,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const turn = atan2(dturn[1], dturn[0]);
         cases = append(cases, ["turret_exits_turn", "exit_yaw_deg:" ~ r4(turn / degree) ~ " " ~ tr.turret.check.line ~ " " ~ tr.handoff2.line,
                     near(turn / degree, 30, 1e-6) && tr.turret.check.ok && tr.handoff2.ok, "30, OK, the hopper hand-off OK"]);
-        // 16 a move swept (the lead, 2026-12-07). A 10 in arm on the frame at (0,0,30) swung from 90 down to -30 past a
+        // 16 a move swept. A 10 in arm on the frame at (0,0,30) swung from 90 down to -30 past a
         // fixed post (x 5..6, y -1..1, up to z 30): the beam runs into it (a WARNING naming the pair); 120 deg in 24 steps
         // of 5 (not 48 of 2.5)
         var sa = cxArmSpec("arm", "frame.mount", "robot", w(0, 0, 30));
@@ -3736,7 +3724,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const s4 = cxSweepMove(srig, cxArmLinks(sa), "up", "over", ob, 18 * inch, undefined);
         cases = append(cases, ["sweep_joint_range", s4.line, !s4.ok && !s4.jointOk && match(s4.joint, "arm\\.pivot:.*past_range.*").hasMatch,
                     "WARNING arm.pivot past_range"]);
-        // phase 4: the held piece's axis. An arm on -y at -53.26 deg holding the piece 26.25 deg up from its beam: the
+        // the held piece's axis. An arm on -y at -53.26 deg holding the piece 26.25 deg up from its beam: the
         // piece points 27.01 deg below level, forward. At 55.77 deg the piece would point 82.02 deg above level: let go
         // downward, it points 82.02 deg below level and back (x -cos 82.02 = -0.1388)
         const pr = cxRigAdd(cxRig(), cxJoint("arm", "pivot", "revolute", "frame.mount", "robot", Y, w(0, 0, 20), [-60, 140], [-65, 145],
@@ -3748,7 +3736,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);
-        // PHASE 4B (2026-12-08). 1 a piece let go short: its leading end 2.6 in short along its way and 2.74 in off its
+        // a piece let go short: its leading end 2.6 in short along its way and 2.74 in off its
         // line (a placing concept at L2) passes 2.74 in from the target with a 6.7 in gap; with none, the tip is 3.777 in off
         const r0 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 0 * inch);
         const r1 = cxReleaseOff(w(0, 0, 0), vector(1, 0, 0), w(2.6, 0, -2.74), 6.7 * inch);
@@ -3777,7 +3765,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const hh = cxHoldLines(pr, ja, ["low", "high"]);
         cases = append(cases, ["hold_line", hlo[0] ~ " | " ~ hh[0], size(hlo) == 1 && match(hlo[0], "hold arch:arm joint:arm\\.pivot at_in:20,0,20 dir:0\\.8969,0,0\\.4423 ends:front speed:1 poses:low,high").hasMatch
                     && match(hh[0], ".* dir:-0\\.8969,0,-0\\.4423 .*").hasMatch, "at_in:20,0,20 dir:0.8969,0,0.4423; turned: -0.8969,0,-0.4423"]);
-        // TELESCOPE (2026-12-08): a 2-stage cascade slide, 30 in, on a 24 in arm pivoting at (-10,0,12) on the frame,
+        // TELESCOPE: a 2-stage cascade slide, 30 in, on a 24 in arm pivoting at (-10,0,12) on the frame,
         // lying along the arm (tilt 90: home axis +x). 1 its joint rides on the arm's: parent_joint arm.pivot, axis +x
         var ta = cxArmSpec("arm", "frame.mount", "robot", w(-10, 0, 12));
         ta.length = 24 * inch;
@@ -3827,7 +3815,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const tqb = cxArmTorqueCarrying(trig, ta, [[cxRigAt(trig, "a")]], [rail, ownBeam]);
         cases = append(cases, ["tele_base_on_arm", "rails_nm:" ~ r4(tqb.torque), near(tqb.torque, 3.8415, 0.002),
                     "3.8415 (the rails, not the arm's own beam again)"]);
-        // 2026-12-08: the default tolerance is the arrival limit, not a seated piece's slack: 12 deg off a 35 deg
+        // the default tolerance is the arrival limit, not a seated piece's slack: 12 deg off a 35 deg
         // slope (past CORAL's 11.2 deg slack) and 20 off a vertical peg both place; 30 deg off does not
         cases = append(cases, ["place_tol_arrival", "off12:" ~ cxPieceAngleOk(23, 35, PIECE_DEG_TOL) ~ " off20:" ~ cxPieceAngleOk(70, 90, PIECE_DEG_TOL)
                     ~ " off30:" ~ cxPieceAngleOk(60, 90, PIECE_DEG_TOL),

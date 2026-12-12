@@ -10,7 +10,7 @@ what the robot must do before ideas are tried.
 1. `uv sync --extra concept`, `uv run pytest`, `uv run ruff check .` are green on branch `main`.
 2. Chrome is signed in to Onshape (FRC Team 5712) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.0). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.1). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
@@ -41,7 +41,9 @@ what the robot must do before ideas are tried.
 3. Per group, from a one-line pitch: Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
-   defaults' l2..l4 poses are an example), or a rough custom block when none fits. Then it pushes it
+   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept sets the
+   game's keys from the pack over `cxConceptDefaults()`: `target` (the marker, field frame, m), `piece`, `pieceKg`,
+   `drag`, `heightMax`, `extMax`, `preload`, and its stand (`standX`, `standY`). Then it pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
    a Pose dropdown. About 15 minutes each (`README.md`, "Try it"). New tabs only; never edit another concept's.
 4. Record its CX lines in `tests/concept/data/<name>_cx.txt` (a checked run, "Run the checks (slow)" ticked).

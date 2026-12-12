@@ -12,14 +12,9 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 - [ ] Try the AdvantageScope export on one concept rigged as an assembly (rig connectors + one Revolute / Slider
       mate per `CX joint`); check the model loads in AdvantageScope and a part moves from a logged pose. Write the
       steps into `docs/playbook.md`.
-- [ ] **Game constants in `archetypes.fs`**: the shooter concept still aims at REBUILT's hub (`HUB`), flies its
-      ball (`BALL`, drag), and uses its height and extension limits (`HEIGHT_MAX`, `EXT_MAX`), preload and stand. Move
-      them into `cxConceptDefaults()` so a concept file sets them from the game pack; push, run Bench C1 (26/26) and
-      the Joint Bench (36/36), version the library L1.1.
-- [ ] While the library is open for that: drop the dead code and history comments in `archetypes.fs` (`cxArmTime`,
-      the unused reach pass in `cxRigRobot`, stale doc references; ~130 lines) and in the library files' headers.
-      Consider splitting the elevator / arm rig path (~1,800 lines) into its own Feature Studio, so a shooter concept
-      doesn't carry it.
+- [ ] Next time the library is opened: the headers of `motors.fs`, `fasteners.fs` and `intake_otb.fs` still name
+      the deleted `fastener_test.fs` / `placer_test.fs` (comments only). Consider splitting the elevator / arm rig
+      path (~1,800 lines of `archetypes.fs`) into its own Feature Studio, so a shooter concept doesn't carry it.
 
 ## Open question
 

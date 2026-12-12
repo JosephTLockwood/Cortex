@@ -11,8 +11,8 @@ Configuration keys are the inputs' FeatureScript IDs; a list value is `<NS>::<ID
 Feature Studios and their benches, no game. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.0** `1d876debf74cb51eb3866725` (2026-12-09). A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/1d876debf74cb51eb3866725/261b42bd0af409b257a5db40", version : "01cfba1b24020b36d94cc7f3")`.
+**Current version: L1.1** `88b65740b92496879f1b5ff5` (2026-12-11). A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/88b65740b92496879f1b5ff5/261b42bd0af409b257a5db40", version : "c604eca56be7a24cd872379a")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
 
 | Tab | Type | Source | Element |
@@ -34,9 +34,9 @@ Onshape rewrites itself when the imported studio is committed (a version string 
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
 Imports inside the library (read from its workspace 2026-12-11; `intake_otb.fs` and `shooter_detail.fs` hold them):
-Archetypes `261b42bd0af409b257a5db40` @ `01cfba1b24020b36d94cc7f3`, Motors `5526c4e36e073c2673ef42ee` @
+Archetypes `261b42bd0af409b257a5db40` @ `c604eca56be7a24cd872379a`, Motors `5526c4e36e073c2673ef42ee` @
 `9fa4ee91072791a1c0d996c3`, Fasteners `bb56c3afff2a453e9074d140` @ `4a74d05f5d9c3a691d349311`, Belts
-`381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB `f9d04336228ebb1f2a4869ae` @ `4ce87e1e41f146341d4ac1d8`.
+`381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB `f9d04336228ebb1f2a4869ae` @ `810377f686010f539504ca3b`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section.
