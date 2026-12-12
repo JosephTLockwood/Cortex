@@ -4,6 +4,7 @@ frame:
   description: 'Origin at the field centre on the carpet (the HUB centre), +X along the long (54 ft.) axis, +Y across it,
     +Z up. The CAD is Y-up in mm: (x, y, z)_pack = (x, -z, y)_CAD. The blue ALLIANCE WALL is at -X (blue HANGAR ZONE tape
     and the blue CARGO in the nearer TERMINAL).'
+  cad_axes: [x, -z, y]   # the pack's x, y, z as CAD axes: the mesh step turns the CAD to Z-up
   red_end: +x
 dimensions:
   carpet:

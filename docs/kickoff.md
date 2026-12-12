@@ -17,6 +17,9 @@ what the robot must do before ideas are tried.
 
 ## Days 1 to 2: the game pack
 
+A pack that already has its field STEP and manual starts at step 5; one that also has its markers (`field` lists
+them) starts at step 6.
+
 1. Copy a pack folder (start from `games/reefscape_2025/`, the fullest) to `games/<game>_2027/`; add it to
    `games/registry.yaml` and set `active:` to it.
 2. Download the manual and the field STEP: `python -m cortex.concept fetch --game <id>` (**ask the lead first**:
@@ -25,36 +28,59 @@ what the robot must do before ideas are tried.
    Every number is **cited** (page + verbatim quote), **estimated** (low / nominal / high + an assumption row in
    `assumptions.md`) or **measured** off the field CAD.
 4. `python -m cortex.concept validate --all --quotes`: no number without a source.
-5. `python -m cortex.concept field --game <id>`: field STEP to mesh. Then a marker for each target, pickup and
-   standing place: `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
-   --entry x,y,z` (a rough point and direction in metres, field frame; it measures the real one off the mesh and saves
-   it), and `field` again to check them all.
+5. `python -m cortex.concept field --game <id>`: field STEP to mesh. If the field CAD is not Z-up, say how its axes
+   map in `field/field.yaml` first (`frame: cad_axes: [x, -z, y]` for a Y-up CAD), or every height is wrong. Then a
+   marker for **every target and every pickup**: `fly`, `rate`, `capability` and `drawn` read them, and cycle times
+   need a pickup. `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
+   --entry x,y,z` (metres, field frame): the seed is a point in the open air of the opening at about rim height, the
+   entry the way the piece goes in (`0,0,-1` for a hole you drop into); it measures the real one off the mesh and
+   saves it in the pack's `field/markers.yaml` (commit it with the pack). `field` again checks them all.
 6. `python -m cortex.concept brief --game <id>`: one screen of rules, pieces, scoring and markers. Read it with the
    students.
 7. Make "Cortex - GAME year" in Onshape (a new document; each game has its own, the library holds no game).
-   Its Part Studios import the library at the pinned version.
+   Nothing to import by hand: each concept file's own `export import(...)` line pins the library version.
 
 ## Days 2 to 5: ideas, groups, rough robots
 
-1. Students fill out the survey; about 30 ideas.
-2. Group them (same mechanism family: elevator + claw, pivot arm, shooter + hopper...). One concept per group.
+1. Students fill out the survey; about 30 ideas. Write them in `games/<id>/ideas.md`, numbered.
+2. Group them (same mechanism family: elevator + claw, pivot arm, shooter + hopper...), in the same file: each group,
+   its idea numbers, and the concept file it becomes. One concept per group.
 3. Per group, from a one-line pitch: Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
-   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept sets the
-   game's keys from the pack over `cxConceptDefaults()`: `target` (the marker, field frame, m), `piece`, `pieceKg`,
-   `drag`, `heightMax`, `extMax`, `preload`, and its stand (`standX`, `standY`). Then it pushes it
+   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept copies an
+   existing concept file and sets these over `cxConceptDefaults()`:
+
+   | Key | What | Unit |
+   |---|---|---|
+   | `target` | the target marker's `position` from `field/markers.yaml` | `vector(x, y, z)`, plain metres |
+   | `piece`, `pieceKg`, `drag` | the piece's diameter, mass, drag coefficient (the pack's `pieces/`) | length, kg, Cd |
+   | `heightMax`, `extMax`, `preload` | the rules' starting height, extension past the frame, preload | length, length, count |
+   | `standX`, `standY`, `heading` | where it shoots from, field frame: a rough place in the scoring zone (`fly` then says the range it scores from) | length, angle |
+   | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
+   | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
+
+   Then it pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
    a Pose dropdown. About 15 minutes each (`README.md`, "Try it"). New tabs only; never edit another concept's.
-4. Record its CX lines in `tests/concept/data/<name>_cx.txt` (a checked run, "Run the checks (slow)" ticked).
-5. `python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label" ...`: what each concept can do, per
-   target and pickup, front and back. `fly` / `rate` give reach and cycle times. Nothing is ranked or passed.
-6. `python -m cortex.concept drawn ...` writes the reached targets into the concept so Onshape draws them.
+4. Record its CX lines: `cx.run` posts them to `.cache/cx/latest.txt`; copy that file to
+   `tests/concept/data/<name>_cx.txt`. An elevator or arm concept ticks "Run the checks" first (without it the moves
+   aren't swept); a shooter concept always runs every check. Read the lines yourself too: `back_past_frame_in` is how
+   far a mechanism sticks out of the frame at that pose, and `check hopper holds:N` compares with the preload only, so
+   check the game's limit on pieces controlled by hand.
+5. Compare, all from the CX files (`--file tests/concept/data/<name>_cx.txt`). Nothing is ranked or passed.
+   - Shooter concepts: `fly --game <id> --target <marker> --file ...` says whether it scores, the range of distances
+     it scores from, and warns when the flywheel drive can't reach `speed`. `rate --target <marker> --file ...` gives
+     the rates, and cycle times once the pack has a pickup marker.
+   - Elevator and arm concepts: `capability --game <id> tests/concept/data/a_cx.txt "tests/concept/data/b_cx.txt=Label"
+     ...`: what each can do, per target and pickup, front and back ("-": not reached). Then `drawn --game <id>
+     a_cx.txt=concept.fs` writes the reached targets into the concept so Onshape draws them. Both read arm and
+     elevator holds only: for a shooter concept every cell is "-".
 
 ## By day 7: compare and pick
 
 - The team compares in Onshape: the Pose dropdown per concept (Stow, Intake, scoring poses, All), plus the
-  `capability` table read aloud by Claude. No HTML page.
+  `fly` / `rate` results (shooters) or the `capability` table (arms and elevators) read aloud by Claude. No HTML page.
 - If the poses are not enough: export the front-runners to simulation software and test there before the final CAD.
   The first step is FRCShaper's AdvantageScope export of a concept rigged as an assembly (`docs/capabilities.md`).
 - The team picks one. Record it in `docs/decisions.md` with its concept file and Onshape link.

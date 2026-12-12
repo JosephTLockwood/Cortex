@@ -20,8 +20,8 @@ becomes a case in `featurescript/test_bench.fs`.
 1. Viewport 1400 x 900 (`resize_window`); the app clears it at the end of each turn, so set it again.
 2. Open tabs by element URL (`/documents/<did>/w/<wid>/e/<eid>`), never by clicking tabs: the Feature Studio (the
    code) and the Part Studio (the result, which regenerates when the Feature Studio commits).
-3. Open the **FeatureScript notices** panel once (the `{ }` icon in the top bar, or `.notice-pane-toggle-button`).
-   It stays open; `cx.notices()` reads it, and returns nothing while it's closed.
+3. Open the **FeatureScript notices** panel once (`await cx.openNotices()` after step 4, or the `{ }` icon in the top
+   bar). It stays open; `cx.notices()` reads it, and returns nothing while it's closed.
 4. Load the helper: fetch `tools/onshape_page.js`, strip its last line (`.replace(/^export default.*$/m, '')`),
    `(0, eval)` it (Onshape's CSP blocks `import()` from localhost), set `cx.k = <screenshot frame width> /
    innerWidth`.

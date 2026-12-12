@@ -82,13 +82,18 @@ def _ring(n, u, v):
 
 
 def _simplify(xy: np.ndarray, tol: float = 0.008) -> list[int]:
-    """Indices of a closed 2D outline's points, without those on the straight line between their neighbours."""
-    keep = list(range(len(xy)))
+    """Indices of a closed 2D outline's points, without those within `tol` of the straight line between the points
+    kept either side of them. Every point dropped so far is checked, not only the one dropped now: checking just
+    the neighbours let a round rim shrink to a square."""
+    n = len(xy)
+    keep = list(range(n))
     i = 0
     while len(keep) > 3 and i < len(keep):
-        a, b, c = (xy[keep[(i + k) % len(keep)]] for k in (-1, 0, 1))
-        (dx, dy), (ex, ey) = c - a, b - a
-        if abs(dx * ey - dy * ex) / max(np.hypot(dx, dy), 1e-9) < tol:
+        lo, hi = keep[(i - 1) % len(keep)], keep[(i + 1) % len(keep)]
+        span = xy[[(lo + k) % n for k in range(1, (hi - lo) % n)]]          # the points the new chord stands in for
+        a, (dx, dy) = xy[lo], xy[hi] - xy[lo]
+        off = np.abs(dx * (span[:, 1] - a[1]) - dy * (span[:, 0] - a[0])) / max(np.hypot(dx, dy), 1e-9)
+        if off.max() < tol:
             keep.pop(i)
         else:
             i += 1
@@ -166,6 +171,9 @@ def measure(field, kind: str, seed, entry, reach: float = 1.5, note: str = "") -
     (value, unit, measured_from) and notes about anything odd."""
     seed = np.asarray(seed, float)
     value, solids, notes = {"opening": _opening, "peg": _peg, "point": _point}[kind](field, seed, entry, reach)
+    if not all(np.isfinite(v).all() for v in value.values()):
+        raise ValueError(f"{kind} at {np.round(seed, 3).tolist()} measured as NaN: the seed is on or inside a solid "
+                         "(is the field Z-up? field.yaml frame.cad_axes); move it into the open air of the target")
     parts = Counter(str(field.names[i]).split("/")[-1] or f"solid {i}" for i in solids)
     how = f"`mark` {kind} from the seed point (metres) on the field mesh. {note}".strip()
     return {"value": {k: np.round(v, 4).tolist() for k, v in value.items()}, "unit": "m",

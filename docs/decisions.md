@@ -61,7 +61,8 @@ reached is in git history.
 
 The `capability` table (`python -m cortex.concept capability --game G FILE=Label...`) shows what each concept can
 do: a column per pickup and scoring target the pack's markers name, front and back, stow height, motion times,
-cycle, weight. No pass, fail or ranking: requirements written first would narrow the designs before they're tried.
+cycle, weight (arm and elevator concepts; a shooter concept's reach and range come from `fly`, its rates from
+`rate`). No pass, fail or ranking: requirements written first would narrow the designs before they're tried.
 - Back placing: what the last arm holds is a `CX hold` line, else read off a `CX exit` line with an `axis:`.
   Releasing short: the reach search flies the piece from where it's let go (`reach.search(top=)`).
 - Pickups: an opening's piece falls in (at most 10 in, `PICKUP_DROP_M`), a floor or seated piece is reached within

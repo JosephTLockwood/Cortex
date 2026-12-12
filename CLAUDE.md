@@ -62,8 +62,8 @@ uv run python -m cortex.concept field --game <id>         # field STEP to mesh, 
 uv run python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z --entry x,y,z
 uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # fly the page's CX lines
 uv run python -m cortex.concept rate --game <id> --target <marker> --watch   # rates and cycle times
-uv run python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label"   # what each concept can do
-uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw the reached targets in the concept
+uv run python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label"   # what each arm/elevator concept can do
+uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw its reached targets (arm/elevator)
 ```
 
 ## Where things are

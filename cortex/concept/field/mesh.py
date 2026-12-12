@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from cortex.concept import pack
 
@@ -80,9 +81,26 @@ def _parts(step: Path) -> list:
     return parts
 
 
-def convert(step: Path) -> dict:
-    """Tessellate a STEP (millimetres) into V (n,3) float32 metres, T (m,3) int32, start (solids+1,) and names.
-    Triangles are stored solid by solid: solid i owns T[start[i]:start[i+1]]."""
+def cad_axes(game: str, root: Path = pack.GAMES) -> list[str]:
+    """field.yaml frame.cad_axes: the pack's x, y, z as the CAD's axes, e.g. [x, -z, y] for a Y-up CAD. Default
+    [x, y, z]: the CAD is already Z-up in the pack's frame."""
+    path = root / game / "field" / "field.yaml"
+    frame = ((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("frame") or {}) if path.exists() else {}
+    axes = [str(a).strip() for a in frame.get("cad_axes", ["x", "y", "z"])]
+    if len(axes) != 3 or sorted(a.lstrip("-") for a in axes) != ["x", "y", "z"]:
+        raise ValueError(f"{game}: field.yaml frame.cad_axes {axes} is not x, y and z once each (signs allowed)")
+    return axes
+
+
+def to_pack(points: np.ndarray, axes) -> np.ndarray:
+    """CAD points into the pack's frame: column i is the CAD axis axes[i], negated when it starts with '-'."""
+    return np.column_stack([points[:, "xyz".index(a.lstrip("-"))] * (-1.0 if a.startswith("-") else 1.0)
+                            for a in axes]).astype(points.dtype)
+
+
+def convert(step: Path, axes=("x", "y", "z")) -> dict:
+    """Tessellate a STEP (millimetres) into V (n,3) float32 metres in the pack's frame (`axes`: cad_axes), T (m,3)
+    int32, start (solids+1,) and names. Triangles are stored solid by solid: solid i owns T[start[i]:start[i+1]]."""
     from OCP.BRep import BRep_Builder, BRep_Tool
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
     from OCP.StlAPI import StlAPI_Writer
@@ -115,7 +133,7 @@ def convert(step: Path) -> dict:
     if len(raw) != counts.sum():
         raise ValueError(f"{step.name}: {len(raw)} triangles written, {counts.sum()} counted; "
                          "solid tags would be wrong")
-    points = raw["v"].reshape(-1, 3) / 1000.0
+    points = to_pack(raw["v"].reshape(-1, 3) / 1000.0, axes)
     V, T = weld(points)
     return {"V": V, "T": T.reshape(-1, 3), "start": np.concatenate([[0], np.cumsum(counts)]).astype(np.int64),
             "names": np.array([name for name, _ in parts])}
@@ -136,13 +154,14 @@ def build(game: str, root: Path = pack.GAMES, out: Path = BUILD, force: bool = F
     step = step_path(game, root)
     folder = out / game / "field"
     record, digest = folder / "mesh.json", sha256(step)
-    settings = {"step_sha256": digest, "deflection_mm": DEFLECTION_MM, "angle_rad": ANGLE_RAD}
+    axes = cad_axes(game, root)
+    settings = {"step_sha256": digest, "deflection_mm": DEFLECTION_MM, "angle_rad": ANGLE_RAD, "cad_axes": axes}
     if not force and record.exists() and (folder / "mesh.npz").exists():
         old = json.loads(record.read_text(encoding="utf-8"))
         if all(old.get(k) == v for k, v in settings.items()):
             return old | {"cached": True}
     t0 = time.perf_counter()
-    mesh = convert(step)
+    mesh = convert(step, axes)
     folder.mkdir(parents=True, exist_ok=True)
     np.savez(folder / "mesh.npz", **mesh)
     info = settings | {"step": step.name, "solids": len(mesh["names"]), "triangles": len(mesh["T"]),

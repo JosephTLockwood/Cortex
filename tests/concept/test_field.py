@@ -311,3 +311,35 @@ def test_brief_puts_a_pack_on_one_screen(game):
     assert marked and sum(int(line.split(": ")[2].split(" marker")[0]) for line in marked) == len(markers.load(game))
     assert brief._common(["red_a_l4", "blue_b_l4"]) == "_l4" and brief._common(["note_a", "note_b"]) == "note_"
     assert brief._common(["x_trap_1", "y_trap_22"]) == "_trap_" and brief._common(["ab", "cd"]) == ""
+
+
+def test_a_round_rim_keeps_its_shape():
+    """A circle's outline is simplified to a polygon close to the circle, not shrunk to a square."""
+    a = np.arange(360) * 2 * np.pi / 360
+    xy = 0.6 * np.column_stack([np.cos(a), np.sin(a)])
+    kept = xy[markers._simplify(xy)]
+    area = 0.5 * abs((kept[:, 0] * np.roll(kept[:, 1], -1) - np.roll(kept[:, 0], -1) * kept[:, 1]).sum())
+    assert len(kept) > 8 and area == pytest.approx(np.pi * 0.36, rel=0.02)
+
+
+def test_a_y_up_cad_is_turned_to_z_up(tmp_path):
+    (tmp_path / "g" / "field").mkdir(parents=True)
+    (tmp_path / "g" / "field" / "field.yaml").write_text("frame:\n  cad_axes: [x, -z, y]\n", encoding="utf-8")
+    axes = mesh.cad_axes("g", tmp_path)
+    assert mesh.to_pack(np.array([[1.0, 2.0, 3.0]]), axes).tolist() == [[1.0, -3.0, 2.0]]
+    assert mesh.cad_axes("none", tmp_path) == ["x", "y", "z"]
+    (tmp_path / "g" / "field" / "field.yaml").write_text("frame:\n  cad_axes: [x, x, y]\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="once each"):
+        mesh.cad_axes("g", tmp_path)
+
+
+def test_a_seed_on_a_surface_is_refused_not_saved_as_nan():
+    """A Y-up field read as Z-up put the seed in the carpet: every ray hit at 0 and the opening came out NaN."""
+    class OnASurface:
+        names = np.array(["carpet"])
+
+        def cast(self, origins, directions):
+            return np.zeros(len(origins)), np.zeros(len(origins), int)
+
+    with pytest.raises(ValueError, match="NaN"):
+        markers.measure(OnASurface(), "opening", [0, 0, 2.642], [0, 0, -1])

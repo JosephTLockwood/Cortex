@@ -64,12 +64,12 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
    > Build a concept for the `<game>` pack from this pitch: "<one line: what it scores, how it picks up>".
    > Read CLAUDE.md, docs/kickoff.md and docs/playbook.md first, and run `brief --game <game>`.
    > Make a new Onshape document that imports Cortex Library at its current version (docs/pins.md); don't edit the library.
-   > Build it, post its CX lines, run `fly`, `rate` and `capability`, and tell me what it can and can't do, in inches.
+   > Build it, post its CX lines, run `fly` and `rate` (and `capability` for an arm or elevator), and tell me what it can and can't do, in inches.
 
    For a first look, ask for three different concepts and a pick between them with the numbers.
 
    Claude reads `CLAUDE.md` and the docs, writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
-   its lines in `tests/concept/data/`, and tells you what it can do (`capability`). A concept takes about 15 minutes.
+   its lines in `tests/concept/data/`, and tells you what it can do (`fly`, `rate`, `capability`). A concept takes about 15 minutes.
 3. Keep Chrome in front while it works. If Onshape signs you out, sign back in and tell Claude; never give it your
    password.
 
