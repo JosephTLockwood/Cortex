@@ -13,8 +13,8 @@ measured.
 | | 1690 (2025) | 6328 "25O" | 6328 "25D" | 6995 (2025) | 254 clone (2025 off-season, pictures only) |
 |---|---|---|---|---|---|
 | Stages (incl. fixed) + carriage | 2 + carriage | 2 + carriage | 3 + carriage | 2 + carriage, the whole elevator on a pivot | 2910 drive/pivot + continuous elevator |
-| Fixed stage tube | 50 x 25 mm (1.969 x 0.984), 40.32 long | 2x2, 37.0 long (picked edges total 74.000 less the named 37 in tube; tops offset 38.000) | 2x1, 31.97 long | 2x2x27 (name) | 2x2x1/16 central tube (post) |
-| Moving stage tube | 40 mm wide (1.575), 39.33 long | 2x1, 37.0 long (edges 2 x 37.000; name "2x1 Long Inner Stage Elevator Tube") | 2x1, 33.44 and 35.66 long | 2x1x25 (name) | not shown |
+| Fixed stage tube | 50 x 25 mm (1.969 x 0.984), 40.32 long | 2x2, 37.000 long (outer edge, re-measured 2026-12-12) | 2x1, 31.97 long | 2x2x27 (name) | 2x2x1/16 central tube (post) |
+| Moving stage tube | 40 mm wide (1.575), 39.33 long | 2x1, 37.0 long (edges 2 x 37.000; name "2x1 Long Inner Stage Elevator Tube") | 2x1, 33.44 and 35.47 / 35.84 long (inner: the two side edges differ, the end is not square) | 2x1x25 (name) | not shown |
 | Carriage | 50 mm (1.969) tube, 9.84 long, 4 roller cartridges | 2x1 frame (top, bottom, uprights) | own sub-assembly | stage-mounted hand | not shown |
 | Wall | not measured | 0.060 (WCP tube plugs) | 0.0625 (SDS tube plugs) | 1/16 (tube plugs) | 1/16 (post) |
 | Nesting | not measured | side by side | side by side, 1.250 in pitch, 0.250 in gap | not measured | not measured |
@@ -70,7 +70,7 @@ attached to the chassis with 2x2 tube plugs; Limelights on both uprights.
 - Seasons: 2025.
 
 ### EL4. Make the inner stages a little longer and leave a few inches of stagger at rest
-- Numbers: 6328 "25D" stage lengths 31.97 / 33.44 / 35.66 in (outer to inner), the stages offset
+- Numbers: 6328 "25D" stage lengths 31.97 / 33.44 / 35.47-35.84 in (outer to inner; the inner tube's side edges differ, so its end is not square; re-measured 2026-12-12), the stages offset
   4.65 and 5.08 in in Z at rest; 1690 40.32 fixed, 39.33 moving, carriage 9.84 in; 6328 "25O" 37 fixed,
   37 moving. Overlap at full extension: **not measured** (no extended configuration in these
   documents); 254 extended range with their own hard-stop plates and made them interlock so the
