@@ -31,11 +31,13 @@ to the current version for its fixes).
 | Shooter Detail | Feature Studio | `shooter_detail.fs` | `51f12c145b5e1a1c847504ab` |
 | Bench C1 | Part Studio | archetype bench, 26/26 | `11e5bd2298e95a0d1eb090fb` |
 | Joint Bench | Part Studio | joint bench, 39/39 | `3d8e083881ef3facfac903be` |
-| Belt Bench | Part Studio | belt bench, 5/5 | `9095b5e6422f5734ba7bcbc3` |
+| Belt Bench | Part Studio | belt bench, 6/6 | `9095b5e6422f5734ba7bcbc3` |
 | Intake Detail | Part Studio | intake example | `df4cfa93dfc9321f6b062a0a` |
 | Shooter Bench | Part Studio | shooter example | `a37c6be9bfcfc549bec9a40f` |
 | Elevator Detail | Feature Studio | `elevator_detail.fs` | `b2bd5ffc709fa70065aad798` |
 | Elevator Bench | Part Studio | elevator example | `6b0e2dafc3a7cd3946114866` |
+| Arm Detail | Feature Studio | `arm_detail.fs` | `a428a1423eb6450363ca6b3e` |
+| Arm Bench | Part Studio | arm example | `2b530cef94f1c1ce2cf9d859` |
 
 Inside the library the studios import each other **by workspace**: an element-only path at a microversion, which
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
@@ -46,6 +48,10 @@ Imports inside the library (read from its workspace at L1.4, 2026-12-12; `intake
 `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
 `b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB
 `f9d04336228ebb1f2a4869ae` @ `674893531d0eeb4748bdd593`.
+
+Since L1.4, in the workspace only (2026-12-12): Belts @ `96864d34c48f2fb3381dbebe` (the FRCDesign belt-size guard)
+and Elevator Detail `b2bd5ffc709fa70065aad798` @ `a6e667315e21b9be23450a7b` (belt-in-tube stage 2); `arm_detail.fs`
+holds both. The next version takes them.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only

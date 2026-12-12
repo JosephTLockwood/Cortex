@@ -410,6 +410,13 @@ lines = append(lines, "stage_gap_nut gap_in=0.25 nylock_in=0.2344 need_in=0.297 
 // 26: setProperty(NAME) takes effect when the feature ends, so a clash report inside it can't read the names it set.
 lines = append(lines, "names_late setProperty NAME then getProperty in the same feature expect=report a clash by the bodies' boxes; seen=empty names");
 
+// 27-28 arm detail (featurescript/arm_detail.fs, 2026-12-12). Line-only cases, no parts.
+// 27: FRCDesignLib's Kraken X44 shaft sticks out 1.47 in from its face, past a 12T pulley 0.875 in out, so a plate
+// in front of the pulley must clear the shaft end, not just the pulley.
+lines = append(lines, "x44_shaft_end shaft_in=1.47 pulley_in=0.875 expect=sweep clashes=0 with the right tower cut back past the shaft end; seen(first run)=X44 shaft end into the right tower at l2 and l3");
+// 28: an arm on the carriage that swings past the mast's centre line (stow, intake) meets stage 2's centre-line belt.
+lines = append(lines, "arm_centre_belt claw through the mast centre line at stow/intake expect=stage 2 belt-in-tube in the uprights, sweep clashes=0; seen(first run)=claw wheels into the centre-line belt at 136.8 deg");
+
 // self-check: no bench part overlaps another (touching is allowed: gusset on tube, butt corner)
 const all = qUnion(parts);
 const nb = size(evaluateQuery(context, all));

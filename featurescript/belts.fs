@@ -38,6 +38,17 @@ export const WCP_HTD_15MM = {
         300 : "WCP-1793"
     };
 
+// the WCP sizes FRCDesign's Robot belt can draw (its robotBeltTables "5mm HTD" WCP lists): 41T, 44T, 47T and 57T
+// (9 mm) and 44T (15 mm) are WCP belts it has no entry for, and its calculator throws on them (arm detail,
+// 2026-12-12). cxBelt draws no body for those and says so.
+export const FRCDESIGN_WCP_HTD = {
+        9 : [30, 35, 40, 43, 45, 50, 53, 55, 60, 64, 65, 70, 75, 80, 85, 90, 95, 100, 104, 105, 110, 115, 120, 125, 130,
+            135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 210, 220, 225, 230, 240, 250, 260, 270,
+            280, 290, 300],
+        15 : [30, 35, 40, 45, 50, 55, 60, 64, 65, 70, 75, 80, 85, 90, 95, 100, 104, 105, 110, 115, 120, 125, 130, 135, 140,
+            145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 210, 220, 225, 230, 240, 250, 260, 270, 280, 290, 300]
+    };
+
 // centre distance (in) for an HTD belt of n teeth on t1 and t2 pulleys; -1 if it can't wrap them
 export function beltCentreIn(t1 is number, t2 is number, n is number) returns number
 {
@@ -72,7 +83,8 @@ export function cxBelt(context is Context, id is Id, def is map) returns map
     const off = ideal < 0 ? 1e9 : abs(measured - ideal);
     // no WCP belt or no wrap: say so without modelling one (FRCDesign's table has no path for it)
     const body = qCreatedBy(id, EntityType.BODY)->qBodyType(BodyType.SOLID);
-    if (pn != "" && ideal > 0)
+    const drawn = isIn(def.beltTeeth, FRCDESIGN_WCP_HTD[wmm]);
+    if (pn != "" && ideal > 0 && drawn)
     {
         Belt::frcBeltCalculator(context, id, {
                     "unitSystem" : Belt::UnitSystem.IMPERIAL, "beltMode" : Belt::BeltMode.SIMPLE, "isStandaloneBelt" : false,
@@ -89,11 +101,12 @@ export function cxBelt(context is Context, id is Id, def is map) returns map
         setProperty(context, { "entities" : body, "propertyType" : PropertyType.PART_NUMBER, "value" : pn });
         setProperty(context, { "entities" : body, "propertyType" : PropertyType.DESCRIPTION, "value" : desc });
     }
-    const ok = off <= 0.005 && abs(along) < 0.001 * inch && pn != "";
+    const ok = off <= 0.005 && abs(along) < 0.001 * inch && pn != "" && drawn;
     const line = "belt " ~ def.name ~ " teeth:" ~ def.beltTeeth ~ " pulleys:" ~ def.teethA ~ "T/" ~ def.teethB ~ "T centre_in:" ~ r4(measured)
         ~ " ideal_in:" ~ r4(ideal) ~ " off_in:" ~ r4(off) ~ " plane_off_in:" ~ r4(abs(along) / inch) ~ " pn:" ~ (pn == "" ? "none" : pn)
         ~ (ok ? " OK" : (ideal < 0 ? " WARNING the belt can't wrap the pulleys" : (pn == "" ? " WARNING no WCP belt of that size"
-                    : (off > 0.005 ? " WARNING the centres aren't the belt's (" ~ r4(ideal) ~ " in)" : " WARNING the pulleys aren't in one plane"))));
+                    : (off > 0.005 ? " WARNING the centres aren't the belt's (" ~ r4(ideal) ~ " in)"
+                    : (!drawn ? " WARNING FRCDesign's Robot belt has no " ~ def.beltTeeth ~ "T: no belt drawn (pick a size it has)" : " WARNING the pulleys aren't in one plane")))));
     return { "body" : body, "ok" : ok, "centreIn" : measured, "idealIn" : ideal, "offIn" : off, "pn" : pn, "line" : line };
 }
 
@@ -107,13 +120,15 @@ function benchPair(context is Context, id is Id, x0 is number, c is number, dy i
     return [qCreatedBy(id + "a", EntityType.BODY), qCreatedBy(id + "b", EntityType.BODY), owner];
 }
 
-// Every surprise is a case: name, pulleys, belt, centre offset from ideal, axial offset, expected OK
+// Every surprise is a case: name, pulleys, belt, centre offset from ideal, axial offset, expected OK[, text the
+// line must hold]
 const BELT_CASES = [
         ["intake_16_30_50T", 16, 30, 50, 0, 0, true],
         ["off_0.05", 16, 30, 50, 0.05, 0, false],
         ["not_coplanar", 16, 30, 50, 0, 0.1, false],
         ["no_wcp_51T", 16, 30, 51, 0, 0, false],
-        ["equal_24_24_70T", 24, 24, 70, 0, 0, true]
+        ["equal_24_24_70T", 24, 24, 70, 0, 0, true],
+        ["no_frcdesign_57T", 15, 48, 57, 0, 0, false, "Robot belt has no 57T"]
     ];
 
 annotation { "Feature Type Name" : "Cortex belt bench" }
@@ -137,7 +152,7 @@ export const cxBeltBench = defineFeature(function(context is Context, id is Id, 
             {
                 r = { "ok" : false, "line" : "belt " ~ k[0] ~ " threw " ~ toString(e) };
             }
-            const good = r.ok == k[6];
+            const good = r.ok == k[6] && (size(k) < 8 || match(r.line, ".*" ~ k[7] ~ ".*").hasMatch);
             if (good)
                 pass += 1;
             println("CX bench " ~ r.line ~ " expect:" ~ (k[6] ? "OK" : "WARNING") ~ (good ? " PASS" : " FAIL"));

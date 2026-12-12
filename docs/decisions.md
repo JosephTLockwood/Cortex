@@ -40,7 +40,7 @@ reached is in git history.
   can use it for a quick look; it's never the concept of record.
 - **No contract between blocks and detail.** The chosen concept's numbers (positions, sizes, ratios, its `CX`
   lines) are the detail's starting point; after that the detail's own checks rule. `intake_otb.fs`,
-  `shooter_detail.fs` and `elevator_detail.fs` are worked examples of detail. A detailed robot is about a day of work (intake ~110 tool
+  `shooter_detail.fs`, `elevator_detail.fs` and `arm_detail.fs` are worked examples of detail. A detailed robot is about a day of work (intake ~110 tool
   calls, frame ~35, shooter ~85), which is why ideas are compared as blocks.
 - **Joints**: `cxElevator` (GreyT cascade by default) and `cxArm` (on the frame, a carriage or another arm's tip)
   share one joint helper; the turret is a yaw joint under the shooter (`d.turret`). Format and checks:

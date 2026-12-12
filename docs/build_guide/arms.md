@@ -1,6 +1,12 @@
 # Arms and wrists
 
-Ours: none yet. See also `pivots_hardstops.md` (PV1 to PV3) for pivots in general and
+Ours: `featurescript/arm_detail.fs` (2026-12-12), a WCP-style pivoting claw on `elevator_detail.fs`'s
+carriage: X60 pivot through a 3-stage belt reduction (12-60, 15-60, 15-48: 51.2:1) on two printed towers that bolt
+to the carriage's six holes, hard stops on the towers (PV3), a 6.5 in wide claw with an X44 roller drive (3:1),
+standoffs tapped at both ends. It sweeps the claw through stow, L2-L4 and intake (4 steps per move) against the
+mast and frame. Its width WARNING (6.5 vs the concept's 9.75 in) is by design: WCP's own claw is about 5 in wide.
+To reach stow and intake the claw swings past the mast's centre line, so the elevator rigs stage 2 belt-in-tube
+(inside each upright, WCP style) instead of on the centre line. See also `pivots_hardstops.md` (PV1 to PV3) for pivots in general and
 `elevators.md` for linear stages.
 
 ## 2025 numbers (and 2910's 2023 arm for the trend)
@@ -23,6 +29,30 @@ using the motor's own encoder; a floating dead-axle pivot in slots with a jack s
 chain; the gripper's X44 (19.5:1, was an X60 at 11.5:1) sits back near the pivot and drives the 3 in
 compliant wheels through a belt in the arm, to protect the motor and cut the pivot's moment; 3D
 printed combined gears/pulleys with bearings pressed in, on 1/4 in dead axles.
+
+WCP Competitive Concept 2025 (`_WCP_CC_2025.STEP`, from WCP's release zip; positions read from the STEP
+with OCP, not measured in CAD; Y up, elevator down): **a short pivoting claw on a cascade carriage**,
+the simplest arm-on-elevator. The pivot is a 1/2 in shaft across the carriage's top front (14.6 in
+above the STEP origin, about 16.4 in off the floor, 3.5 in inside the front frame edge), in WCP-1123
+hubs; a 3.8 in plate sprocket or pulley (WCP-0982, 0.16 in thick) on it is driven from a WCP-0225
+gearbox on the carriage with its own X60, centres 7.6 in apart. The claw is two 1/4 in side plates
+(WCP-CC2025-05-001, 18 in long) carrying three 1/2 in hex roller shafts of 2 in flex wheels (WCP-1296,
+30A) at 7.4, 10.3 and 13.9 in from the pivot, 4 in wheels at the tip, and a sheet coral guide; the
+roller X60 sits 3.3 in from the pivot (AR6), driving the rollers by belt. Reach pivot to plate end
+15.9 in.
+
+A 2025 robot with a **differential wrist** ("2025 Tech Binder v2", shared by Joe from Google Drive; read,
+not measured; the team's number isn't in its text): a 4-stage continuous elevator (two internal 18 mm
+HTD 5 mm belts, one X60 at 6.875:1) that an "A-frame & shoulder" tilts from horizontal to vertical in
+about 1 s (one X44 per side at 182.25:1, the encoder geared 1:1 with the rotation, a 2 in x 0.03 in
+wall tube as the pivot), so 2910's layout, not an arm on a carriage. The billet carriage plates hold
+three gearboxes. Two of them, identical three-stage 61.6:1 with a #25H chain last, drive custom 3D
+printed bevel gears in a differential that turns the end effector; the output bevel runs in a billet
+"Yoke" on two 3.5 in X-contact bearings, with hard stops machined in against over-rotation. The third
+drives the front 3 in flex wheels through the centre of the differential, so the end effector stays
+light; its vertical rollers have their own X44 at 3:1 on the effector. A differential lets both
+motors share the wrist's load and keeps them on the carriage; it costs the bevel gears, a yoke and
+mixed control (pitch = both motors together, the other axis = the difference).
 
 ## Rules
 

@@ -71,7 +71,7 @@ uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw i
 - `featurescript/`: the helpers `motors.fs`, `fasteners.fs`, `belts.fs`; `archetypes/archetypes.fs` (the blocks, the
   joint helper and sweeps, `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot, `cxRigDefaults()` +
   `cxRigConceptBuild()` for an elevator or arm robot, the two benches); worked examples of detail `intake_otb.fs`,
-  `shooter_detail.fs` and `elevator_detail.fs`; `frame_26x26.fs`; `test_bench.fs`; `concepts/` (a game's concept files).
+  `shooter_detail.fs`, `elevator_detail.fs` and `arm_detail.fs` (a claw on the elevator's carriage); `frame_26x26.fs`; `test_bench.fs`; `concepts/` (a game's concept files).
 - **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios, current version L1.4
   (`docs/pins.md`); its workspace matches `featurescript/`. Game documents import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in

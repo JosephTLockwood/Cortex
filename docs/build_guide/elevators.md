@@ -2,7 +2,8 @@
 
 Ours: `featurescript/elevator_detail.fs` (2026-12-12), a 2-stage cascade at the spec's numbers, built from
 these rules: 2x1x1/16 stages with a 1/4 in gap (EL1), printed roller blocks at the tube ends (EL2), belt
-rigging with one clamp per strand (EL3), printed top stops (EL6); EL5 braces and the EL7 cable chain are gap
+rigging with one clamp per strand (EL3; stage 2 belt-in-tube inside each upright, so the centre line stays clear
+for an arm that swings through it), printed top stops (EL6); EL5 braces and the EL7 cable chain are gap
 lines. The rig concepts (`cxRigDefaults()` + `cxRigConceptBuild()`) give the travel, stage count and carriage
 height that a detail has to meet; these rules say how the strong robots build it.
 

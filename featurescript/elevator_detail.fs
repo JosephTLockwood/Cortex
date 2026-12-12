@@ -28,16 +28,18 @@ Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe861
 // - outboard of stage 1, bottom and top: a 1/4 in bearing plate on the tube, 1 in standoffs (WCP-0204), a 1/4 in
 //   plate; between them the lift pulley (28T HTD) on a 1/2 in hex shaft. At the bottom the shaft crosses the
 //   mast behind everything and the outer plate carries an X60 (body inboard), 12T:60T on a 75T belt outboard.
-// Rigging, cascade (EL3: belt; this one beside the tubes, not inside them):
+// Rigging, cascade (EL3: belt; stage 1's beside the tubes, stage 2's inside them):
 // - stage 1 to stage 2: an open HTD 5 mm belt round the lift pulleys outboard each side, its front strand
 //   clamped to stage 2 (a 3/16 in plate in the stage gap and a printed clamp behind stage 1's tube);
-// - stage 2 to the carriage: an open belt on the centre line behind, round 18T printed idlers on stage 2's
-//   crossbars; its rear strand clamped to stage 1 near the top, its front strand to the carriage.
+// - stage 2 to the carriage: belt in tube (WCP style), an open belt inside each stage 2 upright round 18T idlers
+//   at its ends; the carriage's clamp reaches in through a slot in the upright's inboard wall to the front strand,
+//   stage 1's anchor through a slot in its outboard wall to the rear strand. The mast's centre stays clear (a claw
+//   on the carriage swings back over it: arm_detail.fs). Was: one belt on the centre line behind the mast.
 // Stops (EL6): at the bottom the crossbars rest on each other; at the top printed stop blocks (stage 2's bottom
 // block meets one on stage 1, the carriage's top block one on stage 2).
 // Not detailed (each on a "CX elevator_detail gap" line): tube plugs and the crossbar joints, the roller blocks'
-// bolts and bearings (rollers are stand-ins), idler axles, the mast's mount and braces to the frame (EL5), the
-// cable chain (EL7), shaft collars.
+// bolts and bearings (rollers are stand-ins), the idlers' axles and the clamps' bolts, the mast's mount and
+// braces to the frame (EL5), the cable chain (EL7), shaft collars.
 
 const PT = 0.25;
 const TUBE = [2.0, 1.0, 0.0625];   // 2x1x1/16: along x, along y, wall
@@ -57,7 +59,7 @@ const T_LIFT = 28;                  // lift pulley: pitch diameter 1.7545 in (th
 const T_IDLER = 18;
 const SHAFT_X = -4.5;               // the lift shafts, behind the mast
 const SHAFT_Z = 2.5;                // the bottom one above the deck
-const IDLER_X = -3.0;               // stage 2's belt, on the centre line
+const SLOT_W = 0.5;                 // the belt-in-tube slots in stage 2's walls, along x
 const W_PULLEY = 0.5625;
 const BELT_T = 0.14;                // HTD 5 mm belt thickness
 const BELT_W = 0.354;               // 9 mm
@@ -219,13 +221,15 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
     const zc0 = 2.0;
     const zc1 = zc0 + H;
     const idlerZ = L - 1.5;             // the top lift pulley
-    const bZ = z2 + 0.5;                // stage 2's idlers, bottom and top
-    const tZ = z2 + L - 0.5;
+    const bZ = z2 + 0.75;               // stage 2's idlers, inside its uprights, bottom and top
+    const tZ = z2 + L - 0.75;
     const rLift = T_LIFT * Belts::HTD_PITCH_IN / PI / 2;
     const rIdler = T_IDLER * Belts::HTD_PITCH_IN / PI / 2;
     const clampZ = 4.0;                 // the stage 2 lift clamp, above plate A
     const motorX = SHAFT_X - BELT_C;
     const s2Up = T / 2;                 // cascade: stage 2 at half the carriage's travel
+    // the mechanism's bolt holes in the carriage plates, at x +-0.5: the middle and 1.1 in clear of each roller block
+    const carriageHoleZ = [zc0 + H / 2, zc0 + BLOCK_H + 1.1, zc1 - BLOCK_H - 1.1];
 
     var g1 = [];   // stage 1 and everything on it (static)
     var g2 = [];   // stage 2
@@ -251,7 +255,15 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
         cut(context, id + ("s1holes" ~ n), t1, qUnion(holes));
         Intake::named(context, t1, "Elevator Stage 1 Upright", "5712-27-ELV-01", "2x1x1/16 6061 tube, cut to " ~ r4(L) ~ " in, drilled", AL);
         const t2 = hollow(context, id + ("s2" ~ n), [-1, sd * s2In, z2], [1, sd * s2Out, z2 + L], TUBE[2], 2);
-        Intake::named(context, t2, "Elevator Stage 2 Upright", "5712-27-ELV-02", "2x1x1/16 6061 tube, cut to " ~ r4(L) ~ " in, drilled", AL);
+        // belt in tube: a slot in the inboard wall over the front strand (the carriage's clamp), one in the outboard
+        // wall over the rear strand (stage 1's anchor), the idlers' axle holes
+        const fS = rIdler - 0.02 + BELT_T / 2;
+        const slots = [cub(context, id + ("s2slotI" ~ n), [fS - SLOT_W / 2, sd * (s2In - 0.1), z2 + 1.2], [fS + SLOT_W / 2, sd * (s2In + 0.2), z2 + L - 1.2]),
+                cub(context, id + ("s2slotO" ~ n), [-fS - SLOT_W / 2, sd * (s2Out - 0.2), z2 + 1.2], [-fS + SLOT_W / 2, sd * (s2Out + 0.1), z2 + L - 1.2]),
+                cylY(context, id + ("s2axB" ~ n), 0, bZ, sd * (s2In - 0.1), sd * (s2Out + 0.1), HOLE10 / 2),
+                cylY(context, id + ("s2axT" ~ n), 0, tZ, sd * (s2In - 0.1), sd * (s2Out + 0.1), HOLE10 / 2)];
+        cut(context, id + ("s2slots" ~ n), t2, qUnion(slots));
+        Intake::named(context, t2, "Elevator Stage 2 Upright", "5712-27-ELV-02", "2x1x1/16 6061 tube, cut to " ~ r4(L) ~ " in, drilled; belt slots " ~ r4(SLOT_W) ~ " in wide in both walls", AL);
         s1 = append(s1, t1);
         s2 = append(s2, t2);
         tp = concatenateArrays([tp, [[t1, "stage1_" ~ n]]]);
@@ -272,8 +284,12 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
     for (var sd in [1, -1])
     {
         const n = sd > 0 ? "L" : "R";
-        const p = Intake::plateXZ(context, id + ("cp" ~ n), sd > 0 ? cpOut : -cpIn, [[-1, zc0], [1, zc0], [1, zc1], [-1, zc1]], [[[0.5, zc0 + H / 2], HOLE10], [[-0.5, zc0 + H / 2], HOLE10]]);
-        Intake::named(context, p, "Elevator Carriage Plate", "5712-27-ELV-10", "1/4 in 6061 plate, laser or router" ~ (sd > 0 ? "" : " (same part as L, turned over)") ~ "; the mechanism bolts to the two centre holes", AL);
+        var ch = [];
+        for (var hz in carriageHoleZ)
+            for (var hx in [0.5, -0.5])
+                ch = append(ch, [[hx, hz], HOLE10]);
+        const p = Intake::plateXZ(context, id + ("cp" ~ n), sd > 0 ? cpOut : -cpIn, [[-1, zc0], [1, zc0], [1, zc1], [-1, zc1]], ch);
+        Intake::named(context, p, "Elevator Carriage Plate", "5712-27-ELV-10", "1/4 in 6061 plate, laser or router" ~ (sd > 0 ? "" : " (same part as L, turned over)") ~ "; the mechanism bolts to the six holes between the roller blocks", AL);
         g3 = append(g3, p);
         al = append(al, p);
         cps = append(cps, p);
@@ -432,10 +448,11 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
         pulleys = append(pulleys, Intake::pulley(context, id + ("big" ~ n), mc("big" ~ n, SHAFT_X, sd * bigY, SHAFT_Z, sd), T_SHAFT, true));
         pulleys = append(pulleys, Intake::pulley(context, id + ("pin" ~ n), mc("pin" ~ n, motorX, sd * bigY, SHAFT_Z, sd), T_MOTOR, false));
     }
-    // stage 2's idlers on the centre line (printed, on an axle through printed cheeks)
-    idlers = append(idlers, Intake::pulley(context, id + "idlB", mc("idlB", IDLER_X, W_PULLEY / 2, bZ, -1), T_IDLER, false));
-    idlers = append(idlers, Intake::pulley(context, id + "idlT", mc("idlT", IDLER_X, W_PULLEY / 2, tZ, -1), T_IDLER, false));
-    Intake::named(context, qUnion(idlers), "Elevator Stage 2 Idler (stand-in)", "", "18T HTD 5 mm, printed, on a bearing and a #10 shoulder bolt (not placed)", undefined);
+    // stage 2's idlers inside its uprights (printed, on a #10 axle through the tube's walls)
+    for (var sd in [1, -1])
+        for (var zz in [bZ, tZ])
+            idlers = append(idlers, Intake::pulley(context, id + ("idl" ~ size(idlers)), mc("idl" ~ size(idlers), 0, sd * s2Mid + W_PULLEY / 2, zz, -1), T_IDLER, false));
+    Intake::named(context, qUnion(idlers), "Elevator Stage 2 Idler (stand-in)", "", "18T HTD 5 mm, printed, on a bearing and a #10 shoulder bolt through the tube (not placed)", undefined);
     opDeleteBodies(context, id + "anchorDel", { "entities" : qUnion(append(mcs[], anchor)) });
     const inst = newInstantiator(id + "inst");
     const BCONF = { "List_ov2tlpSsgPV0v3" : Bearing::List_ov2tlpSsgPV0v3_conf.West_Coast_Products,
@@ -473,11 +490,13 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
         g1 = append(g1, lift);
         rig = append(rig, lift);
     }
-    const rig2 = beltLoop(context, id + "rig2", IDLER_X, bZ, tZ, rIdler - 0.02, rIdler - 0.02 + BELT_T, 0);
-    Intake::named(context, qUnion(append(rig, rig2)), "Elevator Rigging Belt (open)", "", "HTD 5 mm x 9 mm open belt, cut to length, clamped both ends", undefined);
-    g2 = append(g2, rig2);
+    var rig2 = [];
+    for (var sd in [1, -1])
+        rig2 = append(rig2, beltLoop(context, id + ("rig2" ~ (sd > 0 ? "L" : "R")), 0, bZ, tZ, rIdler - 0.02, rIdler - 0.02 + BELT_T, sd * s2Mid));
+    Intake::named(context, qUnion(concatenateArrays([rig, rig2])), "Elevator Rigging Belt (open)", "", "HTD 5 mm x 9 mm open belt, cut to length, clamped both ends", undefined);
+    g2 = concatenateArrays([g2, rig2]);
 
-    // --- clamps, idler cheeks, the stage 1 anchor ------------------------------------------------------
+    // --- clamps and the stage 1 anchors ----------------------------------------------------------------
     const frontLift = SHAFT_X + rLift - 0.02;   // the lift belt's front strand, inner face
     for (var sd in [1, -1])
     {
@@ -491,25 +510,33 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
         al = append(al, cpl);
         printed = append(printed, cbl);
     }
-    const front2 = IDLER_X + rIdler - 0.02;
-    const rear2 = IDLER_X - rIdler + 0.02 - BELT_T;
-    var cheeks = [];
-    for (var zz in [[bZ - 0.7, z2 + BAR], [z2 + L - BAR, tZ + 0.7]])
-        for (var sd in [1, -1])
-            cheeks = append(cheeks, cub(context, id + ("cheek" ~ size(cheeks)), [-3.7, sd * 0.3, zz[0]], [-2.0, sd * 0.6, zz[1]]));
-    Intake::named(context, qUnion(cheeks), "Elevator Idler Cheek", "5712-27-ELV-19", "PETG, printed; on stage 2's crossbar", PETG);
-    g2 = concatenateArrays([g2, cheeks]);
-    printed = concatenateArrays([printed, cheeks]);
-    const cclamp = cub(context, id + "cclamp", [-2.6, -0.28, zc0 + 0.3], [-1.0, 0.28, zc0 + 1.8]);
-    cut(context, id + "cclampSlot", cclamp, cub(context, id + "cclampS", [front2 - 0.06, -0.25, zc0], [front2 + BELT_T + 0.06, 0.25, zc0 + 2]));
-    Intake::named(context, cclamp, "Elevator Carriage Belt Clamp", "5712-27-ELV-17", "PETG, printed; on the carriage's bottom crossbar, grips stage 2's belt", PETG);
-    g3 = append(g3, cclamp);
-    printed = append(printed, cclamp);
-    const anch = cub(context, id + "anch", [-4.75, -0.6, L - 5], [-3.25, 0.6, L - 1]);
-    cut(context, id + "anchSlot", anch, cub(context, id + "anchS", [rear2 - 0.06, -0.25, L - 5.1], [rear2 + BELT_T + 0.06, 0.25, L - 0.9]));
-    Intake::named(context, anch, "Elevator Stage 2 Belt Anchor", "5712-27-ELV-18", "PETG, printed; under stage 1's top crossbar, grips stage 2's belt", PETG);
-    g1 = append(g1, anch);
-    printed = append(printed, anch);
+    // stage 2's belts in its uprights: the carriage grips the front strand through the inboard slot, stage 1 the
+    // rear strand through the outboard slot
+    const front2 = rIdler - 0.02;               // front strand, inner face (x)
+    const rear2 = -rIdler + 0.02 - BELT_T;      // rear strand, outer face
+    const fS = front2 + BELT_T / 2;
+    for (var sd in [1, -1])
+    {
+        const n = sd > 0 ? "L" : "R";
+        // carriage: a printed block on the carriage plate's outboard face, between the bottom roller block and the
+        // mechanism's bolts, its tongue through the slot
+        const cz = [zc0 + BLOCK_H + 0.05, zc0 + BLOCK_H + 0.85];
+        const cb = cub(context, id + ("cclampB" ~ n), [fS - 0.3, sd * cpOut, cz[0]], [fS + 0.3, sd * (s2Mid + 0.3), cz[1]]);
+        cut(context, id + ("cclampSlot" ~ n), cb, qUnion([cub(context, id + ("cclampS" ~ n), [front2 - 0.06, sd * (s2Mid - 0.25), zc0], [front2 + BELT_T + 0.06, sd * (s2Mid + 0.25), zc0 + 6]),
+                    cub(context, id + ("cclampN1" ~ n), [fS - 0.4, sd * (s2In - 0.05), zc0], [fS - 0.2, sd * (s2Mid + 0.4), zc0 + 6]),
+                    cub(context, id + ("cclampN2" ~ n), [fS + 0.2, sd * (s2In - 0.05), zc0], [fS + 0.4, sd * (s2Mid + 0.4), zc0 + 6])]));
+        Intake::named(context, cb, "Elevator Carriage Belt Clamp", "5712-27-ELV-17", "PETG, printed" ~ (sd > 0 ? "" : " (mirror)") ~ "; on the carriage plate, reaches into stage 2's upright, grips its belt's front strand", PETG);
+        g3 = append(g3, cb);
+        printed = append(printed, cb);
+        // stage 1: a printed block on the tube's inboard face below the top roller block, its tongue through the slot
+        const ab = cub(context, id + ("anchB" ~ n), [-fS - 0.35, sd * (s2Mid - 0.3), L - 5], [-fS + 0.35, sd * s1In, L - 2]);
+        cut(context, id + ("anchSlot" ~ n), ab, qUnion([cub(context, id + ("anchS" ~ n), [rear2 - 0.06, sd * (s2Mid - 0.25), L - 5.1], [rear2 + BELT_T + 0.06, sd * (s2Mid + 0.25), L - 1.9]),
+                    cub(context, id + ("anchN1" ~ n), [-fS - 0.45, sd * (s2Mid - 0.4), L - 5.1], [-fS - 0.2, sd * (s2Out + 0.03), L - 1.9]),
+                    cub(context, id + ("anchN2" ~ n), [-fS + 0.2, sd * (s2Mid - 0.4), L - 5.1], [-fS + 0.45, sd * (s2Out + 0.03), L - 1.9])]));
+        Intake::named(context, ab, "Elevator Stage 2 Belt Anchor", "5712-27-ELV-18", "PETG, printed" ~ (sd > 0 ? "" : " (mirror)") ~ "; on stage 1's upright, reaches into stage 2's, grips its belt's rear strand", PETG);
+        g1 = append(g1, ab);
+        printed = append(printed, ab);
+    }
 
     // --- fasteners -------------------------------------------------------------------------------------
     const fas = Fasteners::cxFasteners(context, id + "fas", jp, tp);
@@ -592,7 +619,7 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
     const bb = evBox3d(context, { "topology" : all, "tight" : true });
     const nParts = size(evaluateQuery(context, all));
     const cConn = cxElevatorConn(s);
-    const anchorOk = L - 5 > bZ + s2Up + rIdler + 0.1 && L - 1 < tZ - rIdler - 0.1;
+    const anchorOk = L - 5 > bZ + s2Up + rIdler + 0.1 && L - 2 < tZ - rIdler - 0.1;
     const clampOk = clampZ + 1.5 + s2Up < idlerZ - rLift - BELT_T;
 
     var lines = ["arch elevator_detail stages:2 rigging:cascade tube_in:" ~ r4(L) ~ " travel_in:" ~ r4(T) ~ " carriage_in:" ~ r4(2 * W) ~ "x" ~ r4(H)
@@ -607,7 +634,7 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
     lines = append(lines, "check elevator_detail overlap stage_overlap_in:" ~ r4(overlap) ~ " min_in:" ~ r4(s.overlapMin / inch) ~ " carriage_room_in:" ~ r4(room)
                 ~ ((overlap >= s.overlapMin / inch && room >= 0) ? " OK" : " WARNING at full travel"));
     lines = append(lines, "check elevator_detail rigging anchor:" ~ (anchorOk ? "OK" : "WARNING stage 2's idlers reach the anchor") ~ " clamp:" ~ (clampOk ? "OK" : "WARNING the lift clamp reaches the top pulley")
-                ~ " lift_belt_in:" ~ r4(rig1Len) ~ " stage2_belt_in:" ~ r4(rig2Len) ~ " (pitch length; add the clamp lengths)");
+                ~ " lift_belt_in:" ~ r4(rig1Len) ~ " stage2_belt_in:" ~ r4(rig2Len) ~ " (two, in the uprights; pitch length; add the clamp lengths)");
     lines = append(lines, hold.line ~ " (detail masses: stage " ~ r2(lb2) ~ " lb, carriage " ~ r2(lb3) ~ " lb)");
     lines = append(lines, "check elevator_detail time full_travel_s:" ~ (up.ok ? r2(up.t) : "never") ~ " (up, payload " ~ r2(s.payloadLb) ~ " lb, motor curve only)");
     lines = append(lines, "check elevator_detail hardware motors:" ~ ((motors[0].ok && motors[1].ok) ? "OK" : "NO_FIT") ~ " fasteners:" ~ fas.placed
@@ -624,7 +651,10 @@ export function cxElevatorDetail(context is Context, id is Id, s is map, travel 
     lines = append(lines, "elevator_detail gap cables: the carriage's cable chain (EL7, WCP cable carrier)");
     lines = append(lines, "elevator_detail gap small: rollers are stand-ins (pick the bearing), shaft collars, the X60s' 12T spline pulleys (check WCP's)");
 
-    return { "name" : "elevator", "stage1" : G1, "stage2" : G2, "carriage" : G3, "all" : all, "lines" : lines, "lb" : lb, "conn" : cConn };
+    // where the carriage is, for a mechanism built on it (arm_detail.fs): mast frame, in, at travel 0
+    const geom = { "cpIn" : cpIn, "cpOut" : cpOut, "zc0" : zc0, "zc1" : zc1, "front" : 1.0, "holeZ" : carriageHoleZ, "holeX" : [0.5, -0.5],
+            "s2In" : s2In, "s2Mid" : s2Mid, "s1In" : s1In, "s1Out" : s1Out, "blockX" : BLOCK_X, "barX" : [-1.0, 0.0], "travel" : T, "shown" : tr };
+    return { "name" : "elevator", "stage1" : G1, "stage2" : G2, "carriage" : G3, "all" : all, "lines" : lines, "lb" : lb, "conn" : cConn, "geom" : geom };
 }
 
 // The detailed elevator alone on a 26 x 26 concept frame, at the spec's defaults, the carriage at `travel`.
