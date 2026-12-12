@@ -10,7 +10,8 @@ pack entries its size should agree with) and a `value` in the field CAD's frame:
 - opening: `position` (centre of the rim), `entry` (unit direction a piece travels as it goes in), `outline` (rim)
 - peg: `position` (the tip), `entry` (unit direction a piece slides on, along the peg), `length` (how far a sleeve
   slides before the peg bends or something blocks it; the base is position + length x entry) and `radius`
-- point: `position` (on a surface: a floor spot, a shelf) and `entry` (unit direction a piece or robot arrives);
+- point: `position` (on a surface: a floor spot, a shelf; never the piece's centre, which every tool puts one radius
+  back along the entry) and `entry` (unit direction a piece or robot arrives);
   a pickup point may add `centre`, the centre of a piece the field CAD stages there (a piece seated on a field
   element: ALGAE between two BRANCHES). Its position is where it touches the element and its entry points from the
   centre to there; no approach is checked (the piece is taken where it sits, touching what holds it)

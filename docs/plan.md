@@ -7,11 +7,16 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 
 - [ ] **Dry run**: a Sonnet or Haiku session designs a robot for a game from a one-line pitch, following
       `docs/kickoff.md`. Fix the runbook and the playbook where it gets stuck; what it finds goes on this list.
-- [ ] Try Part Nesting on a few plates in a "Cut" Part Studio of derived plates; write the steps into
-      `docs/playbook.md`.
-- [ ] Try the AdvantageScope export on one concept rigged as an assembly (rig connectors + one Revolute / Slider
-      mate per `CX joint`); check the model loads in AdvantageScope and a part moves from a logged pose. Write the
-      steps into `docs/playbook.md`.
+- [ ] Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
+      the parts are not laid flat: Shaper's Nest window stays blank under automation. Next: Joe starts the nest from
+      the FRCShaper popup, then export the DXF.
+- [ ] AdvantageScope export: the rig works (Fix, Group, one Revolute at the pivot, CU3 dry run), but Shaper's
+      "Export to..." fails with "no part's triangles could be read", even on a one-plate assembly. Report it to the
+      FRCShaper authors with that repro; then check the model loads in AdvantageScope and the arm moves from a
+      logged pose.
+- [ ] Named mate connectors from our FeatureScript at each `CX joint` (`arm.pivot` and the like) so the Revolute is
+      picked from the tree, not the canvas.
+- [ ] The rig concept has no bumper-gap input: the CU3 arm's floor pose reaches about 1.2 in into the bumper zone.
 - [ ] Next time the library is opened: the headers of `motors.fs`, `fasteners.fs` and `intake_otb.fs` still name
       the deleted `fastener_test.fs` / `placer_test.fs` (comments only). Consider splitting the elevator / arm rig
       path (~1,800 lines of `archetypes.fs`) into its own Feature Studio, so a shooter concept doesn't carry it.

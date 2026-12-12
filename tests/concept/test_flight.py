@@ -243,6 +243,20 @@ def test_the_robot_box_touches_a_wall_but_not_the_carpet():
     assert not reach.touches(None, c, (0.7, 0.0, 0.0))              # no field: nothing to touch
 
 
+def test_a_point_target_lets_the_robot_touch_round_the_seated_piece_not_the_surface():
+    # CU3 dry run (CHARGED UP, 2026-12): a cube marker on the carpet in front of a low wall scored only when the
+    # marker was raised to the cube's centre. A point marker is the surface a piece sits on; what the claw may touch
+    # is measured from the seated piece's centre, one radius back along the entry.
+    field = floor(((1.0, -2, 0), (1.2, 2, 0.35)))                    # a 0.35 m step at the scoring spot
+    c = cx.parse("CX concept stand:0,0 heading_deg:0\nCX exit lane:1 p:0,0,1 d:1,0,0 speed:5\n"
+                 "CX footprint box_in:-16,-4,1,16,4,30")
+    mark = spot(1.1, entry=np.array([0.0, 0.0, -1.0]), use="target")
+    where = (0.614, 0.0, 0.0)                                        # the box's front face 0.02 m into the step
+    assert reach.touches(field, c, where)
+    assert reach.touches(field, c, where, None, mark, 0.35)           # round the surface: the step's top edge is out
+    assert not reach.touches(field, c, where, None, mark, 0.35, 0.12)  # round a 0.12 m piece's centre: all inside
+
+
 def test_reach_never_stands_the_robot_in_the_field(monkeypatch):
     field, mark = goal()
     monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())

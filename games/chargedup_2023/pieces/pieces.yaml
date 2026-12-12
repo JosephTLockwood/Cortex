@@ -20,6 +20,14 @@ pieces:
         note: SCHEMA GAP. Stand-in for a cone - the real CONE has a square base 8⅜ in. on a side and tapers to
           its tip; the schema has no cone shape, so a cylinder of the base width is used (overstates volume and
           the upper width).
+      inner_diameter:
+        value: 4
+        unit: in
+        measured_from:
+          instance: none, an ESTIMATE (A-208)
+          note: ESTIMATED 2.5 / 4 / 6 in., kept here as one number because the flight model reads only single-value
+            dimensions. A stand-in so the peg check can run; the real CONE is hollow, open at its base and narrowing to its
+            tip, a pole goes in and stops where the inside is a few inches wide. Not measured. Added in dry run 3.
       length:
         value: 0.3302
         unit: m
@@ -155,6 +163,14 @@ pieces:
         unit: '-'
         assumption: A-205
         basis: Engineering estimate. Heavy (23 oz) floppy rubber cone; low bounce.
+      aero_drag:
+        low: 0.8
+        nominal: 1.1
+        high: 1.5
+        unit: '-'
+        assumption: A-207
+        basis: (Cd on the base area) Engineering estimate for a tumbling rubber cone thrown or dropped; no CONE trajectory
+          is measured. Added in dry run 3 so the capability table can fly a CONE.
       com_height:
         low: 3.0
         nominal: 4.0

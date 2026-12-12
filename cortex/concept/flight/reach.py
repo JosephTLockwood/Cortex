@@ -72,11 +72,12 @@ def rig_points(concept: Concept, setting: str | None):
 
 
 def touches(field, concept: Concept, where, setting: str | None = None, mark: dict | None = None,
-            near: float = 0.0) -> bool:
+            near: float = 0.0, radius: float = 0.0) -> bool:
     """Does the robot touch the field standing at where = (x, y, heading)? A robot with joints: its links' boxes at
     the setting's pose but not the bumpers (standing against a wall is how a robot lines up; a robot pushed into one
     is caught by its frame's link behind them) and nothing within `near` of the target marker (a claw placing a piece
-    touches what it places on); else its one box (CX footprint)."""
+    touches what it places on); else its one box (CX footprint). A point marker is the surface a piece sits on, so
+    `near` is measured from the seated piece's centre, `radius` back along the entry (its `centre` if it has one)."""
     if field is None:
         return False
     got = rig_points(concept, setting)
@@ -89,7 +90,10 @@ def touches(field, concept: Concept, where, setting: str | None = None, mark: di
     pts = local @ _turn(where[2]).T + [where[0], where[1], 0]
     keep = pts[:, 2] > FLOOR_SKIN_M
     if mark is not None and near > 0:
-        keep &= np.linalg.norm(pts - mark["position"], axis=1) > near
+        spot = mark["position"]
+        if mark.get("kind") == "point":
+            spot = mark.get("centre", spot - radius * mark["entry"] / np.linalg.norm(mark["entry"]))
+        keep &= np.linalg.norm(pts - spot, axis=1) > near
     if bump is None:
         pts = pts[keep]
         return bool(len(pts) and field.touching(pts, BOX_SKIN_M).any())
@@ -281,7 +285,7 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     for si, b, dist, where, p, d, a, maybe in cells.values():
         if (where, si) not in clear:
             clear[(where, si)] = not touches(field, concept, where, sets[si].setting, mark,
-                                             pc.length if sets[si].local_a is not None else 0.0)
+                                             pc.length if sets[si].local_a is not None else 0.0, pc.radius)
         if not clear[(where, si)]:
             continue
         out["stood"] += 1

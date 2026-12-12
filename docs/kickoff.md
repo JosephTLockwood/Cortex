@@ -35,6 +35,9 @@ them) starts at step 6.
    --entry x,y,z` (metres, field frame): the seed is a point in the open air of the opening at about rim height, the
    entry the way the piece goes in (`0,0,-1` for a hole you drop into); it measures the real one off the mesh and
    saves it in the pack's `field/markers.yaml` (commit it with the pack). `field` again checks them all.
+   A `--kind point` marker (a floor spot, a shelf) is **the surface the piece sits on**, never the piece's centre:
+   the tools put the centre one radius above it. Seed it where the whole piece rests (on a shelf, a little in from
+   the lip), not at the edge.
 6. `python -m cortex.concept brief --game <id>`: one screen of rules, pieces, scoring and markers. Read it with the
    students.
 7. Make "Cortex - GAME year" in Onshape (a new document; each game has its own, the library holds no game).

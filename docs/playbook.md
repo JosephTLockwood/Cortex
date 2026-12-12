@@ -77,7 +77,66 @@ After `cx.run` has built the studio:
 5. Close the panel. The Configurations box at the top left now flips poses; each rebuilds in a few seconds (the
    checks run per configuration).
 
+Typing into a configuration table cell: **double-click, wait 1 s, then type, then Return**. Typing at once sends the
+keys to the canvas (it opened a Curve analysis dialog once). The right-edge icon strip has "FRCDesignApp" under the
+panel icons: a click on that spot opens FRCDesignLib's side panel, not the Configuration panel.
+
+Side view for a screenshot: select the Front plane in the tree, `n`. (`shift+3` is the Left view.) `f` fits the
+whole studio, and with the robot standing at the field position (x = 6.5 m) it lands under the right-hand icon strip.
+
 Read lines with the first row picked: `cx.run` and `cx.notices()` read the configuration that is shown.
+
+## Nesting plates for the laser (FRCShaper Nest; tried on the CU3 concept, 2026-12, no DXF yet)
+
+1. New Part Studio "Cut" (`cx.create('Part Studio', 'Cut')`). Search tools (click the box, type `Derived`), pick the
+   Derived feature, "Select Part Studio", pick the concept's Part Studio, then **filter the part list by name**
+   (`plate`, then `upright`) and click each plate: the selection survives a change of filter. Green check; the parts
+   arrive standing in robot space.
+2. Select the parts in the Parts list (click, shift+click). **FRCShaper's "Nest on sheets" card appears by itself**
+   (`shift+M` opens it too, once parts are selected): Parts, Sheet (default 39.4 x 23.6 in), Spacing (3/8 in).
+   Return inserts a **"Sheet layout" feature**. Its FeatureScript import is Shaper's and is not pinned: don't click
+   "Update all" without pinning it in `docs/pins.md`.
+3. The feature's **Corner** wants a mate connector made in its own sub-dialog (click the field, click Origin,
+   "Vertex of Origin", then the parent's check). The Layout slider is only preview zoom.
+
+Not working yet (open): the "Sheet layout" feature does not lay the parts flat by itself. The layout seems to come
+from Shaper's separate "Nest" window, which stays blank under automation (also at 1707 x 898; `shift+M` with nothing
+selected opens it blank). Next try: Joe starts the nest from the FRCShaper popup. The DXF is then the tab's
+right-click, Export, DXF: a download, so name, source and size first.
+
+## Rig for AdvantageScope (FRCShaper export; mate works, export fails on Shaper's side)
+
+The window must be big: at 851 x 931 the tree and dialogs hide the model, and `resize_window` reports success but
+changes nothing. Ask Joe to maximise Chrome (1707 x 898 worked).
+
+1. New Assembly tab, Insert, Current document, click the concept's Part Studio row: every part arrives at the studio
+   position (82 for the CU3 arm).
+2. **Fix the static parts before dragging anything** (the frame, uprights, pivot towers, brackets, gearbox, pivot
+   shaft). Don't catch the arm sprocket in a shift-click range.
+3. **Group the moving arm** (Search tools, "Group"): tree click and shift-click give a range and can pull in rows you
+   didn't mean (the uprights). Read the dialog list before the check; a single tree click toggles a row (it turns
+   pink). Hover a truncated row to read its name.
+4. **Revolute mate at the pivot.** Collapse the tree (round toggle at its edge), `shift+1`, `f`. Select the tower and
+   `z` to centre on it; real scroll ticks zoom about 8% each (a script's wheel events are ignored). Or select the
+   pivot cluster in the instance list, right-click, "Hide other instances", then "Zoom to selection" ("Hide all
+   instances", next to it, hides everything). `m`, Revolute; **click each connector twice** (the first click after
+   the dialog opens is lost). The shaft's end circle, then the concentric outer edge of the arm hub. The dialog shows
+   both and 0 deg; check, then "Show all instances".
+5. Check by dragging the arm: it must rotate about the pivot. Then right-click Revolute, "Reset" to go back to 0.
+6. **Export**: FRCShaper's "Export to..." is in the Chrome extension's toolbar popup, not the page: Joe clicks it
+   (Assembly tab open, model drawn). The .zip is a download: name, source and size first.
+
+Traps:
+
+- **A grouped arm that slides instead of swinging**: the Revolute's static side wasn't Fixed, so a drag moved it with
+  the group, and Fixing afterwards locks it where the drag left it. A drag is saved as the instance position; reload
+  doesn't undo it and Reset on the mate "had no effect". Undo it from Versions and history (left bar, top icon):
+  right-click the row before the drag, "Restore to Main..." (keeps the history).
+- **"The Assembly couldn't be read: no part's triangles could be read"** from Export to... AdvantageScope. A
+  one-plate assembly with no mates and WebGL2 working gives it too, so it is not the model: it is on FRCShaper's side.
+  Open; report it to the FRCShaper authors with that repro. Separately, a long session can lose WebGL2 (Onshape says
+  "WebGL rendering context has been lost"; `document.createElement('canvas').getContext('webgl2')` is null): restart
+  Chrome before blaming the model.
 
 ## Make features report on themselves
 
