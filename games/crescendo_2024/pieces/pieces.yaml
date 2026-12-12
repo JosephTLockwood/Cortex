@@ -1,6 +1,6 @@
 # CRESCENDO 2024 game pieces. Every value is cited from the 2024 Game Manual (PDF page numbers).
 # Physical properties the manual does not print (friction, compliance, restitution...) are ESTIMATED
-# low/nominal/high with assumption IDs (A-010..A-017, A-063), carried over from the earlier pack.
+# low/nominal/high with assumption IDs (A-010..A-017), carried over from the earlier pack.
 pieces:
   note:
     shape: torus
@@ -65,25 +65,6 @@ pieces:
         assumption: A-011
         basis: (lbf per in of tube-section squeeze) Soft closed-cell foam tube, 2 in. section. No real NOTE measured.
           Drives intake and shooter compression.
-      bending_stiffness:
-        low: 0.1
-        nominal: 0.3
-        high: 1.0
-        unit: lbf/in
-        assumption: A-645
-        basis: (lbf per in of edge drop) Half the NOTE held flat, a weight hung from the far edge. Soft foam ring
-          that droops under its own weight when held by one side. No real NOTE measured. Lets a NOTE bend at an
-          intake's turn (cerebellum/sim/pieces.py).
-      impact_stiffness:
-        low: 20000
-        nominal: 40000
-        high: 80000
-        unit: 1/s^2
-        assumption: A-063
-        basis: '(s^-2 (MuJoCo direct solref gain; x 0.235 kg ~ N/m)) Contact stiffness for MuJoCo impacts (shots,
-          bounces). Much stiffer than the slow squeeze (A-011): a NOTE hitting a plate at 2-5 m/s gives a few mm,
-          and a capsule-ring model cannot hold more than its 1 in. tube radius without tunnelling through thin plates
-          (seen in the first AMP trial films).'
       friction_vs_wheels:
         low: 0.7
         nominal: 0.9

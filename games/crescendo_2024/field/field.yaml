@@ -385,9 +385,9 @@ dimensions:
       on each of the 3 wide faces of the STAGE core. These tags are behind ¼-in. (~6 mm) thick polycarbonate.
     note: Does not say which edge of the plate the height is to.
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [red_source, blue_source]
 
-# Field elements a robot drives under or over (cerebellum/game/schema.py Passage): each is a `drive` task (poe tasks).
+# Field elements a robot drives under or over.
 passages:
 - {name: stage, kind: under, clearance: stage_min_clearance, element: STAGE}

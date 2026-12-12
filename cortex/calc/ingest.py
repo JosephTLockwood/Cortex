@@ -3,7 +3,7 @@
     uv run python -m cortex.calc.ingest
 
 ReCalc's ingest pipeline (`scripts/ingest/parsing/wcp/*.ts`) parses WCP's Shopify store (cached
-in `vendors/WCP.yaml`) into `app/genData/WCP/*.json`, which the site and its Ratio Finder load.
+in `vendors/WCP.yaml`) into `app/genData/WCP/*.json`, which the site loads.
 We copy those generated tables, WCP rows only, unchanged (lengths stay in mm as ReCalc stores
 them), and record each source file's path and SHA-256. Other vendors are dropped.
 """

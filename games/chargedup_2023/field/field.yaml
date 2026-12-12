@@ -1,5 +1,5 @@
-# CHARGED UP (2023) field (docs/tools/game-pack.md). dimensions: extracted from the manual, every value cited
-# (checked by `uv run poe validate --quotes`).
+# CHARGED UP (2023) field. dimensions: extracted from the manual, every value cited
+# (checked by `uv run python -m cortex.concept validate --all --quotes`).
 frame:
   description: 'Origin at the field centre on the carpet (the CAD origin: CENTER LINE tape at x = 0, field walls at y = +-3.98
     m), +X along the long (54 ft. 3 1/4 in.) axis toward the blue GRID, +Y across it toward the scoring table, +Z up. Taken
@@ -510,5 +510,5 @@ dimensions:
     quote: the distance from the carpet to the bottom of the AprilTag is 1 ft. 11⅜ in. (~59 cm)
     note: DOUBLE SUBSTATION tags, centred on the width of the assembly.
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [blue_double_substation, blue_single_substation, red_double_substation, red_single_substation]

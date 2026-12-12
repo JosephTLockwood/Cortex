@@ -2,4 +2,4 @@ extend = "../../pyproject.toml"
 line-length = 120
 
 [lint]
-extend-ignore = ["B905"]   # zip() as Cerebellum wrote it: moved as is
+extend-ignore = ["B905"]   # zip() without strict= in the older modules

@@ -1,4 +1,4 @@
-# CHARGED UP 2023 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# CHARGED UP 2023 scoring.
 # Every point value is from Table 6-2 "CHARGED UP points" (PDF p. 47, Section 6.4.3).
 # Rules that are not plain points per action (LINK, SUPERCHARGED NODE, COOPERTITION BONUS,
 # Ranking Points, how many robots on the CHARGE STATION, LEVEL) are in scoring_notes.md.
@@ -93,7 +93,7 @@ actions:
     source: {page: 47, section: "6.4.3"}
     quote: "PARK Each ROBOT whose BUMPERS are completely contained within its COMMUNITY but does not meet the criteria for DOCKED. 2"
 
-# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+# When a piece counts as scored, per target kind.
 scored:
   hybrid_node:
     rule: within

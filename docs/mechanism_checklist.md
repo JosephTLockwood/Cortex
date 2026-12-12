@@ -44,6 +44,7 @@ FRCShaper steps that never ran, a motor 30 deg off its bolts, a roller length no
 ## 4. Records
 
 - [ ] Each surprise is a case in `featurescript/test_bench.fs` with its expected `CX` line.
-- [ ] Each FRCShaper bug is in `docs/capabilities.md` under "FRCShaper bugs to report".
+- [ ] Each FRCShaper bug is in `docs/capabilities.md` under "FRCShaper" (problems still open).
+- [ ] Plates to cut are nested in a "Cut" Part Studio (derived), not in the feature's studio; each has a real
+      material and thickness.
 - [ ] New library imports are pinned in `docs/pins.md`.
-- [ ] The API counter (cad.onshape.com/user/developer) is unchanged.

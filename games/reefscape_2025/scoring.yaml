@@ -1,4 +1,4 @@
-# REEFSCAPE 2025 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# REEFSCAPE 2025 scoring.
 # Every point value is from Table 6-2 "REEFSCAPE point values" (PDF p. 50, Section 6.5.4).
 # Rules that are not plain points (Ranking Points, Coopertition, ALGAE blocking BRANCHES, the
 # PROCESSOR -> opponent HUMAN PLAYER -> NET pass, 1 CORAL per BRANCH, end-of-period assessment)
@@ -81,7 +81,7 @@ actions:
     source: {page: 50, section: "6.5.4"}
     quote: "off-the-ground via deep CAGE 12"
 
-# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+# When a piece counts as scored, per target kind.
 scored:
   reef_l1:
     rule: contact

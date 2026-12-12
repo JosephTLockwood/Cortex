@@ -49,13 +49,6 @@ pieces:
         assumption: A-141
         basis: (lbf per in. of squeeze across the ball) An inflated ball at 3.5 ± 0.5 psi (p.38) with a thin wall;
           nothing measured. Drives intake and shooter compression.
-      impact_stiffness:
-        low: 20000
-        nominal: 40000
-        high: 80000
-        unit: 1/s^2
-        assumption: A-142
-        basis: (MuJoCo direct solref gain) Same order as the other packs' foam pieces for want of a measurement.
       friction_vs_wheels:
         low: 0.7
         nominal: 0.9
@@ -92,9 +85,9 @@ pieces:
         high: 0.7
         unit: '-'
         assumption: A-153
-        basis: (the CARGO's bounce on the HUB, field/sim.yaml element HUB) The manual says the HUB keeps a CARGO
+        basis: (the CARGO's bounce on the HUB) The manual says the HUB keeps a CARGO
           dropped into it (p.25, the agitator returns it in about 7 s); on rigid panels at the carpet-drop restitution
-          above (0.83) a CARGO dropped 0.3 m over the rim rose back past it in 4 of 5 drops (sim, 2026-11-18), at
+          above (0.83) a CARGO dropped 0.3 m over the rim rose back past it in 4 of 5 drops (in simulation), at
           0.7 or less in none. Nothing measured on a real HUB.
       aero_drag:
         low: 0.45

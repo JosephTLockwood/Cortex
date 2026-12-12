@@ -1,6 +1,6 @@
-# REBUILT (2026) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# REBUILT (2026) robot rules. Data only: every value is copied from the
 # manual (cover "Version: TU22") with a verbatim quote and its PDF page. Imperial as printed; the
-# rules engine converts. Keys are the rules engine's standard keys (frc/core/rules.py).
+# rules engine converts.
 manual:
   file: manual/2026GameManual.pdf
   pdf_date: "2026-05-07"
@@ -22,7 +22,7 @@ rules:
     source: {rule: R102, section: "8.1", page: 78}
     quote: "In the STARTING CONFIGURATION (the physical configuration in which a ROBOT starts a MATCH), no part of the ROBOT shall extend outside the vertical projection of the ROBOT PERIMETER, with the exception of its BUMPERS and minor protrusions such as bolt heads, fastener ends, rivets, cable ties, etc."
     note: Zero overhang; the minor-protrusion exception is not modelled (I-03).
-  # --- weight limits (the manual prints "115.0lb" with no space; read since the merge, engine_gaps E-21) ---
+  # --- weight limits (the manual prints "115.0lb" with no space) ---
   weight_max:
     value: 115.0
     unit: lb
@@ -58,7 +58,7 @@ rules:
     kind: max
     source: {rule: R105, section: "8.1", page: 79}
     quote: "ROBOTS may not extend more than 12in (30.48cm) beyond the vertical projection of their ROBOT PERIMETER."
-    note: R106 (one side at a time) is not checked by the engine (behavioural below, gap G-03).
+    note: R106 (one side at a time) is not checked by the engine (behavioural below).
     also:
       - source: {rule: G413, section: "7.4.3", page: 67}
         quote: "A ROBOT may not extend beyond any of the horizontal or vertical expansion limits described in R105, R106, and R107."
@@ -204,7 +204,7 @@ behavioural:
     use: The ROBOT PERIMETER is formed by fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
   - source: {rule: R106, section: "8.1", page: 79}
     quote: "ROBOTS may not extend beyond their ROBOT PERIMETER in more than one direction (i.e. over more than 1 side of the ROBOT) at a time."
-    use: An intake out one side means nothing else may be out over any other side in that pose (a climber reaching out the front while the intake is out the back is illegal). Not checked automatically (gap G-03).
+    use: An intake out one side means nothing else may be out over any other side in that pose (a climber reaching out the front while the intake is out the back is illegal). Not checked automatically.
   - source: {rule: R106, section: "8.1", page: 79}
     quote: "The extension may not reach outside the projection of that side of the ROBOT PERIMETER."
     use: An extension stays within the width of the side it leaves through (no reaching around a corner).
@@ -255,7 +255,7 @@ behavioural:
     use: No buddy climbs.
   - source: {rule: none, section: "5.10", page: 32}
     quote: "In REBUILT, a ROBOT may CONTROL any number of SCORING ELEMENTS after the start of the MATCH."
-    use: Hopper capacity is a design choice, not a rule; the cycle model's one-piece-per-cycle assumption does not hold (gap G-01).
+    use: Hopper capacity is a design choice, not a rule; the cycle model's one-piece-per-cycle assumption does not hold.
 
 interpretations:
   - id: I-01

@@ -1,6 +1,6 @@
-# Tests: the scoring tasks every robot of this game is compared on (cerebellum/rate/tests.py).
+# Tests: the scoring tasks every robot of this game is compared on.
 # One line each: `target` and `pickup` are markers in field/markers.yaml; `place`, when a test has one, is a
-# point marker with `use: place` and every robot stands there, turned to aim. `poe field` checks each test.
+# point marker with `use: place` and every robot stands there, turned to aim. `uv run python -m cortex.concept field --game <id>` checks each test.
 # No test here has a place: a toss onto a peg or into the trough is made from against the target itself.
 tests:
   l1: {target: red_reef_f1_l1, pickup: coral_station_pos_x_pos_y}

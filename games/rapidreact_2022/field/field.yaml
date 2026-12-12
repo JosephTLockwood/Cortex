@@ -66,7 +66,7 @@ dimensions:
       section: '5.2'
     quote: 'TARMAC: 1 of 4 (2 per ALLIANCE) 12 ft. 9 in. (~389 cm) wide by 7 ft. ¾ in. (~215 cm) deep infinitely tall volumes
       bounded by and including the ALLIANCE colored tape.'
-    note: CAD - the TARMAC tape outlines are trapezoids next to the fenders (targets.yaml zones, mesh hulls).
+    note: CAD - the TARMAC tape outlines are trapezoids next to the fenders.
   terminal_area:
     value:
       width: 92.5
@@ -112,8 +112,7 @@ dimensions:
       page: 26
       section: 5.3.1
     quote: The UPPER HUB opening has a 4-ft. (~122-cm) diameter
-    note: 'Kept in ft as printed: the provenance parser reads "4 ft." but not "4-ft.", so an inch value could not be checked
-      (dry-run gap D-05). The LOWER HUB opening, printed "5-ft. ⅛ in." (60.125 in.), cannot be stored as a checked number
+    note: 'Kept in ft as printed: the provenance parser reads "4 ft." but not "4-ft.", so an inch value could not be checked  The LOWER HUB opening, printed "5-ft. ⅛ in." (60.125 in.), cannot be stored as a checked number
       for the same reason; it is in the lower_hub target''s source note.'
   fender:
     value:
@@ -271,5 +270,5 @@ dimensions:
     quote: CARGO is placed as shown on a 25 ft. 6 in. (~777 cm) diameter circle centered around the HUB.
     note: CAD - staged CARGO centres 3.886 m from the HUB centre (7.77 m diameter).
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [blue_terminal, red_terminal]

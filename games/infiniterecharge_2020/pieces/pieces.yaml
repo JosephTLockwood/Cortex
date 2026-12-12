@@ -37,13 +37,6 @@ pieces:
         assumption: A-161
         basis: (lbf per in. of squeeze across the ball) Solid low-density foam with a skin; softer than an inflated ball. Drives
           intake and shooter compression. Nothing measured.
-      impact_stiffness:
-        low: 20000
-        nominal: 40000
-        high: 80000
-        unit: 1/s^2
-        assumption: A-162
-        basis: (MuJoCo direct solref gain) Same order as the other packs' foam pieces for want of a measurement.
       friction_vs_wheels:
         low: 0.8
         nominal: 1.0

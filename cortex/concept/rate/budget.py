@@ -1,12 +1,12 @@
 """Pieces a second in, through and out of a concept, and a cycle's time: simple, honest budgets, one line per limit.
 
-Moved from Cerebellum's rate/budget.py (2026-12-05, Phase A part 2) and reworked on what Cortex has:
+Where the numbers come from:
 - the motors are the concept's `CX motor` lines (each archetype's Kraken slots: kind, count, reduction, the
   roller or wheel it drives), and their figures are CTRE's dyno constants in `cortex.calc.motors` (team rule:
-  Kraken X60 and X44 only; Cerebellum's robots had REV NEO figures as a stand-in, then WCP's published table);
-- intake, hopper floor and feeder rates come from those motors' surface speeds, where Cerebellum only had the
-  pack's per-lane estimates; the pack's estimate is still printed beside each and still binds where it is the
-  real limit (taking pieces off the carpet while driving through them);
+  Kraken X60 and X44 only);
+- intake, hopper floor and feeder rates come from those motors' surface speeds; the pack's per-lane estimate is still
+  printed beside each and still binds where it is the real limit (taking pieces off the carpet while driving
+  through them);
 - shooter spin-up, the shot and recovery come from `cortex.calc.flywheel` (ReCalc's flywheel on WPILib's
   simulation, CTRE's curves), the wheel speed chosen so ReCalc's single-hooded shot leaves at the release speed;
 - the hopper's capacity is the hopper archetype's own `holds:` (it uses the pack's packing method).
@@ -30,17 +30,17 @@ from cortex.concept.cx import PAIR, Concept
 IN, FT, LB = 0.0254, 0.3048, 0.45359237
 
 SHOT_ENERGY_EFFICIENCY = (0.3, 0.4, 0.5)   # ESTIMATED share of the wheel's energy drop that ends up in the piece's
-                                           # flight (Cerebellum's, unchanged); none measured
+                                           # flight none measured
 ROLLER_GRIP = (0.4, 0.5, 0.8)              # ESTIMATED piece speed / surface speed of the roller or belt moving it;
                                            # basis: a ball driven by a moving surface on one side and a fixed one
                                            # on the other rolls at half the surface speed (belts both sides: nearer
                                            # 1); none measured
 FLYWHEEL_LB_PER_LANE = (0.5, 1.0, 1.5)     # ESTIMATED flywheel mass per piece-width of wheel; basis: none
                                            # measured
-DRIVE_SPEED = (3.0, 4.0, 5.0)              # ESTIMATED m/s top speed when the pack has none (Cerebellum's)
-PICKUP_SECONDS = (0.4, 0.7, 1.2)           # ESTIMATED per piece when the pack has no intake rate (Cerebellum's)
+DRIVE_SPEED = (3.0, 4.0, 5.0)              # ESTIMATED m/s top speed when the pack has none
+PICKUP_SECONDS = (0.4, 0.7, 1.2)           # ESTIMATED per piece when the pack has no intake rate
 MOTOR_LIMIT_A, SPEED_FRACTION = 60.0, 0.8  # ESTIMATED when the pack has no motor_current_limit /
-                                           # mechanism_speed_fraction (Cerebellum's)
+                                           # mechanism_speed_fraction
 PATH_FACTOR, DRIVE_ACCEL = 1.3, 8.0        # ESTIMATED when the pack has no path_inefficiency / drive_accel_cap
 PLACE_SECONDS = (0.4, 0.8, 1.4)            # ESTIMATED line up and let go when the pack has no place_time
 

@@ -2,7 +2,7 @@
 # Physical properties the manual does not print (friction, compliance, restitution...) are ESTIMATED
 # low/nominal/high with assumption IDs A-200..A-217 (games/chargedup_2023/assumptions.md).
 #
-# SCHEMA GAP: a CONE is a cone (square base, tapering to a tip); frc/game/schema.py only knows
+# SCHEMA GAP: a CONE is a cone (square base, tapering to a tip); the pack schema only knows
 # torus|sphere|cylinder|box. The CONE is stored as the least-wrong shape, a `cylinder` whose
 # diameter is the square base side and whose length is the height; the real shape and sizes are in
 # the extra `dimensions` entries (base_width, foot_height) and in `properties.real_shape`.

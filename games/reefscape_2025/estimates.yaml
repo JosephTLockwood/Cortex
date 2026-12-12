@@ -4,9 +4,8 @@
 # (A-010..A-027).
 #
 # Robot-generic values (chassis, battery, motors, drivetrain, clearances: A-030..A-039) are copied unchanged
-# from the CRESCENDO pack, because the shared code reads them from the game pack (engine gap G-07 in
-# docs/references/reefscape_gaps.md). Game values (A-040 on) are new and were set for this dry run without
-# any REEFSCAPE trial or match data.
+# from the CRESCENDO pack, because cortex reads them from the pack's estimates.yaml. Game values (A-040 on) are new and were set
+# without any REEFSCAPE trial or match data.
 
 estimates:
   # --- chassis and drive (robot-generic, copied from CRESCENDO A-031..A-037) -------------------------
@@ -69,7 +68,7 @@ estimates:
   climb_time:
     {low: 3.0, nominal: 6.0, high: 10.0, unit: s, assumption: A-047, basis: "Line up on a CAGE, grab it and lift. Engineering estimate."}
   coral_chute_rise:
-    {low: 0.05, nominal: 0.10, high: 0.20, unit: m, assumption: A-051, basis: "Where a HUMAN PLAYER lets go of a CORAL in the CHUTE: its lowest point 2 / 4 / 8 in. above the CORAL STATION opening's bottom edge (the manual gives the opening and the 55 deg slope, p.32, not where the CHUTE starts). The supply sim (field/sim.yaml supplies) starts the CORAL there at rest. Engineering estimate."}
+    {low: 0.05, nominal: 0.10, high: 0.20, unit: m, assumption: A-051, basis: "Where a HUMAN PLAYER lets go of a CORAL in the CHUTE: its lowest point 2 / 4 / 8 in. above the CORAL STATION opening's bottom edge (the manual gives the opening and the 55 deg slope, p.32, not where the CHUTE starts). Engineering estimate."}
   cage_density:
     {low: 7750, nominal: 7850, high: 8050, unit: "kg/m^3", assumption: A-054, basis: "A CAGE is welded steel (manual p.26: steel 1 in. Schedule 40 pipes and plates); carbon steel's density. Its mass in the field pack is this times the CAD volume. Engineering estimate."}
   cage_swing_damping:

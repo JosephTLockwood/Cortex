@@ -1,8 +1,4 @@
-"""Every library import in featurescript/ is pinned and listed in docs/pins.md.
-
-Phase B part 3: the shared placers could not be imported from "AI Design", which has no
-version, so they were pushed into the concept document; the new pins went unlisted until
-this test."""
+"""Every library import in featurescript/ is pinned and listed in docs/pins.md."""
 import re
 from pathlib import Path
 

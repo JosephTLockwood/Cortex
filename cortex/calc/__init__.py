@@ -3,7 +3,7 @@
 Copyright 2026 Justin Tervay; the MIT notice is in `LICENSE-RECALC.txt`. Ported at commit
 `source.RECALC_COMMIT`; every formula cites its ReCalc file and lines.
 
-Stage 1 (geometry): belts (GT2, HTD, RT25), chains (#25, #35), gears, ratio, Ratio Finder, with
+Stage 1 (geometry): belts (GT2, HTD, RT25), chains (#25, #35), gears, ratio, with
 West Coast Products parts only (`data/wcp.json`, from ReCalc's tables).
 Stage 2 (physics): arm, flywheel, linear mechanism, on Kraken X60 / X44 constants from
 CTRE's dyno data (`motors.py`), with the WPILib simulation pieces ReCalc uses (`wpilib.py`, BSD,

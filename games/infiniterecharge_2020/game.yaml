@@ -1,14 +1,13 @@
-# INFINITE RECHARGE (2020) game pack (docs/tools/game-pack.md). Data only.
-# Built 2026-11-14 as step 6b's blind kickoff run (docs/references/blind_2020.md): the first time any
-# session read this game. Only the official manual and FIRST's field drawing were used.
+# INFINITE RECHARGE (2020) game pack. Data only; the schema is cortex/concept/pack.py.
+# Built from the official manual and FIRST's field drawing only.
 id: infiniterecharge_2020
 name: INFINITE RECHARGE (2020)
 year: 2020
-status: "Blind kickoff run 2026-11-14 (docs/ARCHITECTURE.md step 6b, held-out game)"
+status: "Pack built from the official manual and FIRST's field drawing"
 
 manual:
   file: manual/2020FRCGameSeasonManual.pdf
-  # FIRST's published location for the 2020 manual (`uv run poe manual fetch`). The checksum pins the
+  # FIRST's published location for the 2020 manual (`uv run python -m cortex.concept fetch`). The checksum pins the
   # revision the pack cites: 135 PDF pages ("n of 131" printed), Last-Modified 2020-03-10, fetched 2026-11-14.
   url: https://firstfrc.blob.core.windows.net/frc2020/Manual/2020FRCGameSeasonManual.pdf
   sha256: 8f18b8f3fa258326eb9803190c393ecb4b2d50cbd0c6fa3094a9a5405d48ab7e

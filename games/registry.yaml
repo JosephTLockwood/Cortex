@@ -5,10 +5,9 @@
 active: crescendo_2024
 reference: crescendo_2024
 games:
-  chargedup_2023: CHARGED UP, development pack (rehearsal build 2026-11-13)
+  chargedup_2023: CHARGED UP, development pack
   crescendo_2024: CRESCENDO, reference game (the shared tests use it)
-  reefscape_2025: REEFSCAPE, second test pack (every shared change runs on it and the reference) (rehearsal build 2026-11-13)
-  rebuilt_2026: REBUILT, development pack (rehearsal build 2026-11-13)
-  rapidreact_2022: RAPID REACT, development pack (built at attempt 2's kickoff dry run, 2026-11-14)
-  infiniterecharge_2020: INFINITE RECHARGE, development pack (built blind at attempt 3's step 6b, 2026-11-14)
-# Held out: DEEP SPACE 2019 (no pack; no session reads its manual, field or robots before its blind run).
+  reefscape_2025: REEFSCAPE, second test pack (every shared change runs on it and the reference)
+  rebuilt_2026: REBUILT, development pack
+  rapidreact_2022: RAPID REACT, development pack
+  infiniterecharge_2020: INFINITE RECHARGE, development pack

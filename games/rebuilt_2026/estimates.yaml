@@ -3,13 +3,13 @@
 # and a row in assumptions.md.
 #   A-030..A-077  robot-generic estimates carried over unchanged from crescendo_2024 (same IDs, rows
 #                 copied): chassis, drive, motors, self-clearance... They are not about the game, so
-#                 they belong in a shared file (gap G-10); copied here because the loader reads only
+#                 they belong in a shared file; copied here because the loader reads only
 #                 the game's estimates.yaml.
 #   A-110..       REBUILT-specific (FUEL, HUB shots, TRENCH, bumpers under the 2026 rules).
 # FUEL physical properties are in pieces/pieces.yaml (A-110..A-117).
 
 estimates:
-  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  # --- chassis - carried over -----------------------
   chassis_fixed_mass:
     {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules; excludes battery and bumpers (R103). Carried over from crescendo_2024."}
   chassis_perimeter_fraction:
@@ -41,7 +41,7 @@ estimates:
 
   # --- intake and handling -------------------------------------------------------------------------
   pickup_time_over_bumper:
-    {low: 0.3, nominal: 0.5, high: 0.9, unit: s, assumption: A-124, basis: "Per FUEL with an over-bumper roller intake already deployed while driving through loose FUEL; no FUEL intake timed. NOTE: the cycle model takes one piece per trip (gap G-01)."}
+    {low: 0.3, nominal: 0.5, high: 0.9, unit: s, assumption: A-124, basis: "Per FUEL with an over-bumper roller intake already deployed while driving through loose FUEL; no FUEL intake timed. NOTE: the cycle model takes one piece per trip."}
   handoff_time:
     {low: 0.1, nominal: 0.2, high: 0.4, unit: s, assumption: A-048, basis: "Index one FUEL from the intake into the shooter; a ball rolls through an indexer faster than a NOTE is handed off."}
   reapproach_align_time:
@@ -55,7 +55,7 @@ estimates:
   hub_shot_rate:
     {low: 4, nominal: 10, high: 20, unit: 1/s, assumption: A-130, basis: "FUEL an indexer feeds into spun-up flywheels per second: a belt at about 1.5 m/s with FUEL one diameter (0.15 m) apart. No FUEL shooter timed."}
   hub_shot_time:
-    {low: 0.15, nominal: 0.3, high: 0.6, unit: s, assumption: A-125, basis: "Time per FUEL once aimed (feed into spun-up flywheels). Real robots fire several FUEL per second from a hopper; the cycle model scores one piece per trip (gap G-01)."}
+    {low: 0.15, nominal: 0.3, high: 0.6, unit: s, assumption: A-125, basis: "Time per FUEL once aimed (feed into spun-up flywheels). Real robots fire several FUEL per second from a hopper; the cycle model scores one piece per trip."}
   exit_speed_max:
     {low: 8.0, nominal: 10.0, high: 12.0, unit: "m/s", assumption: A-120, basis: "Exit speed a FUEL flywheel shooter reaches; no FUEL shooter measured (the CRESCENDO value A-054 was for a NOTE)."}
   shot_exit_efficiency:

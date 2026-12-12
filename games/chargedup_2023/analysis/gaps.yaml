@@ -1,6 +1,0 @@
-# Known gaps: tasks the tool cannot run on this pack yet, each with what it lacks (`list_tasks` gives the same `why`).
-# Hand-written input, not generated. tests/test_known_gaps.py fails when a Must task (analysis/tasks.yaml) cannot run
-# and is not listed here, and when an entry here runs now (remove it then). Shared limits: docs/ARCHITECTURE.md.
-double_substation: "no chute: the DOUBLE SUBSTATION shelf has no supplies: entry in field/sim.yaml, and a piece resting on a field element has no intake kind yet"
-auto_engaged: "a CHARGE STATION balance has no scored: rule and the climb predicate judges a hang only (no dock or engage predicate)"
-endgame_engaged: "a CHARGE STATION balance has no scored: rule and the climb predicate judges a hang only (no dock or engage predicate)"

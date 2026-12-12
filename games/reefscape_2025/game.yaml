@@ -1,17 +1,16 @@
-# REEFSCAPE 2025 game pack (docs/tools/game-pack.md). Data only.
-# Built 2026-11-13 as the kickoff dry run (docs/ARCHITECTURE.md step 8, moved up).
+# REEFSCAPE 2025 game pack. Data only; the schema is cortex/concept/pack.py.
 id: reefscape_2025
 name: REEFSCAPE (2025)
 year: 2025
-status: "Kickoff dry run 2026-11-13"
+status: "Pack built from the official manual and field CAD"
 
 manual:
   file: manual/2025GameManual.pdf
-  # FIRST's published location for the 2025 manual (`uv run poe manual fetch`; or --from a local
+  # FIRST's published location for the 2025 manual (`uv run python -m cortex.concept fetch`; or --from a local
   # copy). The checksum pins the revision the pack cites.
   url: https://firstfrc.blob.core.windows.net/frc2025/Manual/2025GameManual.pdf
   sha256: dc6aa9ddbeba25c679c58bae746bde14dba2af79a61a65d8c5f575ca6cdfd523
-  # Running page footer, stripped when a quote crosses a page break (frc/game/provenance.py)
+  # Running page footer, stripped when a quote crosses a page break
   running_header_regex: 'Section \d+ [A-Za-z&() ]+? V\d+ \d+ of \d+ '
 
 # Official field CAD, pinned to an immutable Onshape version (the source of every Measured value in field/).

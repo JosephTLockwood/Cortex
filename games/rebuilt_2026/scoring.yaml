@@ -1,4 +1,4 @@
-# REBUILT 2026 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# REBUILT 2026 scoring.
 # Point values: Table 6-4 "REBUILT point values" (PDF p.47). Periods: Table 6-2 "MATCH SHIFTS" (p.44).
 #
 # HUB status as data: TELEOP is split into the timeframes of Table 6-2 and each is a period here, so a
@@ -84,7 +84,7 @@ actions:
     source: {page: 47, section: "6.5.3"}
     quote: "Each ROBOT at LEVEL 3 30"
 
-# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks).
+# When a piece counts as scored, per target kind.
 scored:
   hub:
     rule: pass

@@ -352,7 +352,7 @@ dimensions:
       section: 5.6.2
     quote: A 55° sloped tunnel, called the CHUTE, leads to the opening in the CORAL STATION.
     note: The manual does not say what the 55° is measured from. The field CAD's CHUTE floor rises 0.70 per 1 back
-      from the opening (35° from level), so 55° is from vertical (field/sim.yaml supplies `chute_from`).
+      from the opening (35° from level), so 55° is from vertical.
   apriltag_size:
     value: 8.125
     unit: in
@@ -416,5 +416,5 @@ dimensions:
       section: 6.3.4.2
     quote: 1 ALGAE is placed on top of each CORAL staged on a CORAL MARK (6 total).
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [red_coral_station_pos_y, red_coral_station_neg_y, blue_coral_station_pos_y, blue_coral_station_neg_y]

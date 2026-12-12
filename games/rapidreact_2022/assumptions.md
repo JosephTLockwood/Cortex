@@ -1,14 +1,12 @@
 # RAPID REACT 2022 assumptions and estimated values
 
 Every number used for this game that is not cited from the game manual or measured in the official
-field CAD is listed here, marked ESTIMATED, with where it is used and how to replace it. Shared tooling
-assumptions are in `docs/assumptions.md` at the repo root (including the shared timing and rate
-defaults A-128..A-131 this pack relies on).
+field CAD is listed here, marked ESTIMATED, with where it is used and how to replace it. All of this pack's estimates are in this file and in `estimates.yaml`.
 
 - **A-030..A-077**: robot-generic estimates carried over from `games/crescendo_2024/assumptions.md` and
   `games/rebuilt_2026/assumptions.md` with the same IDs. They are not about the game; they are copied
-  because the loader reads only the game's `estimates.yaml` (engine gap E-19).
-- **A-140..A-153**: new for RAPID REACT, judgements made on 2026-11-14 during the kickoff dry run. No
+  because cortex reads them from the pack's `estimates.yaml`.
+- **A-140..A-153**: new for RAPID REACT, all judgements. No
   CARGO, HUB or HANGAR has been measured.
 
 | ID | Value | Used in | Basis | Replace with |
@@ -22,14 +20,12 @@ defaults A-128..A-131 this pack relies on).
 | A-036 | Wheel-carpet friction 0.9 / 1.1 / 1.3; acceleration cap 6 / 8 / 10 m/s² | `wheel_carpet_mu`, `drive_accel_cap` | Swerve tread; driver practice | Robot logs |
 | A-037 | Path inefficiency 1.15 / 1.3 / 1.5 | `path_inefficiency`, cycle model drive legs | Open carpet around one central HUB (CRESCENDO values) | Match video, block match |
 | A-048 | Intake-to-shooter handoff 0.1 / 0.2 / 0.4 s | `handoff_time` | A ball rolls through an indexer (as REBUILT) | Time the prototype |
-| A-059 | RETIRED (step 7b: success rates and defence are no longer modelled) Defence and traffic cycle-time multiplier 1.0 / 1.15 / 1.35 | `defence_factor`, cycle model | Typical qualification play | Match video |
 | A-060 | Air density 1.10 / 1.18 / 1.23 kg/m³ | `air_density`, shot model | Indoor arena | Not worth measuring |
 | A-064 | Bumper bottom 2.0 / 2.25 / 2.5 in. above the floor | `bumper_bottom_height` | Carried over; the BUMPER ZONE is floor to 7.5 in. (R402), so no 9.5 in. CARGO passes under a bumper | The team's bumper drawing |
 | A-073 | Missed-grab re-approach: back off 0.3 / 0.6 / 1.0 m, line up 0.2 / 0.4 / 0.8 s | `reapproach_distance`, `reapproach_align_time` | Carried over | Match video |
 | A-077 | Gate: capture-zone rate at least 0.7 / 0.8 / 0.9 | `pickup_success_min`, gate | Judgement | Mentor |
 | A-140 | CARGO diameter tolerance ± 0.25 in. | `pieces.yaml size_tolerance` | Manual: not made to any tight tolerance (p.38); CAD bodies 9.6 in. | Measure several CARGO |
 | A-141 | CARGO squeeze stiffness 5 / 10 / 20 lbf per in. | `pieces.yaml squeeze_stiffness`, intake and shooter compression | Inflated ball at 3.5 psi (p.38); nothing measured | Press a CARGO 0.5 / 1 / 2 in. on a scale |
-| A-142 | CARGO impact stiffness 2e4 / 4e4 / 8e4 s⁻² (MuJoCo solref gain) | `pieces.yaml impact_stiffness`, optional MuJoCo flight | Same order as the other packs' pieces | Drop test, film the bounce |
 | A-143 | CARGO friction vs. wheels 0.7 / 0.9 / 1.2 | `pieces.yaml friction_vs_wheels` | Elastomer on felt | Incline / pull test |
 | A-144 | CARGO friction vs. polycarbonate 0.3 / 0.45 / 0.6 | `pieces.yaml friction_vs_polycarb` | Felt on smooth plastic | Incline slide test |
 | A-145 | CARGO friction vs. carpet 0.4 / 0.6 / 0.8 | `pieces.yaml friction_vs_carpet` | Felt on low-pile carpet; a ball mostly rolls | Pull test |

@@ -4,9 +4,9 @@
 # NOTE physical properties are in pieces/pieces.yaml (A-010..A-017).
 
 estimates:
-  # --- chassis (frc/core/drivetrain.py reads these names) ---------------------------------
+  # --- chassis ---------------------------------
   chassis_fixed_mass:
-    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules (2.676 kg each, brain/cots/mk5n.yaml); excludes battery and bumpers (R103)."}
+    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules (2.676 kg each); excludes battery and bumpers (R103)."}
   chassis_perimeter_fraction:
     {low: 0.3, nominal: 0.4, high: 0.5, unit: "-", assumption: A-031, basis: "Share of chassis mass that scales with frame perimeter."}
   chassis_cg_height:

@@ -1,12 +1,12 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxShooterConn, hoodTop, the concept
-export import(path : "2e201f2b15e0fabe47e264e4", version : "96b0735af4a36f0283f8e705");
+export import(path : "261b42bd0af409b257a5db40", version : "01cfba1b24020b36d94cc7f3");
 // the intake detail's plate and placer helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "2d783ceed3edb51b1aec2f6d", version : "5de6dae5674cee38e8120e86");
-Motors::import(path : "da7368015b88f1621cad03fe", version : "f929807614bd232e9d09cb9e");
-Fasteners::import(path : "147e5dedb68e9fff69d618c1", version : "8d4f38ac6b94f46fad327043");
-Belts::import(path : "5ef4f66bb9639f0138a34c45", version : "1065054c74915d0955540a48");
+Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "4ce87e1e41f146341d4ac1d8");
+Motors::import(path : "5526c4e36e073c2673ef42ee", version : "9fa4ee91072791a1c0d996c3");
+Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "4a74d05f5d9c3a691d349311");
+Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "7f0acfc5916005f519682df8");
 // the pinned flanged bearing (WCP-0783), as intake_otb.fs has it
 Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe8615fbcd734feb310f8f1", version : "0eacb182c42f76b9e916c0f1");
 

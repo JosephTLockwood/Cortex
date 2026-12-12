@@ -90,3 +90,11 @@ def test_the_table_says_what_a_generic_elevator_and_arm_can_do(field):
     assert cells["coral_station"]["front"]["ok"]
     has = {(k, s) for k, v in cells.items() for s, c in v.items() if c and c.get("ok", True)}
     assert {k for k, _ in has} == {"reef_l2", "reef_l3", "reef_l4", "coral_station"}   # nothing else is reached
+
+
+def test_a_shooter_concepts_stow_height_is_read_whatever_the_pose_case():
+    # shooter concepts print the CxPose enum (pose:STOW), rig concepts lowercase (pose:stow)
+    for pose in ("STOW", "stow"):
+        text = (DATA / "archetypes_concept_cx.txt").read_text(encoding="utf-8")
+        c = cx.parse(text + f"\nCX envelope pose:{pose} height_in:21.5 extension OK")
+        assert capability._envelope(c, "height_in") == 21.5

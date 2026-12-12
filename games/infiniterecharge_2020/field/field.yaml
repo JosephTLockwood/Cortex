@@ -192,5 +192,5 @@ dimensions:
     source: {page: 30, section: 3.5.1}
     quote: The bottom edge of the CONTROL PANEL is located 2 ft. 6¼ in. (~77 cm) above the carpet.
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [blue_loading_bay, red_loading_bay]

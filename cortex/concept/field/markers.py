@@ -28,7 +28,7 @@ from cortex.concept import pack, units
 
 FILE = "field/markers.yaml"
 HEADER = ("# Field markers: targets and pickup points, in the field CAD's frame.\n"
-          "# Written by `poe mark` and `poe mark-copy` (measured on the field mesh); `poe field` checks each one.\n")
+          "# Written by `python -m cortex.concept mark` (measured on the field mesh); `field` checks each one.\n")
 KINDS = ("opening", "peg", "point")
 USES = ("target", "pickup", "place")
 KEYS = ("use", "kind", "piece", "align", "expect")     # what a marker carries besides its measured entry
@@ -167,7 +167,7 @@ def measure(field, kind: str, seed, entry, reach: float = 1.5, note: str = "") -
     seed = np.asarray(seed, float)
     value, solids, notes = {"opening": _opening, "peg": _peg, "point": _point}[kind](field, seed, entry, reach)
     parts = Counter(str(field.names[i]).split("/")[-1] or f"solid {i}" for i in solids)
-    how = f"`poe mark` {kind} from the seed point (metres) on the field mesh. {note}".strip()
+    how = f"`mark` {kind} from the seed point (metres) on the field mesh. {note}".strip()
     return {"value": {k: np.round(v, 4).tolist() for k, v in value.items()}, "unit": "m",
             "measured_from": {"instance": "; ".join(n for n, _ in parts.most_common(3)),
                               "seed": np.round(seed, 4).tolist(), "note": how}}, notes

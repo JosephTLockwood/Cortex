@@ -2,14 +2,13 @@
 # number. Every value is ESTIMATED (not from the manual, field CAD or a vendor): low / nominal / high
 # and a row in assumptions.md.
 #   A-030..A-077  robot-generic estimates carried over from crescendo_2024 / rebuilt_2026 (same IDs, rows
-#                 copied): chassis, drive, motors, self-clearance... They belong in a shared file (engine gap
-#                 E-19); copied because the loader reads only the game's estimates.yaml.
+#                 copied): chassis, drive, motors, self-clearance... Copied here because cortex reads them from the pack's estimates.yaml.
 #   A-140..       RAPID REACT-specific (CARGO, HUB shots, bumpers under the 2022 rules).
 # Pickup, shot and place times and first-guess rates are not set here: the shared defaults
-# (frc/core/cots/template_defaults.yaml, A-131) apply. CARGO physical properties are in pieces/pieces.yaml.
+# defaults apply. CARGO physical properties are in pieces/pieces.yaml.
 
 estimates:
-  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  # --- chassis - carried over -----------------------
   chassis_fixed_mass:
     {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 swerve modules; excludes battery and bumpers (R103). Carried over."}
   chassis_perimeter_fraction:

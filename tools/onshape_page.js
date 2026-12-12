@@ -5,15 +5,14 @@
 //   (0,eval)((await (await fetch('http://127.0.0.1:8765/onshape_page.js')).text())
 //       .replace(/^export default.*$/m, ''))   // tools/fs_serve.py must be running; Onshape's CSP
 //                                               // blocks import() from localhost, fetch+eval works
-//   cx.tree()        -> instance/part rows: "name @x,y" (screen coords for clicks)
-//   cx.notices()     -> CX lines + regeneration result; cx.notices('Part Studio 2') -> that studio's only
-//                       (the panel holds every studio's notices: spike C0's lines came along, 2026-12-05)
-//   cx.text(/re/)    -> lines of page text matching re, shadow DOMs included (FRCShaper's cards)
-//   cx.click(/re/)   -> clicks the smallest visible element whose text matches; returns its text
-//   cx.mates()       -> "Mate features (N)"
-//   cx.card()        -> FRCShaper's open card / auto-assembler plan (both shadow roots)
-//   cx.shaperButtons(/re/) -> FRCShaper buttons with click points; cx.measure() -> selection readout
-//   cx.ace(src)      -> sets the Feature Studio editor; cx.commit() commits; cx.errors()
+//   One round (docs/playbook.md): await cx.push(file, studio); a real ctrl+s; await cx.pushed(studio);
+//   await cx.run(feature, partStudio) -> "Parts (n) | CX n: OK n PASS n FAIL n WARNING n | Regeneration complete"
+//   cx.notices(studio)  -> that studio's CX lines (the panel holds every studio's); cx.post() / cx.watch() send them
+//                          to fs_serve; cx.microversions() -> the import lines Onshape moved after a commit
+//   cx.tabs() / cx.tab(name) / cx.create(kind, name) / cx.rename(name)
+//   cx.tree(), await cx.row(name), cx.mates(), cx.dialog(), cx.measure() -> the assembly, read as text
+//   cx.shaper(), cx.card(), cx.shaperButtons(/re/) -> FRCShaper's windows (shadow roots; its buttons need real clicks)
+//   cx.text(/re/), cx.click(/re/) -> page text / the smallest visible element matching re
 // Query-string-like characters are blanked: the extension's output filter blocks them.
 
 const clean = (s) => s.replace(/[?&=]/g, ' ');
@@ -58,7 +57,7 @@ window.cx = {
     return allText().split('\n').map((l) => l.trim()).filter((l) => l && (!re || re.test(l))).map(clean).slice(0, 60);
   },
   // raw: as printed (for posting); otherwise ?&= are blanked for the extension's output filter. The CX joint
-  // line's `value:stow=0,...` needs its '=' (phase 2, 2026-12-07)
+  // line's `value:stow=0,...` needs its '='
   notices(studio, raw = false) {
     let t = allText();
     if (studio) {
@@ -191,15 +190,11 @@ window.cx = {
     this.editor().setValue(src, -1);
     return 'set ' + src.length;
   },
-  commit() {
-    return this.click(/^Commit$/);
-  },
   errors() {
     return this.editor().getSession().getAnnotations().map((a) => `${a.row + 1}: ${a.text}`);
   },
 
-  // ---- Phase C part 0: whole steps in one call (tabs, menus and the rename box all take
-  // synthetic events; checked 2026-12-06 in "Cortex Library") ----
+  // ---- whole steps in one call (tabs, menus and the rename box all take synthetic events) ----
   fire(el) {
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
       el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
@@ -235,7 +230,7 @@ window.cx = {
     const item = await this.until(() => [...document.querySelectorAll('a.dropdown-item')].find((e) => e.textContent.trim() === `Create ${kind}`), 4000);
     if (!item) return `no menu item Create ${kind}`;
     this.fire(item);
-    // the new tab is the name that wasn't there; Onshape doesn't always open it (Phase B surprise), so open it
+    // the new tab is the name that wasn't there; Onshape doesn't always open it, so open it
     const made = await this.until(() => this.tabs().find((t) => !before.has(t)), 10000);
     if (!made) return 'no new tab';
     await this.tab(made);
@@ -286,7 +281,7 @@ window.cx = {
     if (!/^FeatureScript/.test(src)) return `no file ${file}`;
     const made = await this.create('Feature Studio', studio);
     // a new studio's editor and its new name can take 10 s or more to show; calling push again before the
-    // name shows makes a second studio (2026-12-07): wait for both
+    // name shows makes a second studio: wait for both
     if (/^created /.test(made)) await this.until(() => this.tabs().includes(studio), 15000);
     if (!(await this.until(() => this.editor(), 20000))) return `${made} | no editor yet: wait, then cx.push again (the studio is there)`;
     if (this.editor().getValue() === src && !this.dirty()) return clean(`${made} | unchanged`);
@@ -307,7 +302,7 @@ window.cx = {
     await this.sleep(1000);
     // other studios' feature lists stay in the page, hidden: only this one's rows are visible
     const inTree = () => [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && e.textContent.trim().startsWith(feature));
-    // 2026-12-07: a studio just switched to draws its tree late; looking once after 1 s missed the
+    // a studio just switched to draws its tree late; looking once after 1 s missed the
     // feature and inserted a second copy (a 145-part studio drew it after 11 s). Wait for the whole tree
     // (its "Parts (n)" row comes after the features), then look.
     await this.until(() => inTree() || [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && /^Parts \(\d+\)/.test(e.textContent.trim())) || null, 20000);
@@ -335,7 +330,7 @@ window.cx = {
     const t0 = Date.now();
     while ([...document.querySelectorAll('.feature-dialog')].some(visible)) {
       if (Date.now() - t0 > ms) {
-        // 2026-12-07: right after a Feature Studio commit the menu can still hold the feature's previous
+        // right after a Feature Studio commit the menu can still hold the feature's previous
         // microversion; its dialog's OK stays disabled for good. Cancel, reload the page, run again.
         const stuck = [...document.querySelectorAll('.feature-dialog .button-ok')].some((e) => visible(e) && e.classList.contains('disabled'));
         return `${made} | dialog still open after ${ms / 1000} s: ${stuck ? 'OK is disabled (a stale menu entry?): cancel, reload the page, cx.run again' : 'call cx.run again'}`;

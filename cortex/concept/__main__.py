@@ -1,5 +1,6 @@
 """uv run python -m cortex.concept games | brief [--game ID] | validate [--game ID | --all] [--quotes]
 | fetch [--game ID] | field [--game ID | --all] [--force]
+| mark [--game ID] NAME --use target|pickup|place --kind opening|peg|point --piece P --seed X,Y,Z --entry X,Y,Z
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
 | rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
 | capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
@@ -44,6 +45,22 @@ def _field(args) -> int:
         for _, line in lines:
             print(f"{game}: {line}")
         print(f"{game}: {len(marks)} markers, {sum(not ok for ok, _ in lines)} warnings")
+    return 0
+
+
+def _mark(args) -> int:
+    """Measure one marker on the field mesh from a rough point and direction (metres, field frame) and save it."""
+    from cortex.concept import field
+    game = pack.choose(args.game)
+    mesh, _ = field.load(game)
+    vec = [float(v) for v in args.seed.split(",")], [float(v) for v in args.entry.split(",")]
+    entry, notes = field.markers.measure(mesh, args.kind, *vec, note=args.note)
+    head = {"use": args.use, "kind": args.kind, "piece": args.piece} | ({"align": args.align} if args.align else {})
+    path = field.markers.save(game, {args.name: head | entry})
+    print(f"{game}: {args.name} {args.kind} at {entry['value']['position']} -> {path}")
+    for n in notes:
+        print(f"{game}: {args.name}: {n}")
+    print(f"check it: python -m cortex.concept field --game {game}")
     return 0
 
 
@@ -163,6 +180,16 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("--all", action="store_true")
     p.add_argument("--force", action="store_true", help="convert even if the STEP is unchanged")
+    p = sub.add_parser("mark", help="measure a marker on the field mesh from a rough point and direction, save it")
+    p.add_argument("--game")
+    p.add_argument("name")
+    p.add_argument("--use", required=True, choices=("target", "pickup", "place"))
+    p.add_argument("--kind", required=True, choices=("opening", "peg", "point"))
+    p.add_argument("--piece", required=True, help="a piece in pieces.yaml")
+    p.add_argument("--align", help="the piece dimension whose axis lies along the entry direction")
+    p.add_argument("--seed", required=True, help="rough point, metres, field frame: x,y,z")
+    p.add_argument("--entry", required=True, help="rough direction a piece arrives: x,y,z")
+    p.add_argument("--note", default="")
     p = sub.add_parser("fly", help="fly the concept's CX lines against the field and say where it scores from")
     p.add_argument("--game")
     p.add_argument("--target", help="a target marker (default: the game's first)")
@@ -195,6 +222,8 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "field":
         return _field(args)
+    if args.cmd == "mark":
+        return _mark(args)
     if args.cmd in ("fly", "rate"):
         return _fly(args)
     if args.cmd == "capability":

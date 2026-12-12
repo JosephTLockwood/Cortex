@@ -1,13 +1,12 @@
-# RAPID REACT (2022) game pack (docs/tools/game-pack.md). Data only.
-# Built 2026-11-14 as the step 8 kickoff dry run on the held-out game (docs/references/dryrun_2022.md).
+# RAPID REACT (2022) game pack. Data only; the schema is cortex/concept/pack.py.
 id: rapidreact_2022
 name: RAPID REACT (2022)
 year: 2022
-status: "Kickoff dry run 2026-11-14 (docs/ARCHITECTURE.md step 8, held-out game)"
+status: "Pack built from the official manual and field STEP"
 
 manual:
   file: manual/2022FRCGameManual.pdf
-  # FIRST's published location for the 2022 manual (`uv run poe manual fetch`). The checksum pins the
+  # FIRST's published location for the 2022 manual (`uv run python -m cortex.concept fetch`). The checksum pins the
   # revision the pack cites: section footers V7 (sections 5-7) and V10 (section 9), 136 pages, fetched
   # 2026-11-14.
   url: https://firstfrc.blob.core.windows.net/frc2022/Manual/2022FRCGameManual.pdf
@@ -17,8 +16,8 @@ manual:
 
 # Official field CAD. For 2022 FIRST published the field as a STEP zip on its archived-games page
 # (firstinspires.org/resources/library/frc/archived-games, "RAPIDREACT2022Field-STEP.zip"), not as an
-# Onshape document, so `export-field` does not apply: the zip was downloaded and its one STEP copied to
-# field/official/<step_file> by hand. The schema's Onshape ids hold the zip instead (dry-run gap D-01):
+# Onshape document: the zip was downloaded and its one STEP copied to
+# field/official/<step_file> by hand. The schema's Onshape ids hold the zip instead:
 #   document = the zip URL, version = the zip's SHA-256, element = the STEP inside it.
 field_cad:
   document: https://firstfrc.blob.core.windows.net/frc2022/FieldAssets/RAPIDREACT2022Field-STEP.zip

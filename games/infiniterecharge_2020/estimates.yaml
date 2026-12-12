@@ -1,14 +1,13 @@
 # INFINITE RECHARGE design estimates. Every value is ESTIMATED (not from the manual or a vendor): low / nominal /
 # high and a row in assumptions.md.
 #   A-030..A-077  robot-generic estimates carried over from rapidreact_2022 / rebuilt_2026 (same IDs, rows copied):
-#                 chassis, drive, motors, bumpers. They belong in a shared file; copied because the loader reads
-#                 only the game's estimates.yaml.
+#                 chassis, drive, motors, bumpers. Copied here because cortex reads them from the pack's estimates.yaml.
 #   A-160..       INFINITE RECHARGE-specific (POWER CELL, POWER PORT shots, CONTROL PANEL, GENERATOR SWITCH).
 # A POWER CELL is a bulk piece (5 a trip, G6): intake and shot RATES (pieces/s) set the trip, per-piece times are
 # the fallback. POWER CELL physical properties are in pieces/pieces.yaml.
 
 estimates:
-  # --- chassis (frc/core/drivetrain.py reads these names) - carried over -----------------------
+  # --- chassis - carried over -----------------------
   chassis_fixed_mass:
     {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 swerve modules; excludes battery and bumpers (R5). Carried over."}
   chassis_perimeter_fraction:

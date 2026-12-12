@@ -247,9 +247,10 @@ def pickup(concept: Concept, field, col: dict, mark: dict, hs: list[Held], radiu
 def _envelope(concept: Concept, key: str, pose: str = "stow") -> float | None:
     from cortex.concept.cx import PAIR
     for ln in concept.lines:
-        if ln.startswith(f"CX envelope pose:{pose} "):
+        if ln.startswith("CX envelope "):
             f = dict(PAIR.findall(ln))
-            return float(f[key]) if key in f else None
+            if f.get("pose", "").lower() == pose:     # shooter concepts print the CxPose enum (STOW), rigs lowercase
+                return float(f[key]) if key in f else None
     return None
 
 

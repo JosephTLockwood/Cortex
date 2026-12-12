@@ -1,6 +1,0 @@
-# Known gaps: tasks the tool cannot run on this pack yet, each with what it lacks (`list_tasks` gives the same `why`).
-# Hand-written input, not generated. tests/test_known_gaps.py fails when a Must task (analysis/tasks.yaml) cannot run
-# and is not listed here, and when an entry here runs now (remove it then). Shared limits: docs/ARCHITECTURE.md.
-power_cell_outer: "the pack has no field/sim.yaml yet: no converted field to shoot on"
-loading_bay: "the pack has no field/sim.yaml yet: no converted field, and no chute simulated for the LOADING BAY"
-hang: "the GENERATOR SWITCH has no scored: rule with a hang predicate in this pack"

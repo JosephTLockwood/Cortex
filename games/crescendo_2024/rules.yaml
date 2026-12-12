@@ -1,4 +1,4 @@
-# CRESCENDO (2024) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# CRESCENDO (2024) robot rules. Data only: every value is copied from the
 # manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
 manual:
   file: manual/2024GameManual.pdf

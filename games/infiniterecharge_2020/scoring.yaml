@@ -1,4 +1,4 @@
-# INFINITE RECHARGE 2020 scoring (docs/tools/game-pack.md, frc/game/schema.py ScoringFile).
+# INFINITE RECHARGE 2020 scoring.
 # Point values: Table 4-2 "Point Values" (PDF p.41). Periods: 4.2, 4.3 (p.38-39).
 #
 # Each POWER PORT opening is its own target kind (points differ, p.41). HANG and PARK are assessed 5 s after
@@ -68,9 +68,9 @@ actions:
     source: {page: 41, section: "4.4.5"}
     quote: "PARK (per ROBOT) - 5"
 
-# When a piece counts as scored, per target kind (frc/game/schema.py Scored; read by the generic tasks). The quotes
-# are the point-table rows already checked in step 6b; the scoring criteria (passes through and exits the
-# sensors, p.39, targets.yaml notes) were not re-read in step 7b (manual not fetched in that session).
+# When a piece counts as scored, per target kind. The quotes
+# are the point-table rows; the scoring criteria (passes through and exits the
+# sensors, p.39) are not quoted.
 scored:
   bottom_port:
     rule: pass

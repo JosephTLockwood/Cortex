@@ -95,7 +95,7 @@ dimensions:
     unit: in
     source: {page: 25, section: '5.6'}
     quote: The space underneath each TRENCH arm is 50.34in (1.279m) wide, 22.25in (56.52cm) tall.
-    note: The tightest overhead limit on the FIELD; the under_trench requirement (hooks.py) uses the height.
+    note: The tightest overhead limit on the FIELD; the under_trench requirement uses the height.
   depot:
     value: {width: 42.0, depth: 27.0}
     unit: in
@@ -186,10 +186,10 @@ dimensions:
     source: {page: 43, section: '6.3.4.1'}
     quote: corralling all FUEL within a bounding box that is approximately 206.0in (5.23m) wide and 72.0in (1.83m) deep.
 
-# Loading stations: the targets.yaml targets a robot loads pieces from (each an `intake` task, poe tasks).
+# Loading stations: where a robot loads pieces from.
 loading_stations: [red_outpost, blue_outpost]
 
-# Field elements a robot drives under or over (cerebellum/game/schema.py Passage): each is a `drive` task (poe tasks).
+# Field elements a robot drives under or over.
 passages:
 - {name: trench, kind: under, clearance: trench_clearance, element: TRENCH}
 - {name: bump, kind: over, clearance: bump, ramp: bump_ramp_angle, element: BUMP}

@@ -1,8 +1,8 @@
-# REBUILT presented by Haas (2026) game pack (docs/tools/game-pack.md). Data only.
+# REBUILT presented by Haas (2026) game pack. Data only; the schema is cortex/concept/pack.py.
 id: rebuilt_2026
 name: REBUILT (2026)
 year: 2026
-status: "Pack built 2026-11-13 as a kickoff rehearsal (games/rebuilt_2026/decisions.md)"
+status: "Pack built from the official manual and field CAD"
 
 manual:
   file: manual/2026GameManual.pdf

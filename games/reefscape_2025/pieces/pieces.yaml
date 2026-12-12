@@ -90,14 +90,6 @@ pieces:
         assumption: A-014
         basis: Engineering estimate. The pipe itself barely deflects; this stands for the compliance at the
           roller contact (tread and pipe wall). Not measured.
-      impact_stiffness:
-        low: 50000
-        nominal: 100000
-        high: 200000
-        unit: 1/s^2
-        assumption: A-015
-        basis: (MuJoCo direct solref gain) Engineering estimate for a rigid PVC pipe hitting plates and the REEF.
-          Not measured.
       restitution:
         low: 0.1
         nominal: 0.25
@@ -222,13 +214,6 @@ pieces:
         assumption: A-023
         basis: Engineering estimate for an inflated 16 in. ball squeezed between rollers; depends on inflation
           (16-16.5 in. allowed). Not measured.
-      impact_stiffness:
-        low: 5000
-        nominal: 10000
-        high: 20000
-        unit: 1/s^2
-        assumption: A-024
-        basis: (MuJoCo direct solref gain) Engineering estimate for an inflated ball hitting plates. Not measured.
       restitution:
         low: 0.5
         nominal: 0.65

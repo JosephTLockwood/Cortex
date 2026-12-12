@@ -1,7 +1,7 @@
-"""Phase C part 1: the archetypes drawn as their mechanisms (KrayonCAD style).
+"""The archetypes drawn as their mechanisms.
 
 The looks change geometry and colours only. Every CX line the concepts printed before stays the same;
-the one new line is the `CX look` legend. Captured from Onshape on 2026-12-07 with "Cortex Library" C0.3.
+the one new line is the `CX look` legend. Captured from Onshape.
 """
 
 from pathlib import Path

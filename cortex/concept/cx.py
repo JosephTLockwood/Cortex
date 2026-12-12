@@ -1,5 +1,5 @@
 """What the concept checks know of a robot: the CX lines its FeatureScript prints in Onshape (read with cx.notices()
-or posted to tools/fs_serve.py by cx.watch()). Replaces Cerebellum's robot bundle.
+or posted to tools/fs_serve.py by cx.watch()).
 
 Lines read (any other CX line is kept as text):
 
@@ -9,7 +9,7 @@ Lines read (any other CX line is kept as text):
     CX arch turret axis_in:<x>,<y>,<z> yaw_deg:<deg> travel_deg:<lo>..<hi>   a turret: the exits turn about this axis
 
 `setting` names one joint setting of a pose (for example `hood_77`) when the feature prints the exits for several:
-the reach search tries each, as Cerebellum tried a free joint across its range. No setting: one, `nominal`.
+the reach search tries each. No setting: one, `nominal`.
 `axis` is the piece's own axis as it leaves (an arm's held piece, set at an angle to the beam); without it the piece
 leaves lengthwise along `d`. The joint lines (`CX joint`, `CX link`, `CX sweep`, `CX move`) are read by
 `cortex.concept.rig` into `Concept.rig` (None for a robot with no joint).

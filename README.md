@@ -51,7 +51,7 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
 5. **Field data** (git-ignored, so not in the clone): each game's field files live in `games/<game>/field` and
    `manual`. Ask Joe for them, or run `uv run python -m cortex.concept fetch --game <game>` (it asks before it
    downloads). `uv run python -m cortex.concept games` lists the packs.
-6. Sign in to Onshape in Chrome and open Cortex Library (`docs/library_tabs.md`) once.
+6. Sign in to Onshape in Chrome and open Cortex Library (`docs/pins.md`) once.
 
 ### Each session
 

@@ -1,6 +1,6 @@
 """Tests: the scoring tasks every concept of a game is compared on (games/<id>/tests.yaml: a target marker, a pickup
-marker and, when it has one, a `place` where every robot stands). Moved from Cerebellum's rate/tests.py and cut to
-what the concept has: the reach search's best release for the test's target, then one cycle from the pickup. A cycle
+marker and, when it has one, a `place` where every robot stands). What the concept has:
+the reach search's best release for the test's target, then one cycle from the pickup. A cycle
 time is only ever worked out here, inside a test. A test with a `place` searches only the stands within PLACE_M of
 it, the robot turned to aim (a turret's free heading is not modelled yet)."""
 from pathlib import Path

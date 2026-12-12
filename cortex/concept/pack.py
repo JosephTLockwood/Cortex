@@ -110,8 +110,8 @@ def entries(game: str, root: Path = GAMES) -> tuple[list[Entry], list[str]]:
     base = root / game
     for path in sorted(base.rglob("*.yaml")):
         rel = path.relative_to(base).as_posix()
-        if rel.startswith("analysis/") or rel == "game.yaml":
-            continue  # the team's judgement and the pack's own header carry no manual numbers
+        if rel == "game.yaml":
+            continue  # the pack's own header carries no manual numbers
         _walk(yaml.safe_load(path.read_text(encoding="utf-8")), rel, "", out, problems)
     return out, problems
 

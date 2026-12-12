@@ -116,12 +116,9 @@ Cannot credit without a hook or extra state:
   and they depend on alliance partners and the opponent.
 - Win/Tie RP, fouls, defence.
 
-## Moved from hooks.py (2026-11-14)
-
-The pack no longer has a `hooks.py` (packs are data only; the old file is in git tag
-`archive/attempt-2`).
+## Not in scoring.yaml
 
 - Every scoring.yaml action has its own target kind.
-- Not credited by attempt 2's cycle model: 1 CORAL per BRANCH (12 per level), BRANCHES blocked by
+- Not credited by a simple cycle model: 1 CORAL per BRANCH (12 per level), BRANCHES blocked by
   staged ALGAE, ALGAE from REEF de-scoring, the opponent's NET ALGAE from our PROCESSOR, Ranking
   Points and Coopertition.

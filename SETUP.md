@@ -1,14 +1,13 @@
 # Setup: building a subsystem this way
 
-For a person doing it by hand, or Claude driving the browser. Everything here costs **0 Onshape
-API calls**.
+For a person doing it by hand, or Claude driving the browser. Nothing here uses the Onshape API.
 
 ## Once
 
 1. **Onshape**: an account with your team's workspace. Make a document for the robot (or a test
    document) where you can make Feature Studios and Part Studios.
-2. **Chrome + FRCShaper**: install FRCShaper from the Chrome Web Store (we tested v0.321.2). It works
-   only in Chrome, through the page.
+2. **Chrome + FRCShaper**: install FRCShaper from the Chrome Web Store. It works only in Chrome, through
+   the page. Keep its units on **Imperial**.
 3. **FRCDesign's library**: nothing to install. Our features import FRCDesign's generators
    (Robot shaft, spacer, pulley) and FRCDesignLib's Part Studios by version; the import lines are
    in the `.fs` files and `docs/pins.md`.
@@ -20,8 +19,7 @@ API calls**.
 
 1. **Numbers first**: ratios and centres from `cortex/calc` (e.g. `belts.belt_for("HTD", 16, 30, 50)`),
    stock lengths from WCP, the stack-up along each shaft. Size every gap to stock.
-2. **Feature Studio**: create one, paste the subsystem's `.fs` (start from `placer_test.fs` or
-   `intake_otb.fs`), click **Commit**. Library imports: toolbar import icon, "Other
+2. **Feature Studio**: create one, paste the subsystem's `.fs` (start from `intake_otb.fs`), click **Commit**. Library imports: toolbar import icon, "Other
    documents", paste the pinned version URL from `docs/pins.md`, pick the Part Studio; it writes
    the import line. Give it a namespace (`Bearing::import(...)`).
 3. **Part Studio**: insert the feature (Search tools, `alt+c`, its name, Return; tick its options,
@@ -34,12 +32,12 @@ API calls**.
    Fix the static parts. Then **FRCShaper** for belts and the mates of what moves; `shift+L`
    checks it.
 6. **Done** when: the `CX` lines pass, `shift+L` has no problems, Interference shows only nominal
-   contacts, and the API counter (cad.onshape.com/user/developer) is unchanged. Then run
+   contacts. Then run
    `docs/mechanism_checklist.md` once (intent, completeness, assembly, records), not during the build.
 
 ## Writing a placer call
 
-See `featurescript/placer_test.fs`:
+See `featurescript/intake_otb.fs`:
 - Generators: make a mate connector on the axis (owned by a helper body), call
   `Shaft::robotShaft` / `Spacer::robotSpacer` with **every** input (they have no defaults when
   called from code), delete the helper. Robot pulley is centred on its connector and makes a
@@ -61,7 +59,7 @@ joints.
   `Motors::motorBolts(origin, axis, xRef, kind)` the bolts for the motor fitted. Swapping is then the
   `kind` alone. Keep other parts clear of the X60's housing (1.35 in from the axis).
 
-## Fasteners (by code, from `featurescript/fastener_test.fs`)
+## Fasteners (by code, `featurescript/fasteners.fs`)
 
 The feature that makes a hole places its fastener too; FRCShaper isn't needed for them.
 - **How**: import the Feature Studio "Fasteners" (`featurescript/fasteners.fs`; Import, "Current

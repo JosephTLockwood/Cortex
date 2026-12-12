@@ -11,9 +11,9 @@ estimates: defaults the concept loader fills in when a student does not give a
 # and a row in assumptions.md. Carried over unchanged from the earlier pack (commit 59356d2);
 
 estimates:
-  # --- chassis (frc/core/drivetrain.py reads these names) ---------------------------------
+  # --- chassis ---------------------------------
   chassis_fixed_mass:
-    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules (2.676 kg each, brain/cots/mk5n.yaml); excludes battery and bumpers (R103)."}
+    {low: 22, nominal: 27, high: 32, unit: kg, assumption: A-031, basis: "Frame tube, bellypan, electronics, wiring, 4 MK5n modules (2.676 kg each); excludes battery and bumpers (R103)."}
   chassis_perimeter_fraction:
     {low: 0.3, nominal: 0.4, high: 0.5, unit: "-", assumption: A-031, basis: "Share of chassis mass that scales with frame perimeter."}
   chassis_cg_height:
@@ -47,7 +47,7 @@ estimates:
   handoff_time:
     {low: 0.1, nominal: 0.3, high: 0.6, unit: s, assumption: A-048, basis: "Index the piece from intake to the hold point; pivot/elevator to the handoff pose overlaps the drive."}
 
-  # --- CHARGED UP (added 2026-11-13, kickoff rehearsal) -----------------------------------------
+  # --- CHARGED UP -----------------------------------------
   place_time:
     {low: 0.8, nominal: 1.3, high: 2.0, unit: s, assumption: A-220, basis: "Square up on the GRID, settle the arm or elevator at the NODE, release (drop a CONE over a pole or set a CUBE on a shelf), back off. Engineering estimate; no 2023 robot timed."}
   dock_time:

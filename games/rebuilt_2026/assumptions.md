@@ -1,14 +1,13 @@
 # REBUILT 2026 assumptions and estimated values
 
 Every number used for this game that is not cited from the game manual or measured in the official
-field CAD is listed here, marked ESTIMATED, with where it is used and how to replace it. Shared tooling
-assumptions are in `docs/assumptions.md` at the repo root.
+field CAD is listed here, marked ESTIMATED, with where it is used and how to replace it.
 
 - **A-030..A-077**: robot-generic estimates carried over from `games/crescendo_2024/assumptions.md`
   with the same IDs (values unchanged unless the row says so). They are not about the game; they are
-  copied because the loader reads only the game's `estimates.yaml` (gap G-10).
+  copied because cortex reads them from the pack's `estimates.yaml`.
 - **A-110..A-127**: new for REBUILT. No FUEL, HUB or TOWER has been measured; every one of these is
-  a judgement made on 2026-11-13 while building the pack.
+  a judgement.
 
 | ID | Value | Used in | Basis | Replace with |
 |---|---|---|---|---|
@@ -21,15 +20,11 @@ assumptions are in `docs/assumptions.md` at the repo root.
 | A-036 | Wheel-carpet friction 0.9 / 1.1 / 1.3; acceleration cap 6 / 8 / 10 m/s² | `wheel_carpet_mu`, `drive_accel_cap` | MK5n tread; driver practice (carried over) | Robot logs |
 | A-037 | Path inefficiency 1.2 / 1.4 / 1.7 (CHANGED from 1.15 / 1.3 / 1.5) | `path_inefficiency`, cycle model drive legs | Every ALLIANCE ZONE to NEUTRAL ZONE trip crosses a BUMP or goes under a TRENCH; loose FUEL on the carpet | Match video, block match |
 | A-048 | Intake-to-shooter handoff 0.1 / 0.2 / 0.4 s (CHANGED from 0.1 / 0.3 / 0.6) | `handoff_time` | A ball rolls through an indexer | Time the prototype |
-| A-059 | RETIRED (step 7b: success rates and defence are no longer modelled) Defence and traffic cycle-time multiplier 1.0 / 1.15 / 1.35 | `defence_factor`, cycle model | Typical qualification play (carried over) | Match video |
 | A-060 | Air density 1.10 / 1.18 / 1.23 kg/m³ | `air_density`, shot trial | Indoor arena (carried over) | Not worth measuring |
-| A-068 | RETIRED (step 7b: success rates and defence are no longer modelled) Pickup success first time 0.85 / 0.95 / 1.0 | `pickup_success`, cycle model | Written for a NOTE (carried over) | Intake trial with FUEL, practice counts |
-| A-070 | RETIRED (step 7b: success rates and defence are no longer modelled) Climb success 0.7 / 0.9 / 0.98 | `climb_success` | Typical climbers (carried over) | Practice counts |
 | A-073 | Missed-grab re-approach: back off 0.3 / 0.6 / 1.0 m, line up 0.2 / 0.4 / 0.8 s | `reapproach_distance`, `reapproach_align_time` | Carried over; with loose FUEL everywhere a robot rarely backs off for one ball | Match video |
 | A-077 | Gate: intake-grab trial rate at least 0.7 / 0.8 / 0.9 | `pickup_success_min`, gate | Judgement (carried over) | Mentor |
 | A-110 | FUEL diameter tolerance ± 0.15 in. | `pieces.yaml size_tolerance` | Manual gives the nominal 5.91 in. only; FUEL wears (p.33). The CAD FUEL bodies measure 0.157-0.159 m (6.2-6.3 in.), larger than the manual's 5.91 in. | Measure several FUEL with calipers |
 | A-111 | FUEL squeeze stiffness 10 / 20 / 40 lbf per in. | `pieces.yaml squeeze_stiffness`, intake and shooter compression | "High density foam ball"; nothing measured | Press a FUEL 0.25 / 0.5 / 1 in. on a scale |
-| A-112 | FUEL impact stiffness 2e4 / 4e4 / 8e4 s⁻² (MuJoCo solref gain) | `pieces.yaml impact_stiffness`, shot trial bounces | Same order as the NOTE (A-063) for want of a measurement | Drop test, film the bounce |
 | A-113 | FUEL friction vs. wheels 0.7 / 0.9 / 1.2 | `pieces.yaml friction_vs_wheels` | As A-012 (NOTE) | Incline / pull test |
 | A-114 | FUEL friction vs. polycarbonate 0.3 / 0.45 / 0.6 | `pieces.yaml friction_vs_polycarb` | As A-013 | Incline slide test |
 | A-115 | FUEL friction vs. carpet 0.4 / 0.6 / 0.8 | `pieces.yaml friction_vs_carpet` | As A-014; a ball mostly rolls | Pull test |
@@ -41,8 +36,7 @@ assumptions are in `docs/assumptions.md` at the repo root.
 | A-122 | FUEL exit speed / flywheel surface speed 0.4 / 0.5 / 0.6 | `shot_exit_efficiency`, shot trial | Ball squeezed between wheel and hood | Prototype shooter |
 | A-124 | Pickup time per FUEL, over-bumper rollers: 0.3 / 0.5 / 0.9 s | `pickup_time_over_bumper`, cycle model | Driving through loose FUEL with the intake down; the cycle model takes ONE piece per trip (G-01) | Time the prototype intake |
 | A-125 | HUB shot time per FUEL: 0.15 / 0.3 / 0.6 s | `hub_shot_time`, cycle model | Feed into spun-up flywheels; robots fire several per second | Prototype shooter |
-| A-126 | RETIRED (step 7b: success rates and defence are no longer modelled) HUB shot success from the ALLIANCE ZONE: 0.6 / 0.8 / 0.95 | `hub_shot_success`, cycle model until a shot trial replaces it | Big opening, but the funnel rim and net bounce FUEL out | Shot trial; prototype counts |
 | A-127 | LEVEL 1 climb time 3 / 5 / 8 s | `climb_time` | As CRESCENDO A-052 | Practice counts |
-| A-129 | FUEL intake rate 3 / 6 / 12 per s | `fuel_intake_rate`: a trip's pickup = carry / rate (step 6a) | Roller mouth geometry, not timed | Time the prototype intake through a FUEL pile |
+| A-129 | FUEL intake rate 3 / 6 / 12 per s | `fuel_intake_rate`: a trip's pickup = carry / rate | Roller mouth geometry, not timed | Time the prototype intake through a FUEL pile |
 | A-130 | HUB shot rate 4 / 10 / 20 per s | `hub_shot_rate`: a trip's shots = carry / rate | Indexer belt speed / FUEL spacing, not timed | Time the prototype shooter emptying the hopper |
-| A-128 | FUEL per trip (hopper) 20 / 40 / 60 | `fuel_per_trip`: pieces per trip in the game analysis (an archetype's `carry:` wins) | Hopper volume under the TRENCH / FUEL volume x 0.6 packing (step 6a) | The prototype hopper's count |
+| A-128 | FUEL per trip (hopper) 20 / 40 / 60 | `fuel_per_trip`: pieces per trip in the game analysis (an archetype's `carry:` wins) | Hopper volume under the TRENCH / FUEL volume x 0.6 packing | The prototype hopper's count |

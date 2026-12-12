@@ -121,7 +121,7 @@ The extracted text loses the grid. Two-number rows read as AUTO then TELEOP (GAM
 ## Vocabulary choices
 
 - Target kinds: `hybrid_node`, `cone_node_mid`, `cone_node_high`, `cube_node_mid`, `cube_node_high`,
-  `charge_station`, `community` (zone; MOBILITY and PARK). `field/targets.yaml` must define all of them.
+  `charge_station`, `community` (zone; MOBILITY and PARK).
 - Methods: `place` (arm/elevator lowers the piece onto a pole or shelf, or into a HYBRID NODE);
   `shot` (a CUBE thrown onto a CUBE shelf: CUBE scoring has no orientation rule, and G404 allows
   launching while any part of the robot is in its own COMMUNITY; a CONE must land over a pole open-end
@@ -159,13 +159,10 @@ Each item is a rule `scoring.yaml` can't hold as data; a hook or a later engine 
 13. Launch legality by robot position (G404 p. 62): `shot` is legal only with part of the robot in its
     own COMMUNITY; the engine has no per-method position constraint.
 
-## Moved from hooks.py (2026-11-14)
-
-The pack no longer has a `hooks.py` (packs are data only; the old file is in git tag
-`archive/attempt-2`).
+## Not in scoring.yaml
 
 - Several actions share a target kind: a HYBRID NODE takes a CONE or a CUBE for the same points
   (Table 6-2, p.47); the CHARGE STATION earns the end-of-MATCH DOCKED / ENGAGED points.
-- Not credited by attempt 2's cycle model, so weigh them by hand in the game analysis: LINKS,
+- Not credited by a simple cycle model, so weigh them by hand in the game analysis: LINKS,
   SUPERCHARGED NODES, ENGAGED (needs every alliance robot DOCKED and the station LEVEL), node capacity
   (27) and the ranking points.

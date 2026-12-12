@@ -4,7 +4,6 @@ Expected values come from two places, cited on each test:
 - ReCalc's unit tests at commit 08bfa53 (`app/lib/math/*.test.ts`, line numbers given), run on
   the same inputs through the line-for-line ports (mm inside);
 - the live site https://reca.lc, read on 2026-12-01 (page, settings and the numbers shown).
-The Ratio Finder snapshot test needs ReCalc's source in `.cache/recalc/` and skips without it.
 """
 
 import math

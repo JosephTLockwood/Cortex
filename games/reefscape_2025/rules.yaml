@@ -1,4 +1,4 @@
-# REEFSCAPE (2025) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# REEFSCAPE (2025) robot rules. Data only: every value is copied from the
 # manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
 # 2025 says "ROBOT PERIMETER" where 2024 said "FRAME PERIMETER"; key names follow the CRESCENDO pack.
 manual:

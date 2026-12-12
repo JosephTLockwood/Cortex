@@ -356,7 +356,7 @@ lines = append(lines, "raised stub_in=2 beam_bottom_in=2.5 expect=no swerve card
 }
 // 18 X44 face bolts at 0/90/180/270 deg (the intake's pattern). FRCDesignLib's X44 (pinned V) has 11
 // tapped #10-32 holes on the 1.375 in circle, 30 deg apart, 0.25 in deep, none at its local +x: placed
-// unturned, the 0 deg bolt had nothing to go into (fastener_test.fs, 2026-12-05). Expect: the X44 turned
+// unturned, the 0 deg bolt had nothing to go into (the fastener test). Expect: the X44 turned
 // 30 deg about its axis, 4 x #10-32 x 3/8 in button head (WCP-0252), 1/8 in of thread in the motor.
 // FRCShaper issue 290: fixed in 0.329.1 (a clicked motor turns so the plate's holes land on its holes);
 // re-test once released.
@@ -372,7 +372,7 @@ lines = append(lines, "x44face holes=0/90/180/270 deg on 1.375 in expect=X44 tur
 }
 // 19 countersunk standoff sized for the library's flat head: FRCDesignLib's #10-32 82 deg flat head is
 // 0.411 in (theoretical sharp) and overlapped the intake's 0.40 in countersink. Plates 1 in apart, the
-// middle hole countersunk 0.421 in on plate R's outer face. Expect, from fastener_test.fs: 2 x #10-32 x
+// middle hole countersunk 0.421 in on plate R's outer face. Expect: 2 x #10-32 x
 // 1-7/8 in button head (WCP-2240, 4.5 threads past a 0.2344 in Nylock) and 1 x #10-32 x 2 in flat head
 // (McMaster: WCP sells none; FRCDesignLib V124 gives it part number "null"), round spacers WCP-0204,
 // Nylocks 90631A411, no clash.

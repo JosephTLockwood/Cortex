@@ -1,7 +1,6 @@
-# RAPID REACT (2022) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# RAPID REACT (2022) robot rules. Data only: every value is copied from the
 # 2022 FRC Game Manual (section footers V7 for sections 5-7, V10 for section 9) with a verbatim quote and
 # its PDF page (PDF page = printed page in this manual). Imperial as printed; the rules engine converts.
-# Keys are the rules engine's standard keys (frc/core/rules.py).
 manual:
   file: manual/2022FRCGameManual.pdf
   revisions: {section_5: V7, section_6: V7, section_7: V7, section_9: V10}
@@ -62,7 +61,7 @@ rules:
     quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed the maximum STARTING CONFIGURATION height (4 ft. 4 in. (~132 cm)) unless any part of the ROBOT’S BUMPERS is in its HANGAR ZONE, in which case its height may not exceed 5 ft. 6 in. (~167 cm)."
     note: >-
       Checked at 52 in. in every pose. The 66 in. allowance inside the HANGAR ZONE (the same quote) depends on
-      where the robot is, which the rules engine cannot express (I-02; dry-run gap D-03): a climber that
+      where the robot is, which the rules engine cannot express: a climber that
       reaches above 52 in. in its climb pose fails this check although it is legal in the HANGAR ZONE.
 
   # --- 6.1.1 / 7.4 CARGO control ------------------------------------------------------------------
@@ -206,7 +205,7 @@ behavioural:
     use: The FRAME PERIMETER is fixed chassis structure inside the BUMPER ZONE; nothing that moves may define it.
   - source: {rule: R401, section: "9.4", page: 76}
     quote: "For adequate protection, at least 6 in. (~16 cm) of BUMPER must be placed on each side of each outside corner (see Figure 9-3) and must extend to within ¼ in. (~6 mm) of the FRAME PERIMETER corner."
-    use: Bumpers are needed only at the corners (6 in. each side), so an intake may pass through a bumper opening along a side. The engine does not build bumper geometry on concepts (engine gap E-16).
+    use: Bumpers are needed only at the corners (6 in. each side), so an intake may pass through a bumper opening along a side. The engine does not build bumper geometry on concepts.
   - source: {rule: G106, section: "7.1", page: 49}
     quote: "ROBOT height, as measured when it’s resting normally on a flat floor, may not exceed the maximum STARTING CONFIGURATION height (4 ft. 4 in. (~132 cm)) unless any part of the ROBOT’S BUMPERS is in its HANGAR ZONE, in which case its height may not exceed 5 ft. 6 in. (~167 cm)."
     use: 66 in. is allowed only with BUMPERS in the HANGAR ZONE, i.e. while climbing. Checked at 52 in. everywhere (height_max, I-02).

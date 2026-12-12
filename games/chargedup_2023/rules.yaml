@@ -1,7 +1,7 @@
-# CHARGED UP (2023) robot rules (docs/tools/game-pack.md). Data only: every value is copied from the
+# CHARGED UP (2023) robot rules. Data only: every value is copied from the
 # manual with a verbatim quote and its PDF page. Imperial as printed; the rules engine converts.
 # Keys follow games/crescendo_2024/rules.yaml where the 2023 manual has the equivalent rule. Keys the
-# engine does not read (yet) are recorded for designers and listed as engine gaps in interpretations.
+# engine does not read are recorded for designers in interpretations.
 manual:
   file: manual/2023FRCGameManual.pdf
   revisions: {section_6: V4, section_7: V12, section_8: V8, section_9: V11}
@@ -370,7 +370,7 @@ interpretations:
   - id: I-07
     text: "bumper_padding_depth_min is the smallest noodle diameter R408-C accepts (2¼ in.); bumper_padding_height_min is not set (the rule asks for a stacked pair of noodles, no printed height). The BUMPER ZONE bottom is the floor (0 in.), measured with the robot virtually transposed onto a flat floor in its current pose (R402 blue box)."
   - id: I-08
-    text: "G109 allows extension over ONE side of the FRAME PERIMETER at a time, and only within the projection of that side (a round section counts as infinitely many sides), except when the ROBOT is fully inside its own LOADING ZONE or COMMUNITY or MOMENTARILY moving to an adjacent side. extension_max (48 in.) only bounds the distance; extension_sides_max = 1 records the side limit, which the engine does not check (engine gap). Designers should treat a pose with extension past two sides, or past a side's projection, as illegal on the open field."
+    text: "G109 allows extension over ONE side of the FRAME PERIMETER at a time, and only within the projection of that side (a round section counts as infinitely many sides), except when the ROBOT is fully inside its own LOADING ZONE or COMMUNITY or MOMENTARILY moving to an adjacent side. extension_max (48 in.) only bounds the distance; extension_sides_max = 1 records the side limit, which the engine does not check. Designers should treat a pose with extension past two sides, or past a side's projection, as illegal on the open field."
   - id: I-09
     text: "G108 forbids any extension while the BUMPERS intersect the opponent's LOADING ZONE or COMMUNITY (opponent_zone_extension_max = 0). This depends on field position, which the robot rules engine does not know; designs that play defence in those zones must be able to stow fully inside the FRAME PERIMETER."
   - id: I-10

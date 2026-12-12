@@ -31,7 +31,7 @@ SPEAKER NOTE not amplified 5/2). One-number rows were placed in a column by thei
 - PARK 1, ONSTAGE 3, ONSTAGE (SPOTLIT) 4, HARMONY 2, NOTE in TRAP 5 -> TELEOP (assessed at the end
   of the MATCH, 6.5 item C). **Mentor: confirm TRAP has no AUTO value in the PDF table.**
 
-## Mutually exclusive / conditional actions (for hooks.py)
+## Mutually exclusive / conditional actions
 
 - `speaker_note` vs `speaker_note_amplified`: same physical action; which applies depends on the
   AMPLIFICATION state.
@@ -50,7 +50,7 @@ SPEAKER NOTE not amplified 5/2). One-number rows were placed in a column by thei
   the FIELD in the last 20 seconds (G430 p. 73). The robot design question is only "climb under a
   MICROPHONE"; no robot scores a HIGH NOTE.
 
-## AMPLIFICATION (6.5.3, p. 47) - state machine for hooks.py
+## AMPLIFICATION (6.5.3, p. 47) - state machine
 
 - Bank: AMP NOTES count toward a bank of at most 2 ("can only 'bank' up to 2 NOTES at a time").
 - Trigger: bank >= 2 and HUMAN PLAYER presses the AMP button -> SPEAKER AMPLIFIED "for 10 seconds or
@@ -88,19 +88,16 @@ FOUL credits 2 points and TECH FOUL 5 points to the opponent. Not robot actions;
 
 - target kinds used: `starting_zone` (leave), `amp`, `speaker`, `stage` (park, onstage, onstage_spotlit,
   harmony), `trap`. `starting_zone` and the STAGE ZONE are zones in the manual, but the validator only
-  matches actions against `targets`, so `field/targets.yaml` needs a target of kind `starting_zone`
+  matches actions against `targets`, so the field needs a target of kind `starting_zone`
   (or the contract should let an action name a zone kind). PARK uses `stage` rather than a separate
   `stage_zone` kind to keep the target list small.
 - methods: `shot` (SPEAKER), `place` (AMP, TRAP), `lob` (feeding NOTES across the field to a partner
   or the WING), `drive_in` (LEAVE, PARK), `climb` (ONSTAGE).
 - places use manual names; CENTER LINE is spelled `centre_line` per the brief.
 
-## Moved from hooks.py (2026-11-14)
-
-The pack no longer has a `hooks.py` (packs are data only; the old file is in git tag
-`archive/attempt-2`).
+## Not in scoring.yaml
 
 - Design requirement `under_stage`: the robot fits under the STAGE when stowed, i.e. its top is below
   the cited `stage_min_clearance` (field.yaml) minus the ESTIMATED `stage_height_margin` (A-038).
-- AMPLIFIED SPEAKER NOTES and the SPOTLIT / HARMONY bonuses depend on alliance play; attempt 2's cycle
+- AMPLIFIED SPEAKER NOTES and the SPOTLIT / HARMONY bonuses depend on alliance play; a simple cycle
   model did not credit them.

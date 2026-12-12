@@ -1,12 +1,11 @@
 """Scoring reach: where can the robot stand and how fast must it release so that the piece, flown from every exit,
 ends up in or on the target, and how forgiving is that. Shooting from 4 m and tossing from 5 cm are the same search.
 
-Moved from Cerebellum's flight/reach.py. The exits now come from the concept's CX lines (cortex.concept.cx), one
-set per joint setting the FeatureScript printed, instead of a robot bundle's joints. Cerebellum's two robot checks
-are split: the robot's own limits at each joint setting are the FeatureScript's (it prints no exits for a setting
-the robot may not take), and the robot touching the field where it stands uses the box the FeatureScript prints
-(`CX footprint`), standing in for Cerebellum's per-link sample points. The box is sampled on its faces, so a field
-part entirely inside it is not seen; what a robot stands next to (HUB, walls, bumps) is larger than it.
+The exits come from the concept's CX lines (cortex.concept.cx), one set per joint setting the FeatureScript printed.
+The robot's own limits at each joint setting are the FeatureScript's (it prints no exits for a setting the robot may
+not take); the robot touching the field where it stands uses the box the FeatureScript prints (`CX footprint`).
+The box is sampled on its faces, so a field part entirely inside it is not seen;
+what a robot stands next to (HUB, walls, bumps) is larger than it.
 """
 from pathlib import Path
 
