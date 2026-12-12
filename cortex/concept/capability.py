@@ -53,6 +53,7 @@ class Held:
     length: float
     ends: str
     speed: float
+    tilt_max: float | None = None     # deg it may arrive tilted off a peg and still settle (a drop), else fly's
 
     def ends_at(self) -> list[tuple[str, np.ndarray, np.ndarray]]:
         """("front" | "back" of the piece, the end, the way that end leaves): the leading end, and the other end
@@ -143,7 +144,8 @@ def held(concept: Concept, game: str, marks: dict, root: Path = pack.GAMES) -> l
                 continue
             m = rig.place(rig.pose_values(pose), h["joint"])
             out.append(Held(h["arch"], pose, name, m[:3, :3] @ at + m[:3, 3], m[:3, :3] @ way / np.linalg.norm(way),
-                            length, h.get("ends", "front"), float(h.get("speed", 1.0))))
+                            length, h.get("ends", "front"), float(h.get("speed", 1.0)),
+                            float(h["tilt_max_deg"]) if "tilt_max_deg" in h else None))
     return out
 
 
@@ -162,14 +164,22 @@ def _exits(hs: list[Held]) -> tuple[dict, list[tuple[Held, str, str]]]:
 
 
 def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game: str, root=pack.GAMES) -> dict:
-    """{front, back}: each None (it never gets there) or {how: robust | clean, pose, end, short_in, speed}."""
+    """{front, back}: each None (it never gets there) or {how: robust | clean, pose, end, short_in, speed, drop}. A
+    hold with its own tilt limit (a drop, ESTIMATED) is flown with that limit; `drop` says the cell leans on it."""
     from cortex.concept.flight import reach
     mine = [h for h in hs if h.piece == col["piece"]]
     out = {"front": None, "back": None}
     if not mine:
         return out
-    sets, what = _exits(mine)
-    found = reach.search(replace(concept, settings=sets), field, mark, game, root, top=max(h.speed for h in mine))
+    found, what = {"robust": [], "clean": []}, []
+    for tilt in dict.fromkeys(h.tilt_max for h in mine):      # one search per tilt limit; hits renumbered into `what`
+        group = [h for h in mine if h.tilt_max == tilt]
+        sets, these = _exits(group)
+        m = mark if tilt is None else mark | {"tilt_max": tilt}
+        got = reach.search(replace(concept, settings=sets), field, m, game, root, top=max(h.speed for h in group))
+        for how in found:
+            found[how] += [(*hit[:5], hit[5] + len(what)) for hit in got[how]]
+        what += these
     for how in ("robust", "clean"):
         for s in ("front", "back"):
             if out[s]:
@@ -180,7 +190,7 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
             top, run = reach.best(hits)
             hd, end, _ = what[top[5]]
             out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
-                      "stand": tuple(float(v) for v in top[2])}
+                      "stand": tuple(float(v) for v in top[2]), "drop": hd.tilt_max is not None}
     return out
 
 
@@ -330,7 +340,9 @@ def cell_text(v: dict | None, use: str) -> str:
         return "-"
     if use == "target":
         short = f", {v['short_in']:.0f} in short" if v["short_in"] >= 0.5 else ""
-        return f"{v['how']} ({v['pose']}{', other end' if v['end'] == 'back' else ''}{short}, {v['move_s']:.2f} s)"
+        drop = ", by a drop (ESTIMATED: prototype it)" if v.get("drop") else ""
+        other = ", other end" if v["end"] == "back" else ""
+        return f"{v['how']} ({v['pose']}{other}{short}{drop}, {v['move_s']:.2f} s)"
     if not v["ok"]:
         return f"- (nearest {v['pose']}: {v['off_in']:.0f} in off, {v['dz_in']:+.0f} in)"
     return f"yes ({v['pose']}{', other end' if v['end'] == 'back' else ''}, {v['move_s']:.2f} s)"

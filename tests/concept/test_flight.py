@@ -108,6 +108,12 @@ def test_peg_needs_the_bore_lined_up_and_a_gentle_arrival():
         fl.MISS, "not lined up with the peg")
     steep = np.array([[np.sin(np.radians(fl.PEG_TILT_MAX_DEG + 2)), 0, np.cos(np.radians(fl.PEG_TILT_MAX_DEG + 2))]])
     assert one(field, pc, [x, 0, 1.3], [0, 0, -0.5], mark, axis=steep) == (fl.MISS, "not lined up with the peg")
+    # a concept's drop tolerance (a hold's tilt_max_deg) widens the limit: 40 deg off, let go over the tip, settles
+    q = np.radians(40)
+    drop = np.array([[np.sin(q), 0, np.cos(q)]])
+    over = [0.15 * np.sin(q), 0, 1.3 - 0.15 * (np.cos(np.radians(20)) - np.cos(q))]   # its end as high
+    assert one(field, pc, over, [0, 0, -0.5], mark, axis=drop)[0] == fl.MISS
+    assert one(field, pc, over, [0, 0, -0.5], mark | {"tilt_max": 45}, axis=drop) == (fl.CLEAN, "")
     assert one(field, pc, [0, 0, 0.3], [0, 0, 3], mark)[0] != fl.CLEAN                   # from the fixed end
     assert one(field, tube(d=0.12, length=0.3), [0, 0, 1.3], [0, 0, -0.5], mark) == (
         fl.MISS, "this piece has no bore for a peg")

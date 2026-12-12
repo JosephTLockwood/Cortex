@@ -22,7 +22,8 @@ becomes a case in `featurescript/test_bench.fs`.
    code) and the Part Studio (the result, which regenerates when the Feature Studio commits).
 3. Open the **FeatureScript notices** panel once (`await cx.openNotices()` after step 4, or the `{ }` icon in the top
    bar). It stays open; `cx.notices()` reads it, and returns nothing while it's closed.
-4. Load the helper: fetch `tools/onshape_page.js`, strip its last line (`.replace(/^export default.*$/m, '')`),
+4. Load the helper: fetch `tools/onshape_page.js` (`fs_serve` serves every file by its bare name:
+   `http://127.0.0.1:8765/onshape_page.js`, `cx.push('archetypes.fs', ...)`), strip its last line (`.replace(/^export default.*$/m, '')`),
    `(0, eval)` it (Onshape's CSP blocks `import()` from localhost), set `cx.k = <screenshot frame width> /
    innerWidth`.
 

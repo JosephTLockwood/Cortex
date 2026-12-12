@@ -10,7 +10,7 @@ what the robot must do before ideas are tried.
 1. `uv sync --extra concept`, `uv run pytest`, `uv run ruff check .` are green on branch `main`.
 2. Chrome is signed in to Onshape (FRC Team 5712) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.1). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.2). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
@@ -60,9 +60,33 @@ them) starts at step 6.
    | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
 
+   An elevator or arm concept sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
+   `cxRigConceptBuild(context, id, d, "<letter>: <one line>")`):
+
+   | Key | What |
+   |---|---|
+   | `poses`, `shown` | the pose names the concept uses (pickups, places, stow); the one drawn, or `"all"` for every pose at once |
+   | `view` | `!definition.checks`: the feature's "Run the checks" box, **default true** (off: drawn only, no sweeps) |
+   | `standX`, `standY`, `heading` | where it stands to place, field frame (the target marker's stand) |
+   | `targets`, `targetDeg` | per place pose: where the piece should be (robot frame) and its angle (0 level, 90 straight down) |
+   | `targetTol`, `targetDegTol` | how far off counts as there (3 in, `PIECE_DEG_TOL`) |
+   | `dropTol` | per pose, deg: a piece let go off-angle that gravity settles onto the target (shot high, dropped on). Widens that pose's angle check and prints `tilt_max_deg` on its hold, which `capability` flies with. ESTIMATED: prototype it |
+   | `elevator` | `cxElevatorSpec(...)`: `base`, `travel`, `stages`, `ratio`, `values` (pose to inches); `undefined` for none |
+   | `arms` | `cxArmSpec(name, parent, parentJoint, pivot)` each, the last one holding the piece: `length`, `range` (every pose value must sit inside it: `cxArmSpec` defaults to -60..120, `cxRigDefaults()`' arm to -60..140), `values` (pose to deg: 0 forward, 90 up), effector box `effLen`/`effW`/`effH`, `lb`/`effLb`, `kind`/`ratio` |
+   | `pieceDeg`, `exitPoses` | on the last arm: the piece's way out, turned from the beam, and the place poses. They make its holds, one per way the piece leaves (`holds` to set them by hand) |
+   | `extras` | rough custom parts: `[{ "name", "joint" ("robot", or the joint it rides: "elevator.lift", "arm.pivot"), "c1", "c2" (corners at home), "lb" }]`. For a funnel, a roller stack, a cradle, a hopper: drawn see-through, weighed and swept like the rest |
+   | `handoffs` | the piece path: `[{ "name", "from" : { "joint", "p", "z" }, "to" : {...}, "pose", "gap" (length), "deg" }]`, one per hand-over (pickup to funnel, funnel to effector) at the pose it happens. `p` is where the piece leaves or enters, `z` the way it moves. Prints `handoff <name> pose:<pose> ... OK` or `WARNING` |
+   | `drawn` | `d.drawn = DRAWN;`, added once `drawn` has written its `DRAWN` block into the file (before that, leave it out) |
+
+   Name the Pose enum's last entry "All poses" and make it the default: one Part Studio per concept then shows every
+   pose at once, and the dropdown flips through them one at a time.
+
    Then it pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
    a Pose dropdown. About 15 minutes each (`README.md`, "Try it"). New tabs only; never edit another concept's.
+   **One Part Studio per concept**, named after its concept ("A lift + arm", "B long arm"); its Feature Studio is
+   "A lift + arm code". A re-run is a push and a commit: the same Part Studio rebuilds (reload the page if its
+   feature still shows the old one). Don't make a studio per run; delete any you made.
 4. Record its CX lines: `cx.run` posts them to `.cache/cx/latest.txt`; copy that file to
    `tests/concept/data/<name>_cx.txt`. An elevator or arm concept ticks "Run the checks" first (without it the moves
    aren't swept); a shooter concept always runs every check. Read the lines yourself too: `back_past_frame_in` is how
@@ -76,6 +100,7 @@ them) starts at step 6.
      ...`: what each can do, per target and pickup, front and back ("-": not reached). Then `drawn --game <id>
      a_cx.txt=concept.fs` writes the reached targets into the concept so Onshape draws them. Both read arm and
      elevator holds only: for a shooter concept every cell is "-".
+     `capability` takes about 2 minutes for three concepts: run it in the background.
 
 ## By day 7: compare and pick
 

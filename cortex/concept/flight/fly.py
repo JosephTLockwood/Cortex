@@ -122,6 +122,7 @@ def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | No
     if kind == "peg":
         lead = np.where((turn[:, :, 2] @ entry)[:, None] >= 0, 1, -1) * turn[:, :, 2]   # piece axis, pointing on
         slack = ((pc.bore or 0) - 2 * mark["radius"]) / 2      # room between the bore and the peg all round
+        tilt_max = np.radians(mark.get("tilt_max", PEG_TILT_MAX_DEG))   # a concept's drop tolerance, else ours
     while live.any():
         i = np.flatnonzero(live)
         speed = np.linalg.norm(v[i], axis=1)
@@ -166,7 +167,7 @@ def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | No
             # once on, gravity lines the tube up. atan(2 slack / length) (11.2 deg for CORAL) is how far a tube
             # SEATED on the peg can lean, not the angle it must arrive at (2026-12-08)
             lined = ((aside + mark["radius"] <= (pc.bore or 0) / 2 * np.cos(tilt))
-                     & (tilt <= np.radians(PEG_TILT_MAX_DEG)) & (slack > 0))
+                     & (tilt <= tilt_max) & (slack > 0))
             slow = np.linalg.norm(vel, axis=1) <= TOSS_SPEED_MAX
             code[i[cross & lined & slow]] = CLEAN
             why[i[cross & lined & ~slow]] = 3

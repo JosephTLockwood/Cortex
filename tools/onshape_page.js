@@ -333,7 +333,9 @@ window.cx = {
         // right after a Feature Studio commit the menu can still hold the feature's previous
         // microversion; its dialog's OK stays disabled for good. Cancel, reload the page, run again.
         const stuck = [...document.querySelectorAll('.feature-dialog .button-ok')].some((e) => visible(e) && e.classList.contains('disabled'));
-        return `${made} | dialog still open after ${ms / 1000} s: ${stuck ? 'OK is disabled (a stale menu entry?): cancel, reload the page, cx.run again' : 'call cx.run again'}`;
+        const err = this.featureErrors();
+        if (err.length) return `${made} | dialog still open after ${ms / 1000} s: the feature is in error: ${err.join(' / ')}`;
+        return `${made} | dialog still open after ${ms / 1000} s: ${stuck ? 'OK is disabled (a stale menu entry, or the feature fails: read its Feature Studio\'s notices): cancel, reload the page, cx.run again' : 'call cx.run again'}`;
       }
       const ok = [...document.querySelectorAll('.feature-dialog .button-ok')].find(visible);
       if (ok) this.fire(ok);
@@ -347,7 +349,21 @@ window.cx = {
     let posted = '';
     if (post && cxl.length) posted = ' | ' + (await this.post(this.notices(studio, true)));
     const count = (re) => cxl.filter((l) => re.test(l)).length;
+    if (!cxl.length && /\(0\)/.test(parts)) {
+      const err = [...this.featureErrors(), ...n.filter((l) => /error|not found|cannot|failed/i.test(l))];
+      return clean(`${made} | ${parts} | CX 0: the feature failed: ${err.length ? err.join(' / ') : 'no message read: hover its red feature, or read the Feature Studio\'s notices'}`);
+    }
     return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${posted}`);
+  },
+  // the error texts the page shows for a failed feature: its dialog's message and the feature list's red rows
+  featureErrors() {
+    const re = /error|not found|cannot|failed|precondition/i;
+    const out = new Set();
+    for (const e of document.querySelectorAll('.feature-dialog [class*=error], .feature-dialog [class*=message], .os-list-item [class*=error], [class*=feature-error]')) {
+      const t = visible(e) ? (e.getAttribute('data-bs-original-title') || e.textContent || '').trim() : '';
+      if (t && re.test(t)) out.add(t.slice(0, 200));
+    }
+    return [...out];
   },
   // from a Part Studio: { element id: microversion } of every Feature Studio in the custom features menu
   // (the version to pin a same-document import at, after a commit); closes the menu again

@@ -31,7 +31,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // WCP-0941 properties); X60 1.2 ESTIMATED. len (face to back cap) ESTIMATED.
 // stall_nm / stall_a: CTRE's dyno stall row (cortex/calc/motors.py, non-FOC), for the joints' torque checks
 // and move times (the stator current limit makes kT x limit the most a motor gives: STATOR_A, ReCalc's default).
-const KRAKEN = {
+export const KRAKEN = {
         "X60" : { "free_rpm" : 6065, "r" : 1.3479, "len" : 2.6, "lb" : 1.2, "stall_nm" : 7.157, "stall_a" : 374.38 },
         "X44" : { "free_rpm" : 7757, "r" : 0.9739, "len" : 2.3, "lb" : 0.75, "stall_nm" : 4.113, "stall_a" : 279.10 }
     };
@@ -176,7 +176,8 @@ const LOOK = {
         "arm" : { "rgb" : [1.00, 0.60, 0.05], "a" : 1, "name" : "orange" },
         "wrist" : { "rgb" : [1.00, 0.60, 0.05], "a" : 1, "name" : "orange" },
         "motor" : { "rgb" : [0.04, 0.04, 0.05], "a" : 1, "name" : "black" },
-        "target" : { "rgb" : [0.72, 0.52, 0.95], "a" : 0.35, "name" : "lilac_see_through" }
+        "target" : { "rgb" : [0.72, 0.52, 0.95], "a" : 0.35, "name" : "lilac_see_through" },
+        "custom" : { "rgb" : [0.55, 0.75, 0.95], "a" : 0.6, "name" : "light_blue_see_through" }
     };
 
 // "All": one tint per pose (see-through copies of the moving links), in pose order after the first
@@ -2380,24 +2381,68 @@ export function cxHold(piece, at is Vector, deg is number, len, ends is string, 
     return { "piece" : piece, "at" : at, "deg" : deg, "len" : len, "ends" : ends, "speed" : speed, "poses" : poses };
 }
 
-// the `CX hold` lines of the last arm (home frame, robot coordinates): its holds, or the one its pieceDeg makes
-// the last arm's holds: its own, or the one its pieceDeg makes (none without a pieceDeg and an exit pose)
+// the last arm's holds: its own, or the ones its pieceDeg makes (none without a pieceDeg and an exit pose). The piece
+// leaves downward at every exit pose (cxPieceAxis), so an exit pose where the beam points up gets the piece the other
+// way round: one hold per way, the other poses held as at the first exit pose
 export function cxRigHolds(rig is map, s is map, poses is array) returns array
 {
     if (s.holds != undefined)
         return s.holds;
     if (s.pieceDeg == undefined || size(s.exitPoses) == 0)
         return [];
-    // the way the piece leaves at the first exit pose (cxPieceAxis: downward), carried back to home
     const q = s.pieceDeg * degree;
-    const a0 = cxRigPlace(rig, cxRigAt(rig, s.exitPoses[0]), s.name ~ ".pivot").linear * vector(cos(q), 0, sin(q));
-    return [cxHold(undefined, vector(s.length, 0 * inch, 0 * inch), a0[2] > 1e-9 ? s.pieceDeg + 180 : s.pieceDeg, undefined,
-                "front", s.placeSpeed, poses)];
+    var flip = {};
+    for (var e in s.exitPoses)
+        flip[e] = (cxRigPlace(rig, cxRigAt(rig, e), s.name ~ ".pivot").linear * vector(cos(q), 0, sin(q)))[2] > 1e-9;
+    const first = flip[s.exitPoses[0]];
+    var same = [];
+    var other = [];
+    for (var p in poses)
+    {
+        if (flip[p] == undefined || flip[p] == first)
+            same = append(same, p);
+        else
+            other = append(other, p);
+    }
+    const at = vector(s.length, 0 * inch, 0 * inch);
+    var out = [cxHold(undefined, at, first ? s.pieceDeg + 180 : s.pieceDeg, undefined, "front", s.placeSpeed, same)];
+    if (size(other) > 0)
+        out = append(out, cxHold(undefined, at, first ? s.pieceDeg : s.pieceDeg + 180, undefined, "front", s.placeSpeed, other));
+    return out;
 }
 
 export function cxHoldLines(rig is map, s is map, poses is array) returns array
 {
-    const holds = cxRigHolds(rig, s, poses);
+    return cxHoldLinesDrop(rig, s, poses, undefined);
+}
+
+// the same, a hold split where its poses' drop tolerances differ (drop: pose -> deg, d.dropTol): a pose with one
+// prints `tilt_max_deg`, the most its piece may arrive tilted off the target and still settle (ESTIMATED)
+export function cxHoldLinesDrop(rig is map, s is map, poses is array, drop) returns array
+{
+    var holds = [];
+    for (var h0 in cxRigHolds(rig, s, poses))
+    {
+        var groups = {};
+        var order = [];
+        for (var p in h0.poses)
+        {
+            const k = (drop == undefined || drop[p] == undefined) ? "none" : toString(drop[p]);
+            if (groups[k] == undefined)
+            {
+                groups[k] = [];
+                order = append(order, k);
+            }
+            groups[k] = append(groups[k], p);
+        }
+        for (var k in order)
+        {
+            var h = h0;
+            h.poses = groups[k];
+            h.tilt = k == "none" ? undefined : drop[groups[k][0]];
+            holds = append(holds, h);
+        }
+    }
     var out = [];
     for (var h in holds)
     {
@@ -2409,6 +2454,8 @@ export function cxHoldLines(rig is map, s is map, poses is array) returns array
         l ~= " ends:" ~ h.ends ~ " speed:" ~ r4(h.speed) ~ " poses:";
         for (var i = 0; i < size(h.poses); i += 1)
             l ~= (i > 0 ? "," : "") ~ h.poses[i];
+        if (h.tilt != undefined)
+            l ~= " tilt_max_deg:" ~ r2(h.tilt);
         out = append(out, l);
     }
     return out;
@@ -2854,6 +2901,18 @@ export function cxDrawExtras(context is Context, id is Id, rig is map, s is map,
     return out;
 }
 
+// the most a placed piece may arrive off the target's angle at a pose: the concept's drop tolerance there (a piece let
+// go above a peg that gravity settles onto it, ESTIMATED: to prototype), else targetDegTol
+function degTol(d is map, pose is string) returns number
+{
+    return (d.dropTol != undefined && d.dropTol[pose] != undefined) ? d.dropTol[pose] : d.targetDegTol;
+}
+
+function placeOn(rig is map, v is map, joint is string) returns Transform
+{
+    return joint == "robot" ? identityTransform() : cxRigPlace(rig, v, joint);
+}
+
 export function cxRigRobot(context is Context, id is Id, d is map, T is Transform) returns map
 {
     var fs = cxFrameSpec(d.length, d.width);
@@ -2905,6 +2964,24 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             links = append(links, b.motorLink);
     }
 
+    // rough custom shapes (d.extras: a funnel, a roller stack, a cradle...): a box each, { name, joint ("robot": fixed,
+    // else the joint it rides), c1, c2 (corners at home, robot frame), lb (ESTIMATED) }, drawn, weighed and swept
+    // like any link
+    var extras = [];
+    if (d.extras != undefined)
+        for (var i = 0; i < size(d.extras); i += 1)
+        {
+            const e = d.extras[i];
+            const eid = id + ("extra" ~ i);
+            fCuboid(context, eid, { "corner1" : e.c1, "corner2" : e.c2 });
+            const q = qCreatedBy(eid, EntityType.BODY);
+            cxLook(context, q, e.name, "custom");
+            if (e.lb > 0)
+                cxMass(context, [q], e.lb, e.name);
+            links = append(links, cxLink("custom." ~ e.name, e.joint, e.c1, e.c2, e.lb));
+            extras = append(extras, { "q" : q, "lb" : e.lb, "joint" : e.joint, "c" : (e.c1 + e.c2) / 2 });
+        }
+
     // drawn only: an arm riding a lift with its pivot past the carriage (a telescope's wrist at the inner tube's end)
     // gets a bar from the carriage's top to its pivot, so it doesn't float; no mass, no link, no line
     var bars = [];
@@ -2953,6 +3030,15 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         parts = append(parts, p);
         opTransform(context, id + ("pose" ~ k), { "bodies" : p.q, "transform" : cxRigPlace(rig, shown, p.joint) });
         k += 1;
+    }
+    for (var p in extras)
+    {
+        parts = append(parts, p);
+        if (p.joint != "robot")
+        {
+            opTransform(context, id + ("pose" ~ k), { "bodies" : p.q, "transform" : cxRigPlace(rig, shown, p.joint) });
+            k += 1;
+        }
     }
 
     var lines = [];
@@ -3129,8 +3215,10 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 pieceText = " piece_below_level_deg:" ~ r2(below);
                 if (d.targetDeg != undefined && d.targetDeg[pose] != undefined)
                 {
-                    angleOk = cxPieceAngleOk(below, d.targetDeg[pose], d.targetDegTol);
+                    angleOk = cxPieceAngleOk(below, d.targetDeg[pose], degTol(d, pose));
                     pieceText = pieceText ~ " want_deg:" ~ r2(d.targetDeg[pose]);
+                    if (degTol(d, pose) != d.targetDegTol)
+                        pieceText = pieceText ~ " drop_tol_deg:" ~ r2(degTol(d, pose));
                 }
             }
             tips[pose] = tip;
@@ -3147,13 +3235,26 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                     why = (gapText == "" ? " the tip is " : " the piece's path passes ") ~ r2(off / inch) ~ " in from the target (allowed "
                         ~ r2(d.targetTol / inch) ~ ", ESTIMATED);";
                 if (!angleOk)
-                    why = why ~ " the piece is more than " ~ r2(d.targetDegTol) ~ " deg off the target's angle (ESTIMATED);";
+                    why = why ~ " the piece is more than " ~ r2(degTol(d, pose)) ~ " deg off the target's angle (ESTIMATED);";
                 lines = append(lines, "check place pose:" ~ pose ~ " tip_in:" ~ inV(tips[pose].p) ~ " target_in:" ~ inV(d.targets[pose]) ~ " off_in:" ~ r4(off / inch)
                             ~ gapText ~ pieceText ~ (why == "" ? " OK" : " WARNING" ~ why));
             }
         }
-        lines = concatenateArrays([lines, cxHoldLines(rig, s, d.poses)]);
+        lines = concatenateArrays([lines, cxHoldLinesDrop(rig, s, d.poses, d.dropTol)]);
     }
+    // the piece path (d.handoffs): where the piece leaves one part and enters the next, each a point and the way the
+    // piece moves, on a joint ("robot": fixed; home frame, robot coordinates), checked at a pose:
+    // { name, from: { joint, p, z }, to: { joint, p, z }, pose, gap (length), deg }
+    if (d.handoffs != undefined)
+        for (var h in d.handoffs)
+        {
+            const v = cxRigAt(rig, h.pose);
+            const Ta = placeOn(rig, v, h.from.joint);
+            const Tb = placeOn(rig, v, h.to.joint);
+            const a = { "p" : Ta * h.from.p, "x" : vector(1, 0, 0), "z" : normalize(Ta.linear * h.from.z) };
+            const b = { "p" : Tb * h.to.p, "x" : vector(1, 0, 0), "z" : normalize(Tb.linear * h.to.z) };
+            lines = append(lines, cxHandoff(h.name ~ " pose:" ~ h.pose, a, b, h.gap, h.deg * degree).line);
+        }
     // connectors at the shown pose: a mate connector each and a line
     var bodies = [];
     for (var p in parts)
@@ -3847,6 +3948,42 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         }
         cases = append(cases, ["tele_rig", "lines:" ~ size(trr.lines) ~ " joint:" ~ teleJoint ~ " arch:" ~ teleArch ~ " hold:" ~ teleHold ~ " fail:" ~ teleFail,
                     teleJoint && teleArch && teleHold && teleFail == 0, "the slide's joint and arch on arm.pivot, its hold along:worst, 0 FAIL"]);
+        // 5 the holds a pieceDeg makes, one per way the piece leaves: an arm on the robot, the piece along the beam
+        // (pieceDeg 0), placing at a (+30: the beam, and so the piece, points up) and b (-30: down). The piece must leave
+        // downward, so a is held turned 180 and b as is; the non-exit pose s goes with the first exit pose, a. A drop
+        // tolerance at b (40 deg, d.dropTol) prints on b's line only (found in a dry run: every hold had one way)
+        var fa = cxArmSpec("fa", "frame.mount", "robot", w(0, 0, 20));
+        fa.values = { "s" : 0, "a" : 30, "b" : -30 };
+        fa.pieceDeg = 0;
+        fa.exitPoses = ["a", "b"];
+        const frig = cxRigAdd(cxRig(), cxArmJoint(fa));
+        const fh = cxRigHolds(frig, fa, ["s", "a", "b"]);
+        const fl = cxHoldLinesDrop(frig, fa, ["s", "a", "b"], { "b" : 40 });
+        const flipOk = size(fh) == 2 && fh[0].deg == 180 && fh[0].poses == ["s", "a"] && fh[1].deg == 0 && fh[1].poses == ["b"]
+            && size(fl) == 2 && match(fl[0], ".* poses:s,a").hasMatch && match(fl[1], ".* poses:b tilt_max_deg:40").hasMatch;
+        cases = append(cases, ["hold_flip", "holds:" ~ size(fh) ~ (size(fh) == 2 ? " deg:" ~ fh[0].deg ~ "/" ~ fh[1].deg : "") ~ " lines:" ~ size(fl),
+                    flipOk, "180 for s,a; 0 for b, tilt_max_deg:40 on b only"]);
+        // 6 a concept's own parts and piece path: a 1 lb box fixed on the robot prints its link, and a handoff from a point
+        // on the slide (0,0,20) to one fixed at (31,0,20): out (the slide at 30, the arm level) they are 1 in apart (OK
+        // within 2), in they are 31 apart (WARNING)
+        var xdd = tdd;
+        xdd.extras = [{ "name" : "box", "joint" : "robot", "c1" : w(-12, -6, 2), "c2" : w(-8, 6, 6), "lb" : 1 }];
+        const hf = { "joint" : "tele.lift", "p" : w(0, 0, 20), "z" : vector(1, 0, 0) };
+        const ht = { "joint" : "robot", "p" : w(31, 0, 20), "z" : vector(1, 0, 0) };
+        xdd.handoffs = [{ "name" : "feed", "from" : hf, "to" : ht, "pose" : "out", "gap" : 2 * inch, "deg" : 10 },
+                        { "name" : "feed", "from" : hf, "to" : ht, "pose" : "in", "gap" : 2 * inch, "deg" : 10 }];
+        const xr = cxRigRobot(context, id + "extraRig", xdd, transform(vector(0, 18, 0) * meter));
+        var xLink = false;
+        var xOut = false;
+        var xIn = false;
+        for (var l in xr.lines)
+        {
+            xLink = xLink || match(l, "link name:custom\\.box joint:robot .*lb:1").hasMatch;
+            xOut = xOut || match(l, "handoff feed pose:out gap_in:1 .* OK").hasMatch;
+            xIn = xIn || match(l, "handoff feed pose:in gap_in:31 .*WARNING.*").hasMatch;
+        }
+        cases = append(cases, ["rig_extras_handoffs", "link:" ~ xLink ~ " out_ok:" ~ xOut ~ " in_warn:" ~ xIn, xLink && xOut && xIn,
+                    "the box's link; out 1 in OK; in 31 in WARNING"]);
         var out = [];
         var pass = 0;
         for (var c in cases)
