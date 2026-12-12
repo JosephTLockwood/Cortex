@@ -2,12 +2,12 @@ FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // Cortex motors (2026-12-05): the shared placer for the team's motors (Kraken X60 and X44 only), the
 // static part of a drive: the housing is fixed to its plate, only the shaft turns. A subsystem feature
-// imports this Feature Studio ("Motors" in AI Design) and calls cxMotor for each motor it mounts.
+// imports this Feature Studio ("Motors" in the Cortex Library) and calls cxMotor for each motor it mounts.
 //
 // cxMotor(context, id, m) places FRCDesignLib's model (pinned, docs/pins.md) with its front face at
 // m.origin and its shaft along m.axis, then turns it about the axis so a tapped face hole sits behind
 // every bolt in m.bolts (world points on the face). It finds the turn from the model's own holes:
-// FRCDesignLib's X44 has 11 face holes, 30 deg apart, none on its local +x (fastener_test.fs), so a
+// FRCDesignLib's X44 has 11 face holes, 30 deg apart, none on its local +x (docs/pins.md, "Part frames"), so a
 // fixed angle written by hand is easy to get wrong.
 //   m: { "name" : string, "kind" : "X44" | "X60", "origin" : Vector, "axis" : unit Vector (shaft
 //        direction, out of the face), "bolts" : [Vector, ...] }

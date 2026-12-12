@@ -1655,14 +1655,18 @@ function reachText(r is map) returns string
         ~ " clear_frame_in:" ~ r4(r.frame) ~ " clear_bumper_in:" ~ r4(r.bumper) ~ " clear_floor_in:" ~ r4(r.floor);
 }
 
-// a moving link's clearance is a warning below 0 (it passes through); extension past the limit is a warning
-function reachVerdict(r is map, extMax is ValueWithUnits) returns string
+// a moving link's clearance is a warning below 0 (it passes through), and to the bumpers below `gap` (the rig's
+// bumperGap: the boxes are rough, the drawn hardware reaches past them, bumpers flex); extension past the limit is
+// a warning
+function reachVerdict(r is map, extMax is ValueWithUnits, gap is ValueWithUnits) returns string
 {
     var why = [];
     if (r.frame < 0)
         why = append(why, "passes " ~ r2(-r.frame) ~ " in into the frame");
     if (r.bumper < 0)
         why = append(why, "passes " ~ r2(-r.bumper) ~ " in into a bumper");
+    else if (r.bumper < gap / inch)
+        why = append(why, "comes within " ~ r2(r.bumper) ~ " in of a bumper (gap " ~ r2(gap / inch) ~ " in)");
     if (r.floor < 0)
         why = append(why, "goes " ~ r2(-r.floor) ~ " in below the floor");
     const ext = max(max(r.front, r.back), r.side);
@@ -1918,9 +1922,9 @@ const MARGIN_MIN = 2;
 // the chain's speed, the chain carrying n x the load. Continuous: the carriage runs to the top of its stage
 // first, then the stages rise, top one first; carriage speed = rope speed, load about 1x (general FRC
 // practice, not WCP's).
-// Detail recipe: the GreyT kit's tubes cut to `tubeLen`, WCP-0897 bearing blocks on every surface, the gearbox
-// at the base (cxMotor places the X60s), #25H chain and string per WCP's guide; FRCShaper sliders between
-// stages; cxFasteners for the plates.
+// Detail recipe: elevator_detail.fs is the worked example (2 stages, cascade): 2x1x1/16 tube with a 1/4 in gap
+// between stages, printed roller blocks, two X60s on a cross shaft behind the mast through a 12:60 belt, open HTD
+// belt rigging, printed top stops, cxFasteners for every bolt; build guide EL1-EL6.
 // s: name, base (mast base centre on the deck, robot frame), tilt (from vertical, top forward), stages,
 //    rigging ("cascade" | "continuous"), tubeLen, carriageW, carriageH, travel (carriage, at the top),
 //    overlapMin, payloadLb (what the carriage carries), motors, kind, ratio, pd (sprocket pitch diameter),
@@ -2718,7 +2722,8 @@ export function cxPieceAngleOk(below is number, want is number, tol is number) r
 // the shown pose and the stand.
 // d: length, width, poses (names), shown, elevator (spec or undefined), arms (specs, chain order; an elevator
 //    spec among them is a telescope on the arm before it),
-//    heightMax (undefined: none), extMax, startMax (checked at startPose: undefined, "stow" or the first pose), targets (pose -> Vector, robot frame: where the tip
+//    heightMax (undefined: none), extMax, startMax (checked at startPose: undefined, "stow" or the first pose),
+//    bumperGap (the least clearance a pose may leave to the bumpers, a warning under it; undefined: 0), targets (pose -> Vector, robot frame: where the tip
 //    should be, a warning past `targetTol`), targetTol, targetDeg (pose -> deg below level the held piece's axis
 //    should be at, e.g. a peg's slope), targetDegTol (deg, ESTIMATED: PIECE_DEG_TOL), alliance
 // =============================================================================================
@@ -2977,6 +2982,24 @@ function placeOn(rig is map, v is map, joint is string) returns Transform
     return joint == "robot" ? identityTransform() : cxRigPlace(rig, v, joint);
 }
 
+// the least clearance a pose may leave to the bumpers (in): d.bumperGap, 0 when not given. ESTIMATED default 1 in in
+// cxRigDefaults: a concept's boxes are rough and bumpers flex
+function rigBumperGap(d is map) returns ValueWithUnits
+{
+    return d.bumperGap == undefined ? 0 * inch : d.bumperGap;
+}
+
+// a body of the parts riding joint `jn` ("robot": the frame's owner), to own that joint's mate connector
+function ownerOn(parts is array, jn is string, frameOwner) returns Query
+{
+    if (jn == "robot")
+        return frameOwner;
+    for (var p in parts)
+        if (p.joint == jn)
+            return qNthElement(p.q, 0);
+    return qNothing();
+}
+
 export function cxRigRobot(context is Context, id is Id, d is map, T is Transform) returns map
 {
     var fs = cxFrameSpec(d.length, d.width);
@@ -3169,7 +3192,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         poseList ~= (i > 0 ? "," : "") ~ d.poses[i];
     lines = append(lines, "poses list:" ~ poseList ~ " shown:" ~ d.shown);
     lines = append(lines, "limits height_max_in:" ~ (d.heightMax == undefined ? "none" : r4(d.heightMax / inch)) ~ " extension_max_in:" ~ r4(d.extMax / inch)
-                ~ " start_height_max_in:" ~ r4(d.startMax / inch));
+                ~ " start_height_max_in:" ~ r4(d.startMax / inch) ~ " bumper_gap_in:" ~ r4(rigBumperGap(d) / inch));
     lines = concatenateArrays([lines, frame.lines]);
     for (var b in blocks)
         lines = concatenateArrays([lines, b.lines]);
@@ -3230,7 +3253,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             const tip = cxRigPlace(rig, v, s.name ~ ".pivot") * (s.pivot + vector(s.length, 0 * inch, 0 * inch));
             const r = cxReach(rig, a.links, [v], ob);
             lines = append(lines, cxArmAngle(s, pose).line);
-            lines = append(lines, "check " ~ s.name ~ " pose:" ~ pose ~ " tip_in:" ~ inV(tip) ~ " " ~ reachText(r) ~ reachVerdict(r, d.extMax));
+            lines = append(lines, "check " ~ s.name ~ " pose:" ~ pose ~ " tip_in:" ~ inV(tip) ~ " " ~ reachText(r) ~ reachVerdict(r, d.extMax, rigBumperGap(d)));
         }
         var at = sweeps;
         for (var pose in d.poses)
@@ -3434,6 +3457,36 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             }
             lines = append(lines, connLine(cc[0], n, c) ~ " pose:" ~ shownPose);
         }
+    // a pair of mate connectors at every joint, at the shown pose: "<joint> parent" on a part of the link it rides,
+    // "<joint> child" on a part it moves, both at its origin with z along its axis. An assembly's Revolute (or Slider)
+    // picks the two from the tree (docs/playbook.md, "Rig"). Made always: one pair a joint
+    for (var n in rig.order)
+    {
+        const j = rig.j[n];
+        const P = cxRigPlace(rig, shown, j.parentJoint);
+        const o = T * (P * j.origin);
+        const z = normalize(T.linear * (P.linear * j.axis));
+        const x = normalize(abs(z[2]) < 0.9 ? cross(vector(0, 0, 1), z) : cross(vector(1, 0, 0), z));
+        var made = "";
+        for (var side in [["parent", ownerOn(parts, j.parentJoint, frame.owner)], ["child", ownerOn(parts, n, frame.owner)]])
+        {
+            const mid = id + ("jmc" ~ ci);
+            ci += 1;
+            var ok = "none";
+            try silent
+            {
+                if (size(evaluateQuery(context, side[1])) == 1)
+                {
+                    opMateConnector(context, mid, { "coordSystem" : coordSystem(o, x, z), "owner" : side[1] });
+                    ok = "made";
+                    cxName(context, qCreatedBy(mid, EntityType.BODY), n ~ " " ~ side[0]);
+                    ok = "named";
+                }
+            }
+            made ~= " " ~ side[0] ~ ":" ~ ok;
+        }
+        lines = append(lines, "mate joint:" ~ n ~ " kind:" ~ j.kind ~ made ~ " pose:" ~ shownPose);
+    }
     // the frame's envelope body goes (its look stays)
     cxDropGhosts(context, id + "ghosts", [frame]);
     var cs = [];
@@ -3672,7 +3725,7 @@ export function cxRigDefaults() returns map
     arm.exitPoses = ["l2", "l3", "l4"];
     e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.effLb;
     return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
-            "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "targets" : undefined,
+            "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "bumperGap" : 1 * inch, "targets" : undefined,
             "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : PIECE_DEG_TOL, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };
 }
 
@@ -3824,7 +3877,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         a2.values = { "up" : 90, "down" : -60 };
         const ar2 = cxRigAdd(cxRig(), cxArmJoint(a2));
         const r2s = cxReach(ar2, cxArmLinks(a2), cxRigSweep(ar2, "up", "down"), ob);
-        cases = append(cases, ["arm_sweep_bumper", reachText(r2s) ~ reachVerdict(r2s, 12 * inch), r2s.bumper < 0 && r2s.floor < 0, "bumper < 0, floor < 0 (a WARNING)"]);
+        cases = append(cases, ["arm_sweep_bumper", reachText(r2s) ~ reachVerdict(r2s, 12 * inch, 0 * inch), r2s.bumper < 0 && r2s.floor < 0, "bumper < 0, floor < 0 (a WARNING)"]);
         // 11 the same arm high up, (10,0,30), 90 -> 0: clear of everything; its beam's corner (10 in out, 1 in off the
         // centre line) reaches 10 + sqrt(10^2 + 1^2) - 13 = 7.05 in past the frame at 5.7 deg (7.0449 at the 7.5 deg step:
         // 90 deg in 24 steps of 3.75)
@@ -3833,7 +3886,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         a3.values = { "up" : 90, "down" : 0 };
         const ar3 = cxRigAdd(cxRig(), cxArmJoint(a3));
         const r3s = cxReach(ar3, cxArmLinks(a3), cxRigSweep(ar3, "up", "down"), ob);
-        cases = append(cases, ["arm_sweep_clear", reachText(r3s) ~ reachVerdict(r3s, 12 * inch), r3s.bumper > 0 && r3s.frame > 0 && r3s.floor > 0 && near(r3s.front, 7.0449, 0.001),
+        cases = append(cases, ["arm_sweep_clear", reachText(r3s) ~ reachVerdict(r3s, 12 * inch, 0 * inch), r3s.bumper > 0 && r3s.frame > 0 && r3s.floor > 0 && near(r3s.front, 7.0449, 0.001),
                     "all > 0, front 7.0449 (OK)"]);
         // 12 angles: 122 is past the range (-60..120) but inside the stops (125); 130 is past the stops
         var a4 = a1;

@@ -121,7 +121,9 @@ changes nothing. Ask Joe to maximise Chrome (1707 x 898 worked).
    pivot cluster in the instance list, right-click, "Hide other instances", then "Zoom to selection" ("Hide all
    instances", next to it, hides everything). `m`, Revolute; **click each connector twice** (the first click after
    the dialog opens is lost). The shaft's end circle, then the concentric outer edge of the arm hub. The dialog shows
-   both and 0 deg; check, then "Show all instances".
+   both and 0 deg; check, then "Show all instances". From library L1.4 a rig concept makes a pair of named mate
+   connectors at every joint, "<joint> parent" and "<joint> child" (`arm.pivot parent`): expand the two instances in
+   the tree and pick those instead of clicking the canvas (a Slider for a prismatic joint).
 5. Check by dragging the arm: it must rotate about the pivot. Then right-click Revolute, "Reset" to go back to 0.
 6. **Export**: FRCShaper's "Export to..." is in the Chrome extension's toolbar popup, not the page: Joe clicks it
    (Assembly tab open, model drawn). The .zip is a download: name, source and size first.

@@ -1,7 +1,7 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
-// Cortex fasteners (2026-12-05): the shared placer for the fasteners of holes our features make, from
-// the bench test fastener_test.fs (Route A, docs/capabilities.md "Fastener decision"). A subsystem
+// Cortex fasteners (2026-12-05): the shared placer for the fasteners of holes our features make
+// (Route A, docs/capabilities.md "Fastener decision"). A subsystem
 // feature imports this Feature Studio and calls cxFasteners once with every joint it made.
 //
 // A joint is a map:

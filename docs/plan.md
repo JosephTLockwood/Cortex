@@ -14,17 +14,14 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
       "Export to..." fails with "no part's triangles could be read", even on a one-plate assembly. Report it to the
       FRCShaper authors with that repro; then check the model loads in AdvantageScope and the arm moves from a
       logged pose.
-- [ ] Named mate connectors from our FeatureScript at each `CX joint` (`arm.pivot` and the like) so the Revolute is
-      picked from the tree, not the canvas.
-- [ ] The rig concept has no bumper-gap input: the CU3 arm's floor pose reaches about 1.2 in into the bumper zone.
-- [ ] Library L1.4: the elevator detail (`elevator_detail.fs`, "Elevator Detail" and "Elevator Bench" in the
-      library workspace, not yet in a version); point `cxElevatorSpec`'s "Detail recipe" comment at it (it still
-      says GreyT and #25H chain). Push `test_bench.fs` cases 25-26 to "AI Design" only with the lead's OK.
+- [ ] Push `test_bench.fs` cases 25-26 (the stage-gap Nylock, names set late) to "AI Design" only with the lead's
+      OK.
+- [ ] Try L1.4's joint connectors in the AdvantageScope rig: Revolute from "arm.pivot parent" / "arm.pivot child" in
+      the tree, re-pin a concept to L1.4 first.
 - [ ] An arm detail example like `elevator_detail.fs` (a pivot, its sector or belt reduction, hard stops; build
       guide AR1-AR6, PV1-PV3).
-- [ ] Next time the library is opened: the headers of `motors.fs`, `fasteners.fs` and `intake_otb.fs` still name
-      the deleted `fastener_test.fs` / `placer_test.fs` (comments only). Consider splitting the elevator / arm rig
-      path (~1,800 lines of `archetypes.fs`) into its own Feature Studio, so a shooter concept doesn't carry it.
+- [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
+      so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).
 
 ## Open question
 

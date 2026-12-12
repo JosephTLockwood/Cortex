@@ -7,7 +7,7 @@ under the frame centre, +x forward, +y left, +z up), inches and degrees. **Home*
 
 ```
 CX poses list:stow,intake,l2,l3,l4 shown:l4
-CX limits height_max_in:<in> extension_max_in:<in> start_height_max_in:<in>
+CX limits height_max_in:<in> extension_max_in:<in> start_height_max_in:<in> bumper_gap_in:<in>
 CX joint name:<arch>.<joint> kind:revolute|prismatic parent:<arch>.<conn>|robot parent_joint:<arch>.<joint>|robot
          axis:<dx>,<dy>,<dz> origin_in:<x>,<y>,<z> range:<lo>..<hi> stops:<lo>..<hi> value:<pose>=<v>,<pose>=<v>,...
          [follows:<arch>.<joint> table:<q>:<v>,<q>:<v>,...]
@@ -27,6 +27,10 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
   turns or slides about `origin_in`/`axis` as printed (home coordinates). A link point p (home, robot frame:
   `origin_in` + a box corner) is at placement(joint) * p. A joint line comes after its parent joint's.
   `parent` names the connector (mate connector "<arch> <conn>") for the CAD; the reader needs only `parent_joint`.
+- **Mate connectors** (library L1.4): the rig makes a pair at every joint, at the shown pose, named "<joint> parent"
+  (on a part of the link it rides) and "<joint> child" (on a part it moves), origin on the axis, z along it. One
+  line each, `CX mate joint:<arch>.<joint> kind:<kind> parent:named|made|none child:named|made|none pose:<pose>`
+  (`none`: no part rides that side, no connector; the Python reader skips it).
 - **Followers**: a joint with `follows` isn't driven: its value is `table` interpolated at its driver's value
   (piecewise linear, held at the ends). Cascade stages are a straight line (stage k of n at k/n of the carriage);
   continuous rigging is a table with a corner per stage. Its `value` per pose is printed too.
@@ -37,7 +41,8 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
   (stow, intake, l2, ..., l4, stow). A move is checked in steps of 2.5 deg or 0.5 in on its longest joint, at
   most 24 (a longer move takes longer steps), so a rebuild stays fast.
 - **`limits`**: the game's (rules.yaml): height at any time, extension past the frame perimeter, and the
-  starting height (the `stow` pose).
+  starting height (the `stow` pose); `bumper_gap_in` is the concept's: the least clearance a pose may leave to the
+  bumpers (a `check <arm> pose` WARNING under it; 0: only passing through warns).
 - **Tips**: an arm's tip at each pose is also printed as `CX exit lane:1 p:<x,y,z m> d:<dx,dy,dz> speed:<m/s>
   setting:<arch>_<pose>` (field frame, the reader in `cortex/concept/cx.py`), so `fly` treats placing as a short
   toss.

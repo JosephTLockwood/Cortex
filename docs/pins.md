@@ -11,10 +11,13 @@ Configuration keys are the inputs' FeatureScript IDs; a list value is `<NS>::<ID
 Feature Studios and their benches, no game. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.3** `6ecec3d16ab97bb071334d25` (2026-12-12). A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/6ecec3d16ab97bb071334d25/261b42bd0af409b257a5db40", version : "2c84e3e95b7382cca991a8eb")`.
+**Current version: L1.4** `d3ce6cbeabe25c8e485bb3b1` (2026-12-12): the elevator detail, a named mate connector
+pair at every rig joint (`CX mate`), the rig concept's `bumperGap` (1 in). A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/d3ce6cbeabe25c8e485bb3b1/261b42bd0af409b257a5db40", version : "893256a4f21a88ddb1c6af3a")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.1 `88b65740b92496879f1b5ff5`, Archetypes
+Still pinned by older concept files: L1.3 `6ecec3d16ab97bb071334d25`, Archetypes
+`37cb9ebabbd2a1ca1883ba26/6ecec3d16ab97bb071334d25/261b42bd0af409b257a5db40` @ `2c84e3e95b7382cca991a8eb` (works; no joint
+connectors or bumper gap); L1.1 `88b65740b92496879f1b5ff5`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/88b65740b92496879f1b5ff5/261b42bd0af409b257a5db40` @ `c604eca56be7a24cd872379a` (works; re-pin
 to the current version for its fixes).
 
@@ -38,13 +41,16 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace 2026-12-12; `intake_otb.fs` and `shooter_detail.fs` hold them):
-Archetypes `261b42bd0af409b257a5db40` @ `2c84e3e95b7382cca991a8eb`, Motors `5526c4e36e073c2673ef42ee` @
-`9fa4ee91072791a1c0d996c3`, Fasteners `bb56c3afff2a453e9074d140` @ `4a74d05f5d9c3a691d349311`, Belts
-`381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB `f9d04336228ebb1f2a4869ae` @ `0617709b2217b7b754fe5b3e`.
+Imports inside the library (read from its workspace at L1.4, 2026-12-12; `intake_otb.fs`, `shooter_detail.fs` and
+`elevator_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `893256a4f21a88ddb1c6af3a`, Motors
+`5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
+`b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB
+`f9d04336228ebb1f2a4869ae` @ `674893531d0eeb4748bdd593`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
-(`cx.run`), "Create version", and update this section.
+(`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
+`cx.microversions()`: that menu lists only studios with features (Fasteners has none). Its button is the left bar's
+"Create version…" (second icon); the version id is in the URL after clicking its row in Versions and history.
 
 Each game gets its own document importing the library at a version (`docs/kickoff.md`). "Move to document" on a concept
 that imports Archetypes by workspace drags Archetypes along: pin the concept to a version first. Archetypes' benches and
