@@ -14,8 +14,7 @@ Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba
 **Current version: L1.3** `6ecec3d16ab97bb071334d25` (2026-12-12). A concept imports Archetypes as
 `export import(path : "37cb9ebabbd2a1ca1883ba26/6ecec3d16ab97bb071334d25/261b42bd0af409b257a5db40", version : "2c84e3e95b7382cca991a8eb")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.2 `613cf1d037954bfb4541e552`, Archetypes
-`37cb9ebabbd2a1ca1883ba26/613cf1d037954bfb4541e552/261b42bd0af409b257a5db40` @ `e89d37f879afc55139fc0749`; L1.1 `88b65740b92496879f1b5ff5`, Archetypes
+Still pinned by older concept files: L1.1 `88b65740b92496879f1b5ff5`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/88b65740b92496879f1b5ff5/261b42bd0af409b257a5db40` @ `c604eca56be7a24cd872379a` (works; re-pin
 to the current version for its fixes).
 
