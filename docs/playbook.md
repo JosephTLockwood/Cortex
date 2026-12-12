@@ -12,6 +12,9 @@ becomes a case in `featurescript/test_bench.fs`.
 - `uv run python tools/fs_serve.py` running (serves `featurescript/`, `featurescript/archetypes/`,
   `featurescript/concepts/` and `tools/` by **bare name**; a wrong name returns "Not Found", which the editor will
   happily take as source).
+- Stop `fs_serve` at the end by its own task or process id, never by matching "fs_serve" on the command line: other
+  sessions run their own.
+- Close the FeatureScript notices panel before a screenshot of the model: it covers the lower half of the canvas.
 - Turn off connectors the session won't use: they cost tokens on every call.
 - Cost is tool calls x context: read results as text, one page script per step, screenshots only for 3D picks.
 
@@ -56,6 +59,25 @@ When it goes wrong:
   moved lines back (`cx.microversions()` from a Part Studio, after it rebuilds) and keep `docs/pins.md` in step.
 - Search tools (`alt+c`) doesn't find a feature from a Feature Studio in the same document: it's in the toolbar's
   `{⚙}` dropdown, which reorders by last use (find by name).
+
+## A Pose configuration (once per concept Part Studio, about 2 minutes)
+
+The concept's own Pose dropdown sits inside its feature dialog. A Part Studio configuration puts the same choice in
+the Configurations panel at the top left, one pose at a time, the way strong teams show their scoring positions.
+After `cx.run` has built the studio:
+
+1. Open the **Configuration panel** (right edge, the table icon under "Appearance panel"), then "Configure Part
+   Studio". It makes a list input with a row "Default".
+2. Add a row per pose: click the empty "Name" cell, type the pose's name, Enter, **one row per click** (typing
+   without a focused cell sends shortcuts to the canvas). Rename "Default" to the first pose (double-click it).
+   End with "All poses".
+3. "Configure features", click the concept feature in the feature list, then its Pose dropdown; "Done". The table
+   gets a Pose column.
+4. Set each row's Pose from its cell's dropdown (they all start at the feature's current value).
+5. Close the panel. The Configurations box at the top left now flips poses; each rebuilds in a few seconds (the
+   checks run per configuration).
+
+Read lines with the first row picked: `cx.run` and `cx.notices()` read the configuration that is shown.
 
 ## Make features report on themselves
 

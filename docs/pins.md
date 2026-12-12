@@ -11,10 +11,11 @@ Configuration keys are the inputs' FeatureScript IDs; a list value is `<NS>::<ID
 Feature Studios and their benches, no game. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.2** `613cf1d037954bfb4541e552` (2026-12-12). A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/613cf1d037954bfb4541e552/261b42bd0af409b257a5db40", version : "e89d37f879afc55139fc0749")`.
+**Current version: L1.3** `6ecec3d16ab97bb071334d25` (2026-12-12). A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/6ecec3d16ab97bb071334d25/261b42bd0af409b257a5db40", version : "2c84e3e95b7382cca991a8eb")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.1 `88b65740b92496879f1b5ff5`, Archetypes
+Still pinned by older concept files: L1.2 `613cf1d037954bfb4541e552`, Archetypes
+`37cb9ebabbd2a1ca1883ba26/613cf1d037954bfb4541e552/261b42bd0af409b257a5db40` @ `e89d37f879afc55139fc0749`; L1.1 `88b65740b92496879f1b5ff5`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/88b65740b92496879f1b5ff5/261b42bd0af409b257a5db40` @ `c604eca56be7a24cd872379a` (works; re-pin
 to the current version for its fixes).
 
@@ -27,7 +28,7 @@ to the current version for its fixes).
 | Intake OTB | Feature Studio | `intake_otb.fs` | `f9d04336228ebb1f2a4869ae` |
 | Shooter Detail | Feature Studio | `shooter_detail.fs` | `51f12c145b5e1a1c847504ab` |
 | Bench C1 | Part Studio | archetype bench, 26/26 | `11e5bd2298e95a0d1eb090fb` |
-| Joint Bench | Part Studio | joint bench, 38/38 | `3d8e083881ef3facfac903be` |
+| Joint Bench | Part Studio | joint bench, 39/39 | `3d8e083881ef3facfac903be` |
 | Belt Bench | Part Studio | belt bench, 5/5 | `9095b5e6422f5734ba7bcbc3` |
 | Intake Detail | Part Studio | intake example | `df4cfa93dfc9321f6b062a0a` |
 | Shooter Bench | Part Studio | shooter example | `a37c6be9bfcfc549bec9a40f` |
@@ -37,9 +38,9 @@ Onshape rewrites itself when the imported studio is committed (a version string 
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
 Imports inside the library (read from its workspace 2026-12-12; `intake_otb.fs` and `shooter_detail.fs` hold them):
-Archetypes `261b42bd0af409b257a5db40` @ `e89d37f879afc55139fc0749`, Motors `5526c4e36e073c2673ef42ee` @
+Archetypes `261b42bd0af409b257a5db40` @ `2c84e3e95b7382cca991a8eb`, Motors `5526c4e36e073c2673ef42ee` @
 `9fa4ee91072791a1c0d996c3`, Fasteners `bb56c3afff2a453e9074d140` @ `4a74d05f5d9c3a691d349311`, Belts
-`381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB `f9d04336228ebb1f2a4869ae` @ `30bc5b56b7059361fa029534`.
+`381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB `f9d04336228ebb1f2a4869ae` @ `0617709b2217b7b754fe5b3e`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section.

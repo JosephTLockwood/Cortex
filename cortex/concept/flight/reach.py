@@ -260,6 +260,7 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     out["nearest"] = (float(raw["closest"][k]), raw["off"][k], int(why.argmax()) + 1 if why.any() else 0,
                       cases[k // (n * lanes)][2], float(speeds[(k // lanes) % n]))
     out["tried"] = m * n * lanes
+    out["why"] = why                                     # misses by reason (WHY[1:]), nothing in the way
     # which of those also take a pitch error and a speed step either way
     firm = good & np.roll(good, 1, axis=1) & np.roll(good, -1, axis=1)
     for sign in (-1, 1):

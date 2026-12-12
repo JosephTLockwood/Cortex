@@ -10,7 +10,7 @@ what the robot must do before ideas are tried.
 1. `uv sync --extra concept`, `uv run pytest`, `uv run ruff check .` are green on branch `main`.
 2. Chrome is signed in to Onshape (FRC Team 5712) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.2). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.3). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
@@ -60,7 +60,7 @@ them) starts at step 6.
    | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
 
-   An elevator or arm concept sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
+   An elevator or arm concept starts from `docs/rig_concept_example.md` and sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
    `cxRigConceptBuild(context, id, d, "<letter>: <one line>")`):
 
    | Key | What |
@@ -74,12 +74,17 @@ them) starts at step 6.
    | `elevator` | `cxElevatorSpec(...)`: `base`, `travel`, `stages`, `ratio`, `values` (pose to inches); `undefined` for none |
    | `arms` | `cxArmSpec(name, parent, parentJoint, pivot)` each, the last one holding the piece: `length`, `range` (every pose value must sit inside it: `cxArmSpec` defaults to -60..120, `cxRigDefaults()`' arm to -60..140), `values` (pose to deg: 0 forward, 90 up), effector box `effLen`/`effW`/`effH`, `lb`/`effLb`, `kind`/`ratio` |
    | `pieceDeg`, `exitPoses` | on the last arm: the piece's way out, turned from the beam, and the place poses. They make its holds, one per way the piece leaves (`holds` to set them by hand) |
-   | `extras` | rough custom parts: `[{ "name", "joint" ("robot", or the joint it rides: "elevator.lift", "arm.pivot"), "c1", "c2" (corners at home), "lb" }]`. For a funnel, a roller stack, a cradle, a hopper: drawn see-through, weighed and swept like the rest |
+   | `plates` | sheet parts a laser cuts, at any angle: `[{ "name", "joint" ("robot", or the joint it rides: "elevator.lift", "arm.pivot"), "origin", "xDir", "normal" (unit), "outline" ([[x, y], ...] in, in the plate's plane), "thick" (in), "material" ("polycarb", "aluminum", "plywood"), "lb" (leave out: from its area) }]`. Funnel floors and walls, side plates, cradles. Each prints a `plate` line with its flat size. No holes or bends at concept |
+   | `rollers` | `[{ "name", "joint", "a", "b" (the axle's ends), "dia" (in), "lb" }]`. `cxRollerStack(name, joint, origin, fwd, up, width, [[x, z, dia], ...], margin, thick, material)` gives two side plates round a set of rollers, so a grabber reads as one connected part: `.plates` and `.rollers` |
+   | `extras` | rough boxes, upright only: `[{ "name", "joint", "c1", "c2" (corners at home), "lb" }]`, for a block not yet thought about |
+   | `startPose` | the pose it starts the match in, where the start height and overhang are checked (default "stow", else the first pose) |
+   | `placeSpeed`, `releaseGap` | on the last arm: how fast the piece leaves (m/s) and how far short of the target it lets go. A piece let go high falls and speeds up: the reach table says so when it arrives too fast |
    | `handoffs` | the piece path: `[{ "name", "from" : { "joint", "p", "z" }, "to" : {...}, "pose", "gap" (length), "deg" }]`, one per hand-over (pickup to funnel, funnel to effector) at the pose it happens. `p` is where the piece leaves or enters, `z` the way it moves. Prints `handoff <name> pose:<pose> ... OK` or `WARNING` |
    | `drawn` | `d.drawn = DRAWN;`, added once `drawn` has written its `DRAWN` block into the file (before that, leave it out) |
 
-   Name the Pose enum's last entry "All poses" and make it the default: one Part Studio per concept then shows every
-   pose at once, and the dropdown flips through them one at a time.
+   The Pose enum's default is the first pose (one pose at a time reads clearly); its last entry is "All poses"
+   (every pose at once, for a comparison shot). After the first build, give the Part Studio a Pose configuration
+   (`docs/playbook.md`, "A Pose configuration"): the Configurations box at its top left then flips the poses.
 
    Then it pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with

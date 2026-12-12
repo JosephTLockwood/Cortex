@@ -57,6 +57,13 @@ reached is in git history.
   stow and the scoring poses, fainter. A concept runs its sweeps and times only with "Run the checks (slow)" ticked,
   and its rig's mate connectors are made only when asked.
 
+## Geometry, then a prototype
+
+The tools say where the geometry is off and by how much: a tip short of a target, a piece arriving tilted or fast,
+a hand-over with a gap. Whether a piece still settles (slides onto a peg, drops into a pocket) is an ESTIMATED
+number (`PEG_TILT_MAX_DEG`, `TOSS_SPEED_MAX`, a concept's `dropTol`) to prototype, never a physics simulation. When
+nothing scores, the reach table says which check the shots got furthest through.
+
 ## Capabilities, not requirements
 
 The `capability` table (`python -m cortex.concept capability --game G FILE=Label...`) shows what each concept can

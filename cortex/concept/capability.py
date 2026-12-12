@@ -167,11 +167,12 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
     """{front, back}: each None (it never gets there) or {how: robust | clean, pose, end, short_in, speed, drop}. A
     hold with its own tilt limit (a drop, ESTIMATED) is flown with that limit; `drop` says the cell leans on it."""
     from cortex.concept.flight import reach
+    from cortex.concept.flight.fly import WHY
     mine = [h for h in hs if h.piece == col["piece"]]
     out = {"front": None, "back": None}
     if not mine:
         return out
-    found, what = {"robust": [], "clean": []}, []
+    found, what, why, would = {"robust": [], "clean": []}, [], np.zeros(len(WHY) - 1, int), 0
     for tilt in dict.fromkeys(h.tilt_max for h in mine):      # one search per tilt limit; hits renumbered into `what`
         group = [h for h in mine if h.tilt_max == tilt]
         sets, these = _exits(group)
@@ -179,6 +180,8 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
         got = reach.search(replace(concept, settings=sets), field, m, game, root, top=max(h.speed for h in group))
         for how in found:
             found[how] += [(*hit[:5], hit[5] + len(what)) for hit in got[how]]
+        why += got.get("why", 0)
+        would += got.get("would", 0)
         what += these
     for how in ("robust", "clean"):
         for s in ("front", "back"):
@@ -191,7 +194,26 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
             hd, end, _ = what[top[5]]
             out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
                       "stand": tuple(float(v) for v in top[2]), "drop": hd.tilt_max is not None}
+    if out["front"] is None and out["back"] is None:
+        out["why"] = miss_reason(why, would)
     return out
+
+
+def miss_reason(why, would: int) -> str:
+    """Why nothing scored, the check the shots got furthest through: in the way of the field, then too fast (lined
+    up but over fly's arrival limit, ESTIMATED), not lined up, from the wrong side."""
+    from cortex.concept.flight.fly import PEG_TILT_MAX_DEG, TOSS_SPEED_MAX
+    if would:
+        return "the robot or the field is in the way where it would score"
+    if why[2]:
+        return f"lined up but arrives faster than {TOSS_SPEED_MAX:g} m/s (ESTIMATED: prototype it)"
+    if why[1]:
+        return f"never lined up: off-centre, or tilted past {PEG_TILT_MAX_DEG:g} deg (or its drop tolerance)"
+    if why[0]:
+        return "only from the wrong side"
+    if why[3]:
+        return "the piece has no bore for a peg"
+    return "never gets there"
 
 
 def _clear(field, concept: Concept, pose_setting: str, where: np.ndarray, spot: np.ndarray, near: float) -> np.ndarray:
@@ -255,12 +277,15 @@ def pickup(concept: Concept, field, col: dict, mark: dict, hs: list[Held], radiu
 
 
 def _envelope(concept: Concept, key: str, pose: str = "stow") -> float | None:
+    """An envelope number at a pose; for "stow", a rig without one gives its start pose's (the line carrying the
+    start checks)."""
     from cortex.concept.cx import PAIR
-    for ln in concept.lines:
-        if ln.startswith("CX envelope "):
-            f = dict(PAIR.findall(ln))
-            if f.get("pose", "").lower() == pose:     # shooter concepts print the CxPose enum (STOW), rigs lowercase
-                return float(f[key]) if key in f else None
+    env = [ln for ln in concept.lines if ln.startswith("CX envelope ")]
+    starts = [ln for ln in env if "start_height" in ln or "(starting height)" in ln] if pose == "stow" else []
+    for ln in env + starts:
+        f = dict(PAIR.findall(ln))
+        if f.get("pose", "").lower() == pose or ln in starts:   # shooter concepts print the CxPose enum (STOW)
+            return float(f[key]) if key in f else None
     return None
 
 
@@ -285,14 +310,16 @@ def accel_defaults(game: str, root: Path = pack.GAMES) -> dict:
 
 def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES, cycles: bool = True) -> dict:
     """One concept's row: {label, cells: {column: {front, back}}, columns, stow_in, slowest, weight_lb, cycles,
-    tests (each pack test's result, its cycle's parts), pickup_pose, holds}. A cell's `stand` is where the robot
+    tests (each pack test's result, its cycle's parts), pickup_pose, holds, why (column: why nothing
+    scored)}. A cell's `stand` is where the robot
     stood for it (x, y in metres, heading in degrees, the field's frame)."""
     from cortex.concept.field import markers, radii
     from cortex.concept.rig import moves_in_order
     marks = markers.load(game, root)
     cols = columns(marks)
     row = {"label": label, "columns": cols, "cells": {}, "stow_in": _envelope(concept, "height_in"),
-           "weight_lb": _weight(concept), "slowest": None, "cycles": {}, "tests": [], "holds": holds_of(concept)}
+           "weight_lb": _weight(concept), "slowest": None, "cycles": {}, "tests": [], "holds": holds_of(concept),
+           "why": {}}
     rig = concept.rig
     if rig is None:
         return row
@@ -301,8 +328,11 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
     rad = radii(game, root)
     for col in cols:
         mark = marks[col["marker"]]
-        row["cells"][col["label"]] = (target(concept, field, col, mark, hs, game, root) if col["use"] == "target"
-                                      else pickup(concept, field, col, mark, hs, rad.get(col["piece"], 0.0)))
+        cell = (target(concept, field, col, mark, hs, game, root) if col["use"] == "target"
+                else pickup(concept, field, col, mark, hs, rad.get(col["piece"], 0.0)))
+        if cell.get("why"):
+            row["why"][col["label"]] = cell.pop("why")
+        row["cells"][col["label"]] = cell
     # the main pickup (the pack tests') and its pose: the cells' moves start there
     from cortex.concept.rate import cycles
     found, _ = cycles.load(game, marks, root)
@@ -359,7 +389,10 @@ def lines(rows: list[dict]) -> list[str]:
         for s in ("front", "back"):
             out.append(f"{col['label']} ({col['use']}, {col['piece']}) from the {s}:")
             for r in rows:
-                out.append(f"  {r['label']:<{width}}  {cell_text(r['cells'].get(col['label'], {}).get(s), col['use'])}")
+                text = cell_text(r["cells"].get(col["label"], {}).get(s), col["use"])
+                if text == "-" and r.get("why", {}).get(col["label"]):
+                    text = f"- ({r['why'][col['label']]})"
+                out.append(f"  {r['label']:<{width}}  {text}")
     out.append("other numbers:")
     for r in rows:
         sl = r["slowest"]

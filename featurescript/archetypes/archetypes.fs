@@ -177,8 +177,16 @@ const LOOK = {
         "wrist" : { "rgb" : [1.00, 0.60, 0.05], "a" : 1, "name" : "orange" },
         "motor" : { "rgb" : [0.04, 0.04, 0.05], "a" : 1, "name" : "black" },
         "target" : { "rgb" : [0.72, 0.52, 0.95], "a" : 0.35, "name" : "lilac_see_through" },
-        "custom" : { "rgb" : [0.55, 0.75, 0.95], "a" : 0.6, "name" : "light_blue_see_through" }
+        "custom" : { "rgb" : [0.55, 0.75, 0.95], "a" : 0.6, "name" : "light_blue_see_through" },
+        "polycarb" : { "rgb" : [0.80, 0.88, 0.95], "a" : 0.55, "name" : "clear" },
+        "aluminum" : { "rgb" : [0.80, 0.82, 0.85], "a" : 1, "name" : "aluminium" },
+        "plywood" : { "rgb" : [0.82, 0.66, 0.45], "a" : 1, "name" : "plywood" },
+        "roller" : { "rgb" : [0.20, 0.55, 0.30], "a" : 1, "name" : "green" }
     };
+
+// sheet stock for rough plates, lb per cubic inch (ESTIMATED from catalogue densities: polycarbonate 1.20 g/cc,
+// 6061 2.70, birch plywood 0.60)
+const SHEET_LB_IN3 = { "polycarb" : 0.0433, "aluminum" : 0.0975, "plywood" : 0.0217 };
 
 // "All": one tint per pose (see-through copies of the moving links), in pose order after the first
 const POSE_TINTS = [[0.15, 0.45, 1.00], [0.10, 0.80, 0.30], [0.95, 0.20, 0.70], [0.00, 0.80, 0.85], [0.95, 0.85, 0.10],
@@ -2710,7 +2718,7 @@ export function cxPieceAngleOk(below is number, want is number, tol is number) r
 // the shown pose and the stand.
 // d: length, width, poses (names), shown, elevator (spec or undefined), arms (specs, chain order; an elevator
 //    spec among them is a telescope on the arm before it),
-//    heightMax (undefined: none), extMax, startMax, targets (pose -> Vector, robot frame: where the tip
+//    heightMax (undefined: none), extMax, startMax (checked at startPose: undefined, "stow" or the first pose), targets (pose -> Vector, robot frame: where the tip
 //    should be, a warning past `targetTol`), targetTol, targetDeg (pose -> deg below level the held piece's axis
 //    should be at, e.g. a peg's slope), targetDegTol (deg, ESTIMATED: PIECE_DEG_TOL), alliance
 // =============================================================================================
@@ -2901,6 +2909,62 @@ export function cxDrawExtras(context is Context, id is Id, rig is map, s is map,
     return out;
 }
 
+// a polygon's area (shoelace), [[x, y], ...] in any one unit, that unit squared
+function polyArea(pts is array) returns number
+{
+    var a = 0;
+    for (var i = 0; i < size(pts); i += 1)
+    {
+        const q = pts[(i + 1) % size(pts)];
+        a += pts[i][0] * q[1] - q[0] * pts[i][1];
+    }
+    return abs(a) / 2;
+}
+
+// A plate's corners at home, robot frame: its outline ([[x, y], ...] inches in its plane) from `origin` along `xDir`
+// and normal x xDir, both faces (the plate is `thick` in along `normal`)
+function plateCorners(pl is map) returns array
+{
+    const yDir = cross(pl.normal, pl.xDir);
+    var out = [];
+    for (var v in pl.outline)
+        for (var t in [0, pl.thick])
+            out = append(out, pl.origin + (pl.xDir * v[0] + yDir * v[1] + pl.normal * t) * inch);
+    return out;
+}
+
+// A roller stack: two side plates, square to `side` (the axles' direction, unit), `width` in apart (inner faces)
+// about `origin`, and a roller per [x, z, dia] (inches along `fwd` and `up`, unit, in the side plates' plane) between
+// them. The side plates are the rollers' box with `margin` in round it, so the stack reads as one connected part.
+// Returns { plates, rollers } for d.plates and d.rollers.
+export function cxRollerStack(name is string, joint is string, origin is Vector, fwd is Vector, up is Vector, width is number,
+    rollers is array, margin is number, thick is number, material is string) returns map
+{
+    var lo = [inf, inf];
+    var hi = [-inf, -inf];
+    for (var r in rollers)
+    {
+        lo = [min(lo[0], r[0] - r[2] / 2), min(lo[1], r[1] - r[2] / 2)];
+        hi = [max(hi[0], r[0] + r[2] / 2), max(hi[1], r[1] + r[2] / 2)];
+    }
+    const outline = [[lo[0] - margin, lo[1] - margin], [hi[0] + margin, lo[1] - margin], [hi[0] + margin, hi[1] + margin],
+            [lo[0] - margin, hi[1] + margin]];
+    const side = cross(up, fwd);                  // left, for fwd x up z
+    var plates = [];
+    for (var k in [-1, 1])
+        plates = append(plates, { "name" : name ~ (k < 0 ? "_right" : "_left"), "joint" : joint,
+                    "origin" : origin + side * (k * width / 2 + (k < 0 ? -thick : 0)) * inch, "xDir" : fwd, "normal" : side,
+                    "outline" : outline, "thick" : thick, "material" : material });
+    var rs = [];
+    for (var i = 0; i < size(rollers); i += 1)
+    {
+        const c = origin + (fwd * rollers[i][0] + up * rollers[i][1]) * inch;
+        rs = append(rs, { "name" : name ~ "_roller" ~ (i + 1), "joint" : joint, "a" : c - side * width / 2 * inch,
+                    "b" : c + side * width / 2 * inch, "dia" : rollers[i][2], "lb" : undefined });
+    }
+    return { "plates" : plates, "rollers" : rs };
+}
+
 // the most a placed piece may arrive off the target's angle at a pose: the concept's drop tolerance there (a piece let
 // go above a peg that gravity settles onto it, ESTIMATED: to prototype), else targetDegTol
 function degTol(d is map, pose is string) returns number
@@ -2980,6 +3044,64 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 cxMass(context, [q], e.lb, e.name);
             links = append(links, cxLink("custom." ~ e.name, e.joint, e.c1, e.c2, e.lb));
             extras = append(extras, { "q" : q, "lb" : e.lb, "joint" : e.joint, "c" : (e.c1 + e.c2) / 2 });
+        }
+
+    // rough plates (d.plates: sheet a laser cuts, at any angle): { name, joint, origin (home, robot frame), xDir and
+    // normal (unit), outline ([[x, y], ...] in, in the plate's plane along xDir and normal x xDir), thick (in),
+    // material ("polycarb", "aluminum", "plywood"), lb (undefined: from the area, ESTIMATED) }. Each prints a `plate`
+    // line with its flat size, so it can be cut. Rollers (d.rollers): { name, joint, a, b (the axle's ends), dia (in),
+    // lb (undefined: 0.3 lb per inch of 2 in roller, ESTIMATED, by its area) }. cxRollerStack makes both.
+    var plateLines = [];
+    if (d.plates != undefined)
+        for (var i = 0; i < size(d.plates); i += 1)
+        {
+            const pl = d.plates[i];
+            const pid = id + ("plate" ~ i);
+            var pts = [];
+            for (var v in append(pl.outline, pl.outline[0]))
+                pts = append(pts, vector(v[0], v[1]) * inch);
+            const sk = newSketchOnPlane(context, pid + "sk", { "sketchPlane" : plane(pl.origin, pl.normal, pl.xDir) });
+            skPolyline(sk, "outline", { "points" : pts });
+            skSolve(sk);
+            opExtrude(context, pid + "ex", { "entities" : qSketchRegion(pid + "sk", false), "direction" : pl.normal,
+                        "endBound" : BoundingType.BLIND, "endDepth" : pl.thick * inch });
+            opDeleteBodies(context, pid + "del", { "entities" : qCreatedBy(pid + "sk") });
+            const q = qCreatedBy(pid + "ex", EntityType.BODY);
+            const area = polyArea(pl.outline);
+            const lb = pl.lb != undefined ? pl.lb : area * pl.thick * SHEET_LB_IN3[pl.material];
+            cxLook(context, q, pl.name, pl.material);
+            if (lb > 0)
+                cxMass(context, [q], lb, pl.name);
+            const b = boundsOf(plateCorners(pl));
+            links = append(links, cxLink("plate." ~ pl.name, pl.joint, b[0], b[1], lb));
+            extras = append(extras, { "q" : q, "lb" : lb, "joint" : pl.joint, "c" : (b[0] + b[1]) / 2 });
+            var lo = [inf, inf];
+            var hi = [-inf, -inf];
+            for (var v in pl.outline)
+            {
+                lo = [min(lo[0], v[0]), min(lo[1], v[1])];
+                hi = [max(hi[0], v[0]), max(hi[1], v[1])];
+            }
+            plateLines = append(plateLines, "plate name:" ~ pl.name ~ " joint:" ~ pl.joint ~ " material:" ~ pl.material
+                        ~ " thick_in:" ~ r4(pl.thick) ~ " flat_in:" ~ r2(hi[0] - lo[0]) ~ "x" ~ r2(hi[1] - lo[1])
+                        ~ " area_in2:" ~ r2(area) ~ " lb:" ~ r2(lb) ~ (pl.lb == undefined ? " (ESTIMATED from the area)" : ""));
+        }
+    if (d.rollers != undefined)
+        for (var i = 0; i < size(d.rollers); i += 1)
+        {
+            const ro = d.rollers[i];
+            const rid = id + ("roller" ~ i);
+            fCylinder(context, rid, { "bottomCenter" : ro.a, "topCenter" : ro.b, "radius" : ro.dia / 2 * inch });
+            const q = qCreatedBy(rid, EntityType.BODY);
+            const len = norm(ro.b - ro.a) / inch;
+            const lb = ro.lb != undefined ? ro.lb : 0.3 * len * (ro.dia / 2) * (ro.dia / 2);
+            cxLook(context, q, ro.name, "roller");
+            if (lb > 0)
+                cxMass(context, [q], lb, ro.name);
+            const r = vector(1, 1, 1) * ro.dia / 2 * inch;
+            const b = boundsOf([ro.a - r, ro.a + r, ro.b - r, ro.b + r]);
+            links = append(links, cxLink("roller." ~ ro.name, ro.joint, b[0], b[1], lb));
+            extras = append(extras, { "q" : q, "lb" : lb, "joint" : ro.joint, "c" : (ro.a + ro.b) / 2 });
         }
 
     // drawn only: an arm riding a lift with its pivot past the carriage (a telescope's wrist at the inner tube's end)
@@ -3127,13 +3249,18 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 moving = append(moving, l);
         }
     const body = concatenateArrays([still, moving]);
+    // the starting checks at the pose it starts in: d.startPose, else "stow", else the first pose (found in a dry run:
+    // a concept with no "stow" pose got no start-height check at all)
+    var startPose = d.startPose;
+    if (startPose == undefined)
+        startPose = isIn("stow", d.poses) ? "stow" : d.poses[0];
     for (var pose in d.poses)
     {
         const r = cxReach(rig, body, [cxRigAt(rig, pose)], ob);
         const ext = max(max(r.front, r.back), r.side);
         var e = "envelope pose:" ~ pose ~ " height_in:" ~ r4(r.top) ~ " front_past_frame_in:" ~ r4(r.front) ~ " back_past_frame_in:" ~ r4(r.back)
             ~ " side_past_frame_in:" ~ r4(r.side);
-        if (pose == "stow")
+        if (pose == startPose)
         {
             e ~= r.top > d.startMax / inch + 0.001 ? " WARNING taller than " ~ r2(d.startMax / inch) ~ " in stowed (starting height)" : " start_height OK";
             e ~= ext > 0.01 ? " WARNING sticks " ~ r2(ext) ~ " in out of the frame perimeter stowed (starting overhang)" : " start_overhang OK";
@@ -3242,6 +3369,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         }
         lines = concatenateArrays([lines, cxHoldLinesDrop(rig, s, d.poses, d.dropTol)]);
     }
+    lines = concatenateArrays([lines, plateLines]);
     // the piece path (d.handoffs): where the piece leaves one part and enters the next, each a point and the way the
     // piece moves, on a joint ("robot": fixed; home frame, robot coordinates), checked at a pose:
     // { name, from: { joint, p, z }, to: { joint, p, z }, pose, gap (length), deg }
@@ -3972,18 +4100,34 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         const ht = { "joint" : "robot", "p" : w(31, 0, 20), "z" : vector(1, 0, 0) };
         xdd.handoffs = [{ "name" : "feed", "from" : hf, "to" : ht, "pose" : "out", "gap" : 2 * inch, "deg" : 10 },
                         { "name" : "feed", "from" : hf, "to" : ht, "pose" : "in", "gap" : 2 * inch, "deg" : 10 }];
+        // 7 sheet parts: a 10 x 5 in, 1/8 in polycarbonate plate tilted 45 deg, 50 in2 x 0.125 x 0.0433 = 0.27 lb; a roller
+        // stack (two 2 in rollers 3 in apart, 6 in between its side plates) gives two side plates and two rollers
+        const st = cxRollerStack("st", "robot", w(-10, 0, 30), vector(1, 0, 0), vector(0, 0, 1), 6, [[0, 0, 2], [3, 0, 2]], 0.5, 0.25, "aluminum");
+        xdd.plates = append(st.plates, { "name" : "chute", "joint" : "robot", "origin" : w(-12, 0, 20), "xDir" : normalize(vector(1, 0, 1)),
+                    "normal" : normalize(vector(-1, 0, 1)), "outline" : [[0, -2.5], [10, -2.5], [10, 2.5], [0, 2.5]], "thick" : 0.125, "material" : "polycarb" });
+        xdd.rollers = st.rollers;
         const xr = cxRigRobot(context, id + "extraRig", xdd, transform(vector(0, 18, 0) * meter));
         var xLink = false;
         var xOut = false;
         var xIn = false;
+        var xStart = false;
+        var xPlate = false;
+        var xStack = 0;
         for (var l in xr.lines)
         {
+            xPlate = xPlate || match(l, "plate name:chute joint:robot material:polycarb thick_in:0.125 flat_in:10x5 area_in2:50 lb:0.27 .*").hasMatch;
+            if (match(l, "(plate name:st_(left|right) .*flat_in:6x3 .*|link name:roller\\.st_roller[12] .*)").hasMatch)
+                xStack += 1;
+            xStart = xStart || match(l, "envelope pose:in .*start_height.*").hasMatch;
             xLink = xLink || match(l, "link name:custom\\.box joint:robot .*lb:1").hasMatch;
             xOut = xOut || match(l, "handoff feed pose:out gap_in:1 .* OK").hasMatch;
             xIn = xIn || match(l, "handoff feed pose:in gap_in:31 .*WARNING.*").hasMatch;
         }
-        cases = append(cases, ["rig_extras_handoffs", "link:" ~ xLink ~ " out_ok:" ~ xOut ~ " in_warn:" ~ xIn, xLink && xOut && xIn,
-                    "the box's link; out 1 in OK; in 31 in WARNING"]);
+        cases = append(cases, ["rig_extras_handoffs", "link:" ~ xLink ~ " out_ok:" ~ xOut ~ " in_warn:" ~ xIn ~ " start_at_in:" ~ xStart,
+                    xLink && xOut && xIn && xStart, "the box's link; out 1 in OK; in 31 in WARNING; no stow pose: the start checks at in"]);
+        cases = append(cases, ["rig_plates", "chute:" ~ xPlate ~ " stack_lines:" ~ xStack ~ " side_plates_in:" ~ inV(st.plates[0].origin) ~ "/" ~ inV(st.plates[1].origin),
+                    xPlate && xStack == 4 && norm(st.plates[0].origin - w(-10, -3.25, 30)) < 1e-6 * inch && norm(st.plates[1].origin - w(-10, 3, 30)) < 1e-6 * inch,
+                    "chute 10x5, 50 in2, 0.27 lb; 2 side plates 6x3 (rollers 5 x 2 + 0.5 round) and 2 roller links; plates from y -3.25 and 3"]);
         var out = [];
         var pass = 0;
         for (var c in cases)

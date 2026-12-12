@@ -72,11 +72,12 @@ uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw i
   joint helper and sweeps, `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot, `cxRigDefaults()` +
   `cxRigConceptBuild()` for an elevator or arm robot, the two benches); worked examples of detail `intake_otb.fs`
   and `shooter_detail.fs`; `frame_26x26.fs`; `test_bench.fs`; `concepts/` (a game's concept files).
-- **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios, current version L1.2
+- **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios, current version L1.3
   (`docs/pins.md`); its workspace matches `featurescript/`. Game documents import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`).
 - `games/<id>/`: the packs (manuals and field STEPs are git-ignored). `tests/concept/data/`: recorded `CX` lines.
 - `docs/`: `kickoff.md`, `plan.md`, `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
-  `mechanism_checklist.md` (once per finished mechanism), `build_guide/` (how strong teams build), `research/`
-  (FRCShaper's catalogue). `licenses/`: ReCalc, WPILib, Eigen, FRCDesign.
+  `rig_concept_example.md` (an elevator concept to copy), `mechanism_checklist.md` (once per finished mechanism),
+  `build_guide/` (how strong teams build), `research/` (FRCShaper's catalogue).
+  `licenses/`: ReCalc, WPILib, Eigen, FRCDesign.

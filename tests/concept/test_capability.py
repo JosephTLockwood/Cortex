@@ -98,3 +98,12 @@ def test_a_shooter_concepts_stow_height_is_read_whatever_the_pose_case():
         text = (DATA / "archetypes_concept_cx.txt").read_text(encoding="utf-8")
         c = cx.parse(text + f"\nCX envelope pose:{pose} height_in:21.5 extension OK")
         assert capability._envelope(c, "height_in") == 21.5
+
+
+def test_a_target_nothing_reaches_says_which_check_the_shots_got_furthest_through():
+    # counts by WHY[1:]: wrong side, not lined up, too fast, no bore. Too fast is the furthest a shot gets (it was
+    # lined up); the field in the way beats every free-flight reason (it would have scored)
+    assert "faster than" in capability.miss_reason(np.array([5, 900, 3, 0]), 0)
+    assert "never lined up" in capability.miss_reason(np.array([5, 900, 0, 0]), 0)
+    assert "in the way" in capability.miss_reason(np.array([5, 900, 3, 0]), 2)
+    assert capability.miss_reason(np.zeros(4, int), 0) == "never gets there"
