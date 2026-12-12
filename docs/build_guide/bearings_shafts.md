@@ -40,4 +40,5 @@ Ours: WCP-0783 flanged 1/2 in hex bearings (1.125 in OD) in 1/4 in plates, WCP-0
   to the turret, inner to the base (C/50, R/64); 254 an 8 in ID thin-section bearing clamped
   between plates (B p.12).
 - Agree: 2 of 2 turrets.
-- Seasons: 2024.
+- Seasons: 2024. 2025: the same idea moved to arm pivots: 2910 carries its arm on four 2.5 ID x 3.0 OD
+  thin-section X-contact bearings (6656K12) on a 2.500 in dead axle, in 2023 and 2025 (AR1, `arms.md`).
