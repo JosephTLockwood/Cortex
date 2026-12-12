@@ -1,13 +1,13 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxIntakeSpec, cxIntakeConn, the concept
-export import(path : "261b42bd0af409b257a5db40", version : "893256a4f21a88ddb1c6af3a");
+export import(path : "261b42bd0af409b257a5db40", version : "572d183a32988cceb3a5d463");
 // the shared placers: motors.fs and fasteners.fs, Feature Studios "Motors" and "Fasteners" of "Cortex Library"
 // (Phase C part 0; the Spike C0 copies, Feature Studios 6 and 7, are superseded)
 Motors::import(path : "5526c4e36e073c2673ef42ee", version : "6dd45663b895e875daba1285");
 Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "b83ed1401c571c29413dbaae");
 // cxBelt (belts.fs, Feature Studio "Belts", same document)
-Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "7f0acfc5916005f519682df8");
+Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "96864d34c48f2fb3381dbebe");
 // FRCDesign's generators (Robot shaft v3.0.1, Robot spacer v0.4.0, Robot pulley v1.1.1) and the pinned
 // flanged bearing (WCP-0783), docs/pins.md
 Shaft::import(path : "00dd11dabe44da2db458f898/48772b4e7edf451f48ee2031/b1351a2be9415e873eb0b5a8", version : "6fde858300af0c352e3c04f4");

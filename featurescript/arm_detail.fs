@@ -1,11 +1,11 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): the rig's arm spec, the frame
-export import(path : "261b42bd0af409b257a5db40", version : "893256a4f21a88ddb1c6af3a");
+export import(path : "261b42bd0af409b257a5db40", version : "572d183a32988cceb3a5d463");
 // the elevator detail the claw rides on (Feature Studio "Elevator Detail", same document)
-Elevator::import(path : "b2bd5ffc709fa70065aad798", version : "a6e667315e21b9be23450a7b");
+Elevator::import(path : "b2bd5ffc709fa70065aad798", version : "a1075f969bc58f692963380d");
 // the intake detail's plate, shaft, spacer and pulley helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "674893531d0eeb4748bdd593");
+Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "39192c2fa94db72488d4061b");
 Motors::import(path : "5526c4e36e073c2673ef42ee", version : "6dd45663b895e875daba1285");
 Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "b83ed1401c571c29413dbaae");
 Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "96864d34c48f2fb3381dbebe");
@@ -664,8 +664,8 @@ export const cxArmDetailFeature = defineFeature(function(context is Context, id 
         var a = rd.arms[0];
         const car = cxElevatorConn(rd.elevator).carriage.p;
         a.pivot = cxElevatorConn(es).carriage.p + (a.pivot - car);
-        // what the carriage carries: this detail's claw and mount (its hardware line, 2026-12-12), not the rig's 8.2
-        es.payloadLb = 16;
+        // what the carriage carries: the rig's payload, this detail's claw and mount (its hardware line checks it)
+        es.payloadLb = rd.elevator.payloadLb;
         const el = Elevator::cxElevatorDetail(context, id + "elev", es, 0);
         var poses = [];
         for (var p in ["stow", "l2", "l3", "l4", "stow", "intake"])

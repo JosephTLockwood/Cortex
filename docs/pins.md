@@ -43,15 +43,13 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace at L1.4, 2026-12-12; `intake_otb.fs`, `shooter_detail.fs` and
-`elevator_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `893256a4f21a88ddb1c6af3a`, Motors
-`5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
-`b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `7f0acfc5916005f519682df8`, Intake OTB
-`f9d04336228ebb1f2a4869ae` @ `674893531d0eeb4748bdd593`.
-
-Since L1.4, in the workspace only (2026-12-12): Belts @ `96864d34c48f2fb3381dbebe` (the FRCDesign belt-size guard)
-and Elevator Detail `b2bd5ffc709fa70065aad798` @ `a6e667315e21b9be23450a7b` (belt-in-tube stage 2); `arm_detail.fs`
-holds both. The next version takes them.
+Imports inside the library (read from its workspace after L1.4, 2026-12-12; `intake_otb.fs`, `shooter_detail.fs`,
+`elevator_detail.fs` and `arm_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `572d183a32988cceb3a5d463`,
+Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
+`b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `96864d34c48f2fb3381dbebe`, Intake OTB
+`f9d04336228ebb1f2a4869ae` @ `39192c2fa94db72488d4061b`, Elevator Detail `b2bd5ffc709fa70065aad798` @
+`a1075f969bc58f692963380d`. Since L1.4 (in the workspace, for L1.5): the Belts size guard, the belt-in-tube elevator,
+the arm detail, and the rig defaults' claw at the detail's numbers (51.2:1, 6.5 in, 16 lb on the carriage).
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only

@@ -3693,7 +3693,8 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
 // The rig concept's defaults: a single-stage elevator with a claw on its carriage, on our 26 x 26 frame (an
 // example layout for the blocks, not a recorded robot). `intake` is the stowed pose.
 // - Elevator: GreyT cascade, one stage and the carriage; 37 in tubes, 2 X60 at 7.75:1 on 22T #25; travel 44.5 in.
-// - Claw: on the carriage, 14 in from its pivot to the piece rollers; 1 X60 at 49.8:1.
+// - Claw: on the carriage, 14 in from its pivot to the piece rollers; 1 X60 at 51.2:1 (arm_detail.fs's stock-belt
+//   reduction), 6.5 in wide rollers. Detail recipe: featurescript/arm_detail.fs.
 // - Poses: the claw's tip on each target; the lift puts the pivot at target - 14 sin(angle).
 // ESTIMATED: every mass. Choose new numbers per game: these were sized for one game's targets.
 export function cxRigDefaults() returns map
@@ -3714,16 +3715,17 @@ export function cxRigDefaults() returns map
     arm.width = 5 * inch;
     arm.depth = 3 * inch;
     arm.effLen = 6 * inch;
-    arm.effW = 9.75 * inch;
+    arm.effW = 6.5 * inch;
     arm.effH = 5 * inch;
-    arm.lb = 3;
+    arm.lb = 4.1;                       // with effLb, arm_detail.fs's claw (8.1 lb, MEASURED in CAD)
     arm.effLb = 4;
-    arm.ratio = 49.8;
+    arm.ratio = 51.2;
     arm.range = [-60, 140];
     arm.stops = [-65, 145];
     arm.values = { "stow" : 136.8, "intake" : 136.8, "l2" : -53.26, "l3" : -53.26, "l4" : 55.77 };
     arm.exitPoses = ["l2", "l3", "l4"];
-    e.payloadLb = arm.lb + KRAKEN[arm.kind].lb + arm.effLb;
+    // the claw plus its mount on the carriage (towers, gearbox, the X60): 7.87 lb in arm_detail.fs
+    e.payloadLb = arm.lb + arm.effLb + 7.87;
     return { "length" : 26 * inch, "width" : 26 * inch, "poses" : ["stow", "intake", "l2", "l3", "l4"], "shown" : "stow", "elevator" : e,
             "arms" : [arm], "heightMax" : undefined, "extMax" : 18 * inch, "startMax" : 42 * inch, "bumperGap" : 1 * inch, "targets" : undefined,
             "targetTol" : 3 * inch, "targetDeg" : undefined, "targetDegTol" : PIECE_DEG_TOL, "alliance" : "red", "standX" : 0 * meter, "standY" : 0 * meter, "heading" : 0 * degree };

@@ -20,9 +20,8 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
       the tree, re-pin a concept to L1.4 first.
 - [ ] Push `test_bench.fs` cases 27-28 (the X44 shaft past its pulley, the claw through the centre-line belt) with
       the same OK.
-- [ ] Bring the rig concept's numbers to the arm detail: arm ratio 51.2 (the drive line is 2.81 % off), claw width
-      6.5 in (the size line warns against 9.75), elevator payload 16 lb (claw + mount). Then cut library L1.5 with
-      Arm Detail and the belt-in-tube elevator.
+- [ ] Cut library L1.5 (the workspace is ready: Arm Bench all OK, `docs/pins.md`); re-run Bench C1 and the Joint
+      Bench first, and update `docs/pins.md` with the version id.
 - [ ] A differential wrist option for the arm detail (2056 printed theirs; `docs/build_guide/arms.md`).
 - [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
       so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).

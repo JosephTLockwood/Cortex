@@ -1,12 +1,12 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxElevatorSpec, the frame
-export import(path : "261b42bd0af409b257a5db40", version : "893256a4f21a88ddb1c6af3a");
+export import(path : "261b42bd0af409b257a5db40", version : "572d183a32988cceb3a5d463");
 // the intake detail's plate, shaft, spacer and pulley helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "674893531d0eeb4748bdd593");
+Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "39192c2fa94db72488d4061b");
 Motors::import(path : "5526c4e36e073c2673ef42ee", version : "6dd45663b895e875daba1285");
 Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "b83ed1401c571c29413dbaae");
-Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "7f0acfc5916005f519682df8");
+Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "96864d34c48f2fb3381dbebe");
 // the pinned flanged bearing (WCP-0783), as intake_otb.fs has it
 Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe8615fbcd734feb310f8f1", version : "0eacb182c42f76b9e916c0f1");
 
