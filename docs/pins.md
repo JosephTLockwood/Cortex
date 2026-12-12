@@ -31,6 +31,8 @@ to the current version for its fixes).
 | Belt Bench | Part Studio | belt bench, 5/5 | `9095b5e6422f5734ba7bcbc3` |
 | Intake Detail | Part Studio | intake example | `df4cfa93dfc9321f6b062a0a` |
 | Shooter Bench | Part Studio | shooter example | `a37c6be9bfcfc549bec9a40f` |
+| Elevator Detail | Feature Studio | `elevator_detail.fs` | `b2bd5ffc709fa70065aad798` |
+| Elevator Bench | Part Studio | elevator example | `6b0e2dafc3a7cd3946114866` |
 
 Inside the library the studios import each other **by workspace**: an element-only path at a microversion, which
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).

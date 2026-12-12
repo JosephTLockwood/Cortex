@@ -403,6 +403,13 @@ lines = append(lines, "arch_hood_settings 50..65 deg make the robot 30.16..30.52
 lines = append(lines, "arch_overhang big_shooter axle 8 in back, piece path R + piece behind it expect=stow WARNING 3.41 in past a 26 in frame (2.41 past 28); seen=Cerebellum's big_shooter never checked it");
 lines = append(lines, "arch_handoff_limit a 45 deg turn against a 45 deg limit expect=OK; seen=acos gave 45.000001 and warned (0.01 deg slack now)");
 
+// 25-26 elevator detail (featurescript/elevator_detail.fs, 2026-12-12). Line-only cases, no parts.
+// 25: a through bolt across stage 1's 2x1 tube with its Nylock in the 1/4 in gap between stages: the Nylock
+// (0.2344 in) and 2 threads past it (0.0625 in) need 0.297 in, so the screw reached stage 2's tube.
+lines = append(lines, "stage_gap_nut gap_in=0.25 nylock_in=0.2344 need_in=0.297 expect=button head in the gap (0.102 in), Nylock on the outer plate, sweep clashes=0; seen(first run)=screw tip 0.13 in into stage 2, 16 clashes at every travel");
+// 26: setProperty(NAME) takes effect when the feature ends, so a clash report inside it can't read the names it set.
+lines = append(lines, "names_late setProperty NAME then getProperty in the same feature expect=report a clash by the bodies' boxes; seen=empty names");
+
 // self-check: no bench part overlaps another (touching is allowed: gusset on tube, butt corner)
 const all = qUnion(parts);
 const nb = size(evaluateQuery(context, all));
