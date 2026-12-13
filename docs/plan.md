@@ -12,7 +12,7 @@ rollers, MK5n, a WCP in-tube elevator), design the superstructure; nesting and t
 steps. Open: seats and the 18+ account rule (school), a shared comparison page, how much detail students CAD by hand.
 Each workstream below is its own session on its own branch, merged when done.
 
-- [ ] **Plugin**: `.claude-plugin/` marketplace + plugin in this repo; skills `setup`, `kickoff`, `brief`, `concept`,
+- [x] **Plugin** (2026-12-13; not yet tried in the desktop app): `.claude-plugin/` marketplace + plugin in this repo; skills `setup`, `kickoff`, `brief`, `concept`,
       `compare`, `master`, `detail`, `review`, `checklist`, each loading only the docs it needs; CLAUDE.md cut to about
       30 lines; SessionStart hook (start `fs_serve`, check `cortex.local.toml` and uv); committed
       `.claude/settings.json` allowlist (`uv run`, git read commands, browser tools); `setup.ps1`; `README.md` becomes the guide for
@@ -23,7 +23,7 @@ Each workstream below is its own session on its own branch, merged when done.
       clear the bumper, ranked by margin, as `cxRigDefaults()` keys; `docs/kickoff.md` step 3 runs it before
       building. `capability` says how far short ("in the way" with a distance). Next: the `/concept` skill reads
       `--json`; a telescope (arm + slide) family; pickups other than openings and floor points; a four-bar block.
-- [ ] **FeatureScript checker**: a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
+- [x] **FeatureScript checker** (`tools/fs_lint.py`): a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
       tighter than `~`, enums not exported, missing inputs to FRCDesign calls) run before each push.
 - [ ] **Master sketch**: a feature that draws the chosen concept's skeleton from its CX numbers (frame, bumpers, limits,
       pivots and swing circles, travel, motor and bearing points) with a Variable Studio; detail features derive it and

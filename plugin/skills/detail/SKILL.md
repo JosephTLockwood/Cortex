@@ -21,7 +21,7 @@ Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pac
 3. **Start from the worked example**: `featurescript/intake_otb.fs`, `shooter_detail.fs`, `elevator_detail.fs` or
    `arm_detail.fs`. Motors through `cxMotor`, fasteners `cxFasteners`, belts `cxBelt`; shafts and spacers by
    FRCDesign's generators; bearings and motors from FRCDesignLib at the pins in `docs/pins.md`.
-4. **Push and read the `CX` lines** as text (`docs/playbook.md`, "One round"). Fix the code until they pass; nothing
+4. **Lint** (`uv run python tools/fs_lint.py <file>.fs`, no errors), then **push and read the `CX` lines** as text (`docs/playbook.md`, "One round"). Fix the code until they pass; nothing
    is deleted or suppressed to pass. Check the Parts list for part numbers.
 5. **Assembly**: FRCShaper for belts, joining subsystems, the check; mates for what moves are ours, one per joint.
 6. Done: `/cortex:checklist`, once. Every surprise becomes a case in `featurescript/test_bench.fs`.

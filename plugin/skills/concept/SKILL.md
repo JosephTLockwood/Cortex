@@ -12,13 +12,15 @@ A rough "Crayola CAD" robot to compare ideas, not to build from. Read `cortex.lo
 `docs/capabilities.md`. Chrome must be in front; load the Claude in Chrome tools in one ToolSearch call.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
-2. **Search first** (when `cortex.concept` has the geometry search; `docs/plan.md`, "Geometry search"): run it, and
-   start from a geometry that reaches every target, stows under the height limit and clears the bumper. Until then,
-   expect a few pushes to find pivot and beam.
+2. **Search first** (an elevator or arm concept; a shooter skips it): the brief fixed the archetype, the search sizes
+   it. `uv run python -m cortex.concept search --game <id> --targets <the brief's targets> --json`
+   (`docs/kickoff.md`, step 3). Start from its best geometry's keys; when two families work, offer both. A family with
+   no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
    `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`), a rough
    custom block when none fits. Check every default against the library before using it.
-4. **Push and run** in the work document, one Part Studio per concept named after it: `cx.push`, a real `ctrl+s`,
+4. **Lint, then push and run**: `uv run python tools/fs_lint.py featurescript/concepts/<name>.fs` must print no
+   errors before a push. Then in the work document, one Part Studio per concept named after it: `cx.push`, a real `ctrl+s`,
    `cx.pushed`, `cx.run` (`docs/playbook.md`, "One round"). New tabs only; never edit the library, the benches or
    another concept. Add the Pose configuration (`docs/playbook.md`, "A Pose configuration").
 5. **Record** the `CX` lines in `tests/concept/data/<name>_cx.txt` (only the shown configuration's set).
