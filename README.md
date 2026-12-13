@@ -14,6 +14,32 @@ doesn't move; FRCShaper connects what moves. No Onshape API calls.
 - **`tools/`**: a local server and a page helper so Claude can paste code into Onshape and read
   results as text.
 
+## How designing goes
+
+Two speeds: many quick concepts, then one robot built carefully, a mechanism at a time. The team decides at steps 5
+and 7. Commands like `/concept` are the planned Cortex plugin skills (`docs/plan.md`, "Rollout and flow"); until
+they exist, ask in words as in "Try it" below.
+
+```
+1 Set up ─▶ 2 Kickoff ─▶ 3 Ideas ─▶ 4 Quick concepts
+                                          │
+8 Detail, build ◀─ 7 Master sketch ◀─ 6 Prototype ◀─ 5 Pick
+```
+
+| Step | You do | You see |
+|---|---|---|
+| 1. Set up, once (about 20 min) | Install the Claude app, Chrome and its two extensions, run the setup line, open the folder in the Code tab, `/cortex:setup` | Claude asks your team number and work document, runs the tests, opens Onshape |
+| 2. Kickoff, day 1 | `/kickoff` with the game; approve the manual and field downloads | One screen of rules, pieces, scoring, every target and pickup marked on the field |
+| 3. Ideas, days 1 to 3 | Students fill the survey; paste the ideas in; fix Claude's groups | Numbered groups, one concept each, plus one outside the library |
+| 4. Quick concepts, about 10 min each | `/concept` with a one-line pitch; answer its questions or "take the defaults" | A Part Studio with a Pose dropdown and what it reaches, stow height, cycle time; Python searched the geometry first |
+| 5. Pick, about day 7 | The team flips poses in Onshape and compares; choose one | Every concept's numbers side by side |
+| 6. Prototype, week 1 on | Build what touches the piece; tell Claude the measured numbers | The concept re-run with real numbers, warned if what it can do changed |
+| 7. Master sketch, week 2 | `/master`; review and sign it off as a team | The robot's skeleton: frame, bumpers, limits, pivots and swing circles, travel, motor and bearing points |
+| 8. Detail and build, weeks 2 to 4 | `/detail intake`, one mechanism per session, or students CAD it and `/review`; export plate DXFs, nest, cut | Each block replaced by real parts with motors, bearings and bolts, the rest of the robot still whole |
+
+Claude accounts are 18 and over: mentors run the sessions, students direct, prototype and CAD by hand. Cortex needs
+the Code tab (Windows or Mac; not Chromebooks).
+
 Start with [SETUP.md](SETUP.md) for the by-hand flow. The rest of this page is for testing the kickoff flow
 (`docs/kickoff.md`).
 

@@ -3,6 +3,33 @@
 The flow is `docs/kickoff.md`; reasons are in `docs/decisions.md`. Blocks aren't meant to cover every mechanism:
 when a game needs one we don't have, the concept gets a rough custom block, built then.
 
+## Rollout and flow (review of 2026-12-13; the flow is in `README.md`, "How designing goes")
+
+Decided: Cortex ships as a Claude plugin for the desktop app's Code tab; two speeds, `/concept` (quick 3D block, about
+10 min) and `/detail` (one mechanism per session on a master sketch, replacing its block); 2D is Claude's geometry
+search in Python, not a drawing for people; no Onshape API, the FeatureScript MCP included; buy commodity parts (WCP
+rollers, MK5n, a WCP in-tube elevator), design the superstructure; nesting and the AdvantageScope export are human
+steps. Open: seats and the 18+ account rule (school), a shared comparison page, how much detail students CAD by hand.
+Each workstream below is its own session on its own branch, merged when done.
+
+- [ ] **Plugin**: `.claude-plugin/` marketplace + plugin in this repo; skills `setup`, `kickoff`, `brief`, `concept`,
+      `compare`, `master`, `detail`, `review`, `checklist`, each loading only the docs it needs; CLAUDE.md cut to about
+      30 lines; SessionStart hook (start `fs_serve`, check `cortex.local.toml` and uv); committed
+      `.claude/settings.json` allowlist (`uv run`, git read commands, browser tools); `setup.ps1`; `README.md` becomes the guide for
+      people (flow, setup, how to ask), separate from Claude's instructions.
+- [ ] **Geometry search**: a `cortex.concept` command that sweeps a concept's joints and links (pivot, slide, four-bar)
+      in 2D against the pack's markers, rules, frame and bumper, and returns the geometries that reach every target,
+      stow under the height limit and clear the bumper; `/concept` runs it before building. The ideas step keeps one
+      concept outside the library. `capability` says how far short ("in the way" with a distance).
+- [ ] **FeatureScript checker**: a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
+      tighter than `~`, enums not exported, missing inputs to FRCDesign calls) run before each push.
+- [ ] **Master sketch**: a feature that draws the chosen concept's skeleton from its CX numbers (frame, bumpers, limits,
+      pivots and swing circles, travel, motor and bearing points) with a Variable Studio; detail features derive it and
+      replace one block at a time; a plate helper (circles round bearing points joined by tangents).
+- [ ] **Intake blocks**: today only a single-pivot over-the-bumper roller (`cxIntake`, `intake_otb.fs`). Add a
+      deploying four-bar and a linear slide-out intake (block, sweep checks, detail example), and a WCP in-tube elevator
+      as the default elevator block.
+
 ## Before kickoff (2027-01-09)
 
 - [ ] **Dry run**: a Sonnet or Haiku session designs a robot for a game from a one-line pitch, following
@@ -17,10 +44,10 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
         its slowest move that it is profiled (1.02 s there, 0.32 s motor-only on `CX move`).
 - [ ] Pin a version of "Dry run REEFSCAPE 4" (L1.6, 0 warnings; make it public first) and add it to `teams/5712/examples.yaml` as the
       whole-concept example; CU3 was dropped from the list (no version, older library, over the extension limit).
-- [ ] Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
+- [ ] (Human step now, 2026-12-13 review) Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
       the parts are not laid flat: Shaper's Nest window stays blank under automation. Next: Joe starts the nest from
       the FRCShaper popup, then export the DXF.
-- [ ] AdvantageScope export: the rig works (Fix, Group, one Revolute at the pivot, CU3 dry run), but Shaper's
+- [ ] (Human step now, 2026-12-13 review) AdvantageScope export: the rig works (Fix, Group, one Revolute at the pivot, CU3 dry run), but Shaper's
       "Export to..." fails with "no part's triangles could be read", even on a one-plate assembly. Report it to the
       FRCShaper authors with that repro; then check the model loads in AdvantageScope and the arm moves from a
       logged pose.
