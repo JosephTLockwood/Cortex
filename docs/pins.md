@@ -11,11 +11,16 @@ Configuration keys are the inputs' FeatureScript IDs; a list value is `<NS>::<ID
 Feature Studios and their benches, no game. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.4** `d3ce6cbeabe25c8e485bb3b1` (2026-12-12): the elevator detail, a named mate connector
-pair at every rig joint (`CX mate`), the rig concept's `bumperGap` (1 in). A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/d3ce6cbeabe25c8e485bb3b1/261b42bd0af409b257a5db40", version : "893256a4f21a88ddb1c6af3a")`.
+**Current version: L1.5** `1ff18c0150810dc20035d23b` (2026-12-12): the arm detail (a claw on the elevator detail's
+carriage), the elevator detail's stage 2 rigged belt-in-tube, `cxBelt` warning on belt sizes FRCDesign's Robot belt
+lacks, and the rig defaults' claw at the arm detail's numbers (51.2:1, 6.5 in, 16 lb on the carriage). Benches at
+L1.5: Bench C1 26/26, Joint Bench 39/39, Belt Bench 6/6, Arm Bench all OK; Intake, Shooter and Elevator as at L1.4.
+A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/1ff18c0150810dc20035d23b/261b42bd0af409b257a5db40", version : "572d183a32988cceb3a5d463")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.3 `6ecec3d16ab97bb071334d25`, Archetypes
+Still pinned by older concept files: L1.4 `d3ce6cbeabe25c8e485bb3b1`, Archetypes
+`37cb9ebabbd2a1ca1883ba26/d3ce6cbeabe25c8e485bb3b1/261b42bd0af409b257a5db40` @ `893256a4f21a88ddb1c6af3a` (works; the
+rig claw at 49.8:1, 9.75 in, 8.2 lb on the carriage); L1.3 `6ecec3d16ab97bb071334d25`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/6ecec3d16ab97bb071334d25/261b42bd0af409b257a5db40` @ `2c84e3e95b7382cca991a8eb` (works; no joint
 connectors or bumper gap); L1.1 `88b65740b92496879f1b5ff5`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/88b65740b92496879f1b5ff5/261b42bd0af409b257a5db40` @ `c604eca56be7a24cd872379a` (works; re-pin
@@ -43,13 +48,12 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace after L1.4, 2026-12-12; `intake_otb.fs`, `shooter_detail.fs`,
+Imports inside the library (read from its workspace at L1.5, 2026-12-12; `intake_otb.fs`, `shooter_detail.fs`,
 `elevator_detail.fs` and `arm_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `572d183a32988cceb3a5d463`,
 Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
 `b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `96864d34c48f2fb3381dbebe`, Intake OTB
 `f9d04336228ebb1f2a4869ae` @ `39192c2fa94db72488d4061b`, Elevator Detail `b2bd5ffc709fa70065aad798` @
-`a1075f969bc58f692963380d`. Since L1.4 (in the workspace, for L1.5): the Belts size guard, the belt-in-tube elevator,
-the arm detail, and the rig defaults' claw at the detail's numbers (51.2:1, 6.5 in, 16 lb on the carriage).
+`a1075f969bc58f692963380d`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
