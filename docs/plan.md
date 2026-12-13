@@ -17,10 +17,12 @@ Each workstream below is its own session on its own branch, merged when done.
       30 lines; SessionStart hook (start `fs_serve`, check `cortex.local.toml` and uv); committed
       `.claude/settings.json` allowlist (`uv run`, git read commands, browser tools); `setup.ps1`; `README.md` becomes the guide for
       people (flow, setup, how to ask), separate from Claude's instructions.
-- [ ] **Geometry search**: a `cortex.concept` command that sweeps a concept's joints and links (pivot, slide, four-bar)
-      in 2D against the pack's markers, rules, frame and bumper, and returns the geometries that reach every target,
-      stow under the height limit and clear the bumper; `/concept` runs it before building. The ideas step keeps one
-      concept outside the library. `capability` says how far short ("in the way" with a distance).
+- [x] **Geometry search**: `python -m cortex.concept search` (`cortex/concept/search.py`) sweeps arm, elevator,
+      elevator + arm and four-bar geometries in the side plane against the pack's markers (field slices along each
+      approach), rules, frame and bumper; returns the ones that reach every target, stow under the start height and
+      clear the bumper, ranked by margin, as `cxRigDefaults()` keys; `docs/kickoff.md` step 3 runs it before
+      building. `capability` says how far short ("in the way" with a distance). Next: the `/concept` skill reads
+      `--json`; a telescope (arm + slide) family; pickups other than openings and floor points; a four-bar block.
 - [ ] **FeatureScript checker**: a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
       tighter than `~`, enums not exported, missing inputs to FRCDesign calls) run before each push.
 - [ ] **Master sketch**: a feature that draws the chosen concept's skeleton from its CX numbers (frame, bumpers, limits,
@@ -36,8 +38,8 @@ Each workstream below is its own session on its own branch, merged when done.
       `docs/kickoff.md`. Fix the runbook and the playbook where it gets stuck; what it finds goes on this list.
       Check it writes the brief and asks before building (`docs/brief_template.md`), and asks again mid-build.
 - [ ] Tool fixes from dry run 4 (`docs/kickoff.md` has the workarounds):
-      - `capability`'s "the robot or the field is in the way" should say how far short, so beam and pivot stop being
-        a guess-and-push loop;
+      - ~~`capability`'s "the robot or the field is in the way" should say how far short~~ (done with the geometry
+        search: it says how far the robot must back off to clear);
       - `cx.run` should post only the shown configuration's lines, and should never add a second copy of the
         feature on a re-run (seen once, after adding `d.drawn = DRAWN`);
       - `capability`'s weight should say it leaves out bumpers and battery (62.7 lb there, 75.75 lb on `CX mass`), and

@@ -61,6 +61,21 @@ them) starts at step 6.
    on a size found by trying (a beam length, a pivot spot, travel), listing it as a question with what failed, and
    ask it in the report. Check a default against the library's (`cxRigDefaults()`, `cxConceptDefaults()`) and its
    words (`stages` below) before asking it.
+   **Search the geometry before building** (an elevator or arm concept; a shooter skips it): `uv run python -m
+   cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
+   marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
+   `intake`). It sweeps four families in the robot's side plane, `--families arm,elevator,elevator_arm,fourbar`
+   (default all): pivot place, link lengths, travel, the way the piece is held, the robot standing as close as the
+   field lets its bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
+   the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
+   ranked by the smallest margin (inches); about 10 s with the field mesh. For the best it prints the keys to set
+   over `cxRigDefaults()` (poses, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, `pieceDeg`,
+   `exitPoses`): copy them into the concept file below, then add the plates, rollers and hand-offs. A family with no
+   result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
+   effector against two ways in says a wrist would): write that into the brief, it is the answer to "why not a
+   single arm". The search is geometry only: whether the piece settles is still `capability`'s, after the build.
+   A four-bar has no block yet: its keys draw the crank as an arm and the effector as a wrist, the rocker in a
+   comment. Keep one concept outside the library's shapes (a rough custom block); the search does not cover it.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
@@ -106,8 +121,9 @@ them) starts at step 6.
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
    a Pose dropdown. About 15 minutes each (`README.md`, "Try it"). New tabs only; never edit another concept's.
    A trap worth knowing: reaching a high place pose clear of the bumper wants the pivot forward, and the start
-   overhang wants it back; a longer beam usually fixes both. `capability` says "the robot or the field is in the way"
-   without how far, so expect a few pushes.
+   overhang wants it back; a longer beam usually fixes both. The search finds that before the first push; after a
+   build, `capability`'s "the robot or the field is in the way" says how far short it is (`it clears 20 in further
+   back, so it is 20 in short`): lengthen the beam or move the pivot by that much.
    **One Part Studio per concept**, named after its concept ("A lift + arm", "B long arm"); its Feature Studio is
    "A lift + arm code". A re-run is a push and a commit: the same Part Studio rebuilds (reload the page if its
    feature still shows the old one). Don't make a studio per run; delete any you made.

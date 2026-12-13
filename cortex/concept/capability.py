@@ -173,11 +173,14 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
     if not mine:
         return out
     found, what, why, would = {"robust": [], "clean": []}, [], np.zeros(len(WHY) - 1, int), 0
+    searched = []
     for tilt in dict.fromkeys(h.tilt_max for h in mine):      # one search per tilt limit; hits renumbered into `what`
         group = [h for h in mine if h.tilt_max == tilt]
         sets, these = _exits(group)
         m = mark if tilt is None else mark | {"tilt_max": tilt}
-        got = reach.search(replace(concept, settings=sets), field, m, game, root, top=max(h.speed for h in group))
+        variant = replace(concept, settings=sets)
+        got = reach.search(variant, field, m, game, root, top=max(h.speed for h in group))
+        searched.append((variant, got, m))
         for how in found:
             found[how] += [(*hit[:5], hit[5] + len(what)) for hit in got[how]]
         why += got.get("why", 0)
@@ -195,16 +198,28 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
             out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
                       "stand": tuple(float(v) for v in top[2]), "drop": hd.tilt_max is not None}
     if out["front"] is None and out["back"] is None:
-        out["why"] = miss_reason(why, would)
+        short = None
+        if would:
+            backs = [b for b in (reach.in_the_way(field, v, got, m) for v, got, m in searched) if b is not None]
+            short = min(backs) / IN if backs else None
+        out["why"] = miss_reason(why, would, short)
     return out
 
 
-def miss_reason(why, would: int) -> str:
-    """Why nothing scored, the check the shots got furthest through: in the way of the field, then too fast (lined
-    up but over fly's arrival limit, ESTIMATED), not lined up, from the wrong side."""
+def miss_reason(why, would: int, short_in: float | None = None) -> str:
+    """Why nothing scored, the check the shots got furthest through: in the way of the field (with how far the
+    robot must back off to clear it, `short_in`, when known), then too fast (lined up but over fly's arrival limit,
+    ESTIMATED), not lined up, from the wrong side."""
     from cortex.concept.flight.fly import PEG_TILT_MAX_DEG, TOSS_SPEED_MAX
+    from cortex.concept.flight.reach import BACK_MAX_M
     if would:
-        return "the robot or the field is in the way where it would score"
+        head = "the robot or the field is in the way where it would score"
+        if short_in is None:
+            return head
+        if not np.isfinite(short_in):
+            return f"{head}: more than {BACK_MAX_M / IN:.0f} in short"
+        return (f"{head}: it clears {short_in:.0f} in further back, so it is {short_in:.0f} in short (a longer "
+                "beam, or the pivot forward or higher)")
     if why[2]:
         return f"lined up but arrives faster than {TOSS_SPEED_MAX:g} m/s (ESTIMATED: prototype it)"
     if why[1]:

@@ -26,6 +26,9 @@ CARRY = 3                          # joint settings per place to stand that go o
 # shooter estimates use 2.0 to 2.4 degrees and 3 %
 ANGLE_ERROR_DEG, YAW_ERROR_DEG, SPEED_ERROR = 2.0, 2.0, 0.03
 SPEED_MAX = 12.0                   # ESTIMATED m/s when the pack has no estimates.exit_speed_max
+BACK_STEP_M = 0.0254               # how far short a blocked robot is: backed off along its approach this much at a time
+BACK_MAX_M = 0.61                  # up to 24 in
+BACK_TRIES = 6                     # the nearest blocked places backed off
 STAND_ERROR_M = 0.02               # ESTIMATED: how far off its standing position a robot may be when it releases
 BOX_STEP_M = 0.04                  # sample spacing on the robot box's faces
 BOX_SKIN_M = 0.03                  # a sample this close to the field touches it (a field face between samples is
@@ -249,6 +252,7 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
              for si, ex in enumerate(sets) for b, dist in pairs]
     cases = [c[:7] for c in cases if within_travel(concept, c[7]) and (keep is None or keep(c[3]))]
     out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "stood": 0, "nearest": None, "blame": {},
+           "blocked": [],
            "settings": [ex.setting for ex in sets],
            "slope": f"{abs(np.degrees(np.arcsin(mark['entry'][2]))):.0f} deg "
                     f"{'below' if mark['entry'][2] < 0 else 'above'} level"}
@@ -283,9 +287,11 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
     out["would"] = len(cells)
     clear = {}
     for si, b, dist, where, p, d, a, maybe in cells.values():
+        near = pc.length if sets[si].local_a is not None else 0.0
         if (where, si) not in clear:
-            clear[(where, si)] = not touches(field, concept, where, sets[si].setting, mark,
-                                             pc.length if sets[si].local_a is not None else 0.0, pc.radius)
+            clear[(where, si)] = not touches(field, concept, where, sets[si].setting, mark, near, pc.radius)
+            if not clear[(where, si)]:
+                out["blocked"].append((dist, where, sets[si].setting, b, near))
         if not clear[(where, si)]:
             continue
         out["stood"] += 1
@@ -297,6 +303,23 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
             if r:
                 out["robust"].append(out["clean"][-1])
     return out
+
+
+def in_the_way(field, concept: Concept, found: dict, mark: dict) -> float | None:
+    """How far (m) the robot must back off along its approach, from the nearest places it would score from but
+    touches the field, before nothing of it does: what its reach is short by. None if no place was blocked, inf if
+    it is short by more than BACK_MAX_M."""
+    blocked = sorted(found.get("blocked", []), key=lambda c: c[0])[:BACK_TRIES]
+    if not blocked:
+        return None
+    for k in range(1, int(round(BACK_MAX_M / BACK_STEP_M)) + 1):
+        back = k * BACK_STEP_M
+        for _, where, setting, bearing, near in blocked:
+            r = np.radians(bearing)
+            moved = (where[0] - back * np.cos(r), where[1] - back * np.sin(r), where[2])
+            if not touches(field, concept, moved, setting, mark, near, found["piece"].radius):
+                return back
+    return float("inf")
 
 
 def _span(values, unit, scale):
