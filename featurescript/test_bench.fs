@@ -9,7 +9,7 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // Case k sits at x = 12 in * (k mod 4), y = 14 in * floor(k / 4). Plate pairs stand in the x-z
 // plane (shaft axes along y), their inboard faces at y = +-gap/2 of the case origin. 1/4 in 6061
 // plates; holes: 1.125 in (1/2 in hex flanged bearing), 0.201 in (#10 clearance), X44 / X60
-// patterns as in intake_low_shooter.fs and gearbox_test.fs. Centres from cortex.calc:
+// patterns as in motors.fs. Centres from cortex.calc:
 // 16T:30T HTD 50T belt 2.6207 in, #25 16T:32T 48 links 2.9309 in, 20 DP 18T:48T 1.65 in.
 // Names "Bench <case> <part>", part numbers 5712-27-BENCH-<nn> (identical parts share one).
 
@@ -27,7 +27,7 @@ const AL6061 = material("Aluminum 6061-T6", 2.70 * gram / centimeter ^ 3);
 
 // Widths along the shaft (in) of the COTS in the expected stacks: the WCP flanged bearing is
 // 0.3125 wide with a 0.0625 flange, so in a 1/4 in plate its body ends flush with the inboard face.
-// Hub widths are WCP's drawings as used by intake_low_shooter.fs; check each against the part
+// Hub widths are WCP's drawings; check each against the part
 // FRCShaper inserts and correct here (add a bench note when one is off).
 const W_PULLEY30 = 0.5625;
 const W_GEAR20DP = 0.5;
@@ -100,8 +100,8 @@ function pair(context is Context, id is Id, k is number, tag is string, pn is st
 const o = caseOrigin(k);
 const l = plateY(context, id + "L", o, gap / 2, 1, wd, ht, PT, holes);
 const r = plateY(context, id + "R", o, -gap / 2, -1, wd, ht, PT, holes);
-props(context, l, "Bench " ~ tag ~ " Plate L", pn, "1/4 in 6061 plate, waterjet (bench)");
-props(context, r, "Bench " ~ tag ~ " Plate R", pn, "1/4 in 6061 plate, waterjet (bench; same part as L)");
+props(context, l, "Bench " ~ tag ~ " Plate L", pn, "1/4 in 6061 plate, laser (bench)");
+props(context, r, "Bench " ~ tag ~ " Plate R", pn, "1/4 in 6061 plate, laser (bench; same part as L)");
 return [l, r];
 }
 
@@ -206,8 +206,8 @@ const g = 1.5;
 const o = caseOrigin(2);
 const l = plateY(context, id + "c2L", o, g / 2, 1, 5.5, 4, PT, concatenateArrays([motorHoles(1.2, 2, X44_PILOT, X44_BC), [[1.2 + BELT_C, 2, BEARING_D]]]));
 const r = plateY(context, id + "c2R", o, -g / 2, -1, 5.5, 4, PT, [[1.2 + BELT_C, 2, BEARING_D]]);
-props(context, l, "Bench Belt Plate L", "5712-27-BENCH-03", "1/4 in 6061 plate, waterjet (bench; X44 face)");
-props(context, r, "Bench Belt Plate R", "5712-27-BENCH-04", "1/4 in 6061 plate, waterjet (bench)");
+props(context, l, "Bench Belt Plate L", "5712-27-BENCH-03", "1/4 in 6061 plate, laser (bench; X44 face)");
+props(context, r, "Bench Belt Plate R", "5712-27-BENCH-04", "1/4 in 6061 plate, laser (bench)");
 parts = concatenateArrays([parts, [l, r]]);
 lines = append(lines, "belt cd_in=" ~ r4(BELT_C) ~ " 16T SplineXS (X44) : 30T 1/2 hex, HTD 50T 9 mm (WCP-0615) gap_in=" ~ r4(g) ~ " ratio=1.875");
 }
@@ -228,9 +228,9 @@ lines = append(lines, "gear cd_in=" ~ r4(GEAR_C) ~ " 20DP 18T:48T gap_in=" ~ r4(
 // 5 X60 + planetary: X60 face pattern on a single plate; 6 X44 face pattern on a single plate
 {
 const p60 = plateY(context, id + "c5", caseOrigin(5), 0, 1, 4, 4, PT, motorHoles(2, 2, X60_PILOT, X60_BC));
-props(context, p60, "Bench X60 Plate", "5712-27-BENCH-07", "1/4 in 6061 plate, waterjet (bench; X60 face, 2 in bolt circle)");
+props(context, p60, "Bench X60 Plate", "5712-27-BENCH-07", "1/4 in 6061 plate, laser (bench; X60 face, 2 in bolt circle)");
 const p44 = plateY(context, id + "c6", caseOrigin(6), 0, 1, 3, 3, PT, motorHoles(1.5, 1.5, X44_PILOT, X44_BC));
-props(context, p44, "Bench X44 Plate", "5712-27-BENCH-08", "1/4 in 6061 plate, waterjet (bench; X44 face, 1.375 in bolt circle)");
+props(context, p44, "Bench X44 Plate", "5712-27-BENCH-08", "1/4 in 6061 plate, laser (bench; X44 face, 1.375 in bolt circle)");
 parts = concatenateArrays([parts, [p60, p44]]);
 lines = append(lines, "x60 pilot_in=" ~ r4(X60_PILOT) ~ " bc_in=" ~ r4(X60_BC) ~ " expect=Kraken X60 + planetary line (MAXPlanetary / PlanetaryX)");
 lines = append(lines, "x44 pilot_in=" ~ r4(X44_PILOT) ~ " bc_in=" ~ r4(X44_BC) ~ " expect=Kraken X44");
@@ -263,7 +263,7 @@ var holes = [];
 for (var i = 0; i < 4; i += 1)
 holes = append(holes, [2.25 + 0.5 * i, 1, HOLE10]);
 const gp = plateY(context, id + "c9g", o, 0.5, 1, 6, 2, 0.125, holes);
-props(context, gp, "Bench Rivet Gusset", "5712-27-BENCH-12", "1/8 in 6061 plate, waterjet (bench)");
+props(context, gp, "Bench Rivet Gusset", "5712-27-BENCH-12", "1/8 in 6061 plate, laser (bench)");
 parts = concatenateArrays([parts, [t, gp]]);
 lines = append(lines, "rivet tube=2x1x1/16 8 in gusset=1/8 holes=4 #10 on MAX x 2.25..3.75 expect=4 x 3/16 rivets (grip 0.1875)");
 }
@@ -334,8 +334,8 @@ const g = 1.0;
 const o = caseOrigin(16);
 const a = plateY(context, id + "c16A", o, -g / 2, -1, 5.5, 4, PT, concatenateArrays([motorHoles(1.2, 2, X44_PILOT, X44_BC), [[1.2 + BELT_C, 2, BEARING_D]]]));
 const b = plateY(context, id + "c16B", o, g / 2, 1, 5.5, 4, PT, [[1.2, 2, 0.75], [1.2 + BELT_C, 2, BEARING_D]]);
-props(context, a, "Bench X44 Gap Motor Plate", "5712-27-BENCH-19", "1/4 in 6061 plate, waterjet (bench; X44 face on its outer face)");
-props(context, b, "Bench X44 Gap Side Plate", "5712-27-BENCH-20", "1/4 in 6061 plate, waterjet (bench; shaft clearance 0.75 in)");
+props(context, a, "Bench X44 Gap Motor Plate", "5712-27-BENCH-19", "1/4 in 6061 plate, laser (bench; X44 face on its outer face)");
+props(context, b, "Bench X44 Gap Side Plate", "5712-27-BENCH-20", "1/4 in 6061 plate, laser (bench; shaft clearance 0.75 in)");
 parts = concatenateArrays([parts, [a, b]]);
 lines = append(lines, "x44gap gap_in=" ~ r4(g) ~ " X44 face on plate A outer face, body away from the gap expect=Motors row Kraken X44 (Flip); seen=no row, no note; A search on the pilot edge placed it");
 }
@@ -366,7 +366,7 @@ var holes = [[2, 2, X44_PILOT]];
 for (var a in [0, 90, 180, 270])
 holes = append(holes, [2 + X44_BC / 2 * cos(a * degree), 2 + X44_BC / 2 * sin(a * degree), HOLE10]);
 const p = plateY(context, id + "c18", o, 0, 1, 4, 4, PT, holes);
-props(context, p, "Bench X44 Face Plate", "5712-27-BENCH-22", "1/4 in 6061 plate, waterjet (bench; X44 face bolts at 0/90/180/270 deg)");
+props(context, p, "Bench X44 Face Plate", "5712-27-BENCH-22", "1/4 in 6061 plate, laser (bench; X44 face bolts at 0/90/180/270 deg)");
 parts = append(parts, p);
 lines = append(lines, "x44face holes=0/90/180/270 deg on 1.375 in expect=X44 turned 30 deg, 4/4 bolts in its holes, #10-32 x 3/8 button (WCP-0252), engage 0.125 in; seen=unturned: 3/4 holes (0 deg off by 0.0777 in)");
 }

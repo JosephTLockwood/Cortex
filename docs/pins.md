@@ -45,6 +45,9 @@ to the current version for its fixes).
 | Arm Bench | Part Studio | arm example | `2b530cef94f1c1ce2cf9d859` |
 | Test Cases | Feature Studio | `test_bench.fs` | `63d350d01837e043b894d0b6` |
 | Test Bench | Part Studio | test bench, cases 0-29 | `0f33bf6f5ddb04c0c7cf36f0` |
+| Frame Detail | Feature Studio | `frame_detail.fs` | `7ab4a3856f86dac1a838c50a` |
+| Frame Bench | Part Studio | the frame (rails, pan, bumpers) | `b5c17b6697a5d96aab266a62` |
+| Frame Assembly | Assembly | Frame Bench + four MK5n (B at back-left), the frame sub-assembly | `33ed992a5a4d3b5489c86ed3` |
 
 Inside the library the studios import each other **by workspace**: an element-only path at a microversion, which
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).

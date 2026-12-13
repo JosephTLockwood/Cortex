@@ -185,7 +185,7 @@ distances, clashes, hole positions. The format is `docs/cx_format.md`. Everythin
 - **Insert**: Insert dialog, Other documents, confirm with the green check. **Escape cancels the whole insert
   session.** Close the notices panel if it squeezes the dialog. A script can click the dialog's rows.
 - **Fix the static parts first** (select a range in the tree, right-click, Fix), or the first mate moves them.
-- **Frame**: insert "AI Design" Assembly 1 (frame + four MK5n) as a sub-assembly. To place a module by hand:
+- **Frame**: insert the Cortex Library's "Frame Assembly" (frame + four MK5n) as a sub-assembly. To place a module by hand:
   right-click the instance, "Add mate connector to instance origin" (the MK5n's origin is its corner frame bolt on
   the rail top), Fastened to the rail's corner connector, then in the top view (`shift+5`) the dialog's rotate icon
   (90 deg a click) until the body is inside the frame; check every corner.

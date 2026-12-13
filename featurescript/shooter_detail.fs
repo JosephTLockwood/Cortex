@@ -182,8 +182,8 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
                         "topRadius" : (CSK_D / 2 + 0.02 * tan(41 * degree)) * inch, "bottomRadius" : HOLE10 / 2 * inch });
             opBoolean(context, cid + "cut", { "tools" : qCreatedBy(cid, EntityType.BODY), "targets" : sd > 0 ? plateL : plateR, "operationType" : BooleanOperationType.SUBTRACTION });
         }
-    Intake::named(context, plateL, "Shooter Side Plate L", "5712-27-SHT-01", "1/4 in 6061 plate, waterjet; three countersinks inboard", AL);
-    Intake::named(context, plateR, "Shooter Side Plate R", "5712-27-SHT-01", "1/4 in 6061 plate, waterjet (same part as L, turned over)", AL);
+    Intake::named(context, plateL, "Shooter Side Plate L", "5712-27-SHT-01", "1/4 in 6061 plate, laser; three countersinks inboard", AL);
+    Intake::named(context, plateR, "Shooter Side Plate R", "5712-27-SHT-01", "1/4 in 6061 plate, laser (same part as L, turned over)", AL);
     // motor plates
     var mpOutline = [];
     for (var uv in [[0.9, 2.5], [BELT_C + 0.6, 1.9], [BELT_C + 2.1, 0.5], [BELT_C + 2.1, -0.5], [BELT_C + 0.6, -1.9], [0.9, -2.5]])
@@ -198,7 +198,7 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
         for (var t in stand)
             mpHoles = append(mpHoles, [t, HOLE10]);
         const mp = Intake::plateXZ(context, id + ("mp" ~ (sd > 0 ? "L" : "R")), sd > 0 ? mpOut : -mpIn, mpOutline, mpHoles);
-        Intake::named(context, mp, "Shooter Motor Plate " ~ (sd > 0 ? "L" : "R"), "5712-27-SHT-02", "1/4 in 6061 plate, waterjet" ~ (sd > 0 ? "" : " (same part as L, turned over)"), AL);
+        Intake::named(context, mp, "Shooter Motor Plate " ~ (sd > 0 ? "L" : "R"), "5712-27-SHT-02", "1/4 in 6061 plate, laser" ~ (sd > 0 ? "" : " (same part as L, turned over)"), AL);
         mps = append(mps, mp);
     }
     // hood: arms (at hood 0), sheet, standoffs
@@ -219,8 +219,8 @@ export function cxShooterDetail(context is Context, id is Id, s is map) returns 
         armHoles = append(armHoles, [t, HOLE10]);
     const armL = Intake::plateXZ(context, id + "armL", armOut, armOutline, armHoles);
     const armR = Intake::plateXZ(context, id + "armR", -armIn, armOutline, armHoles);
-    Intake::named(context, armL, "Shooter Hood Arm L", "5712-27-SHT-03", "1/4 in 6061 plate, waterjet", AL);
-    Intake::named(context, armR, "Shooter Hood Arm R", "5712-27-SHT-03", "1/4 in 6061 plate, waterjet (same part as L, turned over)", AL);
+    Intake::named(context, armL, "Shooter Hood Arm L", "5712-27-SHT-03", "1/4 in 6061 plate, laser", AL);
+    Intake::named(context, armR, "Shooter Hood Arm R", "5712-27-SHT-03", "1/4 in 6061 plate, laser (same part as L, turned over)", AL);
     const sheet = hoodSheet(context, id + "sheet", A[0], A[1], hr, arc, armIn);
     Intake::named(context, sheet, "Shooter Hood Sheet", "5712-27-SHT-04", "1/8 in polycarbonate, bent: " ~ r2(arc) ~ " deg at " ~ r4(hr) ~ " in radius and a " ~ r2(LIP) ~ " in lip",
         material("Polycarbonate", RHO.pc * gram / centimeter ^ 3));

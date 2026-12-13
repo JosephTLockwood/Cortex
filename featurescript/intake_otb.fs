@@ -32,7 +32,7 @@ Bearing::import(path : "836cd26e60025118646fa104/012dfd9839386d9ff4af51d2/9fe861
 //   the pivot (outside the arm's swept quadrant), cut for an X44 as well.
 // - Arms: two 1/4 in plates (one part, turned over), inboard faces at |y| 11.625, hex-bored on the
 //   pivot shaft, 1/8 in hex spacers to the towers; flanged bearings for the 1/2 in hex roller shaft.
-// - Roller drive, as intake_low_shooter.fs: a 1/4 in motor plate 1 in inboard of the left arm on three
+// - Roller drive: a 1/4 in motor plate 1 in inboard of the left arm on three
 //   1 in round spacers (WCP-0204), the X44 on its inboard face (X44 only: an X60's bolts land on
 //   standoff 2), the belt in the gap; roller stack 1/4 in hex spacer, 30T, tube, 1/8 in hex spacer.
 // Not detailed here (each printed on a "CX intake_detail gap" line): the pivot's 45:1 (no planetary or
@@ -48,7 +48,7 @@ const SHAFT_CLEAR_D = 0.75;
 const BELT_C = 2.6207;          // 50T HTD on 16T:30T (cortex.calc belt_for)
 const TILT = 20;                // the X44 this far back from straight above the roller (deg)
 const BELT_GAP = 1.0;           // arm L inboard face to motor plate outboard face
-// relative to the roller (u along the arm, v up from it), from intake_low_shooter.fs
+// relative to the roller (u along the arm, v up from it)
 const STANDOFFS = [[-2.2, 3.2], [-0.15, 3.2], [-2.15, 1.65]];
 const COUNTERSUNK = [false, true, false];
 const MOTOR_OUTLINE = [[-2.5, 1.25], [0.2, 1.25], [0.2, 3.5], [-2.5, 3.5]];
@@ -275,8 +275,8 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
         armHoles = append(armHoles, [t, HOLE10]);
     const armL = plateXZ(context, id + "armL", armOut, armOutline, armHoles);
     const armR = plateXZ(context, id + "armR", -armIn, armOutline, armHoles);
-    named(context, armL, "Intake Arm L", "5712-27-OTB-01", "1/4 in 6061 plate, waterjet, 1/2 in hex broached", AL);
-    named(context, armR, "Intake Arm R", "5712-27-OTB-01", "1/4 in 6061 plate, waterjet (same part as L, turned over)", AL);
+    named(context, armL, "Intake Arm L", "5712-27-OTB-01", "1/4 in 6061 plate, laser, 1/2 in hex broached", AL);
+    named(context, armR, "Intake Arm R", "5712-27-OTB-01", "1/4 in 6061 plate, laser (same part as L, turned over)", AL);
     var mpOutline = [];
     for (var v in MOTOR_OUTLINE)
         mpOutline = append(mpOutline, [roller[0] + v[0], roller[1] + v[1]]);
@@ -294,7 +294,7 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
                         "topRadius" : (CSK_D / 2 + 0.02 * tan(41 * degree)) * inch, "bottomRadius" : HOLE10 / 2 * inch });
             opBoolean(context, id + ("cskCut" ~ i), { "tools" : qCreatedBy(id + ("csk" ~ i), EntityType.BODY), "targets" : mp, "operationType" : BooleanOperationType.SUBTRACTION });
         }
-    named(context, mp, "Intake Motor Plate", "5712-27-OTB-02", "1/4 in 6061 plate, waterjet; one countersink", AL);
+    named(context, mp, "Intake Motor Plate", "5712-27-OTB-02", "1/4 in 6061 plate, laser; one countersink", AL);
     // the tower and its foot (Phase C part 2): the corner under the tower is the MK5n's, so the foot runs back
     // along the side rail's top to FOOT_BACK and a gusset edge climbs to the tower; two angle brackets on its
     // outboard face bolt it to the rail through the rail's MAX holes (centre line, every 0.5 in)
@@ -308,8 +308,8 @@ export function cxIntakeDetail(context is Context, id is Id, s is map, pose is C
         towerHoles = append(towerHoles, [[h[0][0] / inch, h[0][2] / inch], h[1]]);
     const towerL = plateXZ(context, id + "towerL", towerIn + PT, towerOutline, towerHoles);
     const towerR = plateXZ(context, id + "towerR", -towerIn, towerOutline, towerHoles);
-    named(context, towerL, "Intake Tower L", "5712-27-OTB-03", "1/4 in 6061 plate, waterjet; cut for X44 and X60", AL);
-    named(context, towerR, "Intake Tower R", "5712-27-OTB-03", "1/4 in 6061 plate, waterjet (same part as L, turned over)", AL);
+    named(context, towerL, "Intake Tower L", "5712-27-OTB-03", "1/4 in 6061 plate, laser; cut for X44 and X60", AL);
+    named(context, towerR, "Intake Tower R", "5712-27-OTB-03", "1/4 in 6061 plate, laser (same part as L, turned over)", AL);
     // roller tube and hub inserts
     const pulleyIn = armIn - PULLEY_SPACER - W_PULLEY;
     const tubeY0 = pulleyIn - END_PLAY / 2;

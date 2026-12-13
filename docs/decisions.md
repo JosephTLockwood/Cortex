@@ -94,16 +94,23 @@ that imports the library at a version (`docs/pins.md`).
 - 26 x 26 in frame perimeter, SDS MK5n swerve, rails 2x1 on edge per SDS's MK5n guide, centre lines 0.5 in in from
   the outside, not joined at the corners (each module is a corner). SDS's guide is the authority on the frame
   interface; FRCDesignLib's model is checked against it.
-- `featurescript/frame_26x26.fs` makes the rails with a mate connector per corner. Insert the frame and its four
-  MK5n into subsystem assemblies **as a sub-assembly**, never re-mate four modules ("AI Design", Assembly 1).
-- MK5n layout: **B at back-left** (the team's convention; FRCShaper's swerve card picks A there).
+- `featurescript/frame_detail.fs` makes the frame: rails with a mate connector per corner ("MK5n BL" ...), the
+  belly pan, the bumpers. Insert the frame and its four MK5n into subsystem assemblies **as a sub-assembly**, never
+  re-mate four modules (the Cortex Library's "Frame Assembly", `docs/pins.md`).
+- MK5n layout: **B at back-left** (the team's convention; FRCShaper's swerve card picks A there). L plate **Below
+  Frame** (FRCDesignLib's default): the rail sits between the module's top plate and its L plate, so the L plate
+  is in the belly pan's layer.
+- Measured on the pinned MK5n in Frame Assembly (2026-12-13): wheel bottom 3.75 in under the module origin (the rail
+  top), so rails 1.75 in off the floor; wheel centre plane 2.625 in in from each frame edge; tread 4 x 2.25 in. The
+  module (L plate, Krakens, its 2.5 in screws) reaches 6.7 in in from the frame edge: the pan's corners are cut 7 in.
+  Onshape's interference check with all four modules: nothing touches the rails or pan.
 - Kraken X44 next to an MK5n: check interference.
 
 ## Onshape document "AI Design" (old test document)
 
 `https://cad.onshape.com/documents/b7810ac0a473d14b25ba62ad/w/c24e7094cc094fe7886b12f3/e/<element>`. Its Feature
-Studios export the old `axon...` names: no new work there. Still used: **Assembly 1** (frame + four MK5n, the frame
-sub-assembly) until the library has its own. Its old Test Bench (Part Studio `dea88afd9d173a797e9ea998`, Assembly
+Studios export the old `axon...` names: no new work there. Its Assembly 1 (frame + four MK5n) is replaced by the
+library's Frame Assembly. Its old Test Bench (Part Studio `dea88afd9d173a797e9ea998`, Assembly
 `ee98643e3d6865110a77ba93`, cases 0-20 as `axonTestBench`) is frozen: its assembly's 49 mates sit on those parts, so a
 push would break them. The bench now runs in the Cortex Library ("Test Cases" / "Test Bench", `docs/pins.md`). Don't
-edit AI Design without asking; it goes once the frame sub-assembly is rebuilt in the library.
+edit AI Design without asking; nothing uses it now, and it is deleted only with Joe's OK.

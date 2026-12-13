@@ -20,6 +20,12 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 - [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
       so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).
 
+- [ ] Library L1.6: push `archetypes.fs` (the controller named SystemCore; the concept frame at the measured MK5n
+      numbers: rails 1.75 in up, pan corners 7 in, 2.25 in wheels), `intake_otb.fs`, `shooter_detail.fs` and
+      `test_bench.fs` (laser, not waterjet), then version and re-pin. Concepts pinned to L1.5 keep the old frame.
+- [ ] Delete the old "AI Design" document: the library's Frame Assembly replaced its Assembly 1 and nothing else uses
+      it (Joe's OK first).
+
 ## Open question
 
 - Should the sweep checks see the drawn mechanism (it reaches up to ~3 in past the block's box)? Decide if the dry

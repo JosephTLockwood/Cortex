@@ -1,18 +1,19 @@
 # Frame, belly pan, bumpers, and the game piece's way in
 
-Our frame for comparison (the 26 x 26 standard frame): 26 x 26 in perimeter, four separate
-1x2x1/16 rails on edge per SDS's MK5n guide, 17.5 in long, not joined at the corners; bottoms
-1.75 in off the floor; no belly pan yet.
+Our frame for comparison (`featurescript/frame_detail.fs`): 26 x 26 in perimeter, four separate
+2x1x1/8 rails on edge per SDS's MK5n guide, 17.5 in long, not joined at the corners; bottoms
+1.75 in off the floor (measured on the MK5n); a 1/8 in pocketed belly pan riveted under the rails,
+corners cut 7 in for the modules; bumpers on quick-release pins.
 
 ## 2024 numbers
 
 | | 1690 | 2910 | 3005 | 2056 (binder) | 254 (binder) | Ours |
 |---|---|---|---|---|---|---|
 | Perimeter (in) | 25.59 x 25.59 | 26 x 26 drivebase + 4.2 in intake extension (26.5 x 30.25) | 26 x 26 | 28.5 x 30.6 frame assembly (2056 D p.4) | 27 x 27 (254 B p.10) | 26 x 26 |
-| Rails | 25x50x3 mm 6061 on edge | 2x1x1/8 on edge, 1x1x1/8 stacked on the sides, 1x1x1/16 above | 2x1 MAX-pattern, 0.040 wall, 19 in between MAXSwerve corners | 2x1x1/8 U (no front tube) | 3x1x1/8 on edge | 1x2x1/16 on edge |
+| Rails | 25x50x3 mm 6061 on edge | 2x1x1/8 on edge, 1x1x1/8 stacked on the sides, 1x1x1/16 above | 2x1 MAX-pattern, 0.040 wall, 19 in between MAXSwerve corners | 2x1x1/8 U (no front tube) | 3x1x1/8 on edge | 2x1x1/8 on edge |
 | Rail bottom off floor (in) | 0.79 | 0.75 | 2.75 | not drawn (rails) | not given | 1.75 |
 | Front member underside (in) | 3.79 (front rail raised on 3 in posts) | 3.94 (extension tube); module rail 0.75 to 2.75 behind it | 2.75 (all rails) | about 3 (steel bar foot of a formed plate, scaled) | not given | 1.75 |
-| Belly pan | steel 0.08 in, about 0.71 in up | 1/8 Al, 26 x 26, 85 pockets, about 0.63 in up | none; electronics on plates | 1/8 5052 solid, riveted | 1/8 Al pocketed, 1/2 in up | none |
+| Belly pan | steel 0.08 in, about 0.71 in up | 1/8 Al, 26 x 26, 85 pockets, about 0.63 in up | none; electronics on plates | 1/8 5052 solid, riveted | 1/8 Al pocketed, 1/2 in up | 1/8 Al pocketed, riveted under the rails, 1.625 in up |
 | Height (in) | 12.0 | 21.6 (turret) | 26.8 | 24.1 tower | not given | 4.25 (intake only) |
 
 ## Rules

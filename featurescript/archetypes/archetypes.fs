@@ -157,7 +157,7 @@ function cxMotorBody(context is Context, id is Id, kind is string, role is strin
 // connectors are pure math); an archetype returns the envelope bodies its look replaces as `ghost`,
 // and the concept deletes them once its lines are printed (cxDropGhosts). Its `look` is everything
 // left to see; the concept moves it with the envelope. One appearance per subsystem, in every concept.
-// Proportions of the MK5n, battery and roboRIO are ESTIMATED (drawn only; the numbers are the frame's).
+// Proportions of the MK5n, battery and controller are ESTIMATED (drawn only; the numbers are the frame's).
 // Frame and drive dark grey, elevator and telescope tubes
 // aluminium, arm and wrist one accent, motors black, bumpers the alliance's; pieces in the pack's colours (DRAWN).
 const LOOK = {
@@ -295,9 +295,9 @@ export function motorLine(arch is string, role is string, kind is string, count 
 }
 
 // =============================================================================================
-// FRAME. Detail recipe: frame_26x26.fs (rails 2x1 on edge, not joined at the corners) + four SDS
+// FRAME. Detail recipe: frame_detail.fs (rails 2x1 on edge, not joined at the corners) + four SDS
 // MK5n from FRCDesignLib (pinned in docs/pins.md) fastened to its corner connectors, layout B at
-// back-left (decisions.md); inserted into subsystem assemblies as a sub-assembly. Bumpers by hand.
+// back-left (decisions.md); inserted into subsystem assemblies as a sub-assembly. Bumpers drawn there too.
 // s: length, width (frame perimeter), bottom (rail bottom), deck (top everything mounts on),
 //    bumperDepth (out from the frame perimeter), bumperBottom, bumperHeight, lb (no bumpers), bumperLb
 // Connectors: mount (deck centre), front (front edge of the deck, mid width).
@@ -307,17 +307,17 @@ export function cxFrameSpec(length, width) returns map
     // bumper: within the game pack's limits (depth <= 4.0 in, zone 2.5 to 5.75 in filled); 2.5 in padding
     // + 3/4 in backing. Masses ESTIMATED: drive base with MK5n, battery and electronics 55 lb, bumpers
     // 14 lb. piece: the game piece's size, read by the intake, hopper and shooter (a concept sets it).
-    return { "length" : length, "width" : width, "bottom" : 1 * inch, "deck" : 5 * inch, "piece" : 5.91 * inch,
+    return { "length" : length, "width" : width, "bottom" : 1.75 * inch, "deck" : 5 * inch, "piece" : 5.91 * inch,
             "bumperDepth" : 3.25 * inch, "bumperBottom" : 1.5 * inch, "bumperHeight" : 4.5 * inch,
             "lb" : 55, "bumperLb" : 14, "alliance" : "red" };
 }
 
-// The frame drawn: four 2x1 rails on edge (frame_26x26.fs: centre lines 0.5 in in, 8.5 in short, not
-// joined), a belly pan with the corners cut for the modules, an MK5n block at each corner (top plate on
-// the rails, a housing up to the deck, a 4 in wheel), two 2x1 deck rails on the side rails (the level
-// the mechanisms stand on), the battery lying flat at the back and the roboRIO at the front on the
-// belly pan. ESTIMATED: MK5n wheel 2.625 in in from each frame edge, plate 5.25 in square, housing
-// 2 in radius; battery 7.13 x 6.57 x 3.01 in (a 12 V 18 Ah SLA); roboRIO 5.9 x 5.75 x 1.4 in.
+// The frame drawn: four 2x1 rails on edge (frame_detail.fs: centre lines 0.5 in in, 8.5 in short, not
+// joined), a belly pan with the corners cut 7 in for the modules, an MK5n block at each corner (top plate on
+// the rails, a housing up to the deck, a 4 x 2.25 in wheel), two 2x1 deck rails on the side rails (the level
+// the mechanisms stand on), the battery lying flat at the back and the controller (SystemCore) at the
+// front on the belly pan. Measured on the MK5n: rails 1.75 in off the floor, wheel 2.625 in in from each
+// frame edge. ESTIMATED: plate 5.25 in square, housing 2 in radius; battery 7.13 x 6.57 x 3.01 in (a 12 V 18 Ah SLA); controller drawn 5.9 x 5.75 x 1.4 in.
 function frameLook(context is Context, id is Id, s is map) returns map
 {
     const L = s.length;
@@ -344,7 +344,7 @@ function frameLook(context is Context, id is Id, s is map) returns map
         for (var sy in [-1, 1])
         {
             const cid = id + ("panCut" ~ (sx > 0 ? "F" : "B") ~ (sy > 0 ? "L" : "R"));
-            fCuboid(context, cid, { "corner1" : vector(sx * L / 2, sy * W / 2, b - inch), "corner2" : vector(sx * (L / 2 - 5.5 * inch), sy * (W / 2 - 5.5 * inch), b + inch) });
+            fCuboid(context, cid, { "corner1" : vector(sx * L / 2, sy * W / 2, b - inch), "corner2" : vector(sx * (L / 2 - 7 * inch), sy * (W / 2 - 7 * inch), b + inch) });
             cuts = append(cuts, qCreatedBy(cid, EntityType.BODY));
         }
     opBoolean(context, id + "panCut", { "tools" : qUnion(cuts), "targets" : qCreatedBy(id + "pan", EntityType.BODY), "operationType" : BooleanOperationType.SUBTRACTION });
@@ -359,14 +359,14 @@ function frameLook(context is Context, id is Id, s is map) returns map
                         "Concept MK5n " ~ tag ~ " plate", "frame"));
             metal = append(metal, lCyl(context, id + ("housing" ~ tag), vector(wc[0], wc[1], top + 0.25 * inch), vector(wc[0], wc[1], s.deck), 2 * inch,
                         "Concept MK5n " ~ tag ~ " housing", "frame"));
-            wheels = append(wheels, lCyl(context, id + ("wheel" ~ tag), wc - vector(0 * inch, 0.75 * inch, 0 * inch), wc + vector(0 * inch, 0.75 * inch, 0 * inch), 2 * inch,
+            wheels = append(wheels, lCyl(context, id + ("wheel" ~ tag), wc - vector(0 * inch, 1.125 * inch, 0 * inch), wc + vector(0 * inch, 1.125 * inch, 0 * inch), 2 * inch,
                         "Concept MK5n " ~ tag ~ " wheel", "wheel"));
         }
     const z = b + 0.125 * inch;
     const battery = lBox(context, id + "battery", vector(-L / 2 + 1.25 * inch, -3.565 * inch, z), vector(-L / 2 + 7.82 * inch, 3.565 * inch, z + 3.01 * inch),
         "Concept battery (12 V)", "battery");
     const rio = lBox(context, id + "rio", vector(L / 2 - 7.15 * inch, -2.875 * inch, z), vector(L / 2 - 1.25 * inch, 2.875 * inch, z + 1.4 * inch),
-        "Concept roboRIO", "electronics");
+        "Concept controller (SystemCore)", "electronics");
     lookMass(context, concatenateArrays([metal, wheels, [rio]]), s.lb - BATTERY_LB, "frame");
     lookMass(context, [battery], BATTERY_LB, "battery");
     return { "owner" : metal[0], "bodies" : concatenateArrays([metal, wheels, [battery, rio]]) };
@@ -423,7 +423,7 @@ export function cxIntakeSpec(frame is map) returns map
             "reach" : 10 * inch, "rollerD" : 2 * inch, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
             "deck" : frame.deck, "piece" : frame.piece, "handoffBack" : 2 * inch, "lb" : 9,
             "rollerReduction" : 1.875, "pivotReduction" : 45,
-            // the side rails under the towers' feet (2x1 on edge, centre lines 0.5 in in: frame_26x26.fs)
+            // the side rails under the towers' feet (2x1 on edge, centre lines 0.5 in in: frame_detail.fs)
             "railTop" : frame.bottom + 2 * inch, "railY" : frame.width / 2 - 0.5 * inch,
             "bumper" : { "x0" : frame.length / 2, "x1" : frame.length / 2 + frame.bumperDepth, "z0" : frame.bumperBottom, "z1" : frame.bumperBottom + frame.bumperHeight } };
 }
