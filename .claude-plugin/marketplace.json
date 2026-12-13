@@ -1,0 +1,13 @@
+{
+  "name": "cortex",
+  "owner": { "name": "Hemlock Gray Matter (FRC 5712)" },
+  "metadata": { "description": "Cortex: an FRC robot CAD flow in Onshape, driven from Claude." },
+  "plugins": [
+    {
+      "name": "cortex",
+      "source": "./plugin",
+      "description": "FRC robot CAD in Onshape: kickoff, briefs, quick 3D concepts, comparison, detail.",
+      "version": "0.1.0"
+    }
+  ]
+}
