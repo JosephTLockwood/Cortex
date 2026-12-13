@@ -17,8 +17,7 @@ doesn't move; FRCShaper connects what moves. No Onshape API calls.
 ## How designing goes
 
 Two speeds: many quick concepts, then one robot built carefully, a mechanism at a time. The team decides at steps 5
-and 7. Commands like `/concept` are the planned Cortex plugin skills (`docs/plan.md`, "Rollout and flow"); until
-they exist, ask in words as in "Try it" below.
+and 7. Commands like `/cortex:concept` are the Cortex plugin's skills (`plugin/skills/`); "Try it" below installs them.
 
 ```
 1 Set up ─▶ 2 Kickoff ─▶ 3 Ideas ─▶ 4 Quick concepts
@@ -50,55 +49,57 @@ It is rough on purpose ("Crayola CAD"): enough to compare ideas, not to build fr
 No finished robots are kept in this repo or in the game document, so nobody testing a game starts from a copy of
 someone else's design. Everything you test, you build.
 
-## Try it (mentors, with Claude Code, about an hour the first time)
+## Try it (mentors, about an hour the first time)
 
-This is how ideas get built at kickoff: a student gives a one-line pitch, Claude writes the concept, builds it in
-Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude drives the Onshape page in Chrome; there are no Onshape API calls.
+A student gives a one-line pitch; Claude writes a brief, asks what the pitch leaves open, builds a rough concept in
+Onshape with a Pose dropdown (stow, intake, each scoring pose, All), and says what it can and can't do. Claude drives
+the Onshape page in Chrome; there are no Onshape API calls.
 
 ### Once
 
-1. **Accounts**: Onshape in your team's workspace, GitHub access to this repository, and a Claude account with Claude Code.
-2. **Install**: Git, Google Chrome, the **Claude desktop app** (Code tab) and the **Claude in Chrome** extension.
-3. **Get the code**:
+1. **Accounts**: Onshape in your team's workspace, GitHub access to this repository, a Claude account (18 and over).
+2. **Install**: Google Chrome, the **Claude desktop app** (Code tab), and in Chrome the **Claude in Chrome** and
+   **FRCShaper** extensions (FRCShaper on Imperial).
+3. **Get the code and run the setup script** (installs Git and uv if missing, the Python environment, your settings file):
    ```powershell
    git clone https://github.com/JosephTLockwood/Cortex.git
    ```
    ```powershell
    cd Cortex
    ```
-4. **Python**: install uv (https://docs.astral.sh/uv/), then in the `Cortex` folder:
    ```powershell
-   uv sync --extra concept
+   powershell -ExecutionPolicy Bypass -File setup.ps1
    ```
-   ```powershell
-   uv run pytest
+   (No Git yet? Download this repository as a zip from GitHub and run the script from the unzipped folder.)
+4. **Add the plugin**: open the `Cortex` folder in the Code tab, open a session, and type
    ```
-   The tests should all pass (a few minutes).
-5. **Field data** (git-ignored, so not in the clone): each game's field files live in `games/<game>/field` and
-   `manual`. Ask Joe for them, or run `uv run python -m cortex.concept fetch --game <game>` (it asks before it
-   downloads). `uv run python -m cortex.concept games` lists the packs.
-6. Sign in to Onshape in Chrome and open Cortex Library (`docs/pins.md`) once.
+   /plugin marketplace add ./
+   ```
+   then
+   ```
+   /plugin install cortex@cortex
+   ```
+   (or use the + button by the prompt box, Plugins). Start a new session so the skills load.
+5. **`/cortex:setup`**: Claude checks the tools, asks your team number and your Onshape work document, runs the tests
+   and checks the browser. Field data (git-ignored) comes from Joe or `fetch`, which asks before it downloads.
+6. Sign in to Onshape in Chrome yourself and open Cortex Library once. Never give Claude your password.
 
 ### Each session
 
-1. Start the file server and leave it running:
-   ```powershell
-   uv run python tools/fs_serve.py
-   ```
-2. Open the `Cortex` folder in the Claude desktop app's Code tab and ask, for example (swap in your game and pitch):
+Open the `Cortex` folder in the Code tab. A short line at the start says whether the file server is up and your
+settings are found; it starts the server for you. Keep Chrome in front while Claude works. Then, for example:
 
-   > Build a concept for the `<game>` pack from this pitch: "<one line: what it scores, how it picks up>".
-   > Read CLAUDE.md, docs/kickoff.md and docs/playbook.md first, and run `brief --game <game>`.
-   > Make a new Onshape document that imports Cortex Library at its current version (docs/pins.md); don't edit the library.
-   > Build it, post its CX lines, run `fly` and `rate` (and `capability` for an arm or elevator), and tell me what it can and can't do, in inches.
+| You type | What happens |
+|---|---|
+| `/cortex:kickoff <game>` | the game's rules, pieces, scoring and field markers on one screen; ideas grouped |
+| `/cortex:brief <game> "<pitch>"` | Claude writes what it understood and asks its open questions; answer, or "take the defaults" |
+| `/cortex:concept <game> "<pitch>"` | the quick 3D block in Onshape, its numbers in inches (asks the brief first if there is none) |
+| `/cortex:compare <game>` | the concepts' numbers side by side; the team picks |
+| `/cortex:detail <mechanism>` | one mechanism with real parts (the master sketch, `/cortex:master`, is planned) |
+| `/cortex:checklist <mechanism>` | the once-per-mechanism check |
 
-   For a first look, ask for three different concepts and a pick between them with the numbers.
-
-   Claude reads `CLAUDE.md` and the docs, writes a short brief and asks you what the pitch leaves open (answer, or
-   say "take the defaults"), then writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
-   its lines in `tests/concept/data/`, and tells you what it can do (`fly`, `rate`, `capability`). A concept takes about 15 minutes.
-3. Keep Chrome in front while it works. If Onshape signs you out, sign back in and tell Claude; never give it your
-   password.
+`/cortex:review` (check a student's CAD) is planned. Claude can also be asked in plain words; the skills just load the
+right docs. A concept takes about 10 to 15 minutes. If Onshape signs you out, sign back in and tell Claude.
 
 **Which model** (pick it in the Code tab; tokens run out fast on a long build):
 

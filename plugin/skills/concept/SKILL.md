@@ -1,0 +1,30 @@
+---
+name: concept
+description: Quick 3D block concept of a robot in Onshape from a pitch, about 10 minutes, with a Pose dropdown and what it reaches, stow height and cycle time. Use to try an idea at kickoff.
+model: opus
+argument-hint: "<game id> <one-line pitch>"
+---
+
+# Concept (quick speed)
+
+A rough "Crayola CAD" robot to compare ideas, not to build from. Read `cortex.local.toml`, the team pack, then
+`docs/kickoff.md` ("Days 2 to 5", steps 3 to 5, with its key tables), `docs/playbook.md` (driving the page) and
+`docs/capabilities.md`. Chrome must be in front; load the Claude in Chrome tools in one ToolSearch call.
+
+1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
+2. **Search first** (when `cortex.concept` has the geometry search; `docs/plan.md`, "Geometry search"): run it, and
+   start from a geometry that reaches every target, stows under the height limit and clears the bumper. Until then,
+   expect a few pushes to find pivot and beam.
+3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
+   `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`), a rough
+   custom block when none fits. Check every default against the library before using it.
+4. **Push and run** in the work document, one Part Studio per concept named after it: `cx.push`, a real `ctrl+s`,
+   `cx.pushed`, `cx.run` (`docs/playbook.md`, "One round"). New tabs only; never edit the library, the benches or
+   another concept. Add the Pose configuration (`docs/playbook.md`, "A Pose configuration").
+5. **Record** the `CX` lines in `tests/concept/data/<name>_cx.txt` (only the shown configuration's set).
+6. **Report** in inches: shooters `fly` and `rate`; arms and elevators `capability` (about 2 min, run it in the
+   background) then `drawn`. Say what it can't do and every question that came up. Anything ambiguous mid-build is
+   asked, with the default you'd take.
+
+Pin every library import to a version (`docs/pins.md`). Every surprise becomes a case in
+`featurescript/test_bench.fs` with its expected `CX` line (`docs/commands.md`). Next: `/cortex:compare`.

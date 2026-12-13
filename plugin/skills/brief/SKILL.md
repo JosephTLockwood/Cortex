@@ -1,0 +1,27 @@
+---
+name: brief
+description: Turn a one-line robot pitch into a written brief with numbered open questions, and ask them before anything is built. Use before every concept or detail.
+model: opus
+argument-hint: "<game id> <one-line pitch>"
+---
+
+# Brief
+
+Nothing is built until the user has answered or said "take the defaults". Read `cortex.local.toml`, the team pack
+(`teams/<number>/`: standards, inventory, examples, `mode`) and `docs/brief_template.md`; `docs/brief_example.md` is a
+filled one.
+
+1. Run `uv run python -m cortex.concept brief --game <id>` so the rules, pieces, scoring and markers are in front of
+   you. Check `examples.yaml` for a pinned Onshape example of something like the pitch and look at it.
+2. Copy `docs/brief_template.md` to `games/<id>/briefs/<name>.md` (make the folder; `<name>` is the concept file's
+   name). Fill "What I understood" from the pitch (`$ARGUMENTS`): **every piece's pickup and every piece's scoring**
+   (if the pitch leaves one out, that is a question), poses, frame, motors (only the pack's), COTS or custom, the
+   limits that bite.
+3. Write the numbered open questions, each with the default you would take and why. Check each default against the
+   library's (`cxRigDefaults()`, `cxConceptDefaults()`, the key tables in `docs/kickoff.md`) before asking it.
+4. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the
+   robot does (what it picks up or scores, the mechanism, the team's rules); a size found by trying (beam length,
+   pivot spot, travel) can wait, listed with what failed.
+5. Write the answers into the brief. Briefs are git-ignored; they live with the game's pack.
+
+Questions that come up later go back into the brief and are asked, never guessed. Next: `/cortex:concept`.
