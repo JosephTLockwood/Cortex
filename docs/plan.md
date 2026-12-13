@@ -53,6 +53,17 @@ fewer high-level decisions from scratch. `cortex.local.toml` (done) picks the te
         `examples.yaml`; custom plates only where a kit says so. Claude composes, it doesn't invent.
       - `custom`: today's flow (our blocks, laser and printed parts), free to design bespoke parts.
       The concept tools report which mode a concept was built in; `capability` can compare one of each.
+- [ ] **A brief before any build**: between the pitch and the concept file (`docs/kickoff.md`, days 2 to 5, step 3),
+      Claude writes `games/<id>/briefs/<concept>.md`: what it understood (each piece's pickup and scoring, the
+      poses, mode, frame, motors, which blocks), and a numbered list of what the pitch leaves open, each with
+      the default it would pick. It asks those in chat and builds only after the user answers or takes the
+      defaults; anything ambiguous found later in the build goes back to the brief as a new question, not a
+      silent guess. The dry run checks it asks rather than assumes.
+- [ ] **Access for another team**: the repo is private (GitHub collaborators only) and the Cortex Library lives in
+      5712's Onshape workspace (it needs a 5712 sign-in), so an outside team gets neither today. Options: make
+      the repo public and the library a public Onshape document (its imports then work from any account), or
+      share both with that team. Check nothing private is in either first (`games/` packs cite public manuals;
+      `.cache/` and manuals are git-ignored). Joe decides.
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       write `docs/team_pack.md` (how to make one) from what they hit.
 
