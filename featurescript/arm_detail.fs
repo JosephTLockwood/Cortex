@@ -600,8 +600,13 @@ export function cxArmDetail(context is Context, id is Id, a is map, el is map, e
     lines = append(lines, motorLine("arm", "pivot", "X60", 1, RATIO, 0));
     lines = append(lines, motorLine("arm", "rollers", "X44", 1, 3, 2 * WHEEL_R));
     lines = append(lines, "check arm_detail conn pivot_off_in:" ~ r4(pivotOff) ~ (pivotOff < 0.001 ? " OK the pivot is the spec's" : " WARNING the pivot moved off the spec's"));
+    var driveNote = " WARNING the drive is far from the spec's";
+    if (ratioOff < 0.01)
+        driveNote = " OK the spec's ratio on stock belts";
+    else if (ratioOff < 5)
+        driveNote = " OK (stock belts; set the concept's ratio to " ~ r4(RATIO) ~ ")";
     lines = append(lines, "check arm_detail drive teeth:12T:60T,15T:48T,15T:48T belts:75T,60T,55T reduction:" ~ r4(RATIO) ~ " spec:" ~ r4(a.ratio) ~ " off_pct:" ~ r2(ratioOff)
-                ~ (ratioOff < 5 ? " OK (stock belts; set the concept's ratio to " ~ r4(RATIO) ~ ")" : " WARNING the drive is far from the spec's"));
+                ~ driveNote);
     lines = append(lines, "check arm_detail hold claw_lb:" ~ r2(clawLb) ~ " cg_in:" ~ r4(cgIn) ~ " need_nm:" ~ r4(needNm) ~ " cap_nm:" ~ r4(capNm) ~ " margin:" ~ r2(margin)
                 ~ (margin >= 2 ? " OK" : " WARNING under 2x") ~ " (level, empty, the X60 at 80 A; a piece adds its weight at the rollers)");
     lines = append(lines, "check arm_detail size length_in:" ~ r4(Lr) ~ " spec_in:" ~ r4(a.length / inch) ~ " effector_h_in:" ~ r4(2 * eH) ~ " spec_in:" ~ r4(a.effH / inch)

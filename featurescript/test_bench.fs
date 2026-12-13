@@ -416,6 +416,9 @@ lines = append(lines, "names_late setProperty NAME then getProperty in the same 
 lines = append(lines, "x44_shaft_end shaft_in=1.47 pulley_in=0.875 expect=sweep clashes=0 with the right tower cut back past the shaft end; seen(first run)=X44 shaft end into the right tower at l2 and l3");
 // 28: an arm on the carriage that swings past the mast's centre line (stow, intake) meets stage 2's centre-line belt.
 lines = append(lines, "arm_centre_belt claw through the mast centre line at stow/intake expect=stage 2 belt-in-tube in the uprights, sweep clashes=0; seen(first run)=claw wheels into the centre-line belt at 136.8 deg");
+// 29: a chained ternary a ? b : c ? d : e in a feature's line text compiled (push: errors 0) but the Part Studio
+// failed with a bare "Error regenerating", no line number. Write it as if / else if.
+lines = append(lines, "chained_ternary a ? b : c ? d : e expect=written as if / else if, the feature regenerates; seen=compiles, then Error regenerating with no message");
 
 // self-check: no bench part overlaps another (touching is allowed: gusset on tube, butt corner)
 const all = qUnion(parts);
