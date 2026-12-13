@@ -8,12 +8,15 @@ Expected values come from two places, cited on each test:
 
 import math
 import re
+from pathlib import Path
 
 import pytest
 
 from cortex.calc import belts, chains, gears, parts, ratio
 from cortex.calc.belts import Pulley
 from cortex.calc.source import RECALC_COMMIT, CalcError, recalc_root
+
+ROOT = Path(__file__).resolve().parents[1]
 
 IN = 25.4
 
@@ -180,7 +183,7 @@ def test_chain_api_matches_site():
     # reca.lc/chains defaults (2026-12-01): #25, 16T : 36T, 5 in, whole links.
     # Smaller 66 links 4.936 in, error -0.064 (suggested); larger 68 links 5.189 in, error 0.189.
     # The site's WCP rows: 217-2643, WCP-0087, WCP-0558, WCP-0578, 217-5833 (16T);
-    # WCP-2106, WCP-1992 (36T).
+    # WCP-2106, WCP-1992 (36T). 217-2643 is discontinued, so we leave it out.
     r = chains.chain_centers("#25", 16, 36, "5 in")
     assert (
         r.smaller.links,
@@ -194,7 +197,6 @@ def test_chain_api_matches_site():
     ) == (68, 5.189, 0.189)
     assert r.suggested is r.smaller
     assert {s["sku"] for s in r.wcp_sprockets} == {
-        "217-2643",
         "WCP-0087",
         "WCP-0558",
         "WCP-0578",
@@ -320,6 +322,21 @@ def test_wcp_data_source_and_contents():
     assert all(p["width"] > 0 for p in parts.table("pulleys"))
 
 
+def test_no_discontinued_wcp_part_is_offered_or_used():
+    gone = parts.discontinued()
+    assert "WCP-0756" in gone and "WCP-0783" not in gone
+    for table in ("gears", "pulleys", "sprockets", "belts", "planetaries"):
+        assert not {r["sku"] for r in parts.table(table)} & gone
+    assert not {s["sku"] for s in parts.sprockets(chain="#35")} & gone
+    used = {
+        f"{p.relative_to(ROOT)}: {sku}"
+        for p in [*(ROOT / "featurescript").rglob("*.fs"), *(ROOT / "docs").glob("*.md")]
+        for sku in re.findall(r"\b(?:WCP|217|DIS)-\d{4}\b", p.read_text(encoding="utf-8"))
+        if sku in gone
+    }
+    assert not used, "WCP discontinued these; pick a current part:\n" + "\n".join(sorted(used))
+
+
 def test_wcp_data_matches_recalc_files():
     root = recalc_root()
     if root is None:
@@ -328,7 +345,7 @@ def test_wcp_data_matches_recalc_files():
 
     built = build(root)
     for table in ("gears", "pulleys", "sprockets", "belts", "planetaries"):
-        assert built[table] == parts.table(table)
+        assert built[table] == parts.table(table, current=False)
     assert built["source"] == parts.source()
 
 

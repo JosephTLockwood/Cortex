@@ -1,7 +1,13 @@
 # Cortex
 
-Hemlock Gray Matter's (FRC 5712) robot CAD flow. **The robot is designed in Onshape**, driven through the browser
-with no API calls.
+An FRC robot CAD flow, written for Hemlock Gray Matter (FRC 5712). **The robot is designed in Onshape**, driven
+through the browser with no API calls.
+
+**First, read `cortex.local.toml`** (your settings; git-ignored). If it is missing, copy `cortex.example.toml` to it
+and ask the user for their team, Onshape workspace and robot facts. If `[onshape] work_document` is empty, ask which
+document to work in and write the URL there before touching Onshape. **Never fall back to a document named in
+`docs/` or this file**: those are 5712's. Where this file and `docs/` say 5712, Kraken, MK5n or 26 x 26 in, use the
+local file's values.
 
 Before any Onshape work read `docs/kickoff.md` (game announcement to detail and prototypes), `docs/decisions.md`
 (what holds and why) and `docs/playbook.md` (driving the page); `docs/capabilities.md` says which tool does each job.
@@ -26,11 +32,9 @@ Before any Onshape work read `docs/kickoff.md` (game announcement to detail and 
 
 ## Team facts
 
-- Motors: **Kraken X60 and Kraken X44 only.**
-- Robot controller: **SystemCore** (not a roboRIO).
-- This season's chassis: **26 x 26 in frame perimeter**, **SDS MK5n** modules, rails 2x1 on edge, not joined at the
-  corners.
-- Parts are made in house, **laser and 3D print first**.
+In `cortex.local.toml` (`[team]`, `[robot]`): motors (only those), controller, frame perimeter, swerve modules,
+fabrication, part-number prefix. 5712's are in `cortex.example.toml`: Kraken X60 and X44 only, SystemCore, 26 x 26
+in, SDS MK5n, laser and 3D print first.
 - Inches in reports. Gains in Phoenix 6 units (per rotation) first, SI second.
 
 ## Ground rules
@@ -74,7 +78,7 @@ uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw i
   `cxRigConceptBuild()` for an elevator or arm robot, the two benches); worked examples of detail `intake_otb.fs`,
   `shooter_detail.fs`, `elevator_detail.fs` and `arm_detail.fs` (a claw on the elevator's carriage); `frame_detail.fs` (the frame: rails, belly pan, bumpers; its four MK5n
   are placed in the library's "Frame Assembly"); `test_bench.fs`; `concepts/` (a game's concept files).
-- **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`): the shared Feature Studios, current version L1.6
+- **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`, 5712's; yours is `[onshape] library_document`): the shared Feature Studios, current version L1.6
   (`docs/pins.md`); its workspace matches `featurescript/`. Game documents import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`).

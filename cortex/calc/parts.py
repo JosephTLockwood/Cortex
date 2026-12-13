@@ -3,6 +3,9 @@
 Rows are ReCalc's, unchanged: lengths in mm (`width`, `pitch`), `bore` in ReCalc's names
 (`'1/2" Hex'`, `"SplineXS"`, `"Falcon"`, ...). Source and checksums are in the file's `source`.
 Rebuild it with `uv run python -m cortex.calc.ingest`.
+
+Parts WCP has discontinued (`data/wcp_discontinued.json`, read off WCP's Discontinued Products
+pages) are left out of every table: `table(name, current=False)` gives ReCalc's rows as they are.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ from functools import cache
 from pathlib import Path
 
 DATA = Path(__file__).with_name("data") / "wcp.json"
+DISCONTINUED = Path(__file__).with_name("data") / "wcp_discontinued.json"
 
 # Bore names ReCalc uses (app/lib/types/common.ts, zBoreSchema).
 BORES = (
@@ -42,8 +46,15 @@ def source() -> dict:
     return load()["source"]
 
 
-def table(name: str) -> list[dict]:
-    return load()[name]
+@cache
+def discontinued() -> frozenset[str]:
+    """WCP part numbers WCP no longer sells (clearance only, never restocked)."""
+    return frozenset(json.loads(DISCONTINUED.read_text(encoding="utf-8"))["skus"])
+
+
+def table(name: str, current: bool = True) -> list[dict]:
+    rows = load()[name]
+    return [r for r in rows if r["sku"] not in discontinued()] if current else rows
 
 
 def gears(teeth: int | None = None, dp: int | None = None) -> list[dict]:

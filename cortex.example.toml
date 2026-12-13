@@ -1,0 +1,30 @@
+# Your settings for Cortex. Copy this file to `cortex.local.toml` (git-ignored) and change the values to yours.
+# Claude reads `cortex.local.toml` before any Onshape work. If a value it needs is empty, it asks you and writes
+# the answer here. It never falls back to a document named in `docs/`: those are 5712's.
+#
+# The values below are FRC 5712's (Hemlock Gray Matter), the team this repository was written for.
+
+[team]
+number = 5712
+name = "Hemlock Gray Matter"
+# custom part numbers are <part_prefix>-<season>-<subsystem>-<nn>
+part_prefix = "5712"
+
+[onshape]
+# the Onshape workspace (company or team) Chrome is signed in to
+workspace = "FRC Team 5712"
+# the document this robot is built in: its full URL, .../documents/<id>/w/<workspace id>. Empty: Claude asks.
+work_document = ""
+# the Feature Studios every game document imports, and the version to import (docs/pins.md)
+library_document = "37cb9ebabbd2a1ca1883ba26"
+library_version = "L1.6"
+
+[robot]
+# the only motors the concept and detail features may pick
+motors = ["Kraken X60", "Kraken X44"]
+controller = "SystemCore"
+frame_perimeter_in = [26, 26]
+swerve_modules = "SDS MK5n"
+rails = "2x1 on edge, not joined at the corners"
+# how parts are made, first choice first
+fabrication = ["laser", "3D print", "router", "CNC"]

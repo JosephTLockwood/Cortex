@@ -34,7 +34,7 @@ WCP Competitive Concept 2025 (`_WCP_CC_2025.STEP`, from WCP's release zip; posit
 with OCP, not measured in CAD; Y up, elevator down): **a short pivoting claw on a cascade carriage**,
 the simplest arm-on-elevator. The pivot is a 1/2 in shaft across the carriage's top front (14.6 in
 above the STEP origin, about 16.4 in off the floor, 3.5 in inside the front frame edge), in WCP-1123
-hubs; a 3.8 in plate sprocket or pulley (WCP-0982, 0.16 in thick) on it is driven from a WCP-0225
+hubs (since discontinued); a 3.8 in plate sprocket or pulley (WCP-0982, since discontinued; 0.16 in thick) on it is driven from a WCP-0225
 gearbox on the carriage with its own X60, centres 7.6 in apart. The claw is two 1/4 in side plates
 (WCP-CC2025-05-001, 18 in long) carrying three 1/2 in hex roller shafts of 2 in flex wheels (WCP-1296,
 30A) at 7.4, 10.3 and 13.9 in from the pivot, 4 in wheels at the tip, and a sheet coral guide; the

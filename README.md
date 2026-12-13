@@ -31,7 +31,7 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
 
 ### Once
 
-1. **Accounts**: Onshape in FRC Team 5712, GitHub access to this repository, and a Claude account with Claude Code.
+1. **Accounts**: Onshape in your team's workspace, GitHub access to this repository, and a Claude account with Claude Code.
 2. **Install**: Git, Google Chrome, the **Claude desktop app** (Code tab) and the **Claude in Chrome** extension.
 3. **Get the code**:
    ```powershell

@@ -10,3 +10,6 @@ build/
 # at the checksum in field/official/export_record.json; neither is committed
 games/*/manual/*.pdf
 games/*/field/official/*.step
+
+# your own settings (cortex.example.toml is the template)
+cortex.local.toml

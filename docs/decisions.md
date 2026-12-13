@@ -14,7 +14,7 @@ reached is in git history.
   behaviour. Piece checks are plain geometry the designer states (fits through an opening, hand-off points line
   up) and are **warnings**. Squeeze and grip numbers are "to prototype" items.
 - **Conventions** (the build mentor's): folders, Part Studio / Assembly structure, part names, material 6061-T6,
-  part numbers `5712-<season>-<subsystem>-<nn>` (mirror-identical parts share one), description = stock and process.
+  part numbers `<part_prefix>-<season>-<subsystem>-<nn>` (`cortex.local.toml`; 5712's is `5712`) (mirror-identical parts share one), description = stock and process.
 - **We make our own parts, laser and 3D print first** (2026-12-11). Router, laser, CNC and 3D printers in house;
   laser-cut plates and printed parts take minutes, machined parts hours or days, so design for those two and
   machine only what must be. No outside fab, no fab-rule checks in code: the effort goes into the blocks, the
@@ -23,6 +23,9 @@ reached is in git history.
 - **Gains in Phoenix 6 units first** (per rotor and per mechanism rotation), SI second. Sanity check: a Kraken's
   rotor kV is about 0.12 V/(rot/s). `cortex.calc` results expose `.phoenix`.
 - **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length WCP sells.
+- **No discontinued parts** (2026-12-13). WCP's Discontinued Products pages list what it sells off and won't
+  restock; those part numbers are in `cortex/calc/data/wcp_discontinued.json`, `cortex.calc.parts` leaves them out,
+  and a test fails if a feature or doc picks one. Re-read the pages each season (before kickoff).
 - **Work for speed and cost**: fresh sessions per job, read results as text, FeatureScript first. Cost is tool calls
   x context: the first hand-built intake took 864 calls and hit the usage limit.
 
@@ -106,7 +109,7 @@ that imports the library at a version (`docs/pins.md`).
   Onshape's interference check with all four modules: nothing touches the rails or pan.
 - Kraken X44 next to an MK5n: check interference.
 
-## Onshape document "AI Design" (old test document)
+## Onshape document "AI Design" (5712's old test document)
 
 `https://cad.onshape.com/documents/b7810ac0a473d14b25ba62ad/w/c24e7094cc094fe7886b12f3/e/<element>`. Its Feature
 Studios export the old `axon...` names: no new work there. Its Assembly 1 (frame + four MK5n) is replaced by the
