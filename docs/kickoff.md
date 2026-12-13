@@ -49,7 +49,11 @@ them) starts at step 6.
 1. Students fill out the survey; about 30 ideas. Write them in `games/<id>/ideas.md`, numbered.
 2. Group them (same mechanism family: elevator + claw, pivot arm, shooter + hopper...), in the same file: each group,
    its idea numbers, and the concept file it becomes. One concept per group.
-3. Per group, from a one-line pitch: Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
+3. **Brief first.** Per group, from a one-line pitch, Claude copies `docs/brief_template.md` to
+   `games/<id>/briefs/<name>.md`: what it understood (every piece's pickup and scoring, poses, frame, motors, COTS or
+   custom) and numbered open questions, each with its default. It asks them in chat and waits for answers or
+   "take the defaults". Questions that come up later go back into the brief and are asked, never guessed.
+   Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
    defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept copies an

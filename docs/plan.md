@@ -7,6 +7,7 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 
 - [ ] **Dry run**: a Sonnet or Haiku session designs a robot for a game from a one-line pitch, following
       `docs/kickoff.md`. Fix the runbook and the playbook where it gets stuck; what it finds goes on this list.
+      Check it writes the brief and asks before building (`docs/brief_template.md`), and asks again mid-build.
 - [ ] Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
       the parts are not laid flat: Shaper's Nest window stays blank under automation. Next: Joe starts the nest from
       the FRCShaper popup, then export the DXF.
@@ -53,12 +54,6 @@ fewer high-level decisions from scratch. `cortex.local.toml` (done) picks the te
         `examples.yaml`; custom plates only where a kit says so. Claude composes, it doesn't invent.
       - `custom`: today's flow (our blocks, laser and printed parts), free to design bespoke parts.
       The concept tools report which mode a concept was built in; `capability` can compare one of each.
-- [ ] **A brief before any build**: between the pitch and the concept file (`docs/kickoff.md`, days 2 to 5, step 3),
-      Claude writes `games/<id>/briefs/<concept>.md`: what it understood (each piece's pickup and scoring, the
-      poses, mode, frame, motors, which blocks), and a numbered list of what the pitch leaves open, each with
-      the default it would pick. It asks those in chat and builds only after the user answers or takes the
-      defaults; anything ambiguous found later in the build goes back to the brief as a new question, not a
-      silent guess. The dry run checks it asks rather than assumes.
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       write `docs/team_pack.md` (how to make one) from what they hit.
 

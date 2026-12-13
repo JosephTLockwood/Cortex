@@ -68,7 +68,8 @@ Onshape with a Pose dropdown (stow, intake, each scoring pose, All). Claude driv
 
    For a first look, ask for three different concepts and a pick between them with the numbers.
 
-   Claude reads `CLAUDE.md` and the docs, writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
+   Claude reads `CLAUDE.md` and the docs, writes a short brief and asks you what the pitch leaves open (answer, or
+   say "take the defaults"), then writes `featurescript/concepts/<name>.fs`, builds it in Onshape, records
    its lines in `tests/concept/data/`, and tells you what it can do (`fly`, `rate`, `capability`). A concept takes about 15 minutes.
 3. Keep Chrome in front while it works. If Onshape signs you out, sign back in and tell Claude; never give it your
    password.

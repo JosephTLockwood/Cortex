@@ -39,6 +39,9 @@ in, SDS MK5n, laser and 3D print first.
 
 ## Ground rules
 
+- **Ask, don't guess.** Before a concept or detail, write the brief (`docs/brief_template.md`) and ask its open
+  questions; anything ambiguous found mid-build is asked too, with the default you'd take.
+
 - **No Onshape API calls**, and never call REST with the page's sign-in.
 - **Downloads need the user's OK**: name, source URL and size first.
 - FeatureScript is source: keep each feature in `featurescript/*.fs`; push with `tools/fs_serve.py` +
