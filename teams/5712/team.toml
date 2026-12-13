@@ -1,0 +1,30 @@
+# FRC 5712's team pack: what every 5712 member shares. Personal settings (which team, the work document) are in
+# cortex.local.toml. Copy this folder to teams/<your number>/ to make your own (docs/team_pack.md).
+
+[team]
+number = 5712
+name = "Hemlock Gray Matter"
+# custom part numbers are <part_prefix>-<season>-<subsystem>-<nn>
+part_prefix = "5712"
+
+[onshape]
+# the Onshape workspace (company or team) members sign in to
+workspace = "FRC Team 5712"
+# the Feature Studios game documents import, and the version to import (docs/pins.md); public
+library_document = "37cb9ebabbd2a1ca1883ba26"
+library_version = "L1.6"
+
+[robot]
+# the only motors concepts and detail may use
+motors = ["Kraken X60", "Kraken X44"]
+controller = "SystemCore"
+frame_perimeter_in = [26, 26]
+swerve_modules = "SDS MK5n"
+rails = "2x1 on edge, not joined at the corners"
+# how parts are made, first choice first
+fabrication = ["laser", "3D print", "router", "CNC"]
+
+[design]
+# "custom": our blocks, laser-cut plates and printed parts, bespoke where it helps.
+# "cots": tube construction and COTS mechanisms only (not built yet: docs/plan.md). A concept's brief can override.
+mode = "custom"

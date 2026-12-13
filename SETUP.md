@@ -4,8 +4,9 @@ For a person doing it by hand, or Claude driving the browser. Nothing here uses 
 
 ## Once
 
-0. **Settings**: copy `cortex.example.toml` to `cortex.local.toml` and fill in your team, workspace, work document
-   and robot facts (Claude reads it first and asks for anything empty).
+0. **Settings**: copy `cortex.example.toml` to `cortex.local.toml` and set your team number and work document
+   (Claude reads it first and asks for anything empty). Your team's standards, parts and examples go in
+   `teams/<number>/` (`docs/team_pack.md`; copy `teams/5712/`).
 1. **Onshape**: an account with your team's workspace. Make a document for the robot (or a test
    document) where you can make Feature Studios and Part Studios.
 2. **Chrome + FRCShaper**: install FRCShaper from the Chrome Web Store. It works only in Chrome, through

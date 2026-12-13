@@ -13,16 +13,14 @@ reached is in git history.
   squeeze) and never let one block a design: a false "won't work" costs more than it saves; prototypes settle
   behaviour. Piece checks are plain geometry the designer states (fits through an opening, hand-off points line
   up) and are **warnings**. Squeeze and grip numbers are "to prototype" items.
-- **Conventions** (the build mentor's): folders, Part Studio / Assembly structure, part names, material 6061-T6,
-  part numbers `<part_prefix>-<season>-<subsystem>-<nn>` (`cortex.local.toml`; 5712's is `5712`) (mirror-identical parts share one), description = stock and process.
-- **We make our own parts, laser and 3D print first** (2026-12-11). Router, laser, CNC and 3D printers in house;
-  laser-cut plates and printed parts take minutes, machined parts hours or days, so design for those two and
-  machine only what must be. No outside fab, no fab-rule checks in code: the effort goes into the blocks, the
-  detail and prototype numbers. The worked examples' descriptions still say "waterjet"; write the real process in
-  new parts.
-- **Gains in Phoenix 6 units first** (per rotor and per mechanism rotation), SI second. Sanity check: a Kraken's
-  rotor kV is about 0.12 V/(rot/s). `cortex.calc` results expose `.phoenix`.
-- **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length WCP sells.
+- **Team rules live in the team's pack** (2026-12-13): `teams/<number>/standards.md` (5712's: Krakens only, laser and
+  print first, #10-32 and 1/2 in hex, part-number conventions, Phoenix 6 gains), parts in `inventory.yaml`, worked
+  examples in `examples.yaml`. This file holds what is true for every team.
+- **No fab-rule checks in code**: the effort goes into the blocks, the detail and prototype numbers. The worked
+  examples' descriptions still say "waterjet"; write the team's real process in new parts.
+- **Gains are reported in Phoenix 6 units and SI** (`cortex.calc` results expose `.phoenix`).
+- **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length the vendor sells (the team's
+  inventory first).
 - **The Cortex Library is public** (2026-12-13), so other teams can import it; the repo stays private and is
   shared per person on GitHub. Nothing team-private goes in the library.
 - **No discontinued parts** (2026-12-13). WCP's Discontinued Products pages list what it sells off and won't

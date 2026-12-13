@@ -1,0 +1,55 @@
+# 5712's preferred parts, by role. Concepts and detail use these first and say when they go outside the list.
+# part: the vendor part number (checked: none may be discontinued). on_hand: true when the shop has stock, false
+# when it must be ordered, left out when unknown. Lengths in inches.
+
+motors:
+  - {part: WCP-0940, what: Kraken X60}
+  - {part: WCP-0941, what: Kraken X44}
+
+swerve:
+  - {what: SDS MK5n module, note: layout B at back-left}
+
+bearings:
+  - {part: WCP-0783, what: "flanged bearing, 1/2 in hex, 1.125 in OD x 0.313 in WD"}
+
+shaft_collars:
+  - {part: WCP-0799, what: "1/2 in hex shaft collar"}
+
+hex_spacers:   # 1/2 in hex, plastic, 3/4 in OD
+  - {part: WCP-0786, what: "1/2 in hex spacer", lengths: [0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2], note: "WCP-0786..0792"}
+
+splinexs_spacers:
+  - {part: WCP-1403, what: "8 mm SplineXS spacer, 5/8 in OD", lengths: [0.0625, 0.125, 0.25], note: "WCP-1403..1405"}
+
+round_spacers:  # #10, 0.196 in ID, 3/8 in OD, aluminium
+  - {part: WCP-0204, what: "#10 round spacer, 1 in", lengths: [1]}
+  - {what: "#10 round spacer", lengths: [0.125, 0.25, 0.375, 0.4375, 0.5, 0.625, 0.75, 1.125, 1.25, 1.375, 1.5, 1.75, 1.875, 2, 2.25, 2.5, 2.75, 3], note: "WCP-0307..0209"}
+
+standoffs:      # #10-32 threaded
+  - {part: WCP-0230, what: "#10-32 standoff, 3/8 in hex", lengths: [2, 3, 4, 5, 6, 7, 8], note: "WCP-0230, 0312..0317"}
+  - {what: "#10-32 standoff, 1/2 in OD", lengths: [2.5, 3.5, 4, 4.5], note: "WCP-0599, 0575, 0506, 0573"}
+
+motor_spacers:
+  - {part: WCP-2082, what: "X44 motor spacer, 1/4 in", note: "1/2 in: WCP-2083"}
+  - {part: WCP-1465, what: "X60 motor spacer, 1/4 in", note: "1/2 in: WCP-1462"}
+
+fasteners:
+  - {part: WCP-0252, what: "#10-32 button head, 3/8 in", note: "every length by configuration (docs/pins.md)"}
+  - {part: 90631A411, what: "#10-32 Nylock nut"}
+
+pulleys:
+  - {part: WCP-1802, what: "16T HTD, X44 SplineXS bore"}
+  - {part: WCP-0565, what: "30T HTD, 1/2 in hex"}
+
+belts:
+  - {part: WCP-2433, what: "44T HTD 9 mm", note: "every HTD 9 mm and 15 mm length WCP sells: the table in belts.fs"}
+
+wheels:
+  - {part: WCP-1296, what: "2 in x 1 in flex wheel, 30A, 1/2 in hex"}
+
+tube:
+  - {what: "2x1x1/16 aluminium tube", note: "elevator stages and frame rails"}
+
+plate:
+  - {what: "1/4 in 6061 plate", note: "bearing and motor plates, laser"}
+  - {what: "1/8 in polycarbonate", note: "guides, laser"}

@@ -144,7 +144,7 @@ Traps:
 
 End each feature with `println("CX ...")` of what it should be checked against: `evVolume`, `evBox3d`, body counts,
 distances, clashes, hole positions. The format is `docs/cx_format.md`. Everything that can be computed goes in code:
-- Custom parts with the **conventions** (name, material, part number `<part_prefix>-<season>-<subsystem>-<nn>` from `cortex.local.toml`, description =
+- Custom parts with the **conventions** (name, material, part number `<part_prefix>-<season>-<subsystem>-<nn>` from the team pack's `team.toml`, description =
   stock and process) by `setProperty`. See `intake_otb.fs`.
 - Envelopes of the COTS that will go on (motor housing vs nuts and bolt heads; pulley and belt outlines vs
   standoffs): a clash found in the Part Studio takes seconds, in the assembly much longer.

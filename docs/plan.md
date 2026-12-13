@@ -27,19 +27,9 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 ## Team packs (feedback from another team, 2026-12-13)
 
 Goal: a team other than 5712 gets its own standards, parts and examples without editing our docs, and Claude makes
-fewer high-level decisions from scratch. `cortex.local.toml` (done) picks the team; everything shared is committed.
+fewer high-level decisions from scratch. Done: `cortex.local.toml` picks the team, `teams/5712/` is the first pack
+(`cortex/team.py` reads and checks it; `docs/team_pack.md`).
 
-- [ ] **`teams/<number>/`**, one folder per team, chosen by `[team] number` in `cortex.local.toml`:
-      - `team.toml`: the shared half of today's settings (part prefix, motors, controller, frame, modules,
-        fabrication, `mode`). `cortex.local.toml` keeps only what is personal (work document, which team).
-      - `standards.md`: the team's design rules. 5712's move here from `docs/decisions.md` (conventions, gaps sized
-        to stock, laser and print first); `decisions.md` keeps what holds for every team.
-      - `inventory.yaml`: preferred parts by role (bearing, shaft, spacer, standoff, belt, pulley, sprocket, wheel,
-        tube), each a vendor part number, with `on_hand` where the team knows it. 5712's starts from what the
-        features use today (WCP-0783, WCP-0204, the belts in `belts.fs`...).
-      - `examples.yaml`: the team's own Onshape assemblies to copy from (a WCP elevator bearing block, a tube
-        intake), each pinned like `docs/pins.md` (document, version, element) with a one-line "use it for".
-      A test checks every pack: it parses, no inventory part is in `wcp_discontinued.json`, every example is pinned.
 - [ ] **Python reads the pack**: `cortex.calc` picks pulleys, sprockets, belts and spacers from the inventory first
       and says when it has to go outside it; `brief` prints the team's standards and examples with the game.
 - [ ] **FeatureScript reads the pack**: it can't open files, so `tools/team_fs.py` writes `featurescript/team.fs`
@@ -55,7 +45,7 @@ fewer high-level decisions from scratch. `cortex.local.toml` (done) picks the te
       - `custom`: today's flow (our blocks, laser and printed parts), free to design bespoke parts.
       The concept tools report which mode a concept was built in; `capability` can compare one of each.
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
-      write `docs/team_pack.md` (how to make one) from what they hit.
+      fix `docs/team_pack.md` where they get stuck.
 
 ## Open question
 

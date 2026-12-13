@@ -1,7 +1,8 @@
 # Brief: <concept letter and name>
 
 Copy to `games/<id>/briefs/<concept>.md` before writing any concept or detail file. Fill it from the pitch, the
-pack (`brief --game <id>`) and the team's settings (`cortex.local.toml`), then ask the open questions in chat.
+game pack (`brief --game <id>`) and the team pack (`teams/<number>/`: standards, inventory, examples, mode), then
+ask the open questions in chat.
 **Nothing is built until the user has answered or said "take the defaults".** A question that comes up during the
 build goes back here as a new numbered question and is asked; it is never a silent guess.
 

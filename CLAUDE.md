@@ -3,11 +3,16 @@
 An FRC robot CAD flow, written for Hemlock Gray Matter (FRC 5712). **The robot is designed in Onshape**, driven
 through the browser with no API calls.
 
-**First, read `cortex.local.toml`** (your settings; git-ignored). If it is missing, copy `cortex.example.toml` to it
-and ask the user for their team, Onshape workspace and robot facts. If `[onshape] work_document` is empty, ask which
-document to work in and write the URL there before touching Onshape. **Never fall back to a document named in
-`docs/` or this file**: those are 5712's. Where this file and `docs/` say 5712, Kraken, MK5n or 26 x 26 in, use the
-local file's values.
+**First, read `cortex.local.toml`** (personal settings; git-ignored): `[team] number` picks the team pack, and
+`[onshape] work_document` is the document to build in. If the file is missing, copy `cortex.example.toml` to it and
+ask the user's team number. If `work_document` is empty, ask which document to work in and write the URL there
+before touching Onshape. **Never fall back to a document named in `docs/`, this file or another team's pack.**
+
+**Then read the team pack, `teams/<number>/`**: `team.toml` (robot facts, part prefix, library version, design
+mode), `standards.md` (the team's rules), `inventory.yaml` (parts to use first; say when you go outside it) and
+`examples.yaml` (pinned Onshape examples to look at before designing something like them). Where this file or
+`docs/` say 5712, Kraken, MK5n or 26 x 26 in, the pack's values win. No pack for the team: copy `teams/5712/` and
+ask (`docs/team_pack.md`).
 
 Before any Onshape work read `docs/kickoff.md` (game announcement to detail and prototypes), `docs/decisions.md`
 (what holds and why) and `docs/playbook.md` (driving the page); `docs/capabilities.md` says which tool does each job.
@@ -32,9 +37,9 @@ Before any Onshape work read `docs/kickoff.md` (game announcement to detail and 
 
 ## Team facts
 
-In `cortex.local.toml` (`[team]`, `[robot]`): motors (only those), controller, frame perimeter, swerve modules,
-fabrication, part-number prefix. 5712's are in `cortex.example.toml`: Kraken X60 and X44 only, SystemCore, 26 x 26
-in, SDS MK5n, laser and 3D print first.
+In the team pack (`teams/<number>/team.toml` and `standards.md`): motors (only those), controller, frame perimeter,
+swerve modules, fabrication, part-number prefix, design mode. 5712's (`teams/5712/`): Kraken X60 and X44 only,
+SystemCore, 26 x 26 in, SDS MK5n, laser and 3D print first.
 - Inches in reports. Gains in Phoenix 6 units (per rotation) first, SI second.
 
 ## Ground rules

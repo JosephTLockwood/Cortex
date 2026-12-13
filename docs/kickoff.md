@@ -8,10 +8,10 @@ what the robot must do before ideas are tried.
 ## Before kickoff (week of 2027-01-02)
 
 1. `uv sync --extra concept`, `uv run pytest`, `uv run ruff check .` are green on branch `main`.
-2. `cortex.local.toml` exists with your team, workspace and work document (copy `cortex.example.toml`). Chrome is
-   signed in to Onshape (`[onshape] workspace`) and the Claude in Chrome extension is on. `uv run python
+2. `cortex.local.toml` exists with your team number and work document (copy `cortex.example.toml`), and your team
+   has a pack in `teams/<number>/` (`docs/team_pack.md`). Chrome is signed in to Onshape (the pack's `workspace`) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`[onshape] library_document`; 5712's is `37cb9ebabbd2a1ca1883ba26`) is at the version in `docs/pins.md` (L1.6). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`, public; the pack's `library_version`) is at the version in `docs/pins.md` (L1.6). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
