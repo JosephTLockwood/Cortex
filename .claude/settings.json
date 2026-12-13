@@ -12,7 +12,6 @@
       "mcp__claude-in-chrome__*"
     ],
     "deny": [
-      "Bash(git push *)",
       "Bash(git reset --hard *)",
       "Bash(git clean *)"
     ]
