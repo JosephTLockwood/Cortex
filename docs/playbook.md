@@ -36,6 +36,8 @@ becomes a case in `featurescript/test_bench.fs`.
 
 ## One round (about 12 s, one `browser_batch`)
 
+0. Lint first: `uv run python tools/fs_lint.py featurescript/<file>.fs` (the traps below, FRCDesign inputs, import pins); fix
+   its errors before the push.
 1. `await cx.push('<file>.fs', '<Feature Studio name>')`: fetches the file, opens the studio (makes and renames it
    if missing), sets the editor, focuses it.
 2. A real `key ctrl+s` (the editor has focus; a script can't commit). Or a real click on Commit.
