@@ -23,6 +23,8 @@ reached is in git history.
 - **Gains in Phoenix 6 units first** (per rotor and per mechanism rotation), SI second. Sanity check: a Kraken's
   rotor kV is about 0.12 V/(rot/s). `cortex.calc` results expose `.phoenix`.
 - **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length WCP sells.
+- **The Cortex Library is public** (2026-12-13), so other teams can import it; the repo stays private and is
+  shared per person on GitHub. Nothing team-private goes in the library.
 - **No discontinued parts** (2026-12-13). WCP's Discontinued Products pages list what it sells off and won't
   restock; those part numbers are in `cortex/calc/data/wcp_discontinued.json`, `cortex.calc.parts` leaves them out,
   and a test fails if a feature or doc picks one. Re-read the pages each season (before kickoff).

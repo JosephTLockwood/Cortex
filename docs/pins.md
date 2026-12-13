@@ -8,7 +8,8 @@ Configuration keys are the inputs' FeatureScript IDs; a list value is `<NS>::<ID
 ## Cortex Library
 
 "Cortex Library" `37cb9ebabbd2a1ca1883ba26` (workspace `10cdc8031f74146502786752`, FRC Team 5712) holds our shared
-Feature Studios and their benches, no game. Game and robot documents import it **at a version**: import dialog,
+Feature Studios and their benches, no game. It is **public** (2026-12-13: all Onshape users can view, copy, link
+and export), so any team's documents can import it; anything put in it is public too. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
 **Current version: L1.6** `34712db16a77b7d6f67b43f5` (2026-12-13): the frame detail (`frame_detail.fs`: rails, belly

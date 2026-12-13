@@ -59,11 +59,6 @@ fewer high-level decisions from scratch. `cortex.local.toml` (done) picks the te
       the default it would pick. It asks those in chat and builds only after the user answers or takes the
       defaults; anything ambiguous found later in the build goes back to the brief as a new question, not a
       silent guess. The dry run checks it asks rather than assumes.
-- [ ] **Access for another team**: the repo is private (GitHub collaborators only) and the Cortex Library lives in
-      5712's Onshape workspace (it needs a 5712 sign-in), so an outside team gets neither today. Options: make
-      the repo public and the library a public Onshape document (its imports then work from any account), or
-      share both with that team. Check nothing private is in either first (`games/` packs cite public manuals;
-      `.cache/` and manuals are git-ignored). Joe decides.
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       write `docs/team_pack.md` (how to make one) from what they hit.
 
