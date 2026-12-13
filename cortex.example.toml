@@ -1,4 +1,4 @@
-# Your personal settings for Cortex. Copy this file to `cortex.local.toml` (git-ignored) and fill it in.
+# Your personal settings for Cortex, in `cortex.local.toml` (git-ignored; `cortex.example.toml` is its template).
 # Claude reads it before any Onshape work. If a value it needs is empty, it asks you and writes the answer here.
 # It never falls back to a document named in `docs/` or a team pack: those are someone else's.
 #
