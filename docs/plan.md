@@ -14,13 +14,8 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
       "Export to..." fails with "no part's triangles could be read", even on a one-plate assembly. Report it to the
       FRCShaper authors with that repro; then check the model loads in AdvantageScope and the arm moves from a
       logged pose.
-- [ ] Push `test_bench.fs` cases 25-26 (the stage-gap Nylock, names set late) to "AI Design" only with the lead's
-      OK.
 - [ ] Try L1.4's joint connectors in the AdvantageScope rig: Revolute from "arm.pivot parent" / "arm.pivot child" in
       the tree, re-pin a concept to L1.5 first.
-- [ ] Push `test_bench.fs` cases 27-29 (the X44 shaft past its pulley, the claw through the centre-line belt, the chained
-      ternary) with
-      the same OK.
 - [ ] A differential wrist option for the arm detail (2056 printed theirs; `docs/build_guide/arms.md`).
 - [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
       so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).

@@ -43,6 +43,8 @@ to the current version for its fixes).
 | Elevator Bench | Part Studio | elevator example | `6b0e2dafc3a7cd3946114866` |
 | Arm Detail | Feature Studio | `arm_detail.fs` | `a428a1423eb6450363ca6b3e` |
 | Arm Bench | Part Studio | arm example | `2b530cef94f1c1ce2cf9d859` |
+| Test Cases | Feature Studio | `test_bench.fs` | `63d350d01837e043b894d0b6` |
+| Test Bench | Part Studio | test bench, cases 0-29 | `0f33bf6f5ddb04c0c7cf36f0` |
 
 Inside the library the studios import each other **by workspace**: an element-only path at a microversion, which
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).

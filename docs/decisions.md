@@ -103,5 +103,7 @@ that imports the library at a version (`docs/pins.md`).
 
 `https://cad.onshape.com/documents/b7810ac0a473d14b25ba62ad/w/c24e7094cc094fe7886b12f3/e/<element>`. Its Feature
 Studios export the old `axon...` names: no new work there. Still used: **Assembly 1** (frame + four MK5n, the frame
-sub-assembly) and the **Test Bench** (Part Studio `dea88afd9d173a797e9ea998`, Assembly `ee98643e3d6865110a77ba93`,
-from `featurescript/test_bench.fs`). Don't edit them without asking.
+sub-assembly) until the library has its own. Its old Test Bench (Part Studio `dea88afd9d173a797e9ea998`, Assembly
+`ee98643e3d6865110a77ba93`, cases 0-20 as `axonTestBench`) is frozen: its assembly's 49 mates sit on those parts, so a
+push would break them. The bench now runs in the Cortex Library ("Test Cases" / "Test Bench", `docs/pins.md`). Don't
+edit AI Design without asking; it goes once the frame sub-assembly is rebuilt in the library.

@@ -3,7 +3,7 @@
 **Rule: never hand-mate with offsets when a row below says a one-shot tool does it.** Hand mates are for the rows
 marked "none" only, and then onto a named mate connector picked from the tree.
 
-Tested: **yes** = done on the test bench ("AI Design", `featurescript/test_bench.fs`) and checked; **no** = from the
+Tested: **yes** = done on the test bench (`featurescript/test_bench.fs`; cases 0-20 built by hand in "AI Design"'s Test Bench assembly) and checked; **no** = from the
 docs only; **part** = some of it tested. FRCShaper's full catalogue: `docs/research/research-frcshaper.md`.
 
 ## The map, by task
