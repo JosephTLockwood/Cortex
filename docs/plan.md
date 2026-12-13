@@ -15,14 +15,11 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
       FRCShaper authors with that repro; then check the model loads in AdvantageScope and the arm moves from a
       logged pose.
 - [ ] Try L1.4's joint connectors in the AdvantageScope rig: Revolute from "arm.pivot parent" / "arm.pivot child" in
-      the tree, re-pin a concept to L1.5 first.
+      the tree, re-pin a concept to L1.6 first.
 - [ ] A differential wrist option for the arm detail (2056 printed theirs; `docs/build_guide/arms.md`).
 - [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
       so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).
 
-- [ ] Library L1.6: push `archetypes.fs` (the controller named SystemCore; the concept frame at the measured MK5n
-      numbers: rails 1.75 in up, pan corners 7 in, 2.25 in wheels), `intake_otb.fs`, `shooter_detail.fs` and
-      `test_bench.fs` (laser, not waterjet), then version and re-pin. Concepts pinned to L1.5 keep the old frame.
 - [ ] Delete the old "AI Design" document: the library's Frame Assembly replaced its Assembly 1 and nothing else uses
       it (Joe's OK first).
 
