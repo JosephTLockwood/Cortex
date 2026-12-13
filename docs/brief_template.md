@@ -24,6 +24,9 @@ build goes back here as a new numbered question and is asked; it is never a sile
 
 ## Open questions
 
+Check each default against the library before asking (`cxRigDefaults()`, `cxConceptDefaults()`, the key table in
+`docs/kickoff.md`: its words, like what `stages` counts, and its ranges). Pose names matter: `capability` reads them.
+
 Numbered; each says the default it would take and why. Ask about anything the pitch leaves out, where two
 readings would give different robots, or where the default goes against a team rule.
 

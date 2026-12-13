@@ -8,6 +8,15 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 - [ ] **Dry run**: a Sonnet or Haiku session designs a robot for a game from a one-line pitch, following
       `docs/kickoff.md`. Fix the runbook and the playbook where it gets stuck; what it finds goes on this list.
       Check it writes the brief and asks before building (`docs/brief_template.md`), and asks again mid-build.
+- [ ] Tool fixes from dry run 4 (`docs/kickoff.md` has the workarounds):
+      - `capability`'s "the robot or the field is in the way" should say how far short, so beam and pivot stop being
+        a guess-and-push loop;
+      - `cx.run` should post only the shown configuration's lines, and should never add a second copy of the
+        feature on a re-run (seen once, after adding `d.drawn = DRAWN`);
+      - `capability`'s weight should say it leaves out bumpers and battery (62.7 lb there, 75.75 lb on `CX mass`), and
+        its slowest move that it is profiled (1.02 s there, 0.32 s motor-only on `CX move`).
+- [ ] Pin a version of "Dry run REEFSCAPE 4" (L1.6, 0 warnings; make it public first) and add it to `teams/5712/examples.yaml` as the
+      whole-concept example; CU3 was dropped from the list (no version, older library, over the extension limit).
 - [ ] Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
       the parts are not laid flat: Shaper's Nest window stays blank under automation. Next: Joe starts the nest from
       the FRCShaper popup, then export the DXF.

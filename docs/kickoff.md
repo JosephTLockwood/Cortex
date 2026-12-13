@@ -41,7 +41,10 @@ them) starts at step 6.
    the lip), not at the edge.
 6. `python -m cortex.concept brief --game <id>`: one screen of rules, pieces, scoring and markers. Read it with the
    students.
-7. Make "Cortex - GAME year" in Onshape (a new document; each game has its own, the library holds no game).
+7. Make "Cortex - GAME year" in Onshape (Create > Document, in the team's workspace; each game has its own, the
+   library holds no game; a test run is "Dry run GAME n"). Put its URL in `cortex.local.toml` as `work_document`,
+   cut after the workspace id (`.../documents/<id>/w/<workspace id>`, no `/e/...`). It opens with an empty "Part
+   Studio 1": rename it to the first concept's name rather than making another.
    Nothing to import by hand: each concept file's own `export import(...)` line pins the library version.
 
 ## Days 2 to 5: ideas, groups, rough robots
@@ -50,9 +53,14 @@ them) starts at step 6.
 2. Group them (same mechanism family: elevator + claw, pivot arm, shooter + hopper...), in the same file: each group,
    its idea numbers, and the concept file it becomes. One concept per group.
 3. **Brief first.** Per group, from a one-line pitch, Claude copies `docs/brief_template.md` to
-   `games/<id>/briefs/<name>.md`: what it understood (every piece's pickup and scoring, poses, frame, motors, COTS or
+   `games/<id>/briefs/<name>.md` (`<name>` = the concept file's name; make the folder if it isn't there;
+   `docs/brief_example.md` is a filled one): what it understood (every piece's pickup and scoring, poses, frame, motors, COTS or
    custom) and numbered open questions, each with its default. It asks them in chat and waits for answers or
-   "take the defaults". Questions that come up later go back into the brief and are asked, never guessed.
+   "take the defaults". Questions that come up later go back into the brief and are asked, never guessed. **Stop and wait** when the
+   answer changes what the robot does (what it picks up or scores, the mechanism, the team's rules); **keep going**
+   on a size found by trying (a beam length, a pivot spot, travel), listing it as a question with what failed, and
+   ask it in the report. Check a default against the library's (`cxRigDefaults()`, `cxConceptDefaults()`) and its
+   words (`stages` below) before asking it.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
@@ -73,15 +81,15 @@ them) starts at step 6.
 
    | Key | What |
    |---|---|
-   | `poses`, `shown` | the pose names the concept uses (pickups, places, stow); the one drawn, or `"all"` for every pose at once |
+   | `poses`, `shown` | the pose names the concept uses (pickups, places, stow); the one drawn, or `"all"` for every pose at once. Name the pickup pose `intake`: `capability` times moves from it (else from the first pose) |
    | `view` | `!definition.checks`: the feature's "Run the checks" box, **default true** (off: drawn only, no sweeps) |
    | `standX`, `standY`, `heading` | where it stands to place, field frame (the target marker's stand) |
    | `targets`, `targetDeg` | per place pose: where the piece should be (robot frame) and its angle (0 level, 90 straight down) |
    | `targetTol`, `targetDegTol` | how far off counts as there (3 in, `PIECE_DEG_TOL`) |
    | `dropTol` | per pose, deg: a piece let go off-angle that gravity settles onto the target (shot high, dropped on). Widens that pose's angle check and prints `tilt_max_deg` on its hold, which `capability` flies with. ESTIMATED: prototype it |
-   | `elevator` | `cxElevatorSpec(...)`: `base`, `travel`, `stages`, `ratio`, `values` (pose to inches); `undefined` for none |
+   | `elevator` | `cxElevatorSpec(...)`: `base`, `travel`, `stages`, `ratio`, `values` (pose to inches); `undefined` for none. `stages` counts the fixed mast's moving parts with the carriage: `stages: 2` is a fixed mast, one moving stage and the carriage (the Elevator Bench); two moving stages is `stages: 3`. Travel is capped by the tubes: at 42 in start height (tubes about 37 in) it is about 45 in before `carriage_room_in` warns, so the highest place pose sizes the elevator |
    | `arms` | `cxArmSpec(name, parent, parentJoint, pivot)` each, the last one holding the piece: `length`, `range` (every pose value must sit inside it: `cxArmSpec` defaults to -60..120, `cxRigDefaults()`' arm to -60..140), `values` (pose to deg: 0 forward, 90 up), effector box `effLen`/`effW`/`effH`, `lb`/`effLb`, `kind`/`ratio` |
-   | `pieceDeg`, `exitPoses` | on the last arm: the piece's way out, turned from the beam, and the place poses. They make its holds, one per way the piece leaves (`holds` to set them by hand) |
+   | `pieceDeg`, `exitPoses` | on the last arm: the piece's way out, turned from the beam, and the place poses. They make its holds, one per way the piece leaves (`holds` to set them by hand). **Required**: `cxRigDefaults()`' claw has none, and with no holds `capability` reaches nothing. A long piece has two ends: when the beam points up, the hold flips the piece 180 deg (beam 71.7 deg with `pieceDeg` 18.3 puts it straight down) |
    | `plates` | sheet parts a laser cuts, at any angle: `[{ "name", "joint" ("robot", or the joint it rides: "elevator.lift", "arm.pivot"), "origin", "xDir", "normal" (unit), "outline" ([[x, y], ...] in, in the plate's plane), "thick" (in), "material" ("polycarb", "aluminum", "plywood"), "lb" (leave out: from its area) }]`. Funnel floors and walls, side plates, cradles. Each prints a `plate` line with its flat size. No holes or bends at concept |
    | `rollers` | `[{ "name", "joint", "a", "b" (the axle's ends), "dia" (in), "lb" }]`. `cxRollerStack(name, joint, origin, fwd, up, width, [[x, z, dia], ...], margin, thick, material)` gives two side plates round a set of rollers, so a grabber reads as one connected part: `.plates` and `.rollers` |
    | `extras` | rough boxes, upright only: `[{ "name", "joint", "c1", "c2" (corners at home), "lb" }]`, for a block not yet thought about |
@@ -97,10 +105,14 @@ them) starts at step 6.
    Then it pushes it
    (`cx.push`, a real ctrl+s, `cx.pushed`, `cx.run`: `docs/playbook.md`, "One round"), and builds a Part Studio with
    a Pose dropdown. About 15 minutes each (`README.md`, "Try it"). New tabs only; never edit another concept's.
+   A trap worth knowing: reaching a high place pose clear of the bumper wants the pivot forward, and the start
+   overhang wants it back; a longer beam usually fixes both. `capability` says "the robot or the field is in the way"
+   without how far, so expect a few pushes.
    **One Part Studio per concept**, named after its concept ("A lift + arm", "B long arm"); its Feature Studio is
    "A lift + arm code". A re-run is a push and a commit: the same Part Studio rebuilds (reload the page if its
    feature still shows the old one). Don't make a studio per run; delete any you made.
-4. Record its CX lines: `cx.run` posts them to `.cache/cx/latest.txt`; copy that file to
+4. Record its CX lines: `cx.run` posts them to `.cache/cx/latest.txt` (with a Pose configuration it can hold one
+   set per configuration: keep only the set of the configuration shown); copy that to
    `tests/concept/data/<name>_cx.txt`. An elevator or arm concept ticks "Run the checks" first (without it the moves
    aren't swept); a shooter concept always runs every check. Read the lines yourself too: `back_past_frame_in` is how
    far a mechanism sticks out of the frame at that pose, and `check hopper holds:N` compares with the preload only, so

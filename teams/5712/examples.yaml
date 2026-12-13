@@ -1,5 +1,6 @@
 # 5712's worked examples: open one and copy its layout before designing something like it. Each is pinned to a
-# version so it can't move under you. All are public Onshape documents.
+# version so it can't move under you. All are public Onshape documents. Open them to look and copy; never build in
+# them (the work document is `work_document` in cortex.local.toml, and it is never one of these).
 # document / version / element: Onshape ids (24 hex characters each). source: the repo file that builds it.
 
 - name: Frame Assembly
@@ -36,10 +37,3 @@
   version: 34712db16a77b7d6f67b43f5
   element: 2b530cef94f1c1ce2cf9d859
   source: featurescript/arm_detail.fs
-
-- name: CHARGED UP arm concept (Sonnet dry run 3)
-  use_for: what a whole concept looks like at block level; a low-pivot arm with a Pose configuration
-  document: 22e49413949c5af050531b1d   # "Dry run CHARGED UP 3"
-  workspace: 41c3783413fd83d180fa9c84  # no version made yet: pin one before relying on it
-  element: 6cd1e78a473a2f483f5bdfbe
-  note: built on library L1.2 to L1.4; reaches ~50.5 in past the frame at high nodes (limit 48), torque margin 1.37

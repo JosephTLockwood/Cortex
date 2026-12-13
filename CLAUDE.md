@@ -6,7 +6,8 @@ through the browser with no API calls.
 **First, read `cortex.local.toml`** (personal settings; git-ignored): `[team] number` picks the team pack, and
 `[onshape] work_document` is the document to build in. If the file is missing, copy `cortex.example.toml` to it and
 ask the user's team number. If `work_document` is empty, ask which document to work in and write the URL there
-before touching Onshape. **Never fall back to a document named in `docs/`, this file or another team's pack.**
+before touching Onshape (a new one: `docs/kickoff.md`, before kickoff step 7). **Never fall back to a document named
+in `docs/`, this file or a team pack, and never build in an example or the library**: those are to read.
 
 **Then read the team pack, `teams/<number>/`**: `team.toml` (robot facts, part prefix, library version, design
 mode), `standards.md` (the team's rules), `inventory.yaml` (parts to use first; say when you go outside it) and
