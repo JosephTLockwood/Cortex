@@ -38,6 +38,30 @@ Short names used below: **CD** = chiefdelphi.com; **254 B24 / B25 / B26** = 254'
    in-tube elevator blocks (late Nov 2025) had one season by the time of this research; no in-season use by a top
    team was found for either as sold.
 
+## New since the 2026 season (checked 2026-12-14)
+
+Vendors released these after the 2026 season. None has been on a strong robot in a season yet, so the inventory marks
+them `status: new`: worth prototyping in the off-season and before a kickoff, not the default until a strong team runs
+one or 5712 tests one. Check again before each kickoff (vendor release threads on CD: WCP, TTB, REV, SDS, AndyMark).
+
+| Product | What it changes | Source |
+|---|---|---|
+| **WCP HXL** (Nov 2026): a 1-1/8 in hex **tube** (7005-T5; 1/32, 1/16, 1/8 in walls) with rounded corners that runs straight in a 1.25 in ID bearing. HXL-bore gears (20DP), #25 / #35 plate sprockets, HTD pulleys, MotionX hubs, and an **HXL Roller System** (roller hubs, roller sleeves, stub roller hubs, stub shafts). Coming: the 1.25 in ID x 47 mm flanged bearing, SmoothGrip wheels | A roller that is itself a big, light hollow shaft: the tube carries the torque (WCP's test: 175 ft-lb at 1/16 in wall, 45 at 1/32) and gears, pulleys and roller sleeves slide on it, instead of a 1/2 in hex shaft with wheels and spacers. Open questions on CD: backlash on unclamped parts, the bearing not yet shipping, some parts on backorder. WCP does not say it replaces 1/2 in hex | [CD 523601 post 223](https://www.chiefdelphi.com/t/wcp-2026-27-product-release-updates/523601/223), [WCP HXL](https://wcproducts.com/pages/introducing-hxl) |
+| WCP 3/8 in round stub roller, polycarb roller tube 0.875 to 1.5 in OD, crowned pulleys for hex and round tube | More smooth-roller stock off the shelf | [CD 523601/101](https://www.chiefdelphi.com/t/wcp-2026-27-product-release-updates/523601/101), posts 21, 116 |
+| WCP flex wheels (27 new), star flex 6T x 3 in (30A / 45A / 60A), stretch-core wheels | More wheel choices on 1/2 hex | CD 523601 posts 21, 133 |
+| **WCP PlanetaryX** (PX, out Oct 2026): stackable 3:1 / 4:1 / 5:1 stages (WCP-1473..1475), all over 300 Nm. PXS (1.75 in), cycloidal stage and brake due in 2 to 6 months | A geared pivot or winch from one bought gearbox | [CD 523601/42](https://www.chiefdelphi.com/t/wcp-2026-27-product-release-updates/523601/42), post 109 |
+| WCP-2072 elevator corner bearing block (restocking Nov 2026) | Another bought elevator block; the in-tube block WCP-2113 is not mentioned in the 2026-27 thread | CD 523601 posts 183, 206 |
+| TTB molded 2 in vectored intake wheel ($8.75, 70A or 40A rollers, Nov 2026) | A centring intake wheel; a sponsored team broke a roller arm in about 1 of 3 drop tests | [CD 524510](https://www.chiefdelphi.com/t/the-thrifty-bot-2026-2027-product-releases-updates/524510) |
+
+Not found: any new vendor intake, hopper, shooter or climber **system**; REV's blog has nothing after its December
+2025 post; AndyMark's new-products page did not load.
+
+**What HXL means for 5712.** It is the first product that answers "is hex shaft all the way through a waste?" with a
+bought part. The research above says wheels on 1/2 hex is still what 1678, 1690 and 2910 won with in 2026, so it is
+not a waste, but it is heavy for wide rollers. HXL is the light, wide-roller option to try: build one HXL roller in the
+off-season (intake width, 1/16 wall, roller sleeves), check backlash and weight against the 1/2 hex version, and
+promote it to `status: proven` if it holds.
+
 ## Rollers and intakes
 
 ### Rollers
