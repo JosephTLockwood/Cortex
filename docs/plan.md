@@ -12,10 +12,12 @@ rollers, MK5n, a WCP in-tube elevator), design the superstructure; nesting and t
 steps. Open: seats and the 18+ account rule (school), a shared comparison page, how much detail students CAD by hand.
 Each workstream below is its own session on its own branch, merged when done.
 
-- [x] **Plugin** (2026-12-13; not yet tried in the desktop app): `.claude-plugin/` marketplace + plugin in this repo; skills `setup`, `kickoff`, `brief`, `concept`,
+- [x] **Plugin** (2026-12-13; not yet tried in the desktop app; since 2026-12-14 the repo root is the plugin and
+      mentors work in a work folder of their own, `cortex/paths.py`, no clone, `/cortex:setup` installs Git and uv
+      with team 5712's defaults): `.claude-plugin/` marketplace + plugin in this repo; skills `setup`, `kickoff`, `brief`, `concept`,
       `compare`, `master`, `detail`, `review`, `checklist`, each loading only the docs it needs; CLAUDE.md cut to about
       30 lines; SessionStart hook (start `fs_serve`, check `cortex.local.toml` and uv); committed
-      `.claude/settings.json` allowlist (`uv run`, git read commands, browser tools); `setup.ps1`; `README.md` becomes the guide for
+      `.claude/settings.json` allowlist (`uv run`, git read commands, browser tools); `README.md` becomes the guide for
       people (flow, setup, how to ask), separate from Claude's instructions.
 - [x] **Geometry search**: `python -m cortex.concept search` (`cortex/concept/search.py`) sweeps arm, elevator,
       elevator + arm and four-bar geometries in the side plane against the pack's markers (field slices along each

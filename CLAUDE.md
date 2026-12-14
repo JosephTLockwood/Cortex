@@ -4,6 +4,11 @@ An FRC robot CAD flow for Hemlock Gray Matter (FRC 5712). **The robot is designe
 browser (Claude in Chrome) with FeatureScript from `featurescript/` and Python tools run with `uv`.
 People read `README.md`; this file is for you.
 
+**Code and work are two folders.** This folder (the plugin, or a checkout) holds docs, FeatureScript and tools;
+paths in the docs are inside it. The person's work folder (the session's folder, the one with `cortex.local.toml`)
+holds settings, `games/`, `featurescript/concepts/` and `tests/concept/data/`; `cortex/paths.py` finds it. Run a
+docs command `uv run python ...` from the work folder as `./cx python ...` (the startup hook writes `./cx`).
+
 **First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`,
 `[onshape] work_document` is the document to build in. Missing: copy `cortex.example.toml` and ask the team number
 (`/cortex:setup`). `work_document` empty: ask which document, write its URL there before touching Onshape. **Never
@@ -18,7 +23,7 @@ The pack's `team.toml`, `standards.md`, `inventory.yaml` and `examples.yaml` win
 - **Downloads need the user's OK**: name, source URL and size first.
 - Inches in reports. Don't edit documents other sessions use; when in doubt, make a new Part Studio.
 
-## Skills (plugin `cortex`, in `plugin/skills/`)
+## Skills (plugin `cortex`, in `skills/`)
 
 `/cortex:setup` once; then `kickoff` (game to field and ideas), `brief` (understand a pitch, ask questions),
 `concept` (quick 3D block), `compare` (side by side), `master` (skeleton sketch, planned), `detail` (one mechanism),

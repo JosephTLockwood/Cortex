@@ -7,11 +7,16 @@ argument-hint: "<game id> <one-line pitch>"
 
 # Brief
 
+> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
+> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
+> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
+> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+
 Nothing is built until the user has answered or said "take the defaults". Read `cortex.local.toml`, the team pack
 (`teams/<number>/`: standards, inventory, examples, `mode`) and `docs/brief_template.md`; `docs/brief_example.md` is a
 filled one.
 
-1. Run `uv run python -m cortex.concept brief --game <id>` so the rules, pieces, scoring and markers are in front of
+1. Run `./cx python -m cortex.concept brief --game <id>` so the rules, pieces, scoring and markers are in front of
    you. Check `examples.yaml` for a pinned Onshape example of something like the pitch and look at it.
 2. Copy `docs/brief_template.md` to `games/<id>/briefs/<name>.md` (make the folder; `<name>` is the concept file's
    name). Fill "What I understood" from the pitch (`$ARGUMENTS`): **every piece's pickup and every piece's scoring**

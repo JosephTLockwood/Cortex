@@ -13,9 +13,10 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from cortex import paths
 from cortex.concept import pack
 
-BUILD = pack.GAMES.parent / ".cache" / "concept"   # git-ignored: meshes converted from the field STEPs
+BUILD = paths.WORK / ".cache" / "concept"   # git-ignored: meshes converted from the field STEPs
 DEFLECTION_MM, ANGLE_RAD = 2.0, 0.5   # tessellation: chord error and angle between neighbouring facets
 GRID = 2e-5                           # vertices closer than this (metres) are merged
 

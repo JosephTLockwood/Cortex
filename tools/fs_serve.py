@@ -10,10 +10,18 @@ import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CX_DIR = ROOT / ".cache" / "cx"
+sys.path.insert(0, str(ROOT))
+from cortex.paths import WORK  # noqa: E402  the work folder (cortex/paths.py)
+
+CX_DIR = WORK / ".cache" / "cx"
+
+
 def allowed():
-    dirs = ("featurescript", "featurescript/archetypes", "featurescript/concepts", "tools")
-    files = [p for d in dirs for p in (ROOT / d).glob("*")]
+    # the code's FeatureScript and page helper, then the work folder's concepts (theirs win by name)
+    code = ("featurescript", "featurescript/archetypes", "featurescript/concepts", "tools")
+    dirs = [ROOT / d for d in code]
+    dirs.append(WORK / "featurescript" / "concepts")
+    files = [p for d in dirs for p in d.glob("*")]
     return {p.name: p for p in files if p.suffix in (".fs", ".js")}
 
 

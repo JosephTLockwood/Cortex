@@ -11,9 +11,11 @@ import re
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from cortex import paths
+
+ROOT = paths.CODE
 TEAMS = ROOT / "teams"
-LOCAL = ROOT / "cortex.local.toml"
+LOCAL = paths.WORK / "cortex.local.toml"
 EXAMPLE = ROOT / "cortex.example.toml"
 MODES = ("custom", "cots")
 ONSHAPE_ID = re.compile(r"^[0-9a-f]{24}$")
@@ -30,7 +32,10 @@ def packs() -> list[int]:
 
 
 def folder(number: int | None = None) -> Path:
-    return TEAMS / str(settings()["team"]["number"] if number is None else number)
+    """The team's pack: the work folder's `teams/<number>/` if it has one, else the code's."""
+    n = str(settings()["team"]["number"] if number is None else number)
+    own = paths.WORK / "teams" / n
+    return own if (own / "team.toml").exists() else TEAMS / n
 
 
 def team(number: int | None = None) -> dict:

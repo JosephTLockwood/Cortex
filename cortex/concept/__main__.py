@@ -25,9 +25,10 @@ from pathlib import Path
 
 import numpy as np
 
+from cortex import paths
 from cortex.concept import pack, quotes
 
-LATEST = pack.GAMES.parent / ".cache" / "cx" / "latest.txt"
+LATEST = paths.WORK / ".cache" / "cx" / "latest.txt"
 CODES = ("MISS", "BLOCKED", "RIM", "CLEAN")
 IN = 0.0254
 

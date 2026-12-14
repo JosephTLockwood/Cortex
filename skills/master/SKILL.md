@@ -7,6 +7,11 @@ disable-model-invocation: true
 
 # Master sketch (stub)
 
+> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
+> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
+> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
+> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+
 **Not built yet.** The workstream is "Master sketch" in `docs/plan.md`. When it exists, this skill will run a
 FeatureScript feature that draws the chosen concept's skeleton from its `CX` numbers, with a Variable Studio the
 team signs off together, so each detail feature derives from it and replaces one concept block at a time.

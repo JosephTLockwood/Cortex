@@ -13,9 +13,10 @@ from pathlib import Path
 
 import yaml
 
+from cortex import paths
 from cortex.concept import units
 
-GAMES = Path(__file__).resolve().parents[2] / "games"   # Cortex/games
+GAMES = paths.games_root()   # the work folder's games/, else the code's (cortex/paths.py)
 
 
 def registry(root: Path = GAMES) -> dict:

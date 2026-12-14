@@ -16,3 +16,4 @@ cortex.local.toml
 # a game's concepts and briefs live in its Onshape document while they're worked on: never committed
 featurescript/concepts/*.fs
 games/*/briefs/
+/cx

@@ -17,7 +17,7 @@ doesn't move; FRCShaper connects what moves. No Onshape API calls.
 ## How designing goes
 
 Two speeds: many quick concepts, then one robot built carefully, a mechanism at a time. The team decides at steps 5
-and 7. Commands like `/cortex:concept` are the Cortex plugin's skills (`plugin/skills/`); "Try it" below installs them.
+and 7. Commands like `/cortex:concept` are the Cortex plugin's skills (`skills/`); "Try it" below installs them.
 
 ```
 1 Set up ─▶ 2 Kickoff ─▶ 3 Ideas ─▶ 4 Quick concepts
@@ -49,45 +49,44 @@ It is rough on purpose ("Crayola CAD"): enough to compare ideas, not to build fr
 No finished robots are kept in this repo or in the game document, so nobody testing a game starts from a copy of
 someone else's design. Everything you test, you build.
 
-## Try it (mentors, about an hour the first time)
+## Try it (mentors, about 20 minutes the first time)
 
 A student gives a one-line pitch; Claude writes a brief, asks what the pitch leaves open, builds a rough concept in
 Onshape with a Pose dropdown (stow, intake, each scoring pose, All), and says what it can and can't do. Claude drives
 the Onshape page in Chrome; there are no Onshape API calls.
 
+Cortex is a Claude plugin: the tools, FeatureScript, game packs and docs come with it and update with it. Your own
+work (settings, briefs, concept files) goes in a folder of yours. You don't clone this repository.
+
 ### Once
 
-1. **Accounts**: Onshape in your team's workspace, GitHub access to this repository, a Claude account (18 and over).
-2. **Install**: Google Chrome, the **Claude desktop app** (Code tab), and in Chrome the **Claude in Chrome** and
-   **FRCShaper** extensions (FRCShaper on Imperial).
-3. **Get the code and run the setup script** (installs Git and uv if missing, the Python environment, your settings file):
-   ```powershell
-   git clone https://github.com/JosephTLockwood/Cortex.git
+1. **Accounts**: Onshape in your team's workspace, a Claude account (18 and over), and access to this repository
+   on GitHub (it is private; Joe adds you).
+2. **Install**: Google Chrome, the **Claude desktop app**, and in Chrome the **Claude in Chrome** and **FRCShaper**
+   extensions (FRCShaper on Imperial). Sign in to Onshape in Chrome yourself; never give Claude your password.
+3. **Make a work folder**, for example `Documents\Cortex work`, and open it in the desktop app's **Code** tab.
+4. **Add the plugin** (once the team's Claude organization pushes it to every seat, skip this): in a session type
    ```
-   ```powershell
-   cd Cortex
-   ```
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File setup.ps1
-   ```
-   (No Git yet? Download this repository as a zip from GitHub and run the script from the unzipped folder.)
-4. **Add the plugin**: open the `Cortex` folder in the Code tab, open a session, and type
-   ```
-   /plugin marketplace add ./
+   /plugin marketplace add JosephTLockwood/Cortex
    ```
    then
    ```
    /plugin install cortex@cortex
    ```
-   (or use the + button by the prompt box, Plugins). Start a new session so the skills load.
-5. **`/cortex:setup`**: Claude checks the tools, asks your team number and your Onshape work document, runs the tests
-   and checks the browser. Field data (git-ignored) comes from Joe or `fetch`, which asks before it downloads.
-6. Sign in to Onshape in Chrome yourself and open Cortex Library once. Never give Claude your password.
+   (or the + button by the prompt box, Plugins). Turn on auto-update for the `cortex` marketplace (`/plugin`,
+   Marketplaces) so fixes reach you. Start a new session so the skills load.
+5. **`/cortex:setup`**: Claude installs Git and uv if they're missing (it asks first), makes the folder a work folder
+   with team 5712's settings, gets the Python tools ready and checks Chrome and Onshape. It asks nothing it can take
+   from the team pack; your Onshape work document is asked the first time a concept needs it. Change any setting
+   later in `cortex.local.toml`.
+
+Developing Cortex itself (Joe): clone the repository and open it in the Code tab; with a `cortex.local.toml` in it,
+the checkout is its own work folder and `./cx` runs its own code, not the installed plugin's.
 
 ### Each session
 
-Open the `Cortex` folder in the Code tab. A short line at the start says whether the file server is up and your
-settings are found; it starts the server for you. Keep Chrome in front while Claude works. Then, for example:
+Open your work folder in the Code tab. A short line at the start says whether the file server is up and where your
+work folder is; it starts the server for you. Keep Chrome in front while Claude works. Then, for example:
 
 | You type | What happens |
 |---|---|

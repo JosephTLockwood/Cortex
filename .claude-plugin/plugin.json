@@ -1,7 +1,8 @@
 {
   "name": "cortex",
-  "version": "0.1.0",
   "description": "FRC robot CAD flow in Onshape: setup, kickoff, brief, concept, compare, master, detail, review, checklist.",
-  "author": { "name": "Hemlock Gray Matter (FRC 5712)" },
+  "author": {
+    "name": "Hemlock Gray Matter (FRC 5712)"
+  },
   "repository": "https://github.com/JosephTLockwood/Cortex"
 }

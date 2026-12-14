@@ -7,6 +7,11 @@ argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 
 # Detail (one mechanism per session)
 
+> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
+> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
+> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
+> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+
 Target speed: one mechanism per session on a master sketch, replacing its block (`docs/plan.md`, "Master sketch").
 **The master sketch isn't built yet**, so today: detail from the concept's `CX` numbers, in a new work document
 that imports the library at a version made for detail (`docs/kickoff.md`, "Weeks 2 to 4"). Say so to the user.
@@ -21,7 +26,7 @@ Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pac
 3. **Start from the worked example**: `featurescript/intake_otb.fs`, `shooter_detail.fs`, `elevator_detail.fs` or
    `arm_detail.fs`. Motors through `cxMotor`, fasteners `cxFasteners`, belts `cxBelt`; shafts and spacers by
    FRCDesign's generators; bearings and motors from FRCDesignLib at the pins in `docs/pins.md`.
-4. **Lint** (`uv run python tools/fs_lint.py <file>.fs`, no errors), then **push and read the `CX` lines** as text (`docs/playbook.md`, "One round"). Fix the code until they pass; nothing
+4. **Lint** (`./cx python tools/fs_lint.py <file>.fs`, no errors), then **push and read the `CX` lines** as text (`docs/playbook.md`, "One round"). Fix the code until they pass; nothing
    is deleted or suppressed to pass. Check the Parts list for part numbers.
 5. **Assembly**: FRCShaper for belts, joining subsystems, the check; mates for what moves are ours, one per joint.
 6. Done: `/cortex:checklist`, once. Every surprise becomes a case in `featurescript/test_bench.fs`.
