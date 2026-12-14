@@ -22,7 +22,12 @@ Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pac
 
 1. **Brief first** (`/cortex:brief`): what the mechanism must do, from the chosen concept; ask the open questions.
 2. **Numbers first**: `cortex/calc` for ratios, centres, stock lengths; size every gap to stock. Parts from the
-   team's `inventory.yaml` first, and say when you go outside it.
+   team's `inventory.yaml` first, and say when you go outside it. Rows marked `status: new` are options to offer,
+   not defaults.
+   **Rollers: pick from the game piece** (`docs/build_guide/buy_print_make.md`, "Which roller for which piece"). A
+   hard piece: compliant or flex wheels on 1/2 in hex. A soft piece: a smooth, firm tube roller with silicone on a
+   dead axle. State the one you'd take and why, and ask before building. The squeeze and durometer are numbers to
+   prototype: say so in the brief; never check or block on them.
 3. **Start from the worked example**: `featurescript/intake_otb.fs`, `shooter_detail.fs`, `elevator_detail.fs` or
    `arm_detail.fs`. Motors through `cxMotor`, fasteners `cxFasteners`, belts `cxBelt`; shafts and spacers by
    FRCDesign's generators; bearings and motors from FRCDesignLib at the pins in `docs/pins.md`.

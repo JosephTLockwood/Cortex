@@ -96,6 +96,20 @@ pulling a shaft ([CD 3802936](https://www.chiefdelphi.com/posts/3802936.json), 3
 cracked (5940); printed stubs must be thick (Onyx, 6 to 8 walls) or hard TPU (72D TPU "acts more like nylon", 3847,
 [CD 3845263](https://www.chiefdelphi.com/posts/3845263.json)).
 
+**Which roller for which piece: one side of the contact has to give.** Strong teams pick the roller by how hard the
+game piece is. A hard piece gets soft wheels; a soft piece gets a firm, smooth roller and the piece does the squeezing.
+
+| Piece | Roller | Who (year) |
+|---|---|---|
+| Hard (2025 coral, PVC pipe) | Compliant 35A and Stealth wheels on hex | 1678, 1690, 2910, 4481 (2025) |
+| Soft (2024 note, foam ring) | Smooth aluminium or polycarb tube with silicone | 254 (2024) |
+| Soft (2026 foam ball) | Smooth thin-wall tube with silicone, low compression | 254, 1768, 1690 (2026) |
+| Soft, but wheels anyway | Wheels where the job is grip, centring or one high-squeeze contact, not the main roller | 2910 (2026: 4 in compliant wheels), 1678 (2026: flex-wheel roller floor) |
+
+It is a tendency, not a law (the last row). The numbers to choose are the **squeeze** (piece size minus roller gap) and
+the **durometer**; both are prototype items, never a check that blocks a design (`docs/decisions.md`). Squeeze was not
+measured for any robot here.
+
 **Vendor examples checked.** WCP's [roller examples](https://docs.wcproducts.com/welcome/system-and-structure/wcp-stub-rollers/applications/roller-examples)
 page shows two generic rollers (a round roller, hub WCP-1748, and a SplineXL roller, hub WCP-1747, both on stub shaft
 WCP-1742) and names no robot; no strong robot was found running either as sold. WCP's 2026 Competitive Concept intake
@@ -255,8 +269,9 @@ from the list. Blocks should not grow modelled rollers, hoppers or flywheels.
 How **`/cortex:detail`** should use it: for each roller, shaft, pulley and bearing, pick from the inventory by role
 and insert the vendor's part (Onshape's vendor libraries) by part number; model only what is made: plates, hubs to
 print, hooks, hoods, drums. When a mechanism needs a part outside the list, or a choice between patterns (smooth
-roller vs wheels; stub vs shaft-through), it asks, with "wheels on hex" as the default it states. The detail
-examples' hex-through-everything is right as the default, but they need the dead-axle tube roller as a second option.
+roller vs wheels; stub vs shaft-through), it asks, with a default it states: picked from the game piece ("Which
+roller for which piece": hard piece, wheels on hex; soft piece, a smooth tube roller). The detail examples'
+hex-through-everything fits hard pieces; they need the dead-axle tube roller for soft ones.
 
 ## What could not be confirmed
 
