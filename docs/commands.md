@@ -78,3 +78,11 @@ uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw i
   `rig_concept_example.md` (an elevator concept to copy), `mechanism_checklist.md` (once per finished mechanism),
   `build_guide/` (how strong teams build), `research/` (FRCShaper's catalogue).
   `licenses/`: ReCalc, WPILib, Eigen, FRCDesign.
+
+## Releasing
+
+Mentors install the plugin from the `release` branch (`.claude-plugin/marketplace.json`), so commits on `main` reach
+nobody until a release. To release: `uv run pytest`, `uv run ruff check .` and `claude plugin validate .` pass on
+`main`, then `git push origin main:release`. Mentors with auto-update get it at their next start; others run
+`/plugin marketplace update cortex`. To undo a bad release, push the previous good commit:
+`git push --force-with-lease origin <commit>:release` (the lead's OK first).

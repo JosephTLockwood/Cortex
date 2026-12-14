@@ -9,7 +9,11 @@
   "plugins": [
     {
       "name": "cortex",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "JosephTLockwood/Cortex",
+        "ref": "release"
+      },
       "description": "FRC robot CAD in Onshape: kickoff, briefs, quick 3D concepts, comparison, detail."
     }
   ]

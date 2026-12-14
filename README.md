@@ -60,8 +60,7 @@ work (settings, briefs, concept files) goes in a folder of yours. You don't clon
 
 ### Once
 
-1. **Accounts**: Onshape in your team's workspace, a Claude account (18 and over), and access to this repository
-   on GitHub (it is private; Joe adds you).
+1. **Accounts**: Onshape in your team's workspace and a Claude account (18 and over). No GitHub account needed.
 2. **Install**: Google Chrome, the **Claude desktop app**, and in Chrome the **Claude in Chrome** and **FRCShaper**
    extensions (FRCShaper on Imperial). Sign in to Onshape in Chrome yourself; never give Claude your password.
 3. **Make a work folder**, for example `Documents\Cortex work`, and open it in the desktop app's **Code** tab.
@@ -81,7 +80,9 @@ work (settings, briefs, concept files) goes in a folder of yours. You don't clon
    later in `cortex.local.toml`.
 
 Developing Cortex itself (Joe): clone the repository and open it in the Code tab; with a `cortex.local.toml` in it,
-the checkout is its own work folder and `./cx` runs its own code, not the installed plugin's.
+the checkout is its own work folder and `./cx` runs its own code, not the installed plugin's. Mentors get the
+`release` branch, not `main`: work lands on `main`, and a release moves `release` up to it (`docs/commands.md`,
+"Releasing").
 
 ### Each session
 
