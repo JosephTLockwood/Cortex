@@ -111,9 +111,5 @@ that imports the library at a version (`docs/pins.md`).
 
 ## Onshape document "AI Design" (5712's old test document)
 
-`https://cad.onshape.com/documents/b7810ac0a473d14b25ba62ad/w/c24e7094cc094fe7886b12f3/e/<element>`. Its Feature
-Studios export the old `axon...` names: no new work there. Its Assembly 1 (frame + four MK5n) is replaced by the
-library's Frame Assembly. Its old Test Bench (Part Studio `dea88afd9d173a797e9ea998`, Assembly
-`ee98643e3d6865110a77ba93`, cases 0-20 as `axonTestBench`) is frozen: its assembly's 49 mates sit on those parts, so a
-push would break them. The bench now runs in the Cortex Library ("Test Cases" / "Test Bench", `docs/pins.md`). Don't
-edit AI Design without asking; nothing uses it now, and it is deleted only with Joe's OK.
+Sent to Onshape's trash on 2026-12-14 (restorable for 30 days from the Trash list). Nothing used it: the
+library's Frame Assembly replaced its Assembly 1 and the Test Bench runs in the Cortex Library.

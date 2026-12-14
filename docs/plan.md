@@ -61,8 +61,7 @@ Each workstream below is its own session on its own branch, merged when done.
 - [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
       so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).
 
-- [ ] Delete the old "AI Design" document: the library's Frame Assembly replaced its Assembly 1 and nothing else uses
-      it (Joe's OK first).
+- [x] Old "AI Design" document sent to Onshape's trash (2026-12-14; restorable for 30 days).
 
 ## Team packs (feedback from another team, 2026-12-13)
 
@@ -78,12 +77,11 @@ fewer high-level decisions from scratch. Done: `cortex.local.toml` picks the tea
       `belts.fs`, `WCP-0204`...).
       Pushed to the library like any other studio, so a library version is per team or takes the team as an input:
       decide which when building it.
-- [ ] **COTS and custom modes** (`mode` in `team.toml`, overridable per concept):
-      - `cots`: tube construction and COTS mechanisms only. Needs blocks that place vendor assemblies (a WCP or
-        Thrifty elevator kit, a COTS swerve-mounted intake...) imported at a pinned version, plus the team's
-        `examples.yaml`; custom plates only where a kit says so. Claude composes, it doesn't invent.
-      - `custom`: today's flow (our blocks, laser and printed parts), free to design bespoke parts.
-      The concept tools report which mode a concept was built in; `capability` can compare one of each.
+- [ ] **Open question, decide before changing anything: buy, print or make, per mechanism.** COTS mode (kits only)
+      doesn't fit: the team designs its own superstructure. The real problem it aimed at is Claude modelling what
+      teams buy (rollers, hoppers, flywheels). Before touching `inventory.yaml`, `mode` or the blocks, find out per
+      mechanism what strong teams actually use: WCP systems (e.g. stub rollers), printed parts with bought tube, or
+      their own clever ones; then decide whether the pack keeps an inventory at all. "Copy the best, invent the rest."
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       fix `docs/team_pack.md` where they get stuck.
 
