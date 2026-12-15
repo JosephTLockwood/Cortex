@@ -123,7 +123,7 @@ uses the stub system ([WCP CC 2026 intake](https://docs.wcproducts.com/welcome/c
 | same | 1768 (2026: SRPP four-bar, MAXSpline deploy shaft); 2056 (2025: 1/4 in polycarb with clamping plates, `intakes.md` IN6); 1678 (2025: #25 32T bearing-bore sprockets am-0233; 2026: 20DP 18/62/68t + #35 chain, 1/2 in nut strips) | [CD 519386](https://www.chiefdelphi.com/t/team-1768-nashoba-robotics-2026-robot-reveal-nightshift/519386), 1678 C25, C26 |
 | Own linear slide (rack and pinion) | 254 (2026: full-width rack intake, 1/4 in SRPP racks with 1/8 in titanium at the high-load teeth, X44 deploy) | 254 B26 |
 | same | 2056 (2026: rack and pinion; current limits low so it collapses instead of loading the teeth) | [CD 525183/16-17](https://www.chiefdelphi.com/t/team-2056-op-robotics-2026-technical-binder-release/525183) |
-| Vendor reference design | REV 2026 Starter Bot (compliant four-bar slap-down from MAXTube and MAXSpline) | [REV build guide](https://docs.revrobotics.com/frc-kickoff-concepts/2026/build-guide) |
+| Vendor reference design | REV 2026 Starter Bot: fixed intake in the build guide; an optional "Slap Down Intake" upgrade (NEO Vortex, #25 chain, 0.2 in MAXComposite plates; not described as a four-bar; `four_bar.md`) | [REV build guide](https://docs.revrobotics.com/frc-kickoff-concepts/2026/build-guide), [upgrades](https://docs.revrobotics.com/frc-kickoff-concepts/2026/upgrades) |
 
 No strong team was found buying a deploy mechanism. 2079 moved to a four-bar after its motors could deploy a pivot but
 not lift it ([CD 509762](https://www.chiefdelphi.com/t/frc-2079-alarm-robotics-2026-rebuilt-build-thread/509762)).

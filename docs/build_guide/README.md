@@ -20,6 +20,7 @@ our guesses. One file per checklist area; each season adds to the same files.
 | Serviceability | [serviceability.md](serviceability.md) |
 | Unusual and clever | [clever.md](clever.md) |
 | Buy, print or make, per mechanism (2024 to 2026) | [buy_print_make.md](buy_print_make.md) |
+| Deploying four-bar intakes (2024 to 2026): builds, drives, failures | [four_bar.md](four_bar.md) |
 
 ## Public CAD of strong robots
 
