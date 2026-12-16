@@ -319,4 +319,8 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, KeyError, FileNotFoundError) as e:  # a wrong name or path: say so, no traceback
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)

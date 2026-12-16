@@ -10,11 +10,12 @@ argument-hint: "<game id> <one-line pitch>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 A rough "Crayola CAD" robot to compare ideas, not to build from. Read `cortex.local.toml`, the team pack, then
-`docs/kickoff.md` ("Days 2 to 5", steps 3 to 5, with its key tables), `docs/playbook.md` (driving the page) and
-`docs/capabilities.md`. Chrome must be in front; load the Claude in Chrome tools in one ToolSearch call.
+`docs/kickoff.md` ("Days 2 to 5", steps 3 to 5, with its key tables) and from `docs/playbook.md` only "Before
+starting", "Setup", "One round", "A Pose configuration" and "FeatureScript traps" (the rest is for detail). Chrome
+must be in front; load the Claude in Chrome tools in one ToolSearch call.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
 2. **Search first** (an elevator or arm concept; a shooter skips it): the brief fixed the archetype, the search sizes

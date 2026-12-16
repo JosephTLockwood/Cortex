@@ -10,7 +10,7 @@ argument-hint: "<game id> <one-line pitch>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Nothing is built until the user has answered or said "take the defaults". Read `cortex.local.toml`, the team pack
 (`teams/<number>/`: standards, inventory, examples, `mode`) and `docs/brief_template.md`; `docs/brief_example.md` is a

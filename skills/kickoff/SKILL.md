@@ -10,7 +10,7 @@ argument-hint: "<game id or name>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Read `cortex.local.toml` and the team pack first (`CLAUDE.md`). Then follow `docs/kickoff.md`, "Days 1 to 2" and
 "Days 2 to 5"; don't restate it here. The game is `$ARGUMENTS` (ask if empty; `./cx python -m cortex.concept games`

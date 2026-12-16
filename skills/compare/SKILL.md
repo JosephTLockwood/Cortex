@@ -10,7 +10,7 @@ argument-hint: "<game id> [concept names]"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Read-only: it works from `tests/concept/data/<name>_cx.txt`, never from Onshape, so nothing here edits a document.
 Commands and flags: `docs/commands.md`; the method is `docs/kickoff.md`, "Compare, all from the CX files" and "By day 7".
