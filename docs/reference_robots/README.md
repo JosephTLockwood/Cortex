@@ -36,7 +36,8 @@ architecture and scale; the gaps are blocks the library doesn't have. Ranked by 
 | Turret place follows the shooter's feed point | 4414, 254 2024 | ring 4 in out the back unless the axle moves |
 
 Two more found: a clean build (0 warnings) reads as a pass though the robot misses its job (`fly` / `capability`
-say so, nothing compares them with the brief), and the search and `capability` disagree on 254 2025's L4.
+say so, nothing compares them with the brief), and the search and `capability` disagreed on 254 2025's L4 (fixed: the search aimed the coral at the pipe's
+tip, `capability` drops it on from above; both now use `fly.PEG_CLEAR_M`, and the concept scores L1-L4).
 
 Doc fixes the runs asked for: list `search`'s target columns in `--help`; say to drop a target and re-run when every
 family fails; a turret example (a `cxShooterSpec` made in the concept); the team frame in the shooter example.

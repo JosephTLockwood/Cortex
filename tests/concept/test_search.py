@@ -56,7 +56,17 @@ def test_a_target_entered_straight_down_borrows_the_approach_of_the_peg_below(ma
     assert l1.bearing == pytest.approx([-1, 0], abs=0.01)                    # the trough: the L2 peg 9 in away
     assert l3.deg == pytest.approx(-35, abs=0.5) and l4.deg == pytest.approx(-90, abs=0.5)
     assert l1.deg is None                                                    # a point: set down any way
-    assert l4.z == pytest.approx(1.8282 / 0.0254) and l4.base is not None
+    assert l4.base is not None
+
+
+def test_a_peg_is_aimed_above_its_tip_so_the_piece_drops_on(marks):
+    # capability's flight needs the held end to cross the tip's plane: a search result at the tip (0.01 in) missed L4
+    from cortex.concept.flight.fly import PEG_CLEAR_M
+    l4, l3 = search.goals(GAME, marks, ["reef_l4", "reef_l3"])
+    tip4 = marks["red_reef_f1_a_l4"]["position"][2] / 0.0254
+    assert (l4.z_lo, l4.z_hi) == pytest.approx((tip4 + PEG_CLEAR_M[0] / 0.0254, tip4 + PEG_CLEAR_M[1] / 0.0254))
+    tip3 = marks["red_reef_f1_a_l3"]["position"][2] / 0.0254
+    assert tip3 < l3.z_lo < l3.z_hi < tip4                                   # 35 deg down: a little above its tip
 
 
 def test_a_pickup_opening_is_driven_to_against_its_entry_and_the_piece_falls_into_the_mouth(marks):

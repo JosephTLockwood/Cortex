@@ -8,8 +8,9 @@ each goal, and the robot stands wherever the held piece meets the goal (the stan
 the field lets the bumpers come).
 
 What is checked, all geometry (the reach and capability tools judge the piece afterwards):
-- every chosen goal is reached: the held piece's leading end at the target's height (Z_TOL, a point target its
-  rest height within POINT_TOL) and along its entry (DEG_TOL) where the target has a way in; a pickup opening's
+- every chosen goal is reached: the held piece's leading end at the target's height (Z_TOL; a peg's: back from its
+  tip along the way in by fly's PEG_CLEAR_M, so it drops on; a point target its rest height within POINT_TOL)
+  and along its entry (DEG_TOL) where the target has a way in; a pickup opening's
   piece falls into the mouth (the capability table's PICKUP_DROP_M and PICKUP_TOL_M);
 - nothing of the robot (links, the held piece) touches the field at a goal's pose: the field is a slice of the
   mesh along the goal's approach, one per width band (an arm is narrow, the carriage wider, the frame widest);
@@ -198,6 +199,11 @@ def goal(name: str, marks: dict, game: str, label: str | None = None, root: Path
             g.deg = deg
         if m["kind"] == "peg":
             g.base = pos + float(m["length"]) * e
+            # the held end back from the tip along the way in (fly's PEG_CLEAR_M), so it drops on: what the
+            # capability table's flight needs
+            from cortex.concept.flight.fly import PEG_CLEAR_M
+            rise = -e[2] / np.linalg.norm(e)
+            g.z_lo, g.z_hi = z + PEG_CLEAR_M[0] / IN * rise, z + PEG_CLEAR_M[1] / IN * rise
         return g
     tol, drop = capability.PICKUP_TOL_M / IN, capability.PICKUP_DROP_M / IN
     if m["kind"] == "opening":                            # the piece falls out of the opening into the mouth

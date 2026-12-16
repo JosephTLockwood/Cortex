@@ -26,6 +26,10 @@ POINT_TOL_M = 0.05                # ESTIMATED: a piece landing this far from a s
 PEG_TILT_MAX_DEG = 25.0           # ESTIMATED: the most a tube may lean off a peg as the tip enters its bore and
                                   # still be carried on by gravity; well inside the angle at which the leaning bore's
                                   # opening closes on the peg (65 deg for CORAL on a BRANCH); no trial
+PEG_CLEAR_M = (0.0127, 0.0635)    # ESTIMATED: where a placing robot holds a tube's leading end, back from the peg's tip
+                                  # along its way in (0.5 to 2.5 in), so it drops onto the peg; the reach flight needs
+                                  # the end to cross the tip's plane, so at or past the tip never lines up. The geometry
+                                  # search aims here (2026-12-16: a search result at the tip, 0.01 in, missed L4)
 TOSS_SPEED_MAX = 2.0              # ESTIMATED m/s: "slowly enough" for a piece to stay where it lands or to go
                                   # onto a peg instead of bouncing off; 2 m/s is a 0.2 m drop; no piece was measured
 
