@@ -26,7 +26,7 @@ architecture and scale; the gaps are blocks the library doesn't have. Ranked by 
 
 | Gap | Robots | Effect |
 |---|---|---|
-| Intake has no deploy joint in an elevator/arm concept; no slide, no under-bumper intake | all four | drawn deployed or as a pivot; 254 2025 can't reach the reef (5 in short) and sticks 9.75 in out stowed |
+| ~~Intake has no deploy joint in an elevator/arm concept~~ fixed: `d.joints` + `cxIntakeJoint` (254 2025 now scores L1-L3); still no slide or under-bumper block for a shooter concept | all four | drawn deployed or as a pivot; 254 2025 can't reach the reef (5 in short) and sticks 9.75 in out stowed |
 | No capacity goal for a hopper ("as much as possible") | 254 2026, 4414 | 17-33 Fuel against 80-85+ |
 | Shooter and elevator can't be in one concept | 254 2024 | amp/trap drawn as plain boxes, never checked |
 | The search and the rig size one piece | 254 2025 | algae poses by hand, none score |
@@ -34,6 +34,9 @@ architecture and scale; the gaps are blocks the library doesn't have. Ranked by 
 | No rotor indexer, no extending hopper, no bumper-as-wall | 4414 | roller-floor hopper stands in |
 | No pass target; no shoot-on-the-move check | 254 2026, 4414 | passing and moving shots unchecked |
 | Turret place follows the shooter's feed point | 4414, 254 2024 | ring 4 in out the back unless the axle moves |
+
+Two more found: a clean build (0 warnings) reads as a pass though the robot misses its job (`fly` / `capability`
+say so, nothing compares them with the brief), and the search and `capability` disagree on 254 2025's L4.
 
 Doc fixes the runs asked for: list `search`'s target columns in `--help`; say to drop a target and re-run when every
 family fails; a turret example (a `cxShooterSpec` made in the concept); the team frame in the shooter example.

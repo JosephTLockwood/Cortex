@@ -1405,6 +1405,23 @@ export function cxJoint(arch is string, n is string, kind is string, parent is s
             "origin" : origin, "range" : range, "stops" : stops, "values" : values };
 }
 
+// an intake's own joint on the frame, for d.joints: "pivot" (revolute about the robot's y, deg, + lifts the front up)
+// at `origin`, or "slide" (prismatic along +x, in, + slides out the front) from `origin`; values: pose -> deg or in.
+// Its name is "intake.pivot" or "intake.slide": give it as the joint of the intake's plates and rollers
+export function cxIntakeJoint(kind is string, origin is Vector, values is map) returns map
+{
+    var lo = inf;
+    var hi = -inf;
+    for (var k, v in values)
+    {
+        lo = min(lo, v);
+        hi = max(hi, v);
+    }
+    const pad = kind == "pivot" ? 5 : 0.5;
+    return cxJoint("intake", kind, kind == "pivot" ? "revolute" : "prismatic", "frame.mount", "robot",
+        kind == "pivot" ? vector(0, -1, 0) : vector(1, 0, 0), origin, [lo, hi], [lo - pad, hi + pad], values);
+}
+
 // piecewise linear in a table [[q, v], ...] (q rising), held at the ends
 export function cxInterp(t is array, q is number) returns number
 {
@@ -3063,6 +3080,12 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             blocks = append(blocks, a);
         }
     }
+    // a concept's own joints (d.joints): an intake's pivot or slide on the frame, made with cxIntakeJoint or cxJoint,
+    // with a value at every pose (stowed inside the frame at the start pose, out at the pickup). Plates, rollers and
+    // extras ride one by naming it as their joint, and are swept and checked with it
+    if (d.joints != undefined)
+        for (var j in d.joints)
+            rig = cxRigAdd(rig, j);
     var fixedLinks = [cxLink("frame.drive", "robot", vector(-fs.length / 2, -fs.width / 2, fs.bottom), vector(fs.length / 2, fs.width / 2, fs.deck), fs.lb)];
     const bumperNames = ["front", "back", "left", "right"];
     for (var i = 0; i < 4; i += 1)
