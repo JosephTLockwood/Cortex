@@ -145,11 +145,14 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
 
 
 def mismatch(text: str, game: str) -> str | None:
-    """Why these CX lines are not this game's (their rule limits differ from the pack's), else None."""
+    """Why these CX lines are not this game's (their rule limits differ from the pack's), else None. Only an
+    elevator or arm concept prints a 'CX limits' line; lines with no 'CX concept' line at all are refused."""
     from cortex.concept.search import rules
+    if not re.search(r"^CX concept ", text, re.M):
+        return "no 'CX concept' line (not a concept's lines?)"
     m = re.search(r"^CX limits .*$", text, re.M)
     if not m:
-        return "no 'CX limits' line (not a concept's lines?)"
+        return None
     got = dict(re.findall(r"(\w+):(\S+)", m.group(0)))
     r = rules(game)
     for key, want in (("start_height_max_in", r.start), ("extension_max_in", r.ext)):

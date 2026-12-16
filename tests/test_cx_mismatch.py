@@ -18,3 +18,8 @@ def test_this_games_lines_pass():
 
 def test_lines_without_limits_are_refused():
     assert mismatch("CX arc lane:1\n", "rebuilt_2026")
+
+
+def test_shooter_lines_have_no_limits_line_and_pass():
+    lines = "CX concept stand:-6.05,0 hood_deg:60 name:S\nCX arch frame size_in:26x26\n"
+    assert mismatch(lines, "rebuilt_2026") is None
