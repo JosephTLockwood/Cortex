@@ -225,6 +225,63 @@ def _verdict(args) -> int:
     return 0 if all(ln.state in (verdict.MET, verdict.UNCHECKED) for ln in lines) else 1
 
 
+def _shooter(args) -> int:
+    import time
+
+    from cortex.concept import capability, field, shot
+    from cortex.concept import search as rig_search
+    from cortex.concept.field import markers
+    game = pack.choose(args.game)
+    marks = markers.load(game)
+    cols = {c["label"]: c for c in capability.columns(marks) if c["use"] == "target"}
+    name = args.target or next(iter(cols), None)
+    if name in cols:
+        name = cols[name]["marker"]
+    if name not in marks or marks[name]["use"] != "target":
+        print(f"no target '{args.target}' (have: {', '.join(cols)})")
+        return 1
+    r = rig_search.rules(game)
+    height = args.height if args.height is not None else (r.height or r.start)
+    print(f"shooter search: {name} ({marks[name]['piece']}), roof {height:g} in, axle {args.axle_x:g} in from centre, "
+          f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown), the pack's "
+          "shot errors (as fly)")
+    t0 = time.time()
+    cells = shot.sweep(game, field.load(game)[0], marks[name], args.axle_x, args.wheel, height, lanes=args.lanes,
+                       progress=lambda z, n, w: print(f"  axle {z:.1f} in: {n} hood angles fit, widest window "
+                                                      f"{w * 0.25 / 0.3048:.1f} ft/s ({time.time() - t0:.0f} s)",
+                                                      flush=True))
+    ft = 0.25 / 0.3048
+    best = shot.fixed(cells, args.top)
+    if not best:
+        near = max(cells, key=lambda c: c.clean, default=None)
+        print("none scores robustly" + (f"; most clean releases: axle {near.axle_z:.1f} in, hood {near.deg:g} deg "
+                                        f"({near.clean})" if near and near.clean else ""))
+        return 1
+    print("fixed hood (one angle), widest speed window first:")
+    for k, c in enumerate(best, 1):
+        dists = sorted(c.robust)
+        print(f"  {k}. axle {c.axle_z:.1f} in, hood {c.deg:g} deg: window {c.window * ft:.1f} ft/s at "
+              f"{c.best[0]:.0f} in, {c.best[1] / 0.3048:.1f} ft/s; robust from {dists[0]:.0f} to {dists[-1]:.0f} in "
+              f"({len(dists)} distances)")
+    adj = shot.adjustable(cells, args.span, args.top)
+    print(f"adjustable hood (a range up to {args.span:g} deg), most robust distances first:")
+    for k, a in enumerate(adj, 1):
+        ds = sorted(a["distances"])
+        worst = min(v[0] for v in a["distances"].values())
+        print(f"  {k}. axle {a['axle_z']:.1f} in, hood {a['lo']:g} to {a['hi']:g} deg: robust from {ds[0]:.0f} to "
+              f"{ds[-1]:.0f} in ({len(ds)} distances), narrowest window {worst * ft:.1f} ft/s")
+    c = best[0]
+    print("concept keys, over cxConceptDefaults(), for the best fixed hood:")
+    for line in shot.keys(c, args.wheel, args.axle_x):
+        print("  " + line)
+    rng = next((a for a in adj if a["axle_z"] == c.axle_z), None)
+    if rng:
+        print(f"or an adjustable hood at the same axle ({rng['lo']:g} to {rng['hi']:g} deg):")
+        for line in shot.keys(c, args.wheel, args.axle_x, rng):
+            print("  " + line)
+    return 0
+
+
 def _search(args) -> int:
     from cortex.concept import search
     from cortex.concept.field import markers
@@ -308,6 +365,16 @@ def main(argv=None) -> int:
     p = sub.add_parser("drawn", help="write the targets each pose reaches into the concept's FeatureScript (Onshape)")
     p.add_argument("--game")
     p.add_argument("files", nargs="+", help="CX_FILE=CONCEPT_FS pairs")
+    p = sub.add_parser("shooter", help="sweep a shooter's axle height and hood angle against a target, as fly flies "
+                                       "them; the widest robust speed window as concept keys")
+    p.add_argument("--game")
+    p.add_argument("--target", help="a target column label or marker (default: the game's first)")
+    p.add_argument("--height", type=float, help="in: the lowest roof (a trench; default the pack's height limit)")
+    p.add_argument("--axle-x", type=float, default=-8.0, help="in from the robot's centre, + forward (default -8)")
+    p.add_argument("--wheel", type=float, default=2.0, help="in: the wheel's radius (default 2)")
+    p.add_argument("--lanes", type=int, default=1, help="lanes side by side, a piece apart (as d.lanes; default 1)")
+    p.add_argument("--span", type=float, default=40.0, help="deg: the widest hood range for an adjustable hood")
+    p.add_argument("--top", type=int, default=3, help="results per kind")
     p = sub.add_parser("search", help="sweep arm, elevator and four-bar geometries in the side plane against the "
                                       "pack's targets, rules and field; the best as concept keys")
     p.add_argument("--game")
@@ -350,6 +417,8 @@ def main(argv=None) -> int:
         return 0
     if args.cmd == "verdict":
         return _verdict(args)
+    if args.cmd == "shooter":
+        return _shooter(args)
     if args.cmd == "search":
         return _search(args)
     if args.cmd == "drawn":

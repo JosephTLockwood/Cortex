@@ -61,7 +61,14 @@ them) starts at step 6.
    on a size found by trying (a beam length, a pivot spot, travel), listing it as a question with what failed, and
    ask it in the report. Check a default against the library's (`cxRigDefaults()`, `cxConceptDefaults()`) and its
    words (`stages` below) before asking it.
-   **Search the geometry before building** (an elevator or arm concept; a shooter skips it): `uv run python -m
+   **A shooter's search**: `uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2`
+   sweeps the axle height (every 2 in up to where the hood fits under `--height`, the lowest roof) and the hood
+   angle (every 2 deg) and flies the outer lanes with `fly`'s own reach search: what it ranks is what `fly` will say.
+   It prints the best fixed hoods (widest robust speed window), the best hood ranges (most distances scored
+   robustly) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`). `--axle-x`, `--wheel` set
+   the axle's place along the robot and the wheel. Lanes side by side shoot in parallel: each lane past one narrows
+   the window (REBUILT under the trench: 4.1 ft/s one lane, 1.6 three, none four).
+   **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
    `intake`). It sweeps four families in the robot's side plane, `--families arm,elevator,elevator_arm,fourbar`

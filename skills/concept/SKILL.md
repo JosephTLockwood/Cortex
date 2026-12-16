@@ -18,10 +18,12 @@ starting", "Setup", "One round", "A Pose configuration" and "FeatureScript traps
 must be in front; load the Claude in Chrome tools in one ToolSearch call.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
-2. **Search first** (an elevator or arm concept; a shooter skips it): the brief fixed the archetype, the search sizes
-   it. `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json`
-   (`docs/kickoff.md`, step 3). Start from its best geometry's keys; when two families work, offer both. A family with
-   no result says why and by how much: put that in the brief.
+2. **Search first**: the brief fixed the archetype, the search sizes it. An elevator or arm concept:
+   `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json` (`docs/kickoff.md`,
+   step 3); start from its best geometry's keys; when two families work, offer both. A shooter: `./cx python -m
+   cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes>` (about 2 min,
+   run it in the background): the axle height and hood angles with the widest robust speed window, as keys (a fixed
+   hood, or a hood range). A search with no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
    `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`), a rough
    custom block when none fits. Check every default against the library before using it.

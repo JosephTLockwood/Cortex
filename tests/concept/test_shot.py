@@ -1,0 +1,56 @@
+"""The shooter search (cortex.concept.shot): its exits are the block's, and its ranking. The sweep itself flies
+through flight.reach (tested there); these run without the field."""
+import pytest
+from cortex.concept import cx, shot
+
+# blind_drum4 as built (rebuilt_2026, 4 lanes, axle -8, 0, 12 in, 2 in wheel): stand -6.05, 0 heading 0
+BUILT = "CX exit lane:1 p:-6.2961,-0.2252,0.3918 d:0.2079,0,0.9781 speed:9.75 setting:hood_78"
+HOOD_TOP_IN = (18.163, 19.3374)     # its CX arch shooter hood_top_in over hood 60..82
+
+
+def test_the_exit_and_hood_top_are_the_blocks():
+    (x, z), (dx, dz) = shot.exit_at((-8, 12), 5.91, 2, 78)
+    assert (x, z) == pytest.approx(((-6.2961 + 6.05) / 0.0254, 0.3918 / 0.0254), abs=0.005)
+    assert (dx, dz) == pytest.approx((0.2079, 0.9781), abs=1e-4)
+    assert (shot.hood_top(12, 5.91, 2, 82), shot.hood_top(12, 5.91, 2, 60)) == pytest.approx(HOOD_TOP_IN, abs=1e-3)
+
+
+def test_the_lines_fly_the_outer_lanes_a_piece_apart():
+    c = cx.parse(shot.lines(-8, 12, 5.91, 2, [78], 22, lanes=4))
+    ex = c.settings["hood_78"]
+    assert ex.lanes == [1, 4]
+    assert ex.local_p[:, 1] / 0.0254 == pytest.approx([-8.865, 8.865], abs=0.005)
+    assert ex.local_p[0] == pytest.approx([-6.2961 + 6.05, -0.2252, 0.3918], abs=1e-3)   # the built lane 1
+    assert c.box[5] == pytest.approx(22 * 0.0254)
+
+
+def cell(z, deg, robust):
+    c = shot.Cell(z, deg, robust={d: (w, v) for d, w, v in robust})
+    if robust:
+        d, w, v = max(robust, key=lambda r: r[1])
+        c.window, c.best = w, (d, v)
+    return c
+
+
+CELLS = [cell(10, 76, [(59, 5, 7.0), (69, 3, 7.0)]), cell(12, 78, [(59, 5, 7.0), (69, 4, 7.0), (79, 2, 7.25)]),
+         cell(12, 64, [(150, 1, 9.0), (180, 1, 9.5)]), cell(12, 90, []), cell(14, 70, [(59, 2, 7.0)])]
+
+
+def test_a_fixed_hood_is_ranked_by_window_then_distances():
+    assert [(c.axle_z, c.deg) for c in shot.fixed(CELLS)] == [(12, 78), (10, 76), (14, 70)]
+
+
+def test_an_adjustable_hood_covers_the_most_distances_within_its_span():
+    best = shot.adjustable(CELLS, span=20)[0]
+    assert (best["axle_z"], best["lo"], best["hi"]) == (12, 64, 78)
+    assert sorted(best["distances"]) == [59, 69, 79, 150, 180]
+
+
+def test_the_keys_carry_the_fastest_release_and_a_step():
+    c = CELLS[1]
+    rng = shot.adjustable(CELLS, span=20)[0]
+    fixed = shot.keys(c, 2, -8)
+    assert "d.hoodMin = 78 * degree;" in fixed and fixed[-1].startswith("d.speed = 7.5;")
+    ranged = shot.keys(c, 2, -8, rng)
+    assert "d.hoodMin = 64 * degree;" in ranged and "d.hoodStep = 2 * degree;" in ranged
+    assert ranged[-1].startswith("d.speed = 9.75;")
