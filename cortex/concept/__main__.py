@@ -144,6 +144,28 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
     return out
 
 
+def mismatch(text: str, game: str) -> str | None:
+    """Why these CX lines are not this game's (their rule limits differ from the pack's), else None."""
+    from cortex.concept.search import rules
+    m = re.search(r"^CX limits .*$", text, re.M)
+    if not m:
+        return "no 'CX limits' line (not a concept's lines?)"
+    got = dict(re.findall(r"(\w+):(\S+)", m.group(0)))
+    r = rules(game)
+    for key, want in (("start_height_max_in", r.start), ("extension_max_in", r.ext)):
+        if key in got and got[key] != "none" and abs(float(got[key]) - want) > 0.5:
+            return f"its {key} is {got[key]}, {game}'s is {want:g}"
+    return None
+
+
+def _header(path: Path, text: str) -> str:
+    """Which concept and how old: '<file>: <concept name>, written 3 min ago'."""
+    name = re.search(r"^CX concept .*?name:(.*)$", text, re.M)
+    age = (time.time() - path.stat().st_mtime) / 60
+    when = f"{age:.0f} min" if age < 120 else f"{age / 60:.0f} h" if age < 72 * 60 else f"{age / 1440:.0f} days"
+    return f"{path}: {name.group(1).strip() if name else '(no concept name)'}, written {when} ago"
+
+
 def _fly(args) -> int:
     from cortex.concept import field
     game = pack.choose(args.game)
@@ -156,10 +178,18 @@ def _fly(args) -> int:
         if stamp is not None and stamp != seen:
             seen = stamp
             t1 = time.perf_counter()
-            lines = judge(args.file.read_text(encoding="utf-8"), game, args.target, mesh,
-                          not getattr(args, "no_reach", False), args.cmd == "rate")
-            print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
-                  flush=True)
+            text = args.file.read_text(encoding="utf-8")
+            print(_header(args.file, text), flush=True)
+            why = mismatch(text, game)
+            if why:
+                print(f"not {game}'s lines: {why}. Build the concept (cx.run posts its lines) or pass --file.")
+                if not args.watch:
+                    return 1
+            else:
+                lines = judge(text, game, args.target, mesh,
+                              not getattr(args, "no_reach", False), args.cmd == "rate")
+                print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
+                      flush=True)
         if not args.watch:
             if seen is None:
                 print(f"no {args.file}")

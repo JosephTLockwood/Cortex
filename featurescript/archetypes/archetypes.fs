@@ -593,13 +593,19 @@ export function cxHoodSettings(s is map) returns array
         });
 }
 
+// the hood plate's distance from the axle: 0.85 piece over a 4 in wheel, growing with the wheel
+export function cxHoodR(s is map) returns ValueWithUnits
+{
+    return 0.85 * s.piece + s.wheelR - 2 * inch;
+}
+
 // one exit per lane at hood angle `hood`, robot frame: { p, d }
 export function cxShooterExits(s is map, hood is ValueWithUnits) returns array
 {
     const c = cos(hood);
     const sn = sin(hood);
     const out = 3 * inch;
-    const up = 0.4 * s.piece;
+    const up = 0.4 * s.piece + s.wheelR - 2 * inch;
     var exits = [];
     for (var k = 0; k < s.lanes; k += 1)
     {
@@ -629,7 +635,7 @@ export function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
         for (var cz in [-0.125, 0.125])
         {
             const x = hx * inch;
-            const z = 0.85 * s.piece + cz * inch;
+            const z = cxHoodR(s) + cz * inch;
             top = max(top, s.axle[2] + x * sin(a) + z * cos(a));
         }
     return top;
@@ -641,7 +647,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     const A = s.axle;
     const R = s.wheelR;
     fCylinder(context, id + "wheel", { "bottomCenter" : A + vector(0 * inch, -across / 2, 0 * inch), "topCenter" : A + vector(0 * inch, across / 2, 0 * inch), "radius" : R });
-    const plate = vector(2 * inch, 0 * inch, 0.85 * s.piece);
+    const plate = vector(2 * inch, 0 * inch, cxHoodR(s));
     fCuboid(context, id + "hood", { "corner1" : A + plate + vector(-3.5 * inch, -across / 2, -0.125 * inch), "corner2" : A + plate + vector(3.5 * inch, across / 2, 0.125 * inch) });
     opTransform(context, id + "turn", { "bodies" : qCreatedBy(id + "hood", EntityType.BODY), "transform" : rotationAround(line(A, vector(0, -1, 0)), s.hood) });
     const wheel = qCreatedBy(id + "wheel", EntityType.BODY);
@@ -681,7 +687,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     }
     lk = append(lk, lCyl(context, id + "lookAxle", A + vector(0 * inch, -across / 2 - 0.25 * inch, 0 * inch), A + vector(0 * inch, across / 2 + 0.25 * inch, 0 * inch), 0.25 * inch,
                 "Concept shooter axle", "shooter"));
-    const hr = 0.85 * s.piece;
+    const hr = cxHoodR(s);
     lk = append(lk, lSector(context, id + "lookHood", vector(A[0], across / 2, A[2]), vector(0, -1, 0), vector(1, 0, 0), hr - 0.125 * inch, hr + 0.125 * inch,
                 s.hood + 90 * degree, 212 * degree, across, "Concept shooter hood arc (" ~ r2(s.hood / degree) ~ " deg)", "shooter"));
     const lip = lBox(context, id + "lookLip", A + vector(0 * inch, -across / 2, hr - 0.125 * inch), A + vector(5.5 * inch, across / 2, hr + 0.125 * inch), "Concept shooter hood lip", "shooter");
@@ -1154,14 +1160,24 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     var ins = cxIntakeSpec(fs);
     ins.stowDeg = d.stowDeg;
     ins.intakeDeg = d.intakeDeg;
+    if (d.intakeReach != undefined)
+        ins.reach = d.intakeReach;
+    if (d.intakeRollerD != undefined)
+        ins.rollerD = d.intakeRollerD;
+    if (d.intakeWidth != undefined)
+        ins.width = d.intakeWidth;
     var ss = cxShooterSpec(fs, d.lanes);
     ss.hood = d.hood;
     ss.hoodMin = d.hoodMin;
     ss.hoodMax = d.hoodMax;
     ss.hoodStep = d.hoodStep;
-    // the axle height as a concept input
+    // the axle's place and the wheel as concept inputs
     if (d.axleZ != undefined)
         ss.axle = vector(ss.axle[0], ss.axle[1], d.axleZ);
+    if (d.axleX != undefined)
+        ss.axle = vector(d.axleX, ss.axle[1], ss.axle[2]);
+    if (d.wheelR != undefined)
+        ss.wheelR = d.wheelR;
     const ssPose = cxShooterAtPose(ss, d.pose);
     const shooterHood = ssPose.hood;
 
@@ -1170,6 +1186,8 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
+    if (d.hopperWidth != undefined)
+        hs.binW = d.hopperWidth;
     const hopper = cxHopper(context, id + "hopper", hs);
     var shooter = cxShooter(context, id + "shooter", ssPose);
     // the turret: a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
@@ -1266,11 +1284,15 @@ function robotInputs(definition is map) returns map
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : definition.heightMax, "extMax" : definition.extMax,
             "hopperWall" : definition.hopperWall, "preload" : definition.preload, "axleZ" : definition.axleZ, "turret" : definition.turret,
-            "piece" : definition.piece };
+            "piece" : definition.piece, "axleX" : definition.axleX, "wheelR" : definition.wheelR, "hopperWidth" : definition.hopperWidth,
+            "intakeReach" : definition.intakeReach, "intakeRollerD" : definition.intakeRollerD, "intakeWidth" : definition.intakeWidth };
 }
 
 // A concept's inputs (the bounds' defaults above). A short concept file (featurescript/concepts/*.fs)
-// merges its own numbers over these and calls cxConceptBuild. axleZ undefined: the shooter spec's 18.8 in.
+// merges its own numbers over these and calls cxConceptBuild. Undefined keys take the block's own: axleZ 18.8 in,
+// axleX -8 in (behind centre), wheelR 2 in, hopperWidth the frame less the floor motors, intakeReach 10 in,
+// intakeRollerD 2 in, intakeWidth the frame less 2 in. heightMax is the lowest roof the robot must fit under at
+// every pose and hood setting: the starting height, or lower for a trench or tunnel the robot drives under.
 // The game, set from its pack at kickoff: target (the marker the arcs aim at, field frame, m), the piece
 // (diameter, kg, drag coefficient), and the rules: starting height, extension past the frame, preload.
 export function cxConceptDefaults() returns map
@@ -1279,6 +1301,8 @@ export function cxConceptDefaults() returns map
             "length" : 26 * inch, "width" : 26 * inch, "lanes" : 3, "hood" : 73 * degree, "hoodMin" : 45 * degree,
             "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
             "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined,
+            "axleX" : undefined, "wheelR" : undefined, "hopperWidth" : undefined,
+            "intakeReach" : undefined, "intakeRollerD" : undefined, "intakeWidth" : undefined,
             "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch, "pieceKg" : 0.227, "drag" : 0.5,
             "heightMax" : 30 * inch, "extMax" : 12 * inch, "preload" : 8 };
 }

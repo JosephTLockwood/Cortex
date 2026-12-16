@@ -1,0 +1,67 @@
+# A shooter concept, to copy
+
+Copy to `featurescript/concepts/<name>.fs`, set the import to the current library version (`docs/pins.md`), then
+replace every number with the game's (`brief --game <id>`, the pack's `field/markers.yaml` and `pieces/`). Robot
+frame, inches: x forward, y left, z up. Field frame for the stand and target: metres. Keys left out take
+`cxConceptDefaults()` (`featurescript/archetypes/archetypes.fs`), which are REBUILT 2026's: set the game's own
+`target`, `piece`, `pieceKg`, `drag`, `heightMax`, `extMax`, `preload` for any other game.
+
+```
+FeatureScript 3132;
+import(path : "onshape/std/common.fs", version : "3132.0");
+export import(path : "37cb9ebabbd2a1ca1883ba26/<version>/261b42bd0af409b257a5db40", version : "<microversion>");
+
+// S: fixed full-width drum shooter, no turret, hood; roller intake; tall hopper with a moving floor.
+annotation { "Feature Type Name" : "S drum" }
+export const sDrum = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+        annotation { "Name" : "Pose", "Default" : CxPose.SCORE }
+        definition.pose is CxPose;
+    }
+    {
+        var d = {};
+        d.pose = definition.pose;
+        // game: the target marker's position (field frame, m) and the piece
+        d.target = vector(-3.6449, 0.0, 1.825);
+        d.piece = 5.91 * inch;
+        d.pieceKg = 0.227;
+        d.drag = 0.5;
+        // limits: heightMax is the lowest roof at any pose and hood setting (start height, or a trench under it)
+        d.heightMax = 22 * inch;
+        d.extMax = 12 * inch;
+        d.preload = 8;
+        // where it shoots from (field frame) and the frame
+        d.standX = -6.05 * meter;
+        d.standY = 0 * meter;
+        d.heading = 0 * degree;
+        d.length = 29 * inch;
+        d.width = 25 * inch;
+        // shooter: lanes are pieces side by side; the wheel, the axle's place, the hood range, the exit speed
+        d.lanes = 4;
+        d.wheelR = 2.5625 * inch;     // a 5.125 in flywheel
+        d.axleX = -8 * inch;          // behind the frame centre
+        d.axleZ = 13 * inch;
+        d.hood = 60 * degree;
+        d.hoodMin = 40 * degree;
+        d.hoodMax = 85 * degree;
+        d.hoodStep = 5 * degree;
+        d.speed = 8.0;                // m/s
+        d.turret = undefined;         // or cxTurretSpec(...)
+        // intake: a pivot arm (the only intake block; a slide is drawn as a pivot with the same reach)
+        d.stowDeg = 100 * degree;
+        d.intakeDeg = -20 * degree;
+        d.intakeReach = 10 * inch;
+        d.intakeRollerD = 3 * inch;
+        d.intakeWidth = 23 * inch;
+        // hopper: wall height and width (undefined width: the frame less the floor motors)
+        d.hopperWall = 8 * inch;
+        d.hopperWidth = 20 * inch;
+        cxConceptBuild(context, id, d, "S: fixed drum, hood, roller intake, tall hopper");
+    });
+```
+
+Then build it (`cx.push`, ctrl+s, `cx.run`), add the Pose configuration (`docs/playbook.md`), and only then run
+`fly` and `rate`: they read the `CX` lines the build posts. Watch the lines for: `setting hood_<deg> ... WARNING
+taller than` (that hood setting is dropped: lower `axleZ` or narrow the hood range), `start_overhang` (the shooter's
+side plates past the frame's back: move `axleX` forward), and the hopper's `holds` count against `preload`.

@@ -396,14 +396,25 @@ def main(argv: list[str]) -> int:
     if not argv:
         print("usage: fs_lint.py <file.fs>...", file=sys.stderr)
         return 2
+    if argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
     pins_file = ROOT / "docs" / "pins.md"
     pins = pins_file.read_text(encoding="utf-8") if pins_file.exists() else None
-    errors = 0
+    errors = warnings = 0
     for arg in argv:
         p = Path(arg)
+        if not p.is_file():
+            print(f"{arg}: no such file", file=sys.stderr)
+            errors += 1
+            continue
         for f in lint_text(arg.replace("\\", "/"), p.read_text(encoding="utf-8"), pins):
             print(f)
             errors += f.severity == "error"
+            warnings += f.severity != "error"
+    n = len(argv)
+    print(f"fs_lint: {n} file{'s' * (n != 1)}, {errors} error{'s' * (errors != 1)}, "
+          f"{warnings} warning{'s' * (warnings != 1)}" + ("" if errors else " - OK to push"))
     return 1 if errors else 0
 
 

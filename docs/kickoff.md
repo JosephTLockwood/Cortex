@@ -79,17 +79,19 @@ them) starts at step 6.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
-   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept copies an
-   existing concept file and sets these over `cxConceptDefaults()`:
+   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept starts from
+   `docs/shooter_concept_example.md` and sets these over `cxConceptDefaults()`:
 
    | Key | What | Unit |
    |---|---|---|
    | `target` | the target marker's `position` from `field/markers.yaml` | `vector(x, y, z)`, plain metres |
    | `piece`, `pieceKg`, `drag` | the piece's diameter, mass, drag coefficient (the pack's `pieces/`) | length, kg, Cd |
-   | `heightMax`, `extMax`, `preload` | the rules' starting height, extension past the frame, preload | length, length, count |
+   | `heightMax`, `extMax`, `preload` | the lowest roof at any pose and hood setting (the starting height, or a trench the robot drives under), extension past the frame, preload | length, length, count |
    | `standX`, `standY`, `heading` | where it shoots from, field frame: a rough place in the scoring zone (`fly` then says the range it scores from) | length, angle |
    | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
+   | `wheelR`, `axleX` | flywheel radius (default 2 in), axle fore/aft from the frame centre (default -8 in) | length |
+   | `hopperWidth`, `intakeReach`, `intakeRollerD`, `intakeWidth` | hopper width (default: frame less the floor motors), intake arm reach, roller diameter, width | length |
 
    An elevator or arm concept starts from `docs/rig_concept_example.md` and sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
    `cxRigConceptBuild(context, id, d, "<letter>: <one line>")`):
