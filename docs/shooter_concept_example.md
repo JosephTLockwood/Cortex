@@ -57,6 +57,8 @@ export const sDrum = defineFeature(function(context is Context, id is Id, defini
         // hopper: wall height and width (undefined width: the frame less the floor motors)
         d.hopperWall = 8 * inch;
         d.hopperWidth = 20 * inch;
+        // a game of many pieces: d.hopperFull = true (frame wide, walls to heightMax) and
+        // d.hopperExtend = 10 * inch (the bin slides out with the intake) instead of the two lines above
         cxConceptBuild(context, id, d, "S: fixed drum, hood, roller intake, tall hopper");
     });
 ```

@@ -92,6 +92,7 @@ them) starts at step 6.
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
    | `wheelR`, `axleX` | flywheel radius (default 2 in), axle fore/aft from the frame centre (default -8 in) | length |
    | `hopperWidth`, `intakeReach`, `intakeRollerD`, `intakeWidth` | hopper width (default: frame less the floor motors), intake arm reach, roller diameter, width | length |
+   | `hopperFull`, `hopperExtend` | the bin across the frame inside its rails with walls to `heightMax` (floor motor under it); how far the bin slides out with the intake (inside `extMax`; `rate` carries what it holds out) | bool, length |
 
    An elevator or arm concept starts from `docs/rig_concept_example.md` and sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
    `cxRigConceptBuild(context, id, d, "<letter>: <one line>")`):

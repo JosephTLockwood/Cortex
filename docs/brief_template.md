@@ -44,6 +44,7 @@ cycle). A build with no warnings can still miss every goal: the verdict is where
 - pickup: <pickups, comma separated (elevator or arm concepts)>
 - holds: <pieces held at once (a hopper)>
 - cycle_s: <the longest a pack test's cycle may take, s>
+- per_s: <pieces scored a second over a cycle (a robot that carries many; use it instead of cycle_s)>
 - height_in: <the tallest at any pose, in (a trench or the start height)>
 - weight_lb: <115 or the game's limit>
 

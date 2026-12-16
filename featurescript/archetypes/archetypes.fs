@@ -727,7 +727,9 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
 // game's rules for emptying by hand and pinch points on the piece's path.
 // s: piece, lanes, inletX (handoff_in), deck, binW, wall, feederX (piece centre at the feeder's
 //    foot), lean, feederLen (foot to top, along the feeder), rollerD, floorReduction,
-//    feederReduction, lb, facing (1: inlet at the front; -1: the hopper turned round)
+//    feederReduction, lb, facing (1: inlet at the front; -1: the hopper turned round), extend (how far the
+//    bin's front wall slides out with the intake: an extending hopper, drawn see-through; 0 none),
+//    motorUnder (the floor X60 under the floor, so the bin can be as wide as the frame)
 // Connectors: mount (bin floor centre), handoff_in (the inlet, piece moving back), feeder (the
 //   feeder's foot, z along it), handoff_out (the feeder's top, piece moving up it).
 // =============================================================================================
@@ -741,7 +743,8 @@ export function cxHopperSpec(frame is map, lanes is number) returns map
     return { "piece" : frame.piece, "lanes" : lanes, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck,
             "binW" : frame.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch, "wall" : 10 * inch,
             "feederX" : -frame.length / 2 + 5.75 * inch, "lean" : 6 * degree, "feederLen" : 7.38 * inch,
-            "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1 };
+            "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1,
+            "extend" : 0 * inch, "motorUnder" : false };
 }
 
 // the feeder placed so its top is the shooter's handoff_in (robot frame, hopper facing forward)
@@ -793,7 +796,11 @@ export function cxHopperHolds(s is map) returns map
     const vol = binLen * (s.binW / inch) * (s.wall / inch);
     const inBin = floor(0.6 * vol / one);
     const inFeeder = s.lanes * floor(s.feederLen / s.piece);
-    return { "bin" : inBin, "feeder" : inFeeder, "total" : inBin + inFeeder, "vol" : vol, "binLen" : binLen };
+    // an extending hopper: the bin longer by `extend` with the intake out
+    const ext = s.extend == undefined ? 0 : s.extend / inch;
+    const outBin = floor(0.6 * (binLen + ext) * (s.binW / inch) * (s.wall / inch) / one);
+    return { "bin" : inBin, "feeder" : inFeeder, "total" : inBin + inFeeder, "vol" : vol, "binLen" : binLen,
+            "out" : outBin + inFeeder, "binOut" : outBin };
 }
 
 // fewer than the game's preload is a warning (the preload comes from the concept: rules are data)
@@ -825,7 +832,10 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
         cxName(context, walls[size(walls) - 1], "Concept hopper wall " ~ (side > 0 ? "L" : "R"));
     }
     // floor X60 outside the left wall near the back, face on the wall, body outward
-    const mFloor = cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
+    // (motorUnder: under the floor at the back, across the robot, so the bin can be frame wide)
+    const mFloor = s.motorUnder == true
+        ? cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, -KRAKEN.X60.len * inch / 2, s.deck - 1.5 * inch), vector(0, 1, 0))
+        : cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
     // the feeder, built upright about its foot and leaned back; its X60 inside it, near the foot
     fCuboid(context, id + "feeder", { "corner1" : vector(s.feederX - dep / 2, -across / 2, s.deck), "corner2" : vector(s.feederX + dep / 2, across / 2, zc + s.feederLen) });
     const feeder = qCreatedBy(id + "feeder", EntityType.BODY);
@@ -855,6 +865,9 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     }
     opTransform(context, id + "lean", { "bodies" : qUnion(concatenateArrays([[feeder, mFeeder.q], feedLook])), "transform" : rotationAround(line(vector(s.feederX, 0 * inch, zc), vector(0, -1, 0)), s.lean) });
     lk = concatenateArrays([lk, feedLook]);
+    if (s.extend != undefined && s.extend > 0.01 * inch)
+        lk = append(lk, lBox(context, id + "lookExtend", vector(s.inletX, -hw, s.deck), vector(s.inletX + s.extend, hw, s.deck + s.wall),
+                    "Concept hopper extension (out with the intake)", "storageWall"));
     const own = concatenateArrays([[floorQ], walls, [feeder]]);
     if (s.facing < 0)
         opTransform(context, id + "face", { "bodies" : qUnion(concatenateArrays([own, [mFloor.q, mFeeder.q], lk])), "transform" : hopperTurn(s) });
@@ -868,7 +881,8 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     var lines = ["arch hopper lanes:" ~ s.lanes ~ " bin_in:" ~ r4(h.binLen) ~ "x" ~ r4(s.binW / inch) ~ "x" ~ r4(s.wall / inch)
             ~ " inlet_in:" ~ inV(c.handoff_in.p) ~ " feeder_foot_in:" ~ inV(c.feeder.p) ~ " lean_deg:" ~ r2(s.lean / degree)
             ~ " feeder_len_in:" ~ r4(s.feederLen / inch) ~ " top_in:" ~ r4(bb.maxCorner[2] / inch)
-            ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)];
+            ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)
+            ~ (s.extend != undefined && s.extend > 0.01 * inch ? " extend_in:" ~ r4(s.extend / inch) ~ " holds_out:" ~ h.out : "")];
     lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
     return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
@@ -1186,8 +1200,24 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
+    // hopperFull: the bin across the frame inside its 1 in rails (the floor motor under it), walls up to the
+    // lowest roof less 1/2 in (a net or a lid); hopperWidth still wins, hopperWall does not
+    if (d.hopperFull == true)
+    {
+        hs.binW = fs.width - 2 * inch;
+        hs.motorUnder = true;
+        if (d.heightMax != undefined)
+            hs.wall = d.heightMax - fs.deck - 0.5 * inch;
+    }
+    if (d.hopperWall != undefined && d.hopperFull != true)
+        hs.wall = d.hopperWall;
     if (d.hopperWidth != undefined)
+    {
         hs.binW = d.hopperWidth;
+        hs.motorUnder = hs.motorUnder || d.hopperWidth > fs.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch + 0.01 * inch;
+    }
+    if (d.hopperExtend != undefined)
+        hs.extend = d.hopperExtend;
     const hopper = cxHopper(context, id + "hopper", hs);
     var shooter = cxShooter(context, id + "shooter", ssPose);
     // the turret: a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
@@ -1214,6 +1244,13 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     lines = append(lines, ho2.line);
     const hk = cxHopperCheck(hopper.holds, d.preload);
     lines = append(lines, hk.line);
+    // the extended bin's front against the rule's extension past the frame
+    if (hs.extend > 0.01 * inch)
+    {
+        const past = hs.inletX + hs.extend - fs.length / 2;
+        lines = append(lines, "check hopper_extend past_frame_in:" ~ r4(past / inch) ~ " limit_in:" ~ r4(d.extMax / inch)
+                    ~ (past > d.extMax + 0.001 * inch ? " WARNING the extended hopper reaches past the extension limit" : " OK"));
+    }
 
     const tail = cxRobotTail(context, d, T, fs, frame, archs, shooter, ss);
     lines = concatenateArrays([lines, tail.lines]);
@@ -1285,12 +1322,15 @@ function robotInputs(definition is map) returns map
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : definition.heightMax, "extMax" : definition.extMax,
             "hopperWall" : definition.hopperWall, "preload" : definition.preload, "axleZ" : definition.axleZ, "turret" : definition.turret,
             "piece" : definition.piece, "axleX" : definition.axleX, "wheelR" : definition.wheelR, "hopperWidth" : definition.hopperWidth,
+            "hopperFull" : definition.hopperFull, "hopperExtend" : definition.hopperExtend,
             "intakeReach" : definition.intakeReach, "intakeRollerD" : definition.intakeRollerD, "intakeWidth" : definition.intakeWidth };
 }
 
 // A concept's inputs (the bounds' defaults above). A short concept file (featurescript/concepts/*.fs)
 // merges its own numbers over these and calls cxConceptBuild. Undefined keys take the block's own: axleZ 18.8 in,
-// axleX -8 in (behind centre), wheelR 2 in, hopperWidth the frame less the floor motors, intakeReach 10 in,
+// axleX -8 in (behind centre), wheelR 2 in, hopperWidth the frame less the floor motors (hopperFull: the frame
+// inside its rails and walls to heightMax, as the 2026 robots that held 80), hopperExtend none (how far the bin
+// slides out with the intake, inside extMax), intakeReach 10 in,
 // intakeRollerD 2 in, intakeWidth the frame less 2 in. heightMax is the lowest roof the robot must fit under at
 // every pose and hood setting: the starting height, or lower for a trench or tunnel the robot drives under.
 // The game, set from its pack at kickoff: target (the marker the arcs aim at, field frame, m), the piece
@@ -1301,7 +1341,7 @@ export function cxConceptDefaults() returns map
             "length" : 26 * inch, "width" : 26 * inch, "lanes" : 3, "hood" : 73 * degree, "hoodMin" : 45 * degree,
             "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
             "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined,
-            "axleX" : undefined, "wheelR" : undefined, "hopperWidth" : undefined,
+            "axleX" : undefined, "wheelR" : undefined, "hopperWidth" : undefined, "hopperFull" : false, "hopperExtend" : undefined,
             "intakeReach" : undefined, "intakeRollerD" : undefined, "intakeWidth" : undefined,
             "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch, "pieceKg" : 0.227, "drag" : 0.5,
             "heightMax" : 30 * inch, "extMax" : 12 * inch, "preload" : 8 };

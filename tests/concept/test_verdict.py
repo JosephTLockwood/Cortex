@@ -64,3 +64,9 @@ def test_a_turret_shooter_is_judged_by_its_flights_not_the_rig(monkeypatch):
     turret = CX.replace("CX arch hopper", "CX arch shooter lanes:2\nCX arch hopper")
     verdict.judge(turret, "g", {"score": ["hub"]}, None)
     assert seen == ["shooter"]
+
+
+def test_an_extending_hopper_counts_what_it_holds_with_the_intake_out():
+    out = CX.replace("holds:33 bin_holds:33 feeder_holds:0",
+                     "holds:37 bin_holds:37 feeder_holds:0 extend_in:12 holds_out:66")
+    assert verdict.facts(out)["holds"] == 66

@@ -8,7 +8,9 @@ Goals live in the brief's `## Goals` section (docs/brief_template.md), one `- ke
   score      targets, the capability table's column labels (`reef_l4, reef_l2`, `hub`, `speaker`)
   pickup     pickups, column labels (`coral_station`, `floor_coral`); an elevator or arm concept only
   holds      pieces the robot holds at once (a shooter's hopper count)
-  cycle_s    the longest a pack test's cycle may take, seconds
+  cycle_s    the longest a pack test's cycle may take, seconds (one trip: for a robot that carries one or two)
+  per_s      the fewest pieces a pack test's cycle may score a second (a robot that carries many: a bigger
+             hopper makes the trip longer and the rate higher)
   height_in  the tallest the robot may be at any pose it prints, inches
   weight_lb  the heaviest it may be without bumpers and battery, pounds
 A line left out is not checked; a value still in <angle brackets> is the template's and is skipped.
@@ -18,7 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-KEYS = ("score", "pickup", "holds", "cycle_s", "height_in", "weight_lb")
+KEYS = ("score", "pickup", "holds", "cycle_s", "per_s", "height_in", "weight_lb")
 LISTS = ("score", "pickup")
 MET, WEAK, MISS, UNCHECKED = "MET", "WEAK", "MISS", "NOT CHECKED"
 
@@ -55,7 +57,9 @@ def goals(brief: str) -> dict:
 
 def facts(text: str) -> dict:
     """What the CX lines say outright: hopper count, the tallest envelope, mass, how many warnings."""
-    holds = [int(v) for v in re.findall(r"^CX arch hopper .*?\bholds:(-?\d+)", text, re.M)]
+    # the most at once: an extending hopper's count with the intake out (holds_out) where it prints one
+    holds = [int(v) for v in re.findall(r"^CX arch hopper .*?\bholds(?:_out)?:(-?\d+)", text, re.M)]
+    holds += [int(v) for v in re.findall(r"^CX arch hopper .*?\bholds_out:(-?\d+)", text, re.M)]
     heights = [float(v) for v in re.findall(r"^CX envelope .*?\bheight_in:([\d.]+)", text, re.M)]
     # the rules' weight (R103: no bumpers, no battery) where the build checks it, else the first mass line's total
     mass = (re.search(r"^CX check mass .*?\br103_lb:([\d.]+)", text, re.M)
@@ -76,6 +80,14 @@ def _unknown(names: list[str], cols: dict, use: str) -> list[Line]:
     have = ", ".join(k for k, c in cols.items() if c["use"] == use)
     return [Line(MISS, f"{'score' if use == 'target' else 'pickup'} {n}", f"no {use} column '{n}' (have: {have})")
             for n in names if n not in cols or cols[n]["use"] != use]
+
+
+def _cycle(t: dict) -> tuple:
+    """(test, seconds, its text, pieces a second): a cycle without a count carries one piece."""
+    c = t["cycle"]
+    if not c:
+        return t["name"], None, t.get("text", ""), None
+    return t["name"], c["total"], t.get("text", ""), c.get("per_s", 1 / c["total"])
 
 
 def _rig(concept, field, game: str, want: dict, cols: dict) -> tuple[list[Line], list]:
@@ -100,7 +112,7 @@ def _rig(concept, field, game: str, want: dict, cols: dict) -> tuple[list[Line],
         ok = next((v for v in got if v["ok"]), None)
         out.append(Line(MET, f"pickup {name}", capability.cell_text(ok, "pickup")) if ok else
                     Line(MISS, f"pickup {name}", capability.cell_text(got[0], "pickup") if got else "never gets there"))
-    cycles = [(t["name"], t["cycle"]["total"] if t["cycle"] else None, t.get("text", "")) for t in row["tests"]]
+    cycles = [_cycle(t) for t in row["tests"]]
     return out, cycles
 
 
@@ -113,7 +125,7 @@ def _shooter(concept, field, game: str, want: dict, cols: dict, marks: dict) -> 
         a = assess(concept, field, marks, cols[name]["marker"], game)
         text = a["line"].split(": ", 1)[-1].replace("WARNING ", "")
         out.append(Line(MET if a["firm"] else (WEAK if a["top"] else MISS), f"score {name}", text))
-        cycles += [(t["name"], t["cycle"]["total"] if t["cycle"] else None, t.get("text", "")) for t in a["tests"]]
+        cycles += [_cycle(t) for t in a["tests"]]
     for name in want.get("pickup", []):
         out.append(Line(UNCHECKED, f"pickup {name}",
                         "a shooter concept's pickups are not measured (only its intake rate)"))
@@ -149,6 +161,15 @@ def judge(text: str, game: str, want: dict, field) -> list[Line]:
             out.append(Line(MISS, "cycle_s", f"the pack's test {k}: {why}") if v is None else
                        Line(MET if v <= want["cycle_s"] else MISS, "cycle_s",
                             f"slowest {v:.1f} s ({k}) against {want['cycle_s']:g} s"))
+    if "per_s" in want:
+        if not cycles:
+            out.append(Line(UNCHECKED, "per_s", "no pack test ran a cycle"))
+        else:
+            dead = [c for c in cycles if c[1] is None]
+            k, v, why, r = dead[0] if dead else min(cycles, key=lambda c: c[3])
+            out.append(Line(MISS, "per_s", f"the pack's test {k}: {why}") if v is None else
+                       Line(MET if r >= want["per_s"] - 1e-9 else MISS, "per_s",
+                            f"slowest {r:.2f} a second ({k}, {r * v:.0f} in {v:.1f} s) against {want['per_s']:g}"))
     for key, unit in (("height_in", "in"), ("weight_lb", "lb")):
         if key in want:
             v = f[key]

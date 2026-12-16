@@ -263,8 +263,11 @@ class Budget:
                               f"{cap * 30 / math.pi:.0f} rpm)"))
         binding = min(limits, key=limits.get)
         firing = limits[binding]
-        holds = int(hop["holds"]) if "holds" in hop else 1
-        lines.append((True, f"hopper: holds {holds} {pc.name} ({'CX arch' if 'holds' in hop else 'no hopper'}); "
+        # an extending hopper collects with the intake out, so a trip carries what it holds then (holds_out)
+        holds = int(hop.get("holds_out", hop["holds"])) if "holds" in hop else 1
+        out_too = f", {hop['holds']} with the intake in" if "holds_out" in hop else ""
+        src = "CX arch" if "holds" in hop else "no hopper"
+        lines.append((True, f"hopper: holds {holds} {pc.name} ({src}{out_too}); "
                       f"empties in {holds / firing:.1f} s"))
         lines.append((True, f"firing rate {firing:.1f} a second at {speed / FT:.1f} ft/s: {binding} is the limit"))
         return out | {"lines": lines, "firing": firing, "binding": binding, "holds": holds, "lanes": lanes} | {
