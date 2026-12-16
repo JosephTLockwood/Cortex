@@ -117,28 +117,31 @@ def scatter(game: str, root: Path = pack.GAMES) -> dict:
 
 
 def _releases(ex: Exits, mark, bearing, distance, ring=False, turret=None):
-    """Where the robot stands and what leaves each exit when the first exit is `distance` from the target on this
+    """Where the robot stands and what leaves each exit when the lanes' middle is `distance` from the target on this
     bearing, aimed at it: (stand (x, y, heading), positions, unit directions, piece axes), one row per lane. A ring
     leaves flat (its hole axis up); any other piece leaves lengthwise along its direction.
     turret = (axis (x, y) robot frame, body heading deg, turn deg): the exits turn about the turret's axis to aim and
     the body keeps its heading; `turn` is how far the turret turned from its posted yaw (None without a turret)."""
     pos, way = ex.local_p, ex.local_d
     end = pos + getattr(ex, "end", 0.0)   # what is put `distance` short of the target: a held piece's leading end
+    # lanes side by side are aimed by their middle, as a driver or a heading snap aims the robot (2026-12-16: aiming
+    # lane 1 put a 4-lane drum's lane 4 17.7 in off the hub's centre, and no setting scored robustly)
+    mid = end.mean(axis=0)
     axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else (way if ex.local_a is None else ex.local_a)
     # a shot aims its exit's direction along the bearing; a held piece (a place: its direction may lean back, or
     # point straight down onto an upright peg) is reached with the robot facing the target over its exit
-    aim = way[0, :2] if ex.local_a is None and np.hypot(*way[0, :2]) > 1e-6 else end[0, :2]
+    aim = way[0, :2] if ex.local_a is None and np.hypot(*way[0, :2]) > 1e-6 else mid[:2]
     heading = bearing - np.degrees(np.arctan2(aim[1], aim[0]))
     r = _turn(heading)
     b = np.radians(bearing)
     if turret is not None:
         a = np.array([*turret[0], 0.0])
         rel = pos - a
-        ax, ay = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ rel[0])[:2]
+        ax, ay = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ (mid - a))[:2]
         x, y = np.array([ax, ay]) - (_turn(turret[1]) @ a)[:2]
         return ((float(x), float(y), float(turret[1] % 360)), rel @ r.T + [ax, ay, 0], way @ r.T, axis @ r.T,
                 float(heading - turret[1]))
-    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ end[0])[:2]
+    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ mid)[:2]
     return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T, None
 
 

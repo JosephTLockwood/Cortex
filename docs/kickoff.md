@@ -66,8 +66,9 @@ them) starts at step 6.
    angle (every 2 deg) and flies the outer lanes with `fly`'s own reach search: what it ranks is what `fly` will say.
    It prints the best fixed hoods (widest robust speed window), the best hood ranges (most distances scored
    robustly) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`). `--axle-x`, `--wheel` set
-   the axle's place along the robot and the wheel. Lanes side by side shoot in parallel: each lane past one narrows
-   the window (REBUILT under the trench: 4.1 ft/s one lane, 1.6 three, none four).
+   the axle's place along the robot and the wheel. Lanes side by side shoot in parallel, aimed by their middle (as a
+   driver aims): each lane past one narrows the window a little (REBUILT under the trench: 4.1 ft/s one lane, 2.5
+   four).
    **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named

@@ -54,3 +54,15 @@ def test_the_keys_carry_the_fastest_release_and_a_step():
     ranged = shot.keys(c, 2, -8, rng)
     assert "d.hoodMin = 64 * degree;" in ranged and "d.hoodStep = 2 * degree;" in ranged
     assert ranged[-1].startswith("d.speed = 9.75;")
+
+
+def test_lanes_side_by_side_are_aimed_by_their_middle():
+    # reach used to put lane 1 on the target's line: a 4-lane drum's lane 4 landed 17.7 in off the hub's centre
+    import numpy as np
+    from cortex.concept.flight import reach
+    ex = cx.parse(shot.lines(-8, 12, 5.91, 2, [78], 22, lanes=4)).settings["hood_78"]
+    mark = {"position": np.array([0.0, 0.0, 1.8])}
+    where, p, d, _, _ = reach._releases(ex, mark, 0.0, 1.5)
+    assert where[1] == pytest.approx(0.0, abs=1e-9)                          # straddling the target's line
+    assert p[:, 1] == pytest.approx([-8.866 * 0.0254, 8.866 * 0.0254], abs=1e-3)
+    assert -p[:, 0].mean() == pytest.approx(1.5)                             # the middle 1.5 m short

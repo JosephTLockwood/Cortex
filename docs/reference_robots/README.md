@@ -42,3 +42,7 @@ tip, `capability` drops it on from above; both now use `fly.PEG_CLEAR_M`, and th
 
 Doc fixes the runs asked for: list `search`'s target columns in `--help`; say to drop a target and re-run when every
 family fails; a turret example (a `cxShooterSpec` made in the concept); the team frame in the shooter example.
+
+Found 2026-12-16 with the shooter search: `fly` aimed a multi-lane shooter's lane 1 at the target, not the lanes'
+middle, so every 3- and 4-lane shooter read worse than it is (254 2026's drum: robust nowhere, now 59 to 128 in).
+Fixed in reach._releases.
