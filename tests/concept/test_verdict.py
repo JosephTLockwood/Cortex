@@ -1,0 +1,66 @@
+"""The verdict reads a brief's goals and the CX lines' own numbers; capability and fly do the judging."""
+import pytest
+from cortex.concept import verdict
+
+BRIEF = """# Brief: S
+
+## Open questions
+
+1. Something. Default: yes.
+
+## Goals
+
+- score: hub, outpost
+- holds: 80
+- cycle_s: 8 s
+- height_in: 22.25
+- weight_lb: <115 or the game's limit>
+
+## Answers
+
+defaults
+"""
+
+CX = """CX concept stand:-6.05,0 heading_deg:0 pose:SCORE hood_deg:60 speed:8 lanes:4 name:S
+CX arch hopper lanes:4 bin_in:18.9x20x16 holds:33 bin_holds:33 feeder_holds:0
+CX mass total_lb:88 with_bumpers_lb:102 pose:SCORE
+CX check mass r103_lb:74.99 limit_lb:115 OK
+CX envelope pose:SCORE height_in:21 front_past_frame_in:0 extension OK
+CX envelope pose:STOW height_in:23.5 front_past_frame_in:0 WARNING sticks 3 in out
+"""
+
+
+def test_goals_are_read_from_the_goals_section_and_template_values_skipped():
+    assert verdict.goals(BRIEF) == {"score": ["hub", "outpost"], "holds": 80, "cycle_s": 8, "height_in": 22.25}
+
+
+def test_an_unknown_goal_is_an_error_and_no_section_is_no_goals():
+    with pytest.raises(ValueError, match="reads score"):
+        verdict.goals("## Goals\n- speed: 5\n")
+    assert verdict.goals("# Brief\n## Answers\n") == {}
+
+
+def test_facts_are_the_tallest_envelope_the_rules_weight_and_the_hopper():
+    assert verdict.facts(CX) == {"holds": 33, "height_in": 23.5, "weight_lb": 74.99, "warnings": 1}
+
+
+def test_the_summary_counts_only_met_goals_and_names_the_misses():
+    lines = [verdict.Line(verdict.MET, "score hub", "robust"), verdict.Line(verdict.MISS, "holds", "33 of 80"),
+             verdict.Line(verdict.WEAK, "score l4", "clean; window 1 ft/s"),
+             verdict.Line(verdict.UNCHECKED, "pickup depot", "not measured")]
+    s = verdict.summary(lines, 2)
+    assert s.startswith("verdict: meets 1 of 3 goals") and "holds (33 of 80)" in s and "score l4 (clean)" in s
+    assert s.endswith("(and 2 build warnings)")
+
+
+def test_a_turret_shooter_is_judged_by_its_flights_not_the_rig(monkeypatch):
+    # a turret prints a CX joint line, which makes a rig; the shooter's own flights must still judge it
+    from cortex.concept import cx
+    seen = []
+    monkeypatch.setattr(verdict, "_columns", lambda game: ({"hub": {"use": "target", "marker": "red_hub"}}, {}))
+    monkeypatch.setattr(verdict, "_shooter", lambda *a: (seen.append("shooter") or [], []))
+    monkeypatch.setattr(verdict, "_rig", lambda *a: (seen.append("rig") or [], []))
+    monkeypatch.setattr(cx, "parse", lambda text: type("C", (), {"rig": object()})())
+    turret = CX.replace("CX arch hopper", "CX arch shooter lanes:2\nCX arch hopper")
+    verdict.judge(turret, "g", {"score": ["hub"]}, None)
+    assert seen == ["shooter"]

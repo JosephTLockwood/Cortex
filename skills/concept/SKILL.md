@@ -31,7 +31,9 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
    another concept. Add the Pose configuration (`docs/playbook.md`, "A Pose configuration").
 5. **Record** the `CX` lines in `tests/concept/data/<name>_cx.txt` (only the shown configuration's set).
 6. **Report** in inches: shooters `fly` and `rate`; arms and elevators `capability` (about 2 min, run it in the
-   background) then `drawn`. Say what it can't do and every question that came up. Anything ambiguous mid-build is
+   background) then `drawn`. End with the **verdict**: `./cx python -m cortex.concept verdict --game <id> --brief
+   games/<id>/briefs/<name>.md --file tests/concept/data/<name>_cx.txt`, a line per goal (met, weak, missed) and a
+   summary. Lead the report with its summary line: a clean build is not a good robot. Say what it can't do and every question that came up. Anything ambiguous mid-build is
    asked, with the default you'd take.
 
 Pin every library import to a version (`docs/pins.md`). Every surprise becomes a case in

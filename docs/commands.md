@@ -58,6 +58,7 @@ uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # f
 uv run python -m cortex.concept rate --game <id> --target <marker> --watch   # rates and cycle times
 uv run python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label"   # what each arm/elevator concept can do
 uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw its reached targets (arm/elevator)
+uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<name>.md --file <name>_cx.txt   # met / weak / missed against the brief's goals
 ```
 
 ## Where things are

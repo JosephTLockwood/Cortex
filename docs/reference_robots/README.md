@@ -6,7 +6,8 @@ used to check that a kickoff concept lands near a real winning design. After a l
 **How a run goes.** A fresh agent (no memory of this folder) gets only the robot's **pitch**, in a student's words,
 with no team name and no numbers, and the game id. It runs the concept flow (`skills/concept/SKILL.md`): brief with
 defaults taken, `search` for an elevator or arm, concept file, lint. Then the concept is built in a new Part Studio of
-the work document and `fly` / `rate` or `capability` run on its lines. The **scorecard** compares the concept with the
+the work document and `fly` / `rate` or `capability` run on its lines, and `verdict` reads them against goals set
+from the robot's facts (what it scored, held, its height). The **scorecard** compares the concept with the
 robot's **facts** (from its binder; inches): ✅ near enough for a kickoff block, ⚠️ off but expressible, ❌ the
 library can't draw it. Each ❌ is a library gap, each ⚠️ a doc or default to fix.
 

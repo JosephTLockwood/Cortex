@@ -32,6 +32,21 @@ readings would give different robots, or where the default goes against a team r
 
 1. <question>. Default: <answer> (<why>).
 
+## Goals
+
+What the concept must do, checked by `verdict` once it is built (`./cx python -m cortex.concept verdict --game <id>
+--brief <this file>`): one line a goal, a line left out is not checked. Targets and pickups are the capability
+table's column labels (`brief --game <id>`; e.g. `reef_l4`, `hub`, `speaker`). Set them from the pitch and the game,
+and from the best robots of a past game like it where they say more (how many pieces strong teams held, their
+cycle). A build with no warnings can still miss every goal: the verdict is where that shows.
+
+- score: <targets, comma separated>
+- pickup: <pickups, comma separated (elevator or arm concepts)>
+- holds: <pieces held at once (a hopper)>
+- cycle_s: <the longest a pack test's cycle may take, s>
+- height_in: <the tallest at any pose, in (a trench or the start height)>
+- weight_lb: <115 or the game's limit>
+
 ## Answers
 
 <the user's answers, numbered to match; "defaults" when the user takes them all>

@@ -22,11 +22,14 @@ filled one.
    name). Fill "What I understood" from the pitch (`$ARGUMENTS`): **every piece's pickup and every piece's scoring**
    (if the pitch leaves one out, that is a question), poses, frame, motors (only the pack's), COTS or custom, the
    limits that bite.
-3. Write the numbered open questions, each with the default you would take and why. Check each default against the
+3. Fill **Goals** (what `verdict` will check once it's built): the targets and pickups by column label, how many
+   pieces it holds, the cycle, the height (a trench, the start height) and the weight. Ask any you set beyond what
+   the pitch says, with your default.
+4. Write the numbered open questions, each with the default you would take and why. Check each default against the
    library's (`cxRigDefaults()`, `cxConceptDefaults()`, the key tables in `docs/kickoff.md`) before asking it.
-4. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the
+5. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the
    robot does (what it picks up or scores, the mechanism, the team's rules); a size found by trying (beam length,
    pivot spot, travel) can wait, listed with what failed.
-5. Write the answers into the brief. Briefs are git-ignored; they live with the game's pack.
+6. Write the answers into the brief. Briefs are git-ignored; they live with the game's pack.
 
 Questions that come up later go back into the brief and are asked, never guessed. Next: `/cortex:concept`.

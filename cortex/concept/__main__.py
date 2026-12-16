@@ -5,6 +5,7 @@
 | rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
 | capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
+| verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
 | search [--game ID] [--targets L,...] [--families arm,elevator,elevator_arm,fourbar] [--approach DEG] [--top N]
   [--profiles FILE | --record FILE] [--json]
 
@@ -201,6 +202,29 @@ def _fly(args) -> int:
         time.sleep(0.5)
 
 
+def _verdict(args) -> int:
+    from cortex.concept import field, verdict
+    game = pack.choose(args.game)
+    want = verdict.goals(Path(args.brief).read_text(encoding="utf-8"))
+    if not want:
+        print(f"{args.brief}: no '## Goals' section with a goal in it (docs/brief_template.md)")
+        return 1
+    if not args.file.exists():
+        print(f"no {args.file}: build the concept first (cx.run posts its lines)")
+        return 1
+    text = args.file.read_text(encoding="utf-8")
+    print(_header(args.file, text))
+    why = mismatch(text, game)
+    if why:
+        print(f"not {game}'s lines: {why}. Build the concept or pass --file.")
+        return 1
+    lines = verdict.judge(text, game, want, field.load(game)[0])
+    for ln in lines:
+        print(ln)
+    print(verdict.summary(lines, verdict.facts(text)["warnings"]))
+    return 0 if all(ln.state in (verdict.MET, verdict.UNCHECKED) for ln in lines) else 1
+
+
 def _search(args) -> int:
     from cortex.concept import search
     from cortex.concept.field import markers
@@ -277,6 +301,10 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
+    p = sub.add_parser("verdict", help="the built concept against its brief's goals: met, weak or missed, a line each")
+    p.add_argument("--game")
+    p.add_argument("--brief", required=True, help="the brief (games/<id>/briefs/<name>.md) with its '## Goals'")
+    p.add_argument("--file", type=Path, default=LATEST)
     p = sub.add_parser("drawn", help="write the targets each pose reaches into the concept's FeatureScript (Onshape)")
     p.add_argument("--game")
     p.add_argument("files", nargs="+", help="CX_FILE=CONCEPT_FS pairs")
@@ -320,6 +348,8 @@ def main(argv=None) -> int:
                                          label or Path(path).stem, cycles=not args.no_cycles))
         print("\n".join(capability.lines(rows)))
         return 0
+    if args.cmd == "verdict":
+        return _verdict(args)
     if args.cmd == "search":
         return _search(args)
     if args.cmd == "drawn":
