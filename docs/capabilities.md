@@ -46,8 +46,14 @@ docs only; **part** = some of it tested. FRCShaper's full catalogue: `docs/resea
 - Interaction: select, a card offers lines; `Tab`/arrows pick a line, `left/right` change a pill,
   `shift+left/right` move between pills, `1-9` run a line, `Enter` inserts and mates, `Esc` closes. `ctrl+z` right
   after undoes the whole run.
-- Keys: `shift+A` auto-assembler, `shift+L` assembly check, `shift+F` tidy tree, `shift+B` calculator, `A` part
-  search, `shift+K` quick settings, `shift+M` nest (Part Studio).
+- Keys: `shift+A` auto-assembler, `shift+L` assembly check, `shift+O` tidy (Part Studios and assemblies, Beta 10;
+  was `shift+F`), `shift+B` calculator, `A` part search, `shift+K` quick settings, `shift+M` nest (Part Studio).
+- **Beta 10 (2026-12-17 release notes, not yet re-checked here):** smaller popups, combined buttons and one-time
+  hints (they may cover a card the first time: close them), a quick setup page on first install. Nest: download the
+  layout as DXF, default sheets, small parts in big parts' holes. Typed offset for wheels and motion parts; one
+  custom spacer instead of a COTS stack; link your own FeatureScripts; the auto-assembler uses tapped holes round
+  bearings for retention and detects mirrored and patterned parts; AdvantageScope and Blender export fixed for some
+  parts. Re-check `cx.card()` and `cx.shaperButtons()` against the new popups before relying on them.
 - Cards render in **two shadow roots**: `#frcshaper-host` (assembly check, per-click cards) and
   `#frcshaper-worker-host` (the auto-assembler plan). Read both (`cx.card()`); click its buttons with real clicks at
   their positions (`cx.shaperButtons(re)`); `cx.click` doesn't trigger them.
