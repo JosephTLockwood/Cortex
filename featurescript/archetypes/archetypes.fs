@@ -3445,7 +3445,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 const a = cxPieceAxis(Tp, s.pieceDeg);
                 tip.a = a;
                 tip.d = a;
-                const below = asin(-a[2]) / degree;
+                const below = asin(max(-1, min(1, -a[2]))) / degree;   // a piece held straight down rounds past 1
                 pieceText = " piece_below_level_deg:" ~ r2(below);
                 if (d.targetDeg != undefined && d.targetDeg[pose] != undefined)
                 {
@@ -4099,8 +4099,8 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
                     { "low" : -53.26, "high" : 55.77 }));
         const pLow = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "low"), "arm.pivot"), 26.25);
         const pHigh = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "high"), "arm.pivot"), 26.25);
-        const belowLow = asin(-pLow[2]) / degree;
-        const belowHigh = asin(-pHigh[2]) / degree;
+        const belowLow = asin(max(-1, min(1, -pLow[2]))) / degree;
+        const belowHigh = asin(max(-1, min(1, -pHigh[2]))) / degree;
         cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);

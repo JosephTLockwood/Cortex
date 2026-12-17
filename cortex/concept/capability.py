@@ -132,8 +132,10 @@ def held(concept: Concept, game: str, marks: dict, root: Path = pack.GAMES) -> l
     rig = concept.rig
     out = []
     main = main_piece(game, marks, root)
-    for h in holds_of(concept):
-        name = h.get("piece") or main
+    # a hold that names no piece holds the pack tests' piece, else every piece the markers name (a claw that takes
+    # cones and cubes alike)
+    every = [main] if main else sorted({m["piece"] for m in marks.values() if m.get("piece")})
+    for h, name in ((h, n) for h in holds_of(concept) for n in ([h["piece"]] if h.get("piece") else every)):
         length = float(h["length_in"]) if "length_in" in h else piece(game, name, root).length / IN
         at, way = _vec(h["at_in"]), _vec(h["dir"])
         for pose in h["poses"].split(","):
