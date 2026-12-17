@@ -7,6 +7,13 @@ when a game needs one we don't have, the concept gets a rough custom block, buil
 
 ## Roadmap to kickoff (2027-01-09), set 2026-12-17
 
+**Building pieces, not blocks.** The library stops getting one block per mechanism. It keeps a handful of
+pieces (a pivot, a slide, a link, a release point where a piece leaves at a speed, a held point per game piece)
+plus the bought parts (frame and swerve, roller intake, hopper). Claude designs each mechanism on demand by putting
+pieces together: an elevator on a pivot is pivot + slide + pivot + held points; a shooter out the back is a pivot +
+a release point; a V intake is a link + a held point per piece. A mechanism no recipe covers gets a rough custom
+block, as before.
+
 **The rule:** work happens on a step of this graph, in order. Something new found mid-step goes under "Parked"
 below, unless it blocks the step. A step is done when its "done when" is true and the tests pass; then mark it
 `[x]` here. Changing the graph is a decision for the lead, written here first. The page that draws this graph
@@ -14,9 +21,9 @@ reads the table below; keep the ids.
 
 ```mermaid
 flowchart LR
+  A2[A2 FRCShaper Beta 10: our FeatureScripts in it] --> B1
   A1[A1 Merge branches] --> B1[B1 Release + held points on any joint]
   A1 --> B6[B6 Pack limits + telescope search]
-  A2[A2 FRCShaper Beta 10 re-check]
   A3[A3 Library L1.7] --> C1
   B1 --> B2[B2 Intake + hopper as parts] --> B3[B3 Shooter recipes]
   B1 --> B4[B4 V intake]
@@ -34,8 +41,8 @@ flowchart LR
 
 | Id | Step | Needs | Done when | Status |
 |---|---|---|---|---|
-| A1 | Merge `claude/kickoff-cleanup`, `claude/buy-print-make-research`, `claude/musing-nobel-ee6a19` (four-bar research) and `claude/elated-moore-cdd009` (the parts plan) into `main` | lead's OK | `main` has them all; tests and lint pass on `main` | [ ] |
-| A2 | Re-check FRCShaper Beta 10: cards and buttons the page helper reads, tidy key, nest DXF download, AdvantageScope export | | `docs/capabilities.md` FRCShaper section says checked; the two human steps below retried | [ ] |
+| A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [ ] |
+| A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [ ] |
 | A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
 | B1 | Release points and held points on any pivot or slide (parts plan step 1) | A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
 | B2 | Intake and hopper as parts like the elevator (step 2); four-bar intake from the research | B1 | the shooter example rebuilt from parts prints the same handoff lines | [ ] |
