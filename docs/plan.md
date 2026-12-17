@@ -85,6 +85,133 @@ fewer high-level decisions from scratch. Done: `cortex.local.toml` picks the tea
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       fix `docs/team_pack.md` where they get stuck.
 
+## Shooters from rig primitives (plan, 2026-12-17; not started)
+
+Why: the 1678 blind exam (`docs/reference_robots/1678_exam.md`) missed on library gaps, not geometry. The shooter
+side (`cxConcept` → `cxRobot`) is one fixed robot: frame + `cxIntake` + `cxHopper` + one `cxShooter`, and each
+variation has needed new library code (the hood, `cxRollerShooter`, and still no shooter on an elevator). The rig
+side (`cxRigConceptBuild` → `cxRigRobot`) already composes: joints (`cxJoint`, `d.joints`), links, plates and
+rollers on any joint (`d.plates`, `d.rollers`, `cxRollerStack`), boxes (`d.extras`), hand-offs (`d.handoffs`), holds
+per piece (`cxHold`). The exam built a tipping elevator from a hinge, a telescope and a wrist with no new block.
+Goal: build shooters the same way. Primitives: **joint, link, exit, hold**, plus the bought parts as rig blocks:
+**frame and bumpers, roller intake, hopper**. Then a shooter on an elevator, a pivoting roller box, a turret and an
+out-the-back shot are compositions, not blocks. The tests must never use the reference robots' numbers.
+
+What is already there (read 2026-12-17 on `claude/kickoff-cleanup`):
+- `cortex.concept.cx` reads `CX exit lane p d speed setting [axis]` with no idea which block printed it, and the rig
+  already prints its arm tips as exits (`setting:<arch>_<pose>`). `reach.rig_points` maps a setting back to a pose
+  through `Rig.pose_of` and stands the link boxes at that pose. So `fly`'s reach search can already read exits from
+  any link. What's missing is the FeatureScript side and a way to name a setting between poses (a hood angle).
+- `capability.held` already takes a hold on **any** joint (`joint:`, `rig.place`) and one hold per piece. The limit
+  is in FeatureScript: `cxHoldLinesDrop` prints `joint:<arm>.pivot`, `at` from the arm's pivot and `dir` in the
+  arm's plane, and only for the **last arm** (`cxRigRobot`, the place-tips block).
+- `verdict` judges a concept with a `CX arch shooter` line by its arcs (`__main__.assess`), and anything else with
+  joints by the capability table. Shooter pickups come out "not measured".
+
+### 1. The exit primitive: what it prints
+
+`cxExit(name, joint, at, dir, speed, lanes, pitch, poses, aim)`: `at` and `dir` are on the link that `joint` moves
+(home frame, robot coordinates, as for `d.plates`). `lanes` exits lie side by side, `pitch` apart, square to `dir`
+and to the joint axis. `speed` is the top exit speed (m/s). `poses` are where it releases. `aim` is optional, as
+`{ joint, values }`: a joint swept through settings inside a pose, such as a hood plate or a roller box's angle.
+It prints:
+- `CX exit lane:<k> p:<x,y,z m> d:<dx,dy,dz> speed:<m/s> setting:<name>_<pose>` (field frame, as now), one line per
+  lane and pose. With `aim`, one line per lane and aim value: `setting:<name>_<pose>@<v>` (`<v>` in the aim joint's
+  unit). A setting that breaks a limit (height, extension, a link clash at that value) prints no exit, the rule the
+  hood settings follow today (`cxRobotTail`: "a setting taller than the limit gets no exits").
+- `CX hold arch:<name> joint:<joint> at_in dir length_in:0 ends:front speed poses kind:shot|place`: the same thing in
+  the home frame, so the capability table and `verdict` see it as they see an arm's hold. `kind:shot` when
+  `speed` is above a toss (the pack's speed cap applies). `kind:place` for an arm's tip.
+- `CX arch exit name:<name> joint:<joint> lanes:<n> aim:<joint>|none`: the marker `verdict` keys on in place of
+  `CX arch shooter` (both are read, so old recordings still judge the same).
+- `CX arc` lines for the shown setting only (the drawn arcs `test_cx_mismatch` compares).
+
+Python changes: `Rig.pose_of` strips `@<v>`. `reach.rig_points` takes the pose's values with the aim joint set to
+`<v>`, and its cache key gains the value. That is all `reach` needs; `cx.parse` is unchanged.
+A turret is a revolute joint about z. Until `reach` reads the turret from the joint, the exit prints the
+`CX arch turret axis_in yaw_deg travel_deg` line when its chain contains a joint flagged `aim:"yaw"`.
+
+### 2. Does `cxHold` per piece draw a V intake?
+
+As data, yes: two `cxHold` entries with `piece:cone` and `piece:cube` at different `at` depths are two lines, and
+`capability.held` and `pickup` measure each piece's reach on its own. In FeatureScript, no. Three things are missing:
+- **Holds on any joint.** `cxHoldLinesDrop` must take `{ joint, origin }` in place of the arm spec. Then
+  `d.holds = [cxHold(...) with joint]` works at the concept level: on an intake's `d.joints` pivot, or on a
+  telescope that ends a chain with no arm after it (today its holds print from the last arm, which is the wrong
+  link). `dir` becomes a full vector, not an angle in the arm's plane.
+- **The V itself** is two angled `d.plates` on the intake's joint. It already draws, but nothing ties it to the
+  holds. That's fine for a concept, but `docs/rig_concept_example.md` should show it.
+- **Side tolerance.** `capability.pickup` moves the robot only along the approach (`STAND_STEPS_M`). A V's point
+  is that it takes a piece off centre, so a hold should carry `mouth_in` (its capture width), and pickup should
+  pass when the piece is within half of it to the side. Small, and geometry only.
+The drawn pieces (`drawPiece` from the holds) need a check that two holds on one joint draw two pieces.
+
+### 3. Moving over without breaking the tests
+
+The 263 Python tests read recorded CX lines (`tests/concept/data/*_cx.txt`) and the lines `shot.lines()` writes.
+None of them build FeatureScript. So the rule is: **the readers keep reading every line they read today, and no
+recording is re-recorded over**. New recordings go in new files.
+Steps, each its own session and branch, the tests green at the end of each:
+
+1. **Exit and hold on any joint** (FeatureScript `cxExit`, generalised `cxHoldLinesDrop`, `d.exits`, `d.holds`;
+   Python `pose_of`/`rig_points` for `@<v>`). Arm tips are printed through `cxExit` (same lines, so the rig
+   recordings still match). Done: a bench case in `cxJointBench` and a synthetic test (a made-up exit on a
+   made-up pivot, flown by `reach`). *Deletes:* the arm-only tip code in `cxRigRobot` (the `tips` block that
+   prints `CX exit`) and the arm-only branch of `cxRigHolds`.
+2. **Bought parts as rig blocks**: `cxIntake` returns joints + links + a hold at its mouth (like `cxElevator`);
+   `cxHopper` returns fixed links, its `holds` count line and a hand-off connector; `cxFrame` is already shared.
+   `cxRigConceptBuild` takes `d.intake` and `d.hopper`. Done: a rig concept with intake + hopper prints the same
+   `hopper_capacity` and hand-off lines as the shooter template for the same keys. *Deletes:* nothing yet.
+3. **Shooter recipes, not blocks**: FeatureScript helpers that return `{ joints, rollers, plates, exits }` for the
+   rig. `cxRollerBox(name, parentJoint, pivot, deg, reach, wheelR, piece, lanes)` is a pivot joint + `cxRollerStack`
+   + an exit `reach + 3 in` out, aimed by its own pivot. `cxHoodShooter(...)` is a flywheel roller (fixed or on a
+   joint) + a hood plate on a revolute joint about the axle + an exit 3 in out and `0.4 piece + wheelR - 2 in` up,
+   aimed by the hood joint. A turret is `cxJoint` about z under either one. The elevator shooter is `cxElevator`
+   with a roller box on its carriage joint. Out the back is a roller box past 90 deg, or a hood shooter on a
+   180 deg yaw. Done: a bench case each, and the shooter example (`docs/shooter_concept_example.md`) rebuilt as a
+   rig, its `CX exit` lines within 0.01 in and 0.1 deg of the template's (old lines against new lines, our own
+   example, no reference robot).
+4. **`shot.py` on the recipe**: `exit_at` becomes one offset `(u, n)` from a pivot at an angle (hood: `(3, up)`;
+   rollers: `(reach + 3, 0)`). The `kind` branches go, and the old names stay as thin wrappers until `test_shot.py`
+   is moved over. The axle-height sweep is already an elevator's travel search: add `--on-elevator` to report
+   the carriage heights (poses) as well as one fixed height. `keys()` prints rig keys (`d.exits`, `d.joints`)
+   next to the old `cxConceptDefaults` keys for one release, then only rig keys. *Deletes:* the duplicate box
+   geometry (`roller_corners`, `hood_top` re-implemented from the recipe's link boxes).
+5. **`verdict` on exits**: judge every `kind:shot` exit by its arcs (`assess`) and everything else by the
+   capability table, in one concept. Shooter pickups then get measured through the intake's hold. Done:
+   `test_verdict` passes on the old recordings, plus a new synthetic rig shooter recording.
+6. **`cxConcept` becomes a wrapper**: `cxShooterAsRig(d)` turns the old keys into a rig `d` and calls
+   `cxRigConceptBuild`, so students' "Cortex concept" feature and pinned concepts keep their keys for one library
+   version (pinned documents keep the old version anyway, `docs/pins.md`). Done: the shooter example's lines match
+   step 3's. *Deletes (next library version):* `cxRobot`, `cxRobotTail`, `cxRobotConns`, `cxShooterAtPose`,
+   `cxShooter`, `cxRollerShooter`, `cxShooterSpec`, `cxHoodSettings`, `hoodTop`, `rollerTop`, `cxShooterExits`,
+   `cxShooterConn`, the `cxTurret*` path, the shooter keys of `cxConceptDefaults`/`robotInputs`, and verdict's
+   `CX arch shooter` branch once no live concept prints it. That is roughly 700 lines of `archetypes.fs`. The
+   item "split the elevator / arm rig path into its own Feature Studio" (above) no longer applies: the rig becomes
+   the only path.
+
+### Risks
+
+- **Speed.** Aim values multiply the reach search's settings (poses × values), and the shooter search already
+  takes about 15 min at a 52 in roof. Aim values are not poses: no sweeps run between them, only the envelope
+  check, and `rig_points` caches per value.
+- **Onshape rebuild time.** The rig sweeps every move between poses. A hood shooter's settings must not become
+  poses, or the rebuild grows 9×.
+- **FeatureScript has no local tests.** Every step needs the benches rebuilt in Onshape through the browser, and
+  that's where the time goes. `fs_lint` catches only the known traps.
+- **Kickoff is 2027-01-09.** Steps 1 to 3 are additive and safe. Steps 4 to 6 change what students type, so don't
+  ship them in the week before kickoff.
+- **Two ways to build one shooter** for a while (template and rig). The docs must say which one is current. The
+  wrapper in step 6 keeps that short.
+- **Turret.** `reach` aims a turret from `CX arch turret`. Reading it off a joint is a later change; step 3 keeps
+  printing the line.
+- **Not fixed by this:** rings counted as balls in the hopper (holds −1) and the other flow gaps in the exam
+  write-up. Those are separate items.
+
+Open questions for the user before step 1: keep the "Cortex concept" feature's inputs for students, or have every
+concept written as a rig `d` map (step 6 assumes keep, for one version); the setting name `<exit>_<pose>@<v>`;
+whether the hood shooter's hood should be a real joint (it is the aim joint above) or stay a list of settings.
+
 ## Open question
 
 - Should the sweep checks see the drawn mechanism (it reaches up to ~3 in past the block's box)? Decide if the dry
