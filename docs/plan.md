@@ -133,11 +133,11 @@ fewer high-level decisions from scratch. Done: `cortex.local.toml` picks the tea
       `belts.fs`, `WCP-0204`...).
       Pushed to the library like any other studio, so a library version is per team or takes the team as an input:
       decide which when building it.
-- [ ] **Open question, decide before changing anything: buy, print or make, per mechanism.** COTS mode (kits only)
-      doesn't fit: the team designs its own superstructure. The real problem it aimed at is Claude modelling what
-      teams buy (rollers, hoppers, flywheels). Before touching `inventory.yaml`, `mode` or the blocks, find out per
-      mechanism what strong teams actually use: WCP systems (e.g. stub rollers), printed parts with bought tube, or
-      their own clever ones; then decide whether the pack keeps an inventory at all. "Copy the best, invent the rest."
+- [x] **Buy, print or make, per mechanism** (decided 2026-12-15, `docs/build_guide/buy_print_make.md`): strong teams
+      make the mechanisms and buy what turns. The pack keeps an inventory by role, each row `status: proven` or `new`,
+      plus a `print:` list; detail inserts bought parts and picks rollers from the game piece. Still to do: check the
+      26 `checked: false` part numbers and prices, count `on_hand` in the shop, and have concept blocks name their
+      roller pattern from the inventory.
 - [ ] Ask the other team for a pack to try it on (their standards, a short inventory, one example assembly), and
       fix `docs/team_pack.md` where they get stuck.
 

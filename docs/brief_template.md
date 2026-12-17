@@ -16,6 +16,8 @@ build goes back here as a new numbered question and is asked; it is never a sile
   `cxRigConceptBuild`, a rough custom block).
 - **Every piece, picked up**: where (floor, station, ...), from which side, through which mechanism.
 - **Every piece, scored**: which target marker, from where (stand position), how (shot, placed, dropped).
+- **Each piece, hard or soft**: picks the roller (hard: compliant wheels on hex; soft: firm smooth roller). Squeeze
+  and durometer are numbers to prototype, never a check.
 - **Poses**: stow, each pickup, each place (names the concept will use).
 - **Frame and drive**: perimeter, modules (from the settings unless the pitch says otherwise).
 - **Motors**: which and where; only those the settings allow.

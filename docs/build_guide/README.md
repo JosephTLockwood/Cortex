@@ -19,6 +19,41 @@ our guesses. One file per checklist area; each season adds to the same files.
 | Electronics and wiring | [electronics.md](electronics.md) |
 | Serviceability | [serviceability.md](serviceability.md) |
 | Unusual and clever | [clever.md](clever.md) |
+| Buy, print or make, per mechanism (2024 to 2026) | [buy_print_make.md](buy_print_make.md) |
+| Deploying four-bar intakes (2024 to 2026): builds, drives, failures | [four_bar.md](four_bar.md) |
+
+## Public CAD of strong robots
+
+Links to public Onshape documents (view only; read as text in Chrome, never copied or edited). "Read" says what was
+used here. Teams often post a reveal first and the final release at season end: these are the releases where known.
+Most links were collected from Chief Delphi release threads and a community CAD-links sheet
+([sheet](https://docs.google.com/spreadsheets/d/1acT6PpdR5l3zVhPqrehgamPsnUbk6yg-2JC5FcwIbb4/edit)); unread ones
+were not opened, so public access is unchecked.
+
+| Team | Season | Document | Release thread | Read |
+|---|---|---|---|---|
+| 1678 | 2024 | [CAD](https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944) | [CD 466792](https://www.chiefdelphi.com/t/citrus-circuits-2024-code-cad-and-strategy-release/466792) | no |
+| 1678 | 2025 | ["1678-2025-O-0000 CAD Release"](https://1678.onshape.com/documents/0d5fb3dc444f66866c3df100/w/3aa4dce6ea2c22f3ef57d096/e/0f84fb27f2a02ead9cf842de) | [CD 502199](https://www.chiefdelphi.com/t/1678-citrus-circuits-2025-cad-code-and-strategy-release/502199) | part names (buy_print_make) |
+| 1678 | 2025 | ["1678-2025-B-1100 Ghost Coral Intake CAD Release"](https://1678.onshape.com/documents/d215c211b1d9a52a9ded2eea/w/f43e86b13bd9c9507f75dcef/e/34d7db3c431882c4da6cbbb8) | | BOM part numbers |
+| 1678 | 2026 | ["1678-26c-0000 CAD Release"](https://1678.onshape.com/documents/acdaaf42764a293a9452326d/w/f887ef4c6a254c09c73344c3/e/a9684fa7665096e977b19c44) | [CD 521535](https://www.chiefdelphi.com/t/1678-citrus-circuits-2026-cad-and-robot-code-release/521535) | part names |
+| 1690 | 2025 | [Whisper](https://cad.onshape.com/documents/76609fe05a6594c5f9c4062a/w/437a97728f1629348e9dd7cf/e/465d3a35c190dab8355f1e5c) | [CD 501057](https://www.chiefdelphi.com/t/frc-orbit-1690-2025-robot-cad-release/501057) | 2025 measurements used "1690-25-0000 Post"; not checked that it is this link |
+| 1690 | 2026 | ["FRC 1690 2026 TopLevel CAD"](https://orbit1690.onshape.com/documents/d09a47dbfc1b125f63a78ac7/w/d71d2275472653904f9b717a/e/03166dd8363262636c9f6b66) | [CD 520673](https://www.chiefdelphi.com/t/frc-orbit-1690-2026-robot-cad-release/520673) | part names (filter only) |
+| 2910 | 2025 | [Spectre](https://2910.onshape.com/documents/f33ab032b00dc4b711aa86a6/w/951c0955d38b370eab02b587/e/415a66cb7efdf4aba6199086) | [CD 500310](https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2025/500310) | 2025 measurements used a document of this name; link not checked against it |
+| 2910 | 2026 | ["12 - 2026 ReBlitz Top Level Assembly"](https://2910.onshape.com/documents/dfb391aac173a4555d00a5b5/w/3dc64f602735252892b0e47b/e/6c654da4eb6b1710fb0900bd) | | part names (filter only) |
+| 6328 | 2025 | [CAD](https://cad.onshape.com/documents/752c92bc0cb71b1ec7171f89/w/bfe585a3bfcfc87b06dd485e/e/c16e3f66a232e11f1d8a9c4d) (one of five iteration documents) | [CD 477314](https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2025-build-thread/477314) | 2025 measurements used "25O" and "25D"; which of the five links they are not checked |
+| 6328 | 2026 | [CAD](https://cad.onshape.com/documents/d77939eb2949da2818a17a2b/w/66a08a06a78d03eb2b3e766e/e/0c98df107bd4bdf37c113658) | [CD 509595](https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2026-build-thread/509595) | no |
+| 6995 | 2025 | [NOMAD](https://cad.onshape.com/documents/bea9ddf84f17b35741c6b465/w/46df2dec86e787551c9c42ef/e/8c922cb598fc4dba574755cc) | [CD 499043](https://www.chiefdelphi.com/t/frc-6995-nomad-2025-cad-release/499043) | 2025 measurements used a document of this name; link not checked against it |
+| 1114 | 2025 | [Simbot Suzuki](https://cad.onshape.com/documents/8782ccd3db870fc41090b5e6/w/88d1084497e586d2c58a4051/e/f1dc3344d36d78907a60d4d9) | [CD 500046](https://www.chiefdelphi.com/t/team-1114-simbotics-2025-simbot-suzuki-cad-release/500046) | no |
+| 1114 | 2026 | [CAD](https://cad.onshape.com/documents/7959d159451177786d52dd9a/w/535bc31b66b0cc442967f1d0/e/a263c1a625ed8cf2484ae82f) | | no |
+| 971 | 2025 | [Fiddler](https://frc971.onshape.com/documents/7fe785bbcbd521f1316ad2c6/v/5a4a017acd66b28d2f8c7684/e/194d67360c254300114d8b67) | [CD 504817](https://www.chiefdelphi.com/t/971-cad-release-2025/504817) | no |
+| 971 | 2026 | [Mixtape](https://frc971.onshape.com/documents/cabaa0c1c77517916df80783/w/48cb057db38a03cc202ff44e/e/96844befd4591dac162d657b) | [CD 521651](https://www.chiefdelphi.com/t/971-spartan-robotics-cad-and-code-release-2026/521651) | no |
+| 3005 | 2025 | [Relay](https://cad.onshape.com/documents/be7ecb57773083221899273d/w/3ffbf14ecde31212fdcb4a6a/e/fe6648ecf44d2b65b2b452a4) | [CD 504887](https://www.chiefdelphi.com/t/3005-robochargers-cad-release-2025/504887) | no |
+| 3476 | 2024 | [Haleiwa](https://cad.onshape.com/documents/06584d587ece9540189d3751/w/7f5efefbe080c3a682283ce5/e/28b1cd5e01ae8a83148aa698) | [CD 477350](https://www.chiefdelphi.com/t/code-orange-3476-cad-and-code-release-2024/477350) | no |
+| 4481 | 2026 | [CAD](https://cad.onshape.com/documents/e6d1d2f001eb2f89176b20ea/w/ba89d3715fe9a5af9a10fecd/e/4f36a8167b109eeb3fe40b7b) (early, from the build thread) | [CD 507296](https://www.chiefdelphi.com/t/frc-4481-team-rembrandts-2026-build-thread-open-alliance/507296) | no |
+
+No public Onshape found: 254 (binders only: [2024](https://media.team254.com/2024/10/8f2607a0-2024-Tech-Binder.pdf),
+[2025](https://media.team254.com/2025/09/985607eb-2025-Tech-Binder-254.pdf), [2026](https://binder.team254.com/2026/)),
+2056 (PDF drawings and binder), 1323 (binder, SolidWorks), 4414, 118 (GrabCAD STEP), 148, 2767, 9128.
 
 ## Seasons read
 

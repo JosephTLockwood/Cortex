@@ -1,6 +1,12 @@
 # 5712's preferred parts, by role. Concepts and detail use these first and say when they go outside the list.
 # part: the vendor part number (checked: none may be discontinued). on_hand: true when the shop has stock, false
 # when it must be ordered, left out when unknown. Lengths in inches.
+# status: proven = strong teams have run it in a season (the default to design with); new = released after the 2026
+# season or not yet seen on a strong robot: offer it as an option and prototype it, don't make it the default.
+# checked: true = read off the vendor's docs or listing on 2026-12-14 (prices and stock not checked: vendor stores
+# rate-limited). false = from CAD, a forum post or a search snippet only.
+# Rows added 2026-12-14 come from docs/build_guide/buy_print_make.md. Check vendor release threads before each kickoff
+# and add what's new here as status: new.
 
 motors:
   - {part: WCP-0940, what: Kraken X60}
@@ -11,6 +17,14 @@ swerve:
 
 bearings:
   - {part: WCP-0783, what: "flanged bearing, 1/2 in hex, 1.125 in OD x 0.313 in WD"}
+  - {part: am-4489, what: "flanged bearing FR62RS, 3/8 in hex, 7/8 in OD", status: proven, checked: false, note: "1678 2025 intake rollers on 3/8 hex"}
+  - {part: 6656K12, what: "thin-section bearing (McMaster), big dead-axle pivots", status: proven, checked: false, note: "2910 2025 arm: four on a 2.5 in dead axle"}
+  - {what: "flanged bearing, 1.25 in ID x 47 mm OD, for HXL", status: new, checked: false, note: "WCP: coming soon (Dec 2026)"}
+
+shafts:
+  - {what: "1/2 in hex and 1/2 in rounded hex shaft", status: proven, note: "the default roller and drive shaft"}
+  - {part: WCP-0911, what: "3/8 in rounded hex shaft, 7075, 0.159 in ID", status: proven, checked: false, note: "small rollers (1678 2025)"}
+  - {what: "WCP HXL 1-1/8 in hex tube, 47 in: alu 1/16 wall (1 in hex ID) or 1/32 wall; polycarb 1/16 or 1/8 wall", status: new, checked: true, note: "Nov 2026; runs in a 1.25 in ID bearing; wide light rollers and pivots. Prototype before relying on it"}
 
 shaft_collars:
   - {part: WCP-0799, what: "1/2 in hex shaft collar"}
@@ -40,16 +54,69 @@ fasteners:
 pulleys:
   - {part: WCP-1802, what: "16T HTD, X44 SplineXS bore"}
   - {part: WCP-0565, what: "30T HTD, 1/2 in hex"}
+  - {what: "HTD 15 mm pulleys, 1/2 in hex", status: proven, checked: false, note: "elevator and high-load belts"}
+  - {what: "HXL-bore HTD pulleys 30T-72T (plastic)", status: new, checked: false}
+
+gears:
+  - {what: "20DP spur gears, 1/2 in hex and SplineXS bore", status: proven, checked: false, note: "1678 2026 deploy and climber: 14/46/84t, 18/62/68t"}
+  - {part: REV-21-3361, what: "14T 20DP gear, 1/2 in rounded hex", status: proven, checked: false, note: "15T: REV-21-3362. WCP-2705/2706 from a forum post could not be found"}
+  - {what: "HXL-bore 20DP gears 32T-84T (7075 or 4140)", status: new, checked: false}
+
+sprockets_chain:
+  - {what: "#25 sprockets and chain, 1/2 in hex", status: proven, checked: false, note: "deploy four-bars, climber gearbox (1678)"}
+  - {what: "#35 sprockets and chain", status: proven, checked: false, note: "high-load pivots, shooters (6328 2024)"}
+
+gearboxes:
+  - {what: "REV MAXPlanetary", status: proven, checked: false, note: "1678 and 1540 2025 climbers"}
+  - {part: WCP-1473-200, what: "WCP PlanetaryX gear set 3:1", status: new, checked: true, note: "4:1 WCP-1474-200, 5:1 WCP-1475-200; 1/2 hex socket base kit WCP-1476; out Oct 2026; cycloidal stage and brake still coming"}
 
 belts:
   - {part: WCP-2433, what: "44T HTD 9 mm", note: "every HTD 9 mm and 15 mm length WCP sells: the table in belts.fs"}
 
 wheels:
   - {part: WCP-1296, what: "2 in x 1 in flex wheel, 30A, 1/2 in hex"}
+  - {part: am-3949, what: "2.25 in compliant wheel, 35A, 1/2 in hex", status: proven, checked: true, note: "1678 2025, 1690 and 2910 2026"}
+  - {part: am-3945, what: "3 in compliant wheel, 35A, 1/2 in hex", status: proven, checked: true, note: "1678 and 1690 2025 indexers; colour suffix picks durometer (_green 35A)"}
+  - {part: am-3950, what: "compliant wheel, 3/8 in hex", status: proven, checked: false, note: "1678 2025 Orbit Intake; size to confirm"}
+  - {what: "4 in compliant wheel, 1/2 in hex", status: proven, checked: false, note: "2910 2026 intake"}
+  - {part: am-4716, what: "3 in Stealth wheel, 40A", status: proven, checked: false, note: "1678 2025 end effector"}
+  - {what: "2 in Stealth wheel, 35A", status: proven, checked: false, note: "1690 2026"}
+  - {part: REV-21-2031, what: "2 in wheel, 60A (read off 1678 CAD)", status: proven, checked: false, note: "1678 2025 end effector; REV page 404, may be renumbered"}
+  - {what: "WCP star flex wheel 6T x 3 in, 30A/45A/60A", status: new, checked: false, note: "Nov 2026"}
+  - {part: TTB-0010-BLACK, what: "TTB 2 in vectored intake wheel, 1/2 hex, 4-pack (2 left, 2 right)", status: new, checked: false, note: "Nov 2026; roller arms broke in drop tests: keep out of exposed corners"}
+
+rollers:   # smooth full-width rollers (dead axle); wheels on hex above is the default
+  - {what: "thin-wall aluminium tube with silicone, dead axle, printed hubs", status: proven, note: "254, 2910, 1690, 6328 (see print: stub hub)"}
+  - {part: WCP-1270, what: "roller tubing, 0.875 in ID x 1 in OD, 47 in", status: proven, checked: true}
+  - {part: WCP-1271, what: "1.125 in round tube stock", status: proven, checked: true}
+  - {what: "polycarbonate roller tube 0.875-1.5 in OD, 1/8 in wall", status: new, checked: false, note: "WCP Oct 2026"}
+  - {what: "silicone tubing, 45A", status: proven, checked: false, note: "254 2026 rollers and hood"}
+  - {part: WCP-1742, what: "stub roller stub shaft, 1/2 in OD x 2-1/4 in, 2-pack", status: proven, checked: true, note: "buy the stubs; print the hubs (4414, 1678, 6328)"}
+  - {part: WCP-2095, what: "WCP HXL roller hub, 1/2 hex ID x HXL OD", status: new, checked: false, note: "sleeves WCP-2099 (7/8 ID), WCP-2100 (1-1/8 ID); stub hubs WCP-2030/2031/2033; numbers inferred from WCP docs captions. Nov 2026; the bought alternative to hex-through rollers. Prototype one in the off-season"}
+  - {what: "heat-set inserts for printed hubs", status: proven, checked: false, note: "6328 2024"}
 
 tube:
   - {what: "2x1x1/16 aluminium tube", note: "elevator stages and frame rails"}
+  - {part: WCP-0374, what: "aluminium tube plug, 2x1, #10-32", status: proven, checked: true, note: "on 1/16 wall add sleeve WCP-0379 (2-pack); 1678 2025 elevator"}
+
+elevator:
+  - {part: WCP-2113, what: "WCP belt-in-tube block, 1/16 in wall tube only", status: new, checked: true, note: "Nov 2025; only 254 off-season; order early, supply slow"}
+  - {what: "SDS billet elevator bearing block", status: proven, checked: false, note: "the fallback: 254, 6328, 2056 2025"}
+  - {part: WCP-2072, what: "WCP elevator corner bearing block, no tube plug", status: proven, checked: true, note: "WCP-1810 has the plug"}
+  - {part: WCP-2023, what: "WCP HXL-bore clamping bearing block, centred", status: new, checked: true, note: "2.5 in wide: WCP-2025"}
+
+climber:
+  - {what: "Dyneema rope on a 1/2 in hex spool", status: proven, checked: false, note: "254 2024 and 2025"}
+  - {what: "ratchet and pawl", status: proven, checked: false, note: "254 2025; WCP sells one; or print it (1540)"}
 
 plate:
   - {what: "1/4 in 6061 plate", note: "bearing and motor plates, laser"}
   - {what: "1/8 in polycarbonate", note: "guides, laser"}
+  - {what: "1/4 in polycarbonate or SRPP", status: proven, note: "four-bar and slide-out intake plates (254, 1768, 2056)"}
+
+print:   # parts we print rather than buy, with the material strong teams used
+  - {what: "stub roller hub (WCP hub shape)", material: "Onyx, 6-8 walls", note: "1678: PA6-CF sheared; 4414 Onyx with steel shear pins"}
+  - {what: "roller hub or plug in polycarb tube", material: "Onyx or PA-CF, heat-set inserts", note: "5940: WCP alu plugs cracked, printed ones epoxied"}
+  - {what: "pulley with integrated collar on tube", material: "PA-CF", note: "254 2026 belt floor"}
+  - {what: "hood rack", material: "PAHT-CF", note: "340 2024; 4481's printed hood flexed: keep the hood rigid"}
+  - {what: "shaft collars and small spacers", material: Onyx, note: "1690 2026"}
