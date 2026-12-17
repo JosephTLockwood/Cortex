@@ -70,7 +70,7 @@ them) starts at step 6.
    pivot, the hood its angle from 20 to 160 deg (past 90 out the back), `--reach` its pivot to nip. No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
    end of the pack's `exit_speed_max` (none in the pack: up to 49 ft/s); the brief's `exit_speed_ft_s` is the same
    limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
-   release (found by the 1678 exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
+   release (found by a blind exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
    in parallel, aimed by their middle (as a driver aims).
    **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or

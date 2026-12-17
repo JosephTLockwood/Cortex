@@ -139,7 +139,8 @@ fewer high-level decisions from scratch. Done: `cortex.local.toml` picks the tea
 
 ## Shooters from rig primitives (plan, 2026-12-17; not started)
 
-Why: the 1678 blind exam (`docs/reference_robots/1678_exam.md`) missed on library gaps, not geometry. The shooter
+Why: a blind exam (2026-12-17; its results are kept out of the repo so it can be re-run blind) missed on library
+gaps, not geometry. The shooter
 side (`cxConcept` → `cxRobot`) is one fixed robot: frame + `cxIntake` + `cxHopper` + one `cxShooter`, and each
 variation has needed new library code (the hood, `cxRollerShooter`, and still no shooter on an elevator). The rig
 side (`cxRigConceptBuild` → `cxRigRobot`) already composes: joints (`cxJoint`, `d.joints`), links, plates and
