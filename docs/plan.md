@@ -24,6 +24,8 @@ flowchart LR
   A2[A2 FRCShaper Beta 10: our FeatureScripts in it] --> B1
   A1[A1 Merge branches] --> B1[B1 Release + held points on any joint]
   A1 --> B6[B6 Game limits in rig concepts]
+  A1 --> B7[B7 Search chains of pieces]
+  B7 --> C1
   A3[A3 Library L1.7] --> C1
   B1 --> B2[B2 Intake + hopper as pieces] --> B3[B3 Shooter from pieces]
   B3 --> C1[C1 Dry run]
@@ -31,7 +33,6 @@ flowchart LR
   C1 --> C3[C3 Library L1.8 + example]
   C3 --> K((Kickoff Jan 9))
   K --> D1[D1 Delete the fixed robot]
-  K --> D2[D2 Search chains of pieces]
 ```
 
 | Id | Step | Needs | Done when | Status |
@@ -43,9 +44,9 @@ flowchart LR
 | B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [ ] |
 | B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [ ] |
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
-| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
+| B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [ ] |
+| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
 | C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
-| D2 | After kickoff: the geometry search (`cortex/concept/search.py`) searches chains of pivots and slides instead of four families written in code (arm, elevator, elevator + arm, four-bar) | kickoff, B1 | `search` finds an elevator on a pivot with no family for it; the four family classes are deleted; tests pass | [ ] |
 | D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
 
 Cut 2026-12-17 (the lead: with pieces, Claude builds mechanisms when a game needs them, so the plan builds no
@@ -80,7 +81,7 @@ Each workstream below is its own session on its own branch, merged when done.
       approach), rules, frame and bumper; returns the ones that reach every target, stow under the start height and
       clear the bumper, ranked by margin, as `cxRigDefaults()` keys; `docs/kickoff.md` step 3 runs it before
       building. `capability` says how far short ("in the way" with a distance). Next: the `/concept` skill reads
-      `--json`; pickups other than openings and floor points; the families become chains of pieces (roadmap D2).
+      `--json`; pickups other than openings and floor points; the families become chains of pieces (roadmap B7).
 - [x] **FeatureScript checker** (`tools/fs_lint.py`): a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
       tighter than `~`, enums not exported, missing inputs to FRCDesign calls) run before each push.
 - [ ] **Master sketch**: a feature that draws the chosen concept's skeleton from its CX numbers (frame, bumpers, limits,
