@@ -46,6 +46,9 @@ export const sDrum = defineFeature(function(context is Context, id is Id, defini
         d.hoodStep = 5 * degree;
         d.speed = 8.0;                // m/s
         d.turret = undefined;         // or cxTurretSpec(...)
+        // a top and bottom roller box instead of the hood: d.shooter = "rollers"; axleX/axleZ its pivot, hood its
+        // angle (past 90 deg out the back), wheelR the rollers, d.rollerReach = 7 * inch (pivot to nip); a ring: d.pieceThick (it goes
+        // through flat)
         // intake: a pivot arm (the only intake block; a slide is drawn as a pivot with the same reach)
         d.stowDeg = 100 * degree;
         d.intakeDeg = -20 * degree;

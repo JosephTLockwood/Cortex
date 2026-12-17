@@ -238,11 +238,14 @@ def _shooter(args) -> int:
         lo, hi = (float(v) for v in args.hood_range.split(","))
         hoods = list(np.arange(lo, hi + 1e-9, shot.HOOD_STEP_DEG))
     cells = shot.sweep(game, field.load(game)[0], marks[name], args.axle_x, args.wheel, height, lanes=args.lanes,
-                       hoods=hoods, top=reach.arc_top(cap),
+                       hoods=hoods, top=reach.arc_top(cap), kind=args.kind, reach_in=args.reach,
                        progress=lambda z, n, w: print(f"  axle {z:.1f} in: {n} hood angles fit, widest window "
                                                       f"{w * 0.25 / 0.3048:.1f} ft/s ({time.time() - t0:.0f} s)",
                                                       flush=True))
     ft = 0.25 / 0.3048
+    from cortex.concept.flight.fly import piece as piece_of
+    pc = piece_of(game, marks[name]["piece"])
+    thick = round(shot.thick_in(pc), 3) if pc.shape == "torus" else None
     best = shot.fixed(cells, args.top)
     if not best:
         near = max(cells, key=lambda c: c.clean, default=None)
@@ -264,12 +267,12 @@ def _shooter(args) -> int:
               f"{ds[-1]:.0f} in ({len(ds)} distances), narrowest speed run {worst * ft:.1f} ft/s")
     c = best[0]
     print("concept keys, over cxConceptDefaults(), for the best fixed hood:")
-    for line in shot.keys(c, args.wheel, args.axle_x):
+    for line in shot.keys(c, args.wheel, args.axle_x, kind=args.kind, reach_in=args.reach, thick=thick):
         print("  " + line)
     rng = next((a for a in adj if a["axle_z"] == c.axle_z), None)
     if rng:
         print(f"or an adjustable hood at the same axle ({rng['lo']:g} to {rng['hi']:g} deg):")
-        for line in shot.keys(c, args.wheel, args.axle_x, rng):
+        for line in shot.keys(c, args.wheel, args.axle_x, rng, kind=args.kind, reach_in=args.reach, thick=thick):
             print("  " + line)
     return 0
 
@@ -360,7 +363,11 @@ def main(argv=None) -> int:
     p.add_argument("--wheel", type=float, default=2.0, help="in: the wheel's radius (default 2)")
     p.add_argument("--lanes", type=int, default=1, help="lanes side by side, a piece apart (as d.lanes; default 1)")
     p.add_argument("--span", type=float, default=40.0, help="deg: the widest hood range for an adjustable hood")
-    p.add_argument("--hood-range", help="deg lo,hi: the hood angles swept (default 30,86)")
+    p.add_argument("--hood-range", help="deg lo,hi: the hood (or roller box) angles swept (default 30,86; rollers "
+                   "20,160, past 90 out the back)")
+    p.add_argument("--kind", choices=("hood", "rollers"), default="hood",
+                   help="hood: a flywheel under a hood; rollers: a top and bottom roller box pivoting at the axle")
+    p.add_argument("--reach", type=float, default=7.0, help="in: a roller box's pivot to its nip (default 7)")
     p.add_argument("--top", type=int, default=3, help="results per kind")
     p.add_argument("--speed-max", type=float, help="ft/s: the fastest exit speed the shooter may plan, air margin "
                    "in (default the high end of the pack's exit_speed_max)")

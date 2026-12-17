@@ -66,7 +66,8 @@ them) starts at step 6.
    Each shot is a gravity arc (no air): it prints the best fixed hoods (most distances it goes in from, then the
    widest run of speeds that go in, which is how much of the opening the arc has to spare), the best hood ranges
    (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
-   20 % for air). No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
+   20 % for air). `--kind rollers` sweeps a top and bottom roller box instead (the usual NOTE shooter): the axle is its
+   pivot, the hood its angle from 20 to 160 deg (past 90 out the back), `--reach` its pivot to nip. No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
    end of the pack's `exit_speed_max` (none in the pack: up to 49 ft/s); the brief's `exit_speed_ft_s` is the same
    limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
    release (found by the 1678 exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
@@ -102,6 +103,7 @@ them) starts at step 6.
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
    | `wheelR`, `axleX` | flywheel radius (default 2 in), axle fore/aft from the frame centre (default -8 in) | length |
    | `hopperWidth`, `intakeReach`, `intakeRollerD`, `intakeWidth` | hopper width (default: frame less the floor motors), intake arm reach, roller diameter, width | length |
+   | `shooter`, `rollerReach`, `pieceThick` | `"hood"` (a flywheel under a hood, default) or `"rollers"`: a top and bottom roller box pivoting at `axleX`, `axleZ`, its angle `hood` (past 90 deg it fires out the back), `wheelR` the rollers' radius, `rollerReach` pivot to nip (default 7 in), `pieceThick` what the rollers squeeze (a ring's thickness: it goes through flat); the shooter search's `--kind rollers` sizes it and prints them | string, length, length |
    | `hopperFull`, `hopperExtend` | the bin across the frame inside its rails with walls to `heightMax` (floor motor under it); how far the bin slides out with the intake (inside `extMax`; `rate` carries what it holds out) | bool, length |
 
    An elevator or arm concept starts from `docs/rig_concept_example.md` and sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with

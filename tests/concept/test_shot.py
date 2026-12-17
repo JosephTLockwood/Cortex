@@ -73,3 +73,25 @@ def test_a_rings_size_is_its_outside_diameter():
     from cortex.concept.flight.fly import piece
     assert shot.diameter_in(piece("crescendo_2024", "note")) == pytest.approx(14.0, abs=0.1)
     assert shot.diameter_in(piece("rebuilt_2026", "fuel")) == pytest.approx(5.91, abs=0.05)
+
+
+# the FeatureScript's roller box (crescendo_2024, 1 lane, 14 in NOTE 2 in thick, pivot -6, 0, 10 in, 2 in rollers,
+# reach 7, box at 135 deg, out the back): its exit connector and its CX arch shooter hood_top_in over 120..150
+ROLLER_EXIT_IN = (-13.0711, 17.0711)
+ROLLER_TOP_IN = (19.4167, 21.2103)
+
+
+def test_a_roller_box_exits_along_its_angle_through_its_pivot():
+    (x, z), (dx, dz) = shot.exit_at((-6, 10), 14, 2, 135, "rollers", 7)
+    assert (x, z) == pytest.approx(ROLLER_EXIT_IN, abs=1e-3)
+    assert (dx, dz) == pytest.approx((-0.7071, 0.7071), abs=1e-4)          # past 90 deg: out the back
+    # the rollers squeeze the ring's thickness
+    tops = [shot.roller_span(10, 2, 2, a, 7)[1] for a in range(120, 151, 5)]
+    assert (min(tops), max(tops)) == pytest.approx(ROLLER_TOP_IN, abs=1e-3)
+
+
+def test_the_roller_keys_name_the_kind():
+    c = cell(10, 135, [(60, 3, 9.0)])
+    ks = shot.keys(c, 2, -6, kind="rollers", reach_in=7)
+    assert 'd.shooter = "rollers";' in ks[-2] and ks[-1] == "d.rollerReach = 7 * inch;"
+    assert not any("rollers" in k for k in shot.keys(c, 2, -6))
