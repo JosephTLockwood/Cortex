@@ -108,9 +108,9 @@ def _runs(hits) -> dict:
 
 
 def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 2.0, height_in: float | None = None,
-          axle_zs=None, hoods=None, progress=None, lanes: int = 1) -> list[Cell]:
+          axle_zs=None, hoods=None, progress=None, lanes: int = 1, top: float | None = None) -> list[Cell]:
     """Every axle height x hood angle that fits under `height_in`, flown by reach.search (one call per axle height:
-    all its hood angles at once)."""
+    all its hood angles at once). `top`: the fastest release tried (m/s, a gravity arc; reach.arc_top of a cap)."""
     from cortex.concept import cx
     from cortex.concept.flight import reach
     from cortex.concept.flight.fly import piece as piece_of
@@ -126,7 +126,7 @@ def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 
         if not fits:
             continue
         concept = cx.parse(lines(axle_x, z, piece_in, wheel_in, fits, height_in or 60.0, lanes=lanes))
-        found = reach.search(concept, field, mark, game)
+        found = reach.search(concept, field, mark, game, top=top)
         for h in fits:
             name = f"hood_{h:g}"
             hits = [(round(r[0] / IN, 1), r[1], r[4]) for r in found["clean"] if r[3] == name]

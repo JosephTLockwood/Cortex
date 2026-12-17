@@ -46,6 +46,7 @@ goal: the verdict is where that shows.
 - pickup: <pickups, comma separated (elevator or arm concepts)>
 - holds: <pieces held at once (a hopper)>
 - height_in: <the tallest at any pose, in (a trench or the start height)>
+- exit_speed_ft_s: <a shooter's fastest planned exit speed, ft/s (left out: the high end of the pack's exit_speed_max)>
 
 ## Answers
 

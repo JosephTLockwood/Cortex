@@ -48,7 +48,7 @@ uv run ruff check .
 uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
 uv run python tools/fs_lint.py featurescript/<file>.fs   # FeatureScript traps and pins, before every push
 uv run python -m cortex.concept search --game <id> --targets a,b --json   # geometries that work, before a concept
-uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood
+uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood (--speed-max ft/s)
 uv run python -m cortex.concept games                     # the game packs (* = active)
 uv run python -m cortex.concept brief --game <id>         # rules, pieces, scoring and markers on one screen
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured

@@ -21,7 +21,7 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
 2. **Search first**: the brief fixed the archetype, the search sizes it. An elevator or arm concept:
    `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json` (`docs/kickoff.md`,
    step 3); start from its best geometry's keys; when two families work, offer both. A shooter: `./cx python -m
-   cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes>` (about 2 min,
+   cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes> --speed-max <the brief's exit_speed_ft_s>` (about 2 min,
    run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances, as keys (a fixed
    hood, or a hood range). A search with no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,

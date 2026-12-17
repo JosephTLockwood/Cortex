@@ -10,6 +10,8 @@ Goals live in the brief's `## Goals` section (docs/brief_template.md), one `- ke
   pickup     pickups, column labels (`coral_station`, `floor_coral`); an elevator or arm concept only
   holds      pieces the robot holds at once (a hopper's count by volume)
   height_in  the tallest the robot may be at any pose it prints, inches
+  exit_speed_ft_s  not a goal of its own: the fastest exit speed a shooter may plan (air margin in); a score
+             goal counts only shots under it. Left out: the high end of the pack's exit_speed_max
 A line left out is not checked; a value still in <angle brackets> is the template's and is skipped.
 """
 from __future__ import annotations
@@ -17,7 +19,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-KEYS = ("score", "pickup", "holds", "height_in")
+KEYS = ("score", "pickup", "holds", "height_in", "exit_speed_ft_s")
 LISTS = ("score", "pickup")
 GONE = ("cycle_s", "per_s", "weight_lb")      # timed or weighed: not known at kickoff (cut 2026-12-16)
 MET, MISS, UNCHECKED = "MET", "MISS", "NOT CHECKED"
@@ -105,7 +107,8 @@ def _shooter(concept, field, game: str, want: dict, cols: dict, marks: dict) -> 
     for name in want.get("score", []):
         if name not in cols or cols[name]["use"] != "target":
             continue
-        a = assess(concept, field, marks, cols[name]["marker"], game)
+        cap = want["exit_speed_ft_s"] * 0.3048 if "exit_speed_ft_s" in want else None
+        a = assess(concept, field, marks, cols[name]["marker"], game, cap)
         out.append(Line(MET if a["firm"] else MISS, f"score {name}",
                         a["line"].split(": ", 1)[-1].replace("WARNING ", "")))
     for name in want.get("pickup", []):

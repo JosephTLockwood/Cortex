@@ -199,6 +199,23 @@ def test_more_exit_settings_score_from_no_fewer_places(monkeypatch):
     assert places(one_hood) <= places(swept) and len(swept["settings"]) == 3
 
 
+def test_a_top_speed_tries_no_release_faster(monkeypatch):
+    field, mark = goal()
+    monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())
+    lines = cx.parse(shooter_lines(hood_deg=(60,)))
+    free = reach.search(lines, field, mark, REG["reference"])
+    top = sorted(h[1] for h in free["clean"])[len(free["clean"]) // 2]
+    capped = reach.search(lines, field, mark, REG["reference"], top=top)
+    assert capped["clean"] and max(h[1] for h in capped["clean"]) <= top + 1e-9
+    assert {h[:1] + h[1:2] for h in capped["clean"]} <= {h[:1] + h[1:2] for h in free["clean"]}
+
+
+def test_the_speed_cap_is_the_packs_high_estimate_less_the_air_margin():
+    assert reach.speed_cap("rebuilt_2026") == pytest.approx(12.0)      # estimates.yaml exit_speed_max high
+    assert reach.speed_cap("crescendo_2024") is None                    # no estimate: no cap
+    assert reach.arc_top(12.0) == pytest.approx(12.0 / fl.AIR_MARGIN) and reach.arc_top(None) is None
+
+
 DATA = __import__("pathlib").Path(__file__).parent / "data"
 
 

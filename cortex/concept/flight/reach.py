@@ -161,6 +161,23 @@ def within_travel(concept: Concept, turn: float | None) -> bool:
     return any(lo - 1e-6 <= yaw + k * 360 <= hi + 1e-6 for k in (-2, -1, 0, 1, 2))
 
 
+def speed_cap(game: str, root: Path = pack.GAMES) -> float | None:
+    """The fastest exit speed a shooter may plan, air margin included (m/s): the high end of the pack's
+    estimates.yaml exit_speed_max, None when the pack has none (then every speed up to SPEED_MAX is tried)."""
+    try:
+        e = pack.find(game, "estimates.yaml:estimates.exit_speed_max", root)
+    except (KeyError, FileNotFoundError):
+        return None
+    return units.to_si(e.data["high"], e.data["unit"])
+
+
+def arc_top(cap: float | None) -> float | None:
+    """The fastest gravity-arc release to try under a planned cap (m/s): the cap less the air margin, since the
+    plan adds AIR_MARGIN to what the arc needs."""
+    from cortex.concept.flight.fly import AIR_MARGIN
+    return None if cap is None else cap / AIR_MARGIN
+
+
 def _fly(field, pc, mark, P, D, A, S):
     """Fly m releases of every lane: P, D, A are (m, lanes, 3) positions, unit directions and piece axes, S the m
     speeds. Returns the codes (m, lanes) and the raw result."""

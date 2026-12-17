@@ -68,11 +68,15 @@ def _mark(args) -> int:
     return 0
 
 
-def assess(concept, field, marks: dict, name: str, game: str) -> dict:
-    """The reach search at one target: {found, firm (it scores), line, top (the best release)}."""
+def assess(concept, field, marks: dict, name: str, game: str, cap: float | None = None) -> dict:
+    """The reach search at one target: {found, firm (it scores), line, top (the best release)}. `cap`: the fastest
+    exit speed a shooter may plan (m/s, air margin in), default the pack's (reach.speed_cap)."""
     from cortex.concept.flight import reach
-    found = reach.search(concept, field, marks[name], game)
+    cap = reach.speed_cap(game) if cap is None else cap
+    found = reach.search(concept, field, marks[name], game, top=reach.arc_top(cap))
     firm, line, top = reach.describe(found, name)
+    if cap is not None:
+        line += f" (planned exit speeds up to {cap / 0.3048:.0f} ft/s)"
     return {"found": found, "firm": firm, "line": line, "top": top}
 
 
@@ -220,18 +224,21 @@ def _shooter(args) -> int:
     if name not in marks or marks[name]["use"] != "target":
         print(f"no target '{args.target}' (have: {', '.join(cols)})")
         return 1
+    from cortex.concept.flight import reach
+    cap = args.speed_max * 0.3048 if args.speed_max else reach.speed_cap(game)
     r = rig_search.rules(game)
     height = args.height if args.height is not None else (r.height or r.start)
     print(f"shooter search: {name} ({marks[name]['piece']}), roof {height:g} in, axle {args.axle_x:g} in from centre, "
           f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown); "
-          + "gravity arcs, no air (geometry)")
+          + "gravity arcs, no air (geometry); "
+          + (f"planned exit speed up to {cap / 0.3048:.0f} ft/s" if cap else "no top exit speed (the pack has none)"))
     t0 = time.time()
     hoods = None
     if args.hood_range:
         lo, hi = (float(v) for v in args.hood_range.split(","))
         hoods = list(np.arange(lo, hi + 1e-9, shot.HOOD_STEP_DEG))
     cells = shot.sweep(game, field.load(game)[0], marks[name], args.axle_x, args.wheel, height, lanes=args.lanes,
-                       hoods=hoods,
+                       hoods=hoods, top=reach.arc_top(cap),
                        progress=lambda z, n, w: print(f"  axle {z:.1f} in: {n} hood angles fit, widest window "
                                                       f"{w * 0.25 / 0.3048:.1f} ft/s ({time.time() - t0:.0f} s)",
                                                       flush=True))
@@ -355,6 +362,8 @@ def main(argv=None) -> int:
     p.add_argument("--span", type=float, default=40.0, help="deg: the widest hood range for an adjustable hood")
     p.add_argument("--hood-range", help="deg lo,hi: the hood angles swept (default 30,86)")
     p.add_argument("--top", type=int, default=3, help="results per kind")
+    p.add_argument("--speed-max", type=float, help="ft/s: the fastest exit speed the shooter may plan, air margin "
+                   "in (default the high end of the pack's exit_speed_max)")
     p = sub.add_parser("search", help="sweep arm, elevator and four-bar geometries in the side plane against the "
                                       "pack's targets, rules and field; the best as concept keys")
     p.add_argument("--game")

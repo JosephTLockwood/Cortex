@@ -66,7 +66,10 @@ them) starts at step 6.
    Each shot is a gravity arc (no air): it prints the best fixed hoods (most distances it goes in from, then the
    widest run of speeds that go in, which is how much of the opening the arc has to spare), the best hood ranges
    (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
-   20 % for air). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
+   20 % for air). No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
+   end of the pack's `exit_speed_max` (none in the pack: up to 49 ft/s); the brief's `exit_speed_ft_s` is the same
+   limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
+   release (found by the 1678 exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
    in parallel, aimed by their middle (as a driver aims).
    **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or

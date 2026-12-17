@@ -33,6 +33,11 @@ def test_goals_are_read_from_the_goals_section_and_template_values_skipped():
     assert verdict.goals(BRIEF) == {"score": ["hub", "outpost"], "holds": 80, "height_in": 22.25}
 
 
+def test_a_top_exit_speed_is_read_as_a_number():
+    assert verdict.goals("## Goals\n- score: hub\n- exit_speed_ft_s: 39\n") == {"score": ["hub"],
+                                                                              "exit_speed_ft_s": 39}
+
+
 def test_an_unknown_goal_is_an_error_and_no_section_is_no_goals():
     with pytest.raises(ValueError, match="reads score"):
         verdict.goals("## Goals\n- speed: 5\n")
