@@ -33,9 +33,13 @@ reached is in git history.
 
 - **Block CAD is how ideas get compared.** A concept is a short FeatureScript that calls blocks
   (`featurescript/archetypes/archetypes.fs`), and every rebuild prints `CX` lines. The blocks answer architecture
-  questions before anyone details: the shot (flight with drag at every hood setting, the stands that score
-  robustly), the intake's sweep past the bumper, hand-off points lining up, height at each pose, extension, cycle
-  rate on the Kraken curves, mass and centre of mass.
+  questions before anyone details: the shot (a gravity arc at every hood setting, the stands it goes in from), the
+  intake's sweep past the bumper, hand-off points lining up, height at each pose, extension, what a hopper holds.
+- **Kickoff is geometry, not physics (2026-12-16).** A piece flies a gravity arc (no air); nothing guesses drag,
+  shot scatter, motion profiles, cycle times or weight. Guessed scatter swung a speaker's range from 49 to 98 in,
+  while drag moved a needed exit speed by under 20 %: so a shooter's exit speed is the arc's speed plus 20 %
+  (`AIR_MARGIN`), and the rest waits for measured pieces and real mechanisms (detail design, `cortex.calc`). The
+  physics code was deleted, not switched off, so it can't creep back in by accident.
 - **Blocks don't cover every mechanism.** When a game needs one we don't have, the concept gets a rough custom
   block, built then.
 - **Our own blocks, not KrayonCAD.** KrayonCAD (FRCDesign) is Assemblies only and its Part Studios are in a document
@@ -70,15 +74,12 @@ nothing scores, the reach table says which check the shots got furthest through.
 ## Capabilities, not requirements
 
 The `capability` table (`python -m cortex.concept capability --game G FILE=Label...`) shows what each concept can
-do: a column per pickup and scoring target the pack's markers name, front and back, stow height, motion times,
-cycle, weight (arm and elevator concepts; a shooter concept's reach and range come from `fly`, its rates from
-`rate`). No pass, fail or ranking: requirements written first would narrow the designs before they're tried.
+do: a column per pickup and scoring target the pack's markers name, front and back, and stow height (arm and
+elevator concepts; a shooter concept's reach and range come from `fly`). No pass, fail or ranking: requirements written first would narrow the designs before they're tried.
 - Back placing: what the last arm holds is a `CX hold` line, else read off a `CX exit` line with an `axis:`.
   Releasing short: the reach search flies the piece from where it's let go (`reach.search(top=)`).
 - Pickups: an opening's piece falls in (at most 10 in, `PICKUP_DROP_M`), a floor or seated piece is reached within
   3 in (`PICKUP_TOL_M`); both ESTIMATED.
-- Acceleration: `accel:` / `vel:` on `CX joint`, else the pack's `joint_accel_revolute` /
-  `joint_accel_prismatic` (ESTIMATED). The table's cycles use the profiles; `fly` and `rate` keep motor-only times.
 
 ## No HTML comparison page
 

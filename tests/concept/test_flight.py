@@ -24,15 +24,14 @@ def spot(x=1.0, y=0.0, **more):
             "entry": np.array([0.0, 0.0, -1.0])} | more
 
 
-def ball(d=0.15, mass=0.2, cd=0.5) -> fl.Piece:
-    return fl.Piece("ball", "sphere", mass, (cd, cd, cd), np.pi / 4 * d * d, d / 2, np.zeros((1, 3)), d / 2, d,
-                    None, 1.2)
+def ball(d=0.15) -> fl.Piece:
+    return fl.Piece("ball", "sphere", d / 2, np.zeros((1, 3)), d / 2, d, None)
 
 
 def tube(d=0.1, length=0.3, bore=None) -> fl.Piece:
     z = np.linspace(d / 2 - length / 2, length / 2 - d / 2, int(np.ceil(2 * length / d)))
     body = np.column_stack([0 * z, 0 * z, z])
-    return fl.Piece("tube", "cylinder", 0.5, (1, 1, 1), np.pi / 4 * d * d, d / 2, body, length / 2, length, bore, 1.2)
+    return fl.Piece("tube", "cylinder", d / 2, body, length / 2, length, bore)
 
 
 def hole(field, half=0.3):
@@ -40,23 +39,19 @@ def hole(field, half=0.3):
     return {"kind": "opening", "use": "target", "piece": "ball"} | {k: np.array(v) for k, v in entry["value"].items()}
 
 
-def one(field, pc, at, velocity, mark, axis=UP, cd=None):
-    out = fl.fly(field, pc, np.array([at], float), np.array([velocity], float), axis, mark, cd)
+def one(field, pc, at, velocity, mark, axis=UP):
+    out = fl.fly(field, pc, np.array([at], float), np.array([velocity], float), axis, mark)
     return int(out["code"][0]), fl.WHY[int(out["why"][0])]
 
 
 @pytest.mark.parametrize("game", TWO)
 def test_pieces_come_from_the_pack_as_chains_of_spheres(game):
     for name, p in pack.load(game, "pieces/pieces.yaml")["pieces"].items():
-        if "aero_drag" not in p["properties"]:
-            with pytest.raises(ValueError, match="aero_drag"):
-                fl.piece(game, name)
-            continue
-        pc = fl.piece(game, name)
+        pc = fl.piece(game, name)          # geometry only: no mass or drag needed
         dims = sorted(e.si for e in pack.entries(game)[0] if e.where.startswith(
             f"pieces/pieces.yaml:pieces.{name}.dimensions.") and isinstance(e.data.get("value"), (int, float))
             and "inner" not in e.where and "tolerance" not in e.where and "jig" not in e.where)
-        assert pc.shape == p["shape"] and pc.mass > 0 and pc.cd[0] <= pc.cd[1] <= pc.cd[2]
+        assert pc.shape == p["shape"]
         assert 2 * pc.radius == pytest.approx(dims[0]) and 2 * pc.reach == pytest.approx(dims[-1], rel=0.2)
         gaps = np.linalg.norm(pc.body[:, None] - pc.body[None], axis=2) + np.eye(len(pc.body)) * 9
         assert len(pc.body) == 1 or gaps.min(1).max() <= 2 * pc.radius     # no gap a wall could slip through
@@ -130,13 +125,15 @@ def test_point_needs_the_right_side_and_a_slow_landing():
     assert one(field, pc, [1, 0, 0.2], [0, 0, 0], up) == (fl.MISS, "from the wrong side")
 
 
-def test_drag_shortens_a_flight():
+def test_a_flight_is_the_gravity_parabola():
+    """No air: a 45 deg throw lands at v^2 / g, and passes over the parabola's top where it should."""
     pc = ball()
-    far = {"kind": "point", "position": np.array([2 * 6 * 6 / fl.G, 0, 0.0]), "entry": DOWN[0]}  # 45 deg range
-    v = [6.0, 0, 6.0]
-    still = fl.fly(None, pc, np.zeros((1, 3)), np.array([v]), UP, far, cd=0.0)
-    thick = fl.fly(None, pc, np.zeros((1, 3)), np.array([v]), UP, far, cd=1.0)
-    assert still["closest"][0] < 0.2 and thick["closest"][0] > 1.0 and thick["off"][0][0] < 0
+    far = {"kind": "point", "position": np.array([2 * 6 * 6 / fl.G, 0, 0.0]), "entry": DOWN[0]}
+    out = fl.fly(None, pc, np.zeros((1, 3)), np.array([[6.0, 0, 6.0]]), UP, far)
+    assert out["closest"][0] < 0.05
+    top = {"kind": "point", "position": np.array([6 * 6 / fl.G, 0, 6 * 6 / (2 * fl.G)]), "entry": np.array([1.0, 0, 0])}
+    # closest is taken at the time steps: within one step's travel (6 m/s x STEP_S) of the true apex
+    assert fl.fly(None, pc, np.zeros((1, 3)), np.array([[6.0, 0, 6.0]]), UP, top)["closest"][0] < 6 * fl.STEP_S
 
 
 def shooter_lines(hood_deg=(60,), z=0.6, speed=6.0, lanes=1, stand=(-3.0, 0.0), heading=0.0) -> str:
@@ -200,6 +197,23 @@ def test_more_exit_settings_score_from_no_fewer_places(monkeypatch):
     swept = reach.search(cx.parse(shooter_lines(hood_deg=(45, 60, 75))), field, mark, REG["reference"])
     places = lambda f: {h[0] for h in f["clean"]}  # noqa: E731
     assert places(one_hood) <= places(swept) and len(swept["settings"]) == 3
+
+
+def test_a_top_speed_tries_no_release_faster(monkeypatch):
+    field, mark = goal()
+    monkeypatch.setattr(reach, "piece", lambda game, name, root=None: ball())
+    lines = cx.parse(shooter_lines(hood_deg=(60,)))
+    free = reach.search(lines, field, mark, REG["reference"])
+    top = sorted(h[1] for h in free["clean"])[len(free["clean"]) // 2]
+    capped = reach.search(lines, field, mark, REG["reference"], top=top)
+    assert capped["clean"] and max(h[1] for h in capped["clean"]) <= top + 1e-9
+    assert {h[:1] + h[1:2] for h in capped["clean"]} <= {h[:1] + h[1:2] for h in free["clean"]}
+
+
+def test_the_speed_cap_is_the_packs_high_estimate_less_the_air_margin():
+    assert reach.speed_cap("rebuilt_2026") == pytest.approx(12.0)      # estimates.yaml exit_speed_max high
+    assert reach.speed_cap("crescendo_2024") is None                    # no estimate: no cap
+    assert reach.arc_top(12.0) == pytest.approx(12.0 / fl.AIR_MARGIN) and reach.arc_top(None) is None
 
 
 DATA = __import__("pathlib").Path(__file__).parent / "data"

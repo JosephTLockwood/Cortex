@@ -571,7 +571,101 @@ export function cxShooterSpec(frame is map, lanes is number) returns map
     // with motors.
     return { "lanes" : lanes, "piece" : frame.piece, "axle" : vector(-8 * inch, 0 * inch, 18.8 * inch), "wheelR" : 2 * inch,
             "hood" : 77 * degree, "hoodMin" : 50 * degree, "hoodMax" : 86 * degree, "hoodStep" : 5 * degree,
-            "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes };
+            "deck" : frame.deck, "motors" : lanes >= 3 ? 4 : 2, "reduction" : lanes >= 3 ? 1.333 : 1.5, "lb" : 6 + 2.5 * lanes,
+            "kind" : "hood", "reach" : 7 * inch };
+}
+
+// ROLLERS: the other shooter kind (s.kind "rollers"), the usual 2024 NOTE shooter. A top and a bottom roller
+// squeeze the piece and fire it straight out between them; the whole box pivots about s.axle (the pivot, on
+// the piece's path, where the indexer feeds it), so `hood` is the box's angle above level and the exit leaves
+// along it. Past 90 deg it fires out the back over the robot. In the box's own axes (u along the shot, n
+// across it, up at angle 0): the nip `reach` along u, the rollers' surfaces 0.85 piece apart (wheelR each; a
+// ring goes through flat, so its thickness, s.thick, from the concept's pieceThick),
+// side plates from 1 in behind the pivot to 1 in past the rollers. Detail recipe: two 1/4 in side plates on a
+// 1/2 in dead axle at the pivot, 4 in rollers on 1/2 in hex in WCP-0783 bearings (pins.md), an X60 on each
+// roller (top and bottom spin apart; or one X60 and a belt crossed to the other), an X44 and a sector or
+// belt on the pivot; cxFasteners for the plate joints. Mass ESTIMATED 5 lb + 2 lb a lane with motors.
+function rollerGap(s is map) returns ValueWithUnits
+{
+    return 0.425 * (s.thick == undefined ? s.piece : s.thick) + s.wheelR;
+}
+
+function rollerHalf(s is map) returns ValueWithUnits
+{
+    return rollerGap(s) + s.wheelR + 0.25 * inch;
+}
+
+// the box's corners (u, n) at angle 0
+function rollerCorners(s is map) returns array
+{
+    var out = [];
+    for (var u in [-1 * inch, s.reach + s.wheelR + 1 * inch])
+        for (var n in [-rollerHalf(s), rollerHalf(s)])
+            out = append(out, [u, n]);
+    return out;
+}
+
+function rollerTop(s is map, a is ValueWithUnits) returns ValueWithUnits
+{
+    var top = -inf * inch;
+    for (var c in rollerCorners(s))
+        top = max(top, s.axle[2] + c[0] * sin(a) + c[1] * cos(a));
+    return top;
+}
+
+function cxRollerShooter(context is Context, id is Id, s is map) returns map
+{
+    const across = s.lanes * s.piece;
+    const A = s.axle;
+    const R = s.wheelR;
+    const half = rollerHalf(s);
+    var bodies = [];
+    // built level (u = +x, n = +z) about the pivot, then turned to s.hood
+    for (var side in [-1, 1])
+    {
+        const sid = side > 0 ? "plateL" : "plateR";
+        fCuboid(context, id + sid, { "corner1" : A + vector(-1 * inch, side * across / 2, -half), "corner2" : A + vector(s.reach + R + 1 * inch, side * (across / 2 + 0.25 * inch), half) });
+        bodies = append(bodies, qCreatedBy(id + sid, EntityType.BODY));
+        cxName(context, bodies[size(bodies) - 1], "Concept shooter side plate " ~ (side > 0 ? "L" : "R"));
+    }
+    for (var side in [-1, 1])
+    {
+        const rid = side > 0 ? "rollTop" : "rollBottom";
+        const c = A + vector(s.reach, 0 * inch, side * rollerGap(s));
+        fCylinder(context, id + rid, { "bottomCenter" : c + vector(0 * inch, -across / 2, 0 * inch), "topCenter" : c + vector(0 * inch, across / 2, 0 * inch), "radius" : R });
+        bodies = append(bodies, qCreatedBy(id + rid, EntityType.BODY));
+        cxName(context, bodies[size(bodies) - 1], "Concept shooter roller " ~ (side > 0 ? "top" : "bottom") ~ " (" ~ s.lanes ~ " lanes)");
+    }
+    var motors = [];
+    for (var side in [-1, 1])
+        motors = append(motors, cxMotorBody(context, id + (side > 0 ? "mTop" : "mBottom"), "X60", side > 0 ? "top roller" : "bottom roller",
+                    A + vector(s.reach, side * (across / 2 + 0.25 * inch), side * rollerGap(s)), vector(0, side, 0)));
+    var all = bodies;
+    for (var m in motors)
+        all = append(all, m.q);
+    opTransform(context, id + "turn", { "bodies" : qUnion(all), "transform" : rotationAround(line(A, vector(0, -1, 0)), s.hood) });
+    const lb = 5 + 2 * s.lanes;
+    const parts = concatenateArrays([cxMass(context, bodies, lb - 2 * KRAKEN.X60.lb, "shooter"), motors]);
+    var lk = [];
+    for (var b in bodies)
+        lk = append(lk, cxLook(context, b, "Concept shooter " ~ (size(lk) < 2 ? "side plate" : "roller"), "shooter"));
+    for (var m in motors)
+        lk = append(lk, m.q);
+
+    var sc = s;
+    if (s.scoreHood != undefined)
+        sc.hood = s.scoreHood;
+    const settings = cxHoodSettings(sc);
+    var tops = [];
+    for (var a in settings)
+        tops = append(tops, rollerTop(s, a) / inch);
+    var lines = ["arch shooter kind:rollers lanes:" ~ s.lanes ~ " width_in:" ~ r4((across + 0.5 * inch) / inch) ~ " pivot_in:" ~ inV(A)
+            ~ " roller_d_in:" ~ r4(2 * R / inch) ~ " reach_in:" ~ r4(s.reach / inch) ~ " hood_deg:" ~ r2(s.hood / degree)
+            ~ " hood_range_deg:" ~ r2(s.hoodMin / degree) ~ ".." ~ r2(s.hoodMax / degree)
+            ~ " settings:" ~ size(settings) ~ " hood_top_in:" ~ r4(min(tops)) ~ ".." ~ r4(max(tops)) ~ " mass_lb:" ~ r2(lb)];
+    lines = append(lines, motorLine("shooter", "rollers", "X60", 2, 1, 2 * R / inch));
+    return { "name" : "shooter", "parts" : parts, "owner" : bodies[0], "hood" : qUnion(all), "conn" : cxShooterConn(s), "lines" : lines,
+            "settings" : settings, "look" : lk };
 }
 
 // hood settings: from hoodMin every hoodStep, hoodMax, and the pose's own setting
@@ -593,13 +687,19 @@ export function cxHoodSettings(s is map) returns array
         });
 }
 
+// the hood plate's distance from the axle: 0.85 piece over a 4 in wheel, growing with the wheel
+export function cxHoodR(s is map) returns ValueWithUnits
+{
+    return 0.85 * s.piece + s.wheelR - 2 * inch;
+}
+
 // one exit per lane at hood angle `hood`, robot frame: { p, d }
 export function cxShooterExits(s is map, hood is ValueWithUnits) returns array
 {
     const c = cos(hood);
     const sn = sin(hood);
-    const out = 3 * inch;
-    const up = 0.4 * s.piece;
+    const out = s.kind == "rollers" ? s.reach + 3 * inch : 3 * inch;
+    const up = s.kind == "rollers" ? 0 * inch : 0.4 * s.piece + s.wheelR - 2 * inch;
     var exits = [];
     for (var k = 0; k < s.lanes; k += 1)
     {
@@ -612,9 +712,13 @@ export function cxShooterExits(s is map, hood is ValueWithUnits) returns array
 export function cxShooterConn(s is map) returns map
 {
     const r = s.wheelR + s.piece / 2;
+    const u = vector(cos(s.hood), 0, sin(s.hood));
     var c = { "mount" : conn(vector(s.axle[0], 0 * inch, s.deck), vector(1, 0, 0), vector(0, 0, 1)),
-        "pivot" : conn(s.axle, vector(cos(s.hood), 0, sin(s.hood)), vector(0, -1, 0)),
+        "pivot" : conn(s.axle, u, vector(0, -1, 0)),
         "handoff_in" : conn(s.axle + vector(-r * sqrt(0.5), 0 * inch, -r * sqrt(0.5)), vector(0, 1, 0), vector(-1, 0, 1)) };
+    // rollers: the piece comes in at the pivot moving along the shot
+    if (s.kind == "rollers")
+        c.handoff_in = conn(s.axle, vector(0, 1, 0), u);
     const exits = cxShooterExits(s, s.hood);
     for (var k = 0; k < size(exits); k += 1)
         c["exit" ~ (k + 1)] = conn(exits[k].p, cross(vector(0, 0, 1), exits[k].d), exits[k].d);
@@ -624,12 +728,14 @@ export function cxShooterConn(s is map) returns map
 // the hood plate's corners (x-z, robot frame) at angle a: its top for the height check
 export function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
 {
+    if (s.kind == "rollers")
+        return rollerTop(s, a);
     var top = -inf * inch;
     for (var hx in [-1.5, 5.5])
         for (var cz in [-0.125, 0.125])
         {
             const x = hx * inch;
-            const z = 0.85 * s.piece + cz * inch;
+            const z = cxHoodR(s) + cz * inch;
             top = max(top, s.axle[2] + x * sin(a) + z * cos(a));
         }
     return top;
@@ -637,11 +743,13 @@ export function hoodTop(s is map, a is ValueWithUnits) returns ValueWithUnits
 
 export function cxShooter(context is Context, id is Id, s is map) returns map
 {
+    if (s.kind == "rollers")
+        return cxRollerShooter(context, id, s);
     const across = s.lanes * s.piece;
     const A = s.axle;
     const R = s.wheelR;
     fCylinder(context, id + "wheel", { "bottomCenter" : A + vector(0 * inch, -across / 2, 0 * inch), "topCenter" : A + vector(0 * inch, across / 2, 0 * inch), "radius" : R });
-    const plate = vector(2 * inch, 0 * inch, 0.85 * s.piece);
+    const plate = vector(2 * inch, 0 * inch, cxHoodR(s));
     fCuboid(context, id + "hood", { "corner1" : A + plate + vector(-3.5 * inch, -across / 2, -0.125 * inch), "corner2" : A + plate + vector(3.5 * inch, across / 2, 0.125 * inch) });
     opTransform(context, id + "turn", { "bodies" : qCreatedBy(id + "hood", EntityType.BODY), "transform" : rotationAround(line(A, vector(0, -1, 0)), s.hood) });
     const wheel = qCreatedBy(id + "wheel", EntityType.BODY);
@@ -681,7 +789,7 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
     }
     lk = append(lk, lCyl(context, id + "lookAxle", A + vector(0 * inch, -across / 2 - 0.25 * inch, 0 * inch), A + vector(0 * inch, across / 2 + 0.25 * inch, 0 * inch), 0.25 * inch,
                 "Concept shooter axle", "shooter"));
-    const hr = 0.85 * s.piece;
+    const hr = cxHoodR(s);
     lk = append(lk, lSector(context, id + "lookHood", vector(A[0], across / 2, A[2]), vector(0, -1, 0), vector(1, 0, 0), hr - 0.125 * inch, hr + 0.125 * inch,
                 s.hood + 90 * degree, 212 * degree, across, "Concept shooter hood arc (" ~ r2(s.hood / degree) ~ " deg)", "shooter"));
     const lip = lBox(context, id + "lookLip", A + vector(0 * inch, -across / 2, hr - 0.125 * inch), A + vector(5.5 * inch, across / 2, hr + 0.125 * inch), "Concept shooter hood lip", "shooter");
@@ -721,7 +829,9 @@ export function cxShooter(context is Context, id is Id, s is map) returns map
 // game's rules for emptying by hand and pinch points on the piece's path.
 // s: piece, lanes, inletX (handoff_in), deck, binW, wall, feederX (piece centre at the feeder's
 //    foot), lean, feederLen (foot to top, along the feeder), rollerD, floorReduction,
-//    feederReduction, lb, facing (1: inlet at the front; -1: the hopper turned round)
+//    feederReduction, lb, facing (1: inlet at the front; -1: the hopper turned round), extend (how far the
+//    bin's front wall slides out with the intake: an extending hopper, drawn see-through; 0 none),
+//    motorUnder (the floor X60 under the floor, so the bin can be as wide as the frame)
 // Connectors: mount (bin floor centre), handoff_in (the inlet, piece moving back), feeder (the
 //   feeder's foot, z along it), handoff_out (the feeder's top, piece moving up it).
 // =============================================================================================
@@ -735,7 +845,8 @@ export function cxHopperSpec(frame is map, lanes is number) returns map
     return { "piece" : frame.piece, "lanes" : lanes, "inletX" : frame.length / 2 - 2 * inch, "deck" : frame.deck,
             "binW" : frame.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch, "wall" : 10 * inch,
             "feederX" : -frame.length / 2 + 5.75 * inch, "lean" : 6 * degree, "feederLen" : 7.38 * inch,
-            "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1 };
+            "rollerD" : 2 * inch, "floorReduction" : 3, "feederReduction" : 3, "lb" : 8, "facing" : 1,
+            "extend" : 0 * inch, "motorUnder" : false };
 }
 
 // the feeder placed so its top is the shooter's handoff_in (robot frame, hopper facing forward)
@@ -787,7 +898,11 @@ export function cxHopperHolds(s is map) returns map
     const vol = binLen * (s.binW / inch) * (s.wall / inch);
     const inBin = floor(0.6 * vol / one);
     const inFeeder = s.lanes * floor(s.feederLen / s.piece);
-    return { "bin" : inBin, "feeder" : inFeeder, "total" : inBin + inFeeder, "vol" : vol, "binLen" : binLen };
+    // an extending hopper: the bin longer by `extend` with the intake out
+    const ext = s.extend == undefined ? 0 : s.extend / inch;
+    const outBin = floor(0.6 * (binLen + ext) * (s.binW / inch) * (s.wall / inch) / one);
+    return { "bin" : inBin, "feeder" : inFeeder, "total" : inBin + inFeeder, "vol" : vol, "binLen" : binLen,
+            "out" : outBin + inFeeder, "binOut" : outBin };
 }
 
 // fewer than the game's preload is a warning (the preload comes from the concept: rules are data)
@@ -819,7 +934,10 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
         cxName(context, walls[size(walls) - 1], "Concept hopper wall " ~ (side > 0 ? "L" : "R"));
     }
     // floor X60 outside the left wall near the back, face on the wall, body outward
-    const mFloor = cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
+    // (motorUnder: under the floor at the back, across the robot, so the bin can be frame wide)
+    const mFloor = s.motorUnder == true
+        ? cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, -KRAKEN.X60.len * inch / 2, s.deck - 1.5 * inch), vector(0, 1, 0))
+        : cxMotorBody(context, id + "mFloor", "X60", "hopper floor", vector(back + 2 * inch, hw + t, s.deck + 1.5 * inch), vector(0, 1, 0));
     // the feeder, built upright about its foot and leaned back; its X60 inside it, near the foot
     fCuboid(context, id + "feeder", { "corner1" : vector(s.feederX - dep / 2, -across / 2, s.deck), "corner2" : vector(s.feederX + dep / 2, across / 2, zc + s.feederLen) });
     const feeder = qCreatedBy(id + "feeder", EntityType.BODY);
@@ -849,6 +967,9 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     }
     opTransform(context, id + "lean", { "bodies" : qUnion(concatenateArrays([[feeder, mFeeder.q], feedLook])), "transform" : rotationAround(line(vector(s.feederX, 0 * inch, zc), vector(0, -1, 0)), s.lean) });
     lk = concatenateArrays([lk, feedLook]);
+    if (s.extend != undefined && s.extend > 0.01 * inch)
+        lk = append(lk, lBox(context, id + "lookExtend", vector(s.inletX, -hw, s.deck), vector(s.inletX + s.extend, hw, s.deck + s.wall),
+                    "Concept hopper extension (out with the intake)", "storageWall"));
     const own = concatenateArrays([[floorQ], walls, [feeder]]);
     if (s.facing < 0)
         opTransform(context, id + "face", { "bodies" : qUnion(concatenateArrays([own, [mFloor.q, mFeeder.q], lk])), "transform" : hopperTurn(s) });
@@ -862,7 +983,8 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
     var lines = ["arch hopper lanes:" ~ s.lanes ~ " bin_in:" ~ r4(h.binLen) ~ "x" ~ r4(s.binW / inch) ~ "x" ~ r4(s.wall / inch)
             ~ " inlet_in:" ~ inV(c.handoff_in.p) ~ " feeder_foot_in:" ~ inV(c.feeder.p) ~ " lean_deg:" ~ r2(s.lean / degree)
             ~ " feeder_len_in:" ~ r4(s.feederLen / inch) ~ " top_in:" ~ r4(bb.maxCorner[2] / inch)
-            ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)];
+            ~ " holds:" ~ h.total ~ " bin_holds:" ~ h.bin ~ " feeder_holds:" ~ h.feeder ~ " facing:" ~ s.facing ~ " mass_lb:" ~ r2(s.lb)
+            ~ (s.extend != undefined && s.extend > 0.01 * inch ? " extend_in:" ~ r4(s.extend / inch) ~ " holds_out:" ~ h.out : "")];
     lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
     return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
@@ -1154,14 +1276,30 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     var ins = cxIntakeSpec(fs);
     ins.stowDeg = d.stowDeg;
     ins.intakeDeg = d.intakeDeg;
+    if (d.intakeReach != undefined)
+        ins.reach = d.intakeReach;
+    if (d.intakeRollerD != undefined)
+        ins.rollerD = d.intakeRollerD;
+    if (d.intakeWidth != undefined)
+        ins.width = d.intakeWidth;
     var ss = cxShooterSpec(fs, d.lanes);
     ss.hood = d.hood;
     ss.hoodMin = d.hoodMin;
     ss.hoodMax = d.hoodMax;
     ss.hoodStep = d.hoodStep;
-    // the axle height as a concept input
+    // the axle's place and the wheel as concept inputs
     if (d.axleZ != undefined)
         ss.axle = vector(ss.axle[0], ss.axle[1], d.axleZ);
+    if (d.axleX != undefined)
+        ss.axle = vector(d.axleX, ss.axle[1], ss.axle[2]);
+    if (d.wheelR != undefined)
+        ss.wheelR = d.wheelR;
+    if (d.shooter != undefined)
+        ss.kind = d.shooter;
+    if (d.rollerReach != undefined)
+        ss.reach = d.rollerReach;
+    if (d.pieceThick != undefined)
+        ss.thick = d.pieceThick;
     const ssPose = cxShooterAtPose(ss, d.pose);
     const shooterHood = ssPose.hood;
 
@@ -1170,6 +1308,24 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
+    // hopperFull: the bin across the frame inside its 1 in rails (the floor motor under it), walls up to the
+    // lowest roof less 1/2 in (a net or a lid); hopperWidth still wins, hopperWall does not
+    if (d.hopperFull == true)
+    {
+        hs.binW = fs.width - 2 * inch;
+        hs.motorUnder = true;
+        if (d.heightMax != undefined)
+            hs.wall = d.heightMax - fs.deck - 0.5 * inch;
+    }
+    if (d.hopperWall != undefined && d.hopperFull != true)
+        hs.wall = d.hopperWall;
+    if (d.hopperWidth != undefined)
+    {
+        hs.binW = d.hopperWidth;
+        hs.motorUnder = hs.motorUnder || d.hopperWidth > fs.width - 2 * (SIDE_DRIVE + KRAKEN.X60.len) * inch + 0.01 * inch;
+    }
+    if (d.hopperExtend != undefined)
+        hs.extend = d.hopperExtend;
     const hopper = cxHopper(context, id + "hopper", hs);
     var shooter = cxShooter(context, id + "shooter", ssPose);
     // the turret: a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
@@ -1196,6 +1352,13 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     lines = append(lines, ho2.line);
     const hk = cxHopperCheck(hopper.holds, d.preload);
     lines = append(lines, hk.line);
+    // the extended bin's front against the rule's extension past the frame
+    if (hs.extend > 0.01 * inch)
+    {
+        const past = hs.inletX + hs.extend - fs.length / 2;
+        lines = append(lines, "check hopper_extend past_frame_in:" ~ r4(past / inch) ~ " limit_in:" ~ r4(d.extMax / inch)
+                    ~ (past > d.extMax + 0.001 * inch ? " WARNING the extended hopper reaches past the extension limit" : " OK"));
+    }
 
     const tail = cxRobotTail(context, d, T, fs, frame, archs, shooter, ss);
     lines = concatenateArrays([lines, tail.lines]);
@@ -1225,18 +1388,16 @@ const LANE_BOUNDS = { (unitless) : [1, 3, 6] } as IntegerBoundSpec;
 
 const WALL_BOUNDS = { (inch) : [1, 10, 20] } as LengthBoundSpec;
 
-// the air and the flight step, for the drawn arcs only (Python flies the real checks on the field mesh)
-const RHO = 1.18;
+// the flight step, for the drawn arcs only (Python flies the real checks on the field mesh)
 const G = 9.80665;
 const DT = 0.02;
 const TMAX = 4.0;
 
-// a piece's flight with drag, 0.02 s steps: metres and m/s in, points out; g: the concept's game keys
+// a piece's flight, a gravity arc (no air: kickoff is geometry), 0.02 s steps: metres and m/s in, points out; g: the
+// concept's game keys
 function fly(p0 is Vector, v0 is Vector, g is map) returns map
 {
     const aim = g.target;
-    const dd = g.piece / meter;
-    const k = 0.5 * RHO * g.drag * (PI / 4 * dd * dd) / g.pieceKg;
     var p = p0;
     var v = v0;
     var t = 0;
@@ -1245,8 +1406,7 @@ function fly(p0 is Vector, v0 is Vector, g is map) returns map
     var apex = p0[2];
     while (t <= TMAX)
     {
-        const sp = norm(v);
-        const a = vector(-k * sp * v[0], -k * sp * v[1], -k * sp * v[2] - G);
+        const a = vector(0, 0, -G);
         const np = p + v * DT + a * (0.5 * DT * DT);
         v = v + a * DT;
         t += DT;
@@ -1266,20 +1426,33 @@ function robotInputs(definition is map) returns map
             "hood" : definition.hood, "hoodMin" : definition.hoodMin, "hoodMax" : definition.hoodMax, "hoodStep" : definition.hoodStep,
             "stowDeg" : definition.stowDeg, "intakeDeg" : definition.intakeDeg, "heightMax" : definition.heightMax, "extMax" : definition.extMax,
             "hopperWall" : definition.hopperWall, "preload" : definition.preload, "axleZ" : definition.axleZ, "turret" : definition.turret,
-            "piece" : definition.piece };
+            "piece" : definition.piece, "axleX" : definition.axleX, "wheelR" : definition.wheelR, "hopperWidth" : definition.hopperWidth,
+            "hopperFull" : definition.hopperFull, "hopperExtend" : definition.hopperExtend,
+            "intakeReach" : definition.intakeReach, "intakeRollerD" : definition.intakeRollerD, "intakeWidth" : definition.intakeWidth,
+            "shooter" : definition.shooter, "rollerReach" : definition.rollerReach, "pieceThick" : definition.pieceThick };
 }
 
 // A concept's inputs (the bounds' defaults above). A short concept file (featurescript/concepts/*.fs)
-// merges its own numbers over these and calls cxConceptBuild. axleZ undefined: the shooter spec's 18.8 in.
+// merges its own numbers over these and calls cxConceptBuild. Undefined keys take the block's own: axleZ 18.8 in,
+// axleX -8 in (behind centre), wheelR 2 in, hopperWidth the frame less the floor motors (hopperFull: the frame
+// inside its rails and walls to heightMax, as the 2026 robots that held 80), hopperExtend none (how far the bin
+// slides out with the intake, inside extMax), intakeReach 10 in,
+// intakeRollerD 2 in, intakeWidth the frame less 2 in, shooter "hood" (or "rollers": a top and bottom roller
+// box pivoting at axleX/axleZ, hood its angle, past 90 deg out the back; rollerReach 7 in pivot to nip, wheelR
+// the rollers' radius; pieceThick a ring's thickness, what the rollers squeeze: default the piece). heightMax is the lowest roof the robot must fit under at
+// every pose and hood setting: the starting height, or lower for a trench or tunnel the robot drives under.
 // The game, set from its pack at kickoff: target (the marker the arcs aim at, field frame, m), the piece
-// (diameter, kg, drag coefficient), and the rules: starting height, extension past the frame, preload.
+// (diameter), and the rules: starting height, extension past the frame, preload.
 export function cxConceptDefaults() returns map
 {
     return { "pose" : CxPose.SCORE, "standX" : -4.645 * meter, "standY" : 0.2252 * meter, "heading" : 0 * degree,
             "length" : 26 * inch, "width" : 26 * inch, "lanes" : 3, "hood" : 73 * degree, "hoodMin" : 45 * degree,
             "hoodMax" : 86 * degree, "hoodStep" : 5 * degree, "stowDeg" : 100 * degree, "intakeDeg" : -20 * degree,
             "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined,
-            "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch, "pieceKg" : 0.227, "drag" : 0.5,
+            "axleX" : undefined, "wheelR" : undefined, "hopperWidth" : undefined, "hopperFull" : false, "hopperExtend" : undefined,
+            "intakeReach" : undefined, "intakeRollerD" : undefined, "intakeWidth" : undefined,
+            "shooter" : "hood", "rollerReach" : undefined, "pieceThick" : undefined,
+            "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch,
             "heightMax" : 30 * inch, "extMax" : 12 * inch, "preload" : 8 };
 }
 
@@ -1379,6 +1552,23 @@ export function cxJoint(arch is string, n is string, kind is string, parent is s
 {
     return { "name" : arch ~ "." ~ n, "kind" : kind, "parent" : parent, "parentJoint" : parentJoint, "axis" : normalize(axis),
             "origin" : origin, "range" : range, "stops" : stops, "values" : values };
+}
+
+// an intake's own joint on the frame, for d.joints: "pivot" (revolute about the robot's y, deg, + lifts the front up)
+// at `origin`, or "slide" (prismatic along +x, in, + slides out the front) from `origin`; values: pose -> deg or in.
+// Its name is "intake.pivot" or "intake.slide": give it as the joint of the intake's plates and rollers
+export function cxIntakeJoint(kind is string, origin is Vector, values is map) returns map
+{
+    var lo = inf;
+    var hi = -inf;
+    for (var k, v in values)
+    {
+        lo = min(lo, v);
+        hi = max(hi, v);
+    }
+    const pad = kind == "pivot" ? 5 : 0.5;
+    return cxJoint("intake", kind, kind == "pivot" ? "revolute" : "prismatic", "frame.mount", "robot",
+        kind == "pivot" ? vector(0, -1, 0) : vector(1, 0, 0), origin, [lo, hi], [lo - pad, hi + pad], values);
 }
 
 // piecewise linear in a table [[q, v], ...] (q rising), held at the ends
@@ -3039,6 +3229,12 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             blocks = append(blocks, a);
         }
     }
+    // a concept's own joints (d.joints): an intake's pivot or slide on the frame, made with cxIntakeJoint or cxJoint,
+    // with a value at every pose (stowed inside the frame at the start pose, out at the pickup). Plates, rollers and
+    // extras ride one by naming it as their joint, and are swept and checked with it
+    if (d.joints != undefined)
+        for (var j in d.joints)
+            rig = cxRigAdd(rig, j);
     var fixedLinks = [cxLink("frame.drive", "robot", vector(-fs.length / 2, -fs.width / 2, fs.bottom), vector(fs.length / 2, fs.width / 2, fs.deck), fs.lb)];
     const bumperNames = ["front", "back", "left", "right"];
     for (var i = 0; i < 4; i += 1)
@@ -3361,7 +3557,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
                 const a = cxPieceAxis(Tp, s.pieceDeg);
                 tip.a = a;
                 tip.d = a;
-                const below = asin(-a[2]) / degree;
+                const below = asin(max(-1, min(1, -a[2]))) / degree;   // a piece held straight down rounds past 1
                 pieceText = " piece_below_level_deg:" ~ r2(below);
                 if (d.targetDeg != undefined && d.targetDeg[pose] != undefined)
                 {
@@ -4015,8 +4211,8 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
                     { "low" : -53.26, "high" : 55.77 }));
         const pLow = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "low"), "arm.pivot"), 26.25);
         const pHigh = cxPieceAxis(cxRigPlace(pr, cxRigAt(pr, "high"), "arm.pivot"), 26.25);
-        const belowLow = asin(-pLow[2]) / degree;
-        const belowHigh = asin(-pHigh[2]) / degree;
+        const belowLow = asin(max(-1, min(1, -pLow[2]))) / degree;
+        const belowHigh = asin(max(-1, min(1, -pHigh[2]))) / degree;
         cases = append(cases, ["place_piece_axis", "low:" ~ dV(pLow) ~ " below_deg:" ~ r2(belowLow) ~ " high:" ~ dV(pHigh) ~ " below_deg:" ~ r2(belowHigh),
                     near(belowLow, 27.01, 0.01) && pLow[0] > 0 && near(belowHigh, 82.02, 0.01) && near(pHigh[0], -0.1388, 0.0005),
                     "27.01 below forward; 82.02 below, x -0.1388"]);

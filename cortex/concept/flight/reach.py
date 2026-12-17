@@ -1,5 +1,6 @@
-"""Scoring reach: where can the robot stand and how fast must it release so that the piece, flown from every exit,
-ends up in or on the target, and how forgiving is that. Shooting from 4 m and tossing from 5 cm are the same search.
+"""Scoring reach: where can the robot stand and how fast must it release so that the piece, flown from every exit
+as a gravity arc (flight.fly: geometry, no air), ends up in or on the target. Shooting from 4 m and tossing from 5 cm
+are the same search. A run of neighbouring speeds that all go in is how much of the opening the arc has to spare.
 
 The exits come from the concept's CX lines (cortex.concept.cx), one set per joint setting the FeatureScript printed.
 The robot's own limits at each joint setting are the FeatureScript's (it prints no exits for a setting the robot may
@@ -22,14 +23,10 @@ BEARINGS_DEG = (0, 90, 180, 270)   # sides tried when a target can be approached
 SPEED_STEP = 0.25                  # m/s between release speeds tried; a speed window is counted in these steps
 SPEED_MIN = 0.5                    # m/s: slower than this is a drop, not a toss
 CARRY = 3                          # joint settings per place to stand that go on to the real field
-# ESTIMATED shot-to-shot scatter (1 sigma) when the pack's estimates.yaml has none; basis: the two packs that carry
-# shooter estimates use 2.0 to 2.4 degrees and 3 %
-ANGLE_ERROR_DEG, YAW_ERROR_DEG, SPEED_ERROR = 2.0, 2.0, 0.03
-SPEED_MAX = 12.0                   # ESTIMATED m/s when the pack has no estimates.exit_speed_max
+SPEED_MAX = 15.0                   # m/s (49 ft/s): the fastest release tried; the report says what speed a shot needs
 BACK_STEP_M = 0.0254               # how far short a blocked robot is: backed off along its approach this much at a time
 BACK_MAX_M = 0.61                  # up to 24 in
 BACK_TRIES = 6                     # the nearest blocked places backed off
-STAND_ERROR_M = 0.02               # ESTIMATED: how far off its standing position a robot may be when it releases
 BOX_STEP_M = 0.04                  # sample spacing on the robot box's faces
 BOX_SKIN_M = 0.03                  # a sample this close to the field touches it (a field face between samples is
                                    # at most BOX_STEP_M / sqrt(2) from one: 0.028 m)
@@ -104,41 +101,32 @@ def touches(field, concept: Concept, where, setting: str | None = None, mark: di
     return bool(len(hard) and field.touching(hard, BOX_SKIN_M).any())
 
 
-def scatter(game: str, root: Path = pack.GAMES) -> dict:
-    """Shot errors and top release speed: the pack's estimates where it has them, else the constants above."""
-    found = {e.where: e for e in pack.entries(game, root)[0]}
-
-    def get(key, default):
-        e = found.get(f"estimates.yaml:estimates.{key}")
-        return e.si if e else default
-    return {"angle": get("shot_angle_error", np.radians(ANGLE_ERROR_DEG)),
-            "speed": get("shot_speed_error", SPEED_ERROR),
-            "yaw": get("shot_yaw_error", np.radians(YAW_ERROR_DEG)), "top": get("exit_speed_max", SPEED_MAX)}
-
-
 def _releases(ex: Exits, mark, bearing, distance, ring=False, turret=None):
-    """Where the robot stands and what leaves each exit when the first exit is `distance` from the target on this
+    """Where the robot stands and what leaves each exit when the lanes' middle is `distance` from the target on this
     bearing, aimed at it: (stand (x, y, heading), positions, unit directions, piece axes), one row per lane. A ring
     leaves flat (its hole axis up); any other piece leaves lengthwise along its direction.
     turret = (axis (x, y) robot frame, body heading deg, turn deg): the exits turn about the turret's axis to aim and
     the body keeps its heading; `turn` is how far the turret turned from its posted yaw (None without a turret)."""
     pos, way = ex.local_p, ex.local_d
     end = pos + getattr(ex, "end", 0.0)   # what is put `distance` short of the target: a held piece's leading end
+    # lanes side by side are aimed by their middle, as a driver or a heading snap aims the robot (2026-12-16: aiming
+    # lane 1 put a 4-lane drum's lane 4 17.7 in off the hub's centre, and no setting scored robustly)
+    mid = end.mean(axis=0)
     axis = np.tile([0.0, 0, 1], (len(pos), 1)) if ring else (way if ex.local_a is None else ex.local_a)
     # a shot aims its exit's direction along the bearing; a held piece (a place: its direction may lean back, or
     # point straight down onto an upright peg) is reached with the robot facing the target over its exit
-    aim = way[0, :2] if ex.local_a is None and np.hypot(*way[0, :2]) > 1e-6 else end[0, :2]
+    aim = way[0, :2] if ex.local_a is None and np.hypot(*way[0, :2]) > 1e-6 else mid[:2]
     heading = bearing - np.degrees(np.arctan2(aim[1], aim[0]))
     r = _turn(heading)
     b = np.radians(bearing)
     if turret is not None:
         a = np.array([*turret[0], 0.0])
         rel = pos - a
-        ax, ay = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ rel[0])[:2]
+        ax, ay = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ (mid - a))[:2]
         x, y = np.array([ax, ay]) - (_turn(turret[1]) @ a)[:2]
         return ((float(x), float(y), float(turret[1] % 360)), rel @ r.T + [ax, ay, 0], way @ r.T, axis @ r.T,
                 float(heading - turret[1]))
-    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ end[0])[:2]
+    x, y = mark["position"][:2] - distance * np.array([np.cos(b), np.sin(b)]) - (r @ mid)[:2]
     return (float(x), float(y), float(heading % 360)), pos @ r.T + [x, y, 0], way @ r.T, axis @ r.T, None
 
 
@@ -173,86 +161,49 @@ def within_travel(concept: Concept, turn: float | None) -> bool:
     return any(lo - 1e-6 <= yaw + k * 360 <= hi + 1e-6 for k in (-2, -1, 0, 1, 2))
 
 
-def _fly(field, pc, mark, P, D, A, S, cd=None):
+def speed_cap(game: str, root: Path = pack.GAMES) -> float | None:
+    """The fastest exit speed a shooter may plan, air margin included (m/s): the high end of the pack's
+    estimates.yaml exit_speed_max, None when the pack has none (then every speed up to SPEED_MAX is tried)."""
+    try:
+        e = pack.find(game, "estimates.yaml:estimates.exit_speed_max", root)
+    except (KeyError, FileNotFoundError):
+        return None
+    return units.to_si(e.data["high"], e.data["unit"])
+
+
+def arc_top(cap: float | None) -> float | None:
+    """The fastest gravity-arc release to try under a planned cap (m/s): the cap less the air margin, since the
+    plan adds AIR_MARGIN to what the arc needs."""
+    from cortex.concept.flight.fly import AIR_MARGIN
+    return None if cap is None else cap / AIR_MARGIN
+
+
+def _fly(field, pc, mark, P, D, A, S):
     """Fly m releases of every lane: P, D, A are (m, lanes, 3) positions, unit directions and piece axes, S the m
     speeds. Returns the codes (m, lanes) and the raw result."""
-    out = fly(field, pc, P.reshape(-1, 3), (S[:, None, None] * D).reshape(-1, 3), A.reshape(-1, 3), mark, cd)
+    out = fly(field, pc, P.reshape(-1, 3), (S[:, None, None] * D).reshape(-1, 3), A.reshape(-1, 3), mark)
     return out["code"].reshape(P.shape[:2]), out
-
-
-def _pitched(d, by):
-    """Unit directions (lanes, 3) tipped up by an angle about the horizontal axis square to the first lane's."""
-    side = np.cross(d[0], [0, 0, 1])
-    side /= max(np.linalg.norm(side), 1e-9)
-    return d * np.cos(by) + np.cross(side, d) * np.sin(by)
-
-
-# the speed and pitch errors are independent, each 1 sigma: they are tried on their 1-sigma ellipse (each alone, and
-# both at 0.707), not at the corners of the box (both at 1 sigma together is 1.4 sigma, which called a good shooter bad)
-SCATTER = ((1, 0), (-1, 0), (0, 1), (0, -1), *((a * 0.7071, b * 0.7071) for a in (-1, 1) for b in (-1, 1)))
-
-
-def _survives(field, pc, mark, p, d, a, speeds, err, cd, blame=None) -> np.ndarray:
-    """Which of these speeds go in clean at drag `cd` with every speed / pitch error on the ellipse, a heading error
-    either way and the robot standing a little short or long."""
-    side = np.cross(d[0], [0, 0, 1])
-    side /= max(np.linalg.norm(side), 1e-9)
-    fore = np.cross([0, 0, 1], side)
-    variants = [(p, _pitched(d, da * err["angle"]), 1 + ds * err["speed"]) for ds, da in SCATTER]
-    variants += [(p, d @ _turn(np.degrees(dy)).T, 1.0) for dy in (-err["yaw"], err["yaw"])]
-    variants += [(p + s * fore, d, 1.0) for s in (-STAND_ERROR_M, STAND_ERROR_M)]
-    labels = ["speed or pitch"] * len(SCATTER) + ["heading"] * 2 + ["standing position"] * 2
-    n = len(speeds)
-    P = np.concatenate([np.repeat(v[0][None], n, axis=0) for v in variants])
-    D = np.concatenate([np.repeat(v[1][None], n, axis=0) for v in variants])
-    S = np.concatenate([speeds * v[2] for v in variants])
-    code, _ = _fly(field, pc, mark, P, D, np.repeat(a[None], len(P), axis=0), S, cd)
-    went = (code == CLEAN).all(1).reshape(len(variants), n)
-    if blame is not None:
-        for label, row in zip(labels, went, strict=True):
-            blame[label] = blame.get(label, 0) + int((~row).sum())
-    return went.all(0)
-
-
-def robust(field, pc, mark, p, d, a, speeds, err, blame=None) -> np.ndarray:
-    """Which of these release speeds (at nominal drag) still go in clean with shot-to-shot scatter: a speed and pitch
-    error, a heading error, the robot standing a little short or long. Drag is not scatter: a team tunes its speeds
-    on real pieces, so the drag the pack is unsure of (low, high) must each leave *some* speed that survives the
-    scatter, not the same one (one speed for both called long shots bad). `blame` counts which
-    error broke the others."""
-    ok = _survives(field, pc, mark, p, d, a, speeds, err, None, blame)
-    if not ok.any():
-        return ok
-    grid = np.arange(SPEED_MIN, err["top"] + 1e-9, SPEED_STEP)
-    for cd in (pc.cd[0], pc.cd[2]):
-        if not _survives(field, pc, mark, p, d, a, grid, err, cd).any():
-            if blame is not None:
-                blame["drag (no speed tunes it out)"] = blame.get("drag (no speed tunes it out)", 0) + len(speeds)
-            return np.zeros(len(speeds), bool)
-    return ok
 
 
 def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAMES, at=None, keep=None,
            top: float | None = None) -> dict:
-    """Everything known about the concept's exits against one target marker: {robust: [(distance, speed, where,
-    setting, bearing, setting index)], clean: [...], ...}. Every joint setting the concept printed is tried. `at`
-    replaces the places tried, [(bearing, distance)], and `keep` says which standing places (x, y, heading) are
-    allowed: a game's test fixes where the robot stands. `top`: the fastest the concept lets a piece go (m/s; its
-    exit speed), else the pack's."""
-    err = scatter(game, root)
+    """Everything known about the concept's exits against one target marker: {clean: [(distance, speed, where,
+    setting, bearing, setting index)], ...}: every release whose gravity arc goes in with nothing in the way. Every
+    joint setting the concept printed is tried. `at` replaces the places tried, [(bearing, distance)], and `keep`
+    says which standing places (x, y, heading) are allowed. `top`: the fastest the concept lets a piece go (m/s; a
+    placing arm's speed), else SPEED_MAX."""
     pc = piece(game, mark["piece"], root)
     sets = [held(ex, pc) for ex in concept.settings.values()]
     flat = np.hypot(*mark["entry"][:2])
     bearings = [np.degrees(np.arctan2(mark["entry"][1], mark["entry"][0]))] if flat > 0.3 else BEARINGS_DEG
-    speeds = np.arange(SPEED_MIN, (err["top"] if top is None else max(top, SPEED_MIN)) + 1e-9, SPEED_STEP)
+    speeds = np.arange(SPEED_MIN, (SPEED_MAX if top is None else max(top, SPEED_MIN)) + 1e-9, SPEED_STEP)
     # first pass, no field: which (setting, bearing, distance, speed) would go in if nothing were in the way
     pairs = [(b, dist) for b in bearings for dist in DISTANCES_M] if at is None else at
     tur = turret_of(concept)
     cases = [(si, b, dist, *_releases(ex, mark, b, dist, pc.shape == "torus", tur))
              for si, ex in enumerate(sets) for b, dist in pairs]
     cases = [c[:7] for c in cases if within_travel(concept, c[7]) and (keep is None or keep(c[3]))]
-    out = {"robust": [], "clean": [], "piece": pc, "tried": 0, "would": 0, "stood": 0, "nearest": None, "blame": {},
-           "blocked": [],
+    out = {"clean": [], "piece": pc, "tried": 0, "would": 0, "stood": 0, "nearest": None, "blocked": [],
            "settings": [ex.setting for ex in sets],
            "slope": f"{abs(np.degrees(np.arcsin(mark['entry'][2]))):.0f} deg "
                     f"{'below' if mark['entry'][2] < 0 else 'above'} level"}
@@ -269,13 +220,8 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
                       cases[k // (n * lanes)][2], float(speeds[(k // lanes) % n]))
     out["tried"] = m * n * lanes
     out["why"] = why                                     # misses by reason (WHY[1:]), nothing in the way
-    # which of those also take a pitch error and a speed step either way
-    firm = good & np.roll(good, 1, axis=1) & np.roll(good, -1, axis=1)
-    for sign in (-1, 1):
-        tipped = np.repeat(np.array([_pitched(c[5], sign * err["angle"]) for c in cases]), n, axis=0)
-        firm &= (_fly(None, pc, mark, P, tipped, A, np.tile(speeds, m))[0] >= RIM).all(1).reshape(m, n)
-    # per place to stand, the CARRY settings with the most firm speeds go on to the real field
-    score = firm.sum(1) + good.sum(1) / (n + 1)
+    # per place to stand, the CARRY settings with the most speeds that go in move on to the real field
+    score = good.sum(1)
     places = {}
     for k, case in enumerate(cases):
         if good[k].any():
@@ -296,12 +242,8 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
             continue
         out["stood"] += 1
         tile = [np.repeat(v[None], len(maybe), axis=0) for v in (p, d, a)]
-        clean = maybe[(_fly(field, pc, mark, *tile, maybe)[0] == CLEAN).all(1)]
-        firm = robust(field, pc, mark, p, d, a, clean, err, out["blame"]) if len(clean) else []
-        for s, r in zip(clean, firm, strict=False):
-            out["clean"].append((dist, float(s), where, sets[si].setting, b, si))
-            if r:
-                out["robust"].append(out["clean"][-1])
+        for sp in maybe[(_fly(field, pc, mark, *tile, maybe)[0] == CLEAN).all(1)]:
+            out["clean"].append((dist, float(sp), where, sets[si].setting, b, si))
     return out
 
 
@@ -344,36 +286,30 @@ def best(hits):
 
 
 def band(found: dict) -> tuple[str, list, tuple, int] | None:
-    """What a search is summed up by: ("robust" or "clean", the hits on the side most of them are on, the best
-    release, its run of speeds); None when it scores nowhere. `describe` and the report both read it."""
-    for key in ("robust", "clean"):
-        hits = found[key]
-        if not hits:
-            continue
-        side = max({h[4] for h in hits}, key=lambda b: sum(h[4] == b for h in hits))
-        hits = [h for h in hits if h[4] == side]
-        return (key, hits, *best(hits))
-    return None
+    """What a search is summed up by: ("clean", the hits on the side most of them are on, the best release, its run
+    of speeds); None when it scores nowhere. `describe` and the report both read it."""
+    hits = found["clean"]
+    if not hits:
+        return None
+    side = max({h[4] for h in hits}, key=lambda b: sum(h[4] == b for h in hits))
+    hits = [h for h in hits if h[4] == side]
+    return ("clean", hits, *best(hits))
 
 
 def describe(found: dict, name: str) -> tuple[bool, str, tuple | None]:
-    """One line for a search, and the release to plan a cycle around (None if it scores nowhere)."""
+    """One line for a search, and the release to plan around (None if it scores nowhere)."""
+    from cortex.concept.flight.fly import AIR_MARGIN
     head = f"scores {name}: "
     summed = band(found)
     if summed:
-        key, hits, top, run = summed
-        label = "robust" if key == "robust" else "WARNING scores but not robustly: clean"
-        setting = f", setting {top[3]}" if len(found["settings"]) > 1 else ""
-        window = (f"{(run - 1) * SPEED_STEP / 0.3048:.1f} ft/s" if run > 1 else
-                  f"under {SPEED_STEP / 0.3048:.1f} ft/s (one speed)")
-        reach_out = max(h[0] for h in found["clean"])
-        tail = (f"; clean but not robust out to {reach_out / units.IN:.0f} in." if reach_out > max(h[0] for h in hits)
-                else "") if key == "robust" else (
-                    f" (it most often fails when {max(found['blame'], key=found['blame'].get)} is off)")
-        return key == "robust", (
-            f"{head}{label} from {_span([h[0] for h in hits], 'in.', units.IN)} at "
-            f"{_span([h[1] for h in hits], 'ft/s', 0.3048)}; best {top[0] / units.IN:.0f} in. at "
-            f"{top[1] / 0.3048:.1f} ft/s{setting}, speed window {window}{tail}"), top
+        _, hits, top, run = summed
+        fast = max(h[1] for h in hits)
+        return True, (f"{head}a gravity arc goes in from {_span([h[0] for h in hits], 'in.', units.IN)} at "
+                      f"{_span([h[1] for h in hits], 'ft/s', 0.3048)} (no air); best {top[0] / units.IN:.0f} in. at "
+                      f"{top[1] / 0.3048:.1f} ft/s" + (f", setting {top[3]}" if len(found["settings"]) > 1 else "")
+                      + f", speed run {run * SPEED_STEP / 0.3048:.1f} ft/s; plan an exit speed of "
+                      f"{top[1] * AIR_MARGIN / 0.3048:.0f} ft/s there (plus {AIR_MARGIN - 1:.0%} for air), "
+                      f"{fast * AIR_MARGIN / 0.3048:.0f} ft/s for the farthest"), top
     if found["nearest"] is None:
         return False, f"WARNING {head}no allowed place to stand", None
     gap, off, why, dist, speed = found["nearest"]

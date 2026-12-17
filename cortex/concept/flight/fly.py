@@ -1,6 +1,8 @@
-"""A piece released at a point with a velocity, flown as a projectile with gravity and drag, and judged against one
-field marker. A place is a short toss: this is the only way anything scores. The piece keeps the attitude it was
-released with (no tumble) and is tested against the field mesh as a chain of spheres filling its shape.
+"""A piece released at a point with a velocity, flown as a gravity arc (no air), and judged against one field marker.
+Geometry only: a piece's drag and spin are not known at kickoff, so nothing here guesses them; a shooter's needed exit
+speed carries AIR_MARGIN instead (2026-12-16: a drag guess moved a needed speed by under 20 %). A place is a short toss:
+this is the only way anything scores. The piece keeps the attitude it was released with (no tumble) and is tested
+against the field mesh as a chain of spheres filling its shape.
 
 Result codes per release: MISS (never got there, or got there wrong), BLOCKED (touched the field first), RIM (went
 into an opening after touching its rim) and CLEAN.
@@ -15,9 +17,8 @@ from cortex.concept import pack
 MISS, BLOCKED, RIM, CLEAN = 0, 1, 2, 3
 WHY = ("", "from the wrong side", "not lined up with the peg", "arriving too fast", "this piece has no bore for a peg")
 G = 9.80665
-AIR_DENSITY = (1.1, 1.18, 1.23)   # ESTIMATED kg/m^3 when the pack has no estimates.air_density: indoor air, sea level
-                                  # to about 1,000 m, 15 to 30 C
-STEP_S = 0.02                     # longest time step: drag changes the velocity by under 1 % in it at these speeds
+AIR_MARGIN = 1.2                  # the exit speed a shooter needs: the gravity arc's plus 20 % for air (a margin)
+STEP_S = 0.02                     # longest time step (the arc is exact; the step is for finding contacts)
 TMAX_S = 4.0                      # a flight still going after this is a miss
 OPENING_ANGLE_MAX_DEG = 85        # a piece crossing an opening's plane flatter than this is skimming it, not entering
 RIM_ZONE_M = 0.10                 # contact this close to an opening's rim plane, around the outline, is a rim touch
@@ -26,6 +27,10 @@ POINT_TOL_M = 0.05                # ESTIMATED: a piece landing this far from a s
 PEG_TILT_MAX_DEG = 25.0           # ESTIMATED: the most a tube may lean off a peg as the tip enters its bore and
                                   # still be carried on by gravity; well inside the angle at which the leaning bore's
                                   # opening closes on the peg (65 deg for CORAL on a BRANCH); no trial
+PEG_CLEAR_M = (0.0127, 0.0635)    # ESTIMATED: where a placing robot holds a tube's leading end, back from the peg's tip
+                                  # along its way in (0.5 to 2.5 in), so it drops onto the peg; the reach flight needs
+                                  # the end to cross the tip's plane, so at or past the tip never lines up. The geometry
+                                  # search aims here (2026-12-16: a search result at the tip, 0.01 in, missed L4)
 TOSS_SPEED_MAX = 2.0              # ESTIMATED m/s: "slowly enough" for a piece to stay where it lands or to go
                                   # onto a peg instead of bouncing off; 2 m/s is a 0.2 m drop; no piece was measured
 
@@ -34,15 +39,11 @@ TOSS_SPEED_MAX = 2.0              # ESTIMATED m/s: "slowly enough" for a piece t
 class Piece:
     name: str
     shape: str
-    mass: float
-    cd: tuple            # drag coefficient: low, nominal, high
-    area: float          # the area it shows the air
     radius: float        # of each sphere in the chain: half the piece's smallest extent
     body: np.ndarray     # (k, 3) sphere centres in the piece's frame; +z is the piece's own axis
     reach: float         # the farthest any part of the piece is from its centre
     length: float        # extent along the piece's axis
     bore: float | None   # inside diameter, if the piece has a hole along its axis
-    rho: float           # air density
 
 
 def piece(game: str, name: str, root: Path = pack.GAMES) -> Piece:
@@ -68,15 +69,8 @@ def piece(game: str, name: str, root: Path = pack.GAMES) -> Piece:
         r, length = size.min() / 2, dim["length"]
         axes = [np.linspace(r - s / 2, s / 2 - r, int(np.ceil(s / r))) for s in size]
         body = np.array([[x, y, z] for x in axes[0] for y in axes[1] for z in axes[2]])
-    if here + "properties.aero_drag" not in found or here + "properties.mass" not in found:
-        raise ValueError(f"{game}: piece {name!r} needs properties.mass and properties.aero_drag to be flown")
-    drag = found[here + "properties.aero_drag"].data
-    across = sorted(v for k, v in dim.items() if k != "inner_diameter")[:2] * 2
-    air = found.get("estimates.yaml:estimates.air_density")
-    return Piece(name, shape, found[here + "properties.mass"].si, (drag["low"], drag["nominal"], drag["high"]),
-                 (1 if shape == "box" else np.pi / 4) * across[0] * across[1], r, body,
-                 float(np.linalg.norm(body, axis=1).max() + r), length, dim.get("inner_diameter"),
-                 air.si if air else AIR_DENSITY[1])
+    return Piece(name, shape, r, body, float(np.linalg.norm(body, axis=1).max() + r),
+                 length, dim.get("inner_diameter"))
 
 
 def _poses(axis: np.ndarray) -> np.ndarray:
@@ -96,14 +90,13 @@ def _inside(xy: np.ndarray, polygon: np.ndarray) -> np.ndarray:
     return cross.sum(1) % 2 == 1
 
 
-def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | None = None) -> dict:
+def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None) -> dict:
     """Fly n releases (positions p0, velocities v0, piece axes `axis`, all (n, 3)) and judge each against `mark`.
     With no field the piece cannot be blocked (a fast first pass). Returns {code, why (index into WHY), closest
     (metres the centre came to the marker), off ((n, 3) from the marker to that closest point), square (how
     squarely it went into an opening: cosine of its angle to the entry direction)}."""
     p, v = np.array(p0, float), np.array(v0, float)
     n = len(p)
-    k = 0.5 * pc.rho * (pc.cd[1] if cd is None else cd) * pc.area / pc.mass
     turn = _poses(np.array(axis, float))
     body = np.einsum("nij,kj->nki", turn, pc.body)            # every sphere centre relative to the piece's centre
     code, why = np.zeros(n, int), np.zeros(n, int)
@@ -127,7 +120,7 @@ def fly(field, pc: Piece, p0, v0, axis, mark: dict | None = None, cd: float | No
         i = np.flatnonzero(live)
         speed = np.linalg.norm(v[i], axis=1)
         dt = np.minimum(np.clip(free[i], 0.8 * pc.radius, None) / np.maximum(speed, 0.5), STEP_S)[:, None]
-        acc = -k * speed[:, None] * v[i]
+        acc = np.zeros_like(v[i])
         acc[:, 2] -= G
         old, new, vel = p[i], p[i] + v[i] * dt + 0.5 * acc * dt * dt, v[i] + acc * dt
         t[i] += dt[:, 0]

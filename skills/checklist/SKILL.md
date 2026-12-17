@@ -10,7 +10,7 @@ argument-hint: "<mechanism name>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Once per finished mechanism, never during the build (the `CX` lines are the check then). The list is
 `docs/mechanism_checklist.md`; read it, don't paraphrase it from memory.

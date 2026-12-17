@@ -48,16 +48,17 @@ uv run ruff check .
 uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
 uv run python tools/fs_lint.py featurescript/<file>.fs   # FeatureScript traps and pins, before every push
 uv run python -m cortex.concept search --game <id> --targets a,b --json   # geometries that work, before a concept
+uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood (--speed-max ft/s)
 uv run python -m cortex.concept games                     # the game packs (* = active)
 uv run python -m cortex.concept brief --game <id>         # rules, pieces, scoring and markers on one screen
 uv run python -m cortex.concept validate --all --quotes   # every pack number cited, estimated or measured
 uv run python -m cortex.concept fetch --game <id>         # download the manual (ask first)
 uv run python -m cortex.concept field --game <id>         # field STEP to mesh, check the markers
 uv run python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z --entry x,y,z
-uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # fly the page's CX lines
-uv run python -m cortex.concept rate --game <id> --target <marker> --watch   # rates and cycle times
+uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # fly the page's CX lines (gravity arcs)
 uv run python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label"   # what each arm/elevator concept can do
 uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw its reached targets (arm/elevator)
+uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<name>.md --file <name>_cx.txt   # met / missed against the brief's goals
 ```
 
 ## Where things are

@@ -119,12 +119,12 @@ def splice(source: str, block: str) -> str:
 
 
 def write(cx_path: Path, fs_path: Path, game: str, field, root: Path = pack.GAMES) -> str:
-    """Measures the concept's CX lines (capability.table, no cycles) and rewrites the block in its FeatureScript."""
+    """Measures the concept's CX lines (capability.table) and rewrites the block in its FeatureScript."""
     from cortex.concept import cx
     from cortex.concept.field import markers, radii
     concept = cx.parse(Path(cx_path).read_text(encoding="utf-8"))
     marks = markers.load(game, root)
-    row = capability.table(concept, field, game, Path(cx_path).stem, root, cycles=False)
+    row = capability.table(concept, field, game, Path(cx_path).stem, root)
     row["main_piece"] = capability.main_piece(game, marks, root)
     block = table(row, marks, radii(game, root), colours(game, root), lengths(game, root))
     fs_path = Path(fs_path)

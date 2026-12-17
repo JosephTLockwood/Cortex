@@ -31,8 +31,7 @@ them) starts at step 6.
 4. `python -m cortex.concept validate --all --quotes`: no number without a source.
 5. `python -m cortex.concept field --game <id>`: field STEP to mesh. If the field CAD is not Z-up, say how its axes
    map in `field/field.yaml` first (`frame: cad_axes: [x, -z, y]` for a Y-up CAD), or every height is wrong. Then a
-   marker for **every target and every pickup**: `fly`, `rate`, `capability` and `drawn` read them, and cycle times
-   need a pickup. `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
+   marker for **every target and every pickup**: `fly`, `capability` and `drawn` read them. `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
    --entry x,y,z` (metres, field frame): the seed is a point in the open air of the opening at about rim height, the
    entry the way the piece goes in (`0,0,-1` for a hole you drop into); it measures the real one off the mesh and
    saves it in the pack's `field/markers.yaml` (commit it with the pack). `field` again checks them all.
@@ -61,7 +60,19 @@ them) starts at step 6.
    on a size found by trying (a beam length, a pivot spot, travel), listing it as a question with what failed, and
    ask it in the report. Check a default against the library's (`cxRigDefaults()`, `cxConceptDefaults()`) and its
    words (`stages` below) before asking it.
-   **Search the geometry before building** (an elevator or arm concept; a shooter skips it): `uv run python -m
+   **A shooter's search**: `uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2`
+   sweeps the axle height (every 2 in up to where the hood fits under `--height`, the lowest roof) and the hood
+   angle (every 2 deg) and flies the outer lanes with `fly`'s own reach search: what it ranks is what `fly` will say.
+   Each shot is a gravity arc (no air): it prints the best fixed hoods (most distances it goes in from, then the
+   widest run of speeds that go in, which is how much of the opening the arc has to spare), the best hood ranges
+   (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
+   20 % for air). `--kind rollers` sweeps a top and bottom roller box instead (the usual NOTE shooter): the axle is its
+   pivot, the hood its angle from 20 to 160 deg (past 90 out the back), `--reach` its pivot to nip. No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
+   end of the pack's `exit_speed_max` (none in the pack: up to 49 ft/s); the brief's `exit_speed_ft_s` is the same
+   limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
+   release (found by the 1678 exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
+   in parallel, aimed by their middle (as a driver aims).
+   **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
    `intake`). It sweeps four families in the robot's side plane, `--families arm,elevator,elevator_arm,fourbar`
@@ -79,17 +90,21 @@ them) starts at step 6.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
-   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept copies an
-   existing concept file and sets these over `cxConceptDefaults()`:
+   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept starts from
+   `docs/shooter_concept_example.md` and sets these over `cxConceptDefaults()`:
 
    | Key | What | Unit |
    |---|---|---|
    | `target` | the target marker's `position` from `field/markers.yaml` | `vector(x, y, z)`, plain metres |
-   | `piece`, `pieceKg`, `drag` | the piece's diameter, mass, drag coefficient (the pack's `pieces/`) | length, kg, Cd |
-   | `heightMax`, `extMax`, `preload` | the rules' starting height, extension past the frame, preload | length, length, count |
+   | `piece` | the piece's diameter (the pack's `pieces/`) | length |
+   | `heightMax`, `extMax`, `preload` | the lowest roof at any pose and hood setting (the starting height, or a trench the robot drives under), extension past the frame, preload | length, length, count |
    | `standX`, `standY`, `heading` | where it shoots from, field frame: a rough place in the scoring zone (`fly` then says the range it scores from) | length, angle |
    | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
    | `hopperWall`, `axleZ`, `turret`, `stowDeg`, `intakeDeg` | hopper wall height, flywheel axle height, a `cxTurretSpec(...)` or none, intake angles | length, -, angle |
+   | `wheelR`, `axleX` | flywheel radius (default 2 in), axle fore/aft from the frame centre (default -8 in) | length |
+   | `hopperWidth`, `intakeReach`, `intakeRollerD`, `intakeWidth` | hopper width (default: frame less the floor motors), intake arm reach, roller diameter, width | length |
+   | `shooter`, `rollerReach`, `pieceThick` | `"hood"` (a flywheel under a hood, default) or `"rollers"`: a top and bottom roller box pivoting at `axleX`, `axleZ`, its angle `hood` (past 90 deg it fires out the back), `wheelR` the rollers' radius, `rollerReach` pivot to nip (default 7 in), `pieceThick` what the rollers squeeze (a ring's thickness: it goes through flat); the shooter search's `--kind rollers` sizes it and prints them | string, length, length |
+   | `hopperFull`, `hopperExtend` | the bin across the frame inside its rails with walls to `heightMax` (floor motor under it); how far the bin slides out with the intake (inside `extMax`; `rate` carries what it holds out) | bool, length |
 
    An elevator or arm concept starts from `docs/rig_concept_example.md` and sets these over `cxRigDefaults()` (robot frame, inches and degrees; build it with
    `cxRigConceptBuild(context, id, d, "<letter>: <one line>")`):
@@ -107,6 +122,7 @@ them) starts at step 6.
    | `pieceDeg`, `exitPoses` | on the last arm: the piece's way out, turned from the beam, and the place poses. They make its holds, one per way the piece leaves (`holds` to set them by hand). **Required**: `cxRigDefaults()`' claw has none, and with no holds `capability` reaches nothing. A long piece has two ends: when the beam points up, the hold flips the piece 180 deg (beam 71.7 deg with `pieceDeg` 18.3 puts it straight down) |
    | `plates` | sheet parts a laser cuts, at any angle: `[{ "name", "joint" ("robot", or the joint it rides: "elevator.lift", "arm.pivot"), "origin", "xDir", "normal" (unit), "outline" ([[x, y], ...] in, in the plate's plane), "thick" (in), "material" ("polycarb", "aluminum", "plywood"), "lb" (leave out: from its area) }]`. Funnel floors and walls, side plates, cradles. Each prints a `plate` line with its flat size. No holes or bends at concept |
    | `rollers` | `[{ "name", "joint", "a", "b" (the axle's ends), "dia" (in), "lb" }]`. `cxRollerStack(name, joint, origin, fwd, up, width, [[x, z, dia], ...], margin, thick, material)` gives two side plates round a set of rollers, so a grabber reads as one connected part: `.plates` and `.rollers` |
+   | `joints` | a concept's own joints, for an intake that deploys: `[cxIntakeJoint("pivot" or "slide", origin, { pose : deg or in })]` gives `intake.pivot` (about the robot's y, + lifts the front up) or `intake.slide` (+ out the front); name it as the `joint` of the intake's plates and rollers. Stow it inside the frame at every pose but the pickup, or the robot can't get close to a target and sticks out at the start (a reference run: 5 in short of the reef, 9.75 in out, until the intake stowed) |
    | `extras` | rough boxes, upright only: `[{ "name", "joint", "c1", "c2" (corners at home), "lb" }]`, for a block not yet thought about |
    | `startPose` | the pose it starts the match in, where the start height and overhang are checked (default "stow", else the first pose) |
    | `placeSpeed`, `releaseGap` | on the last arm: how fast the piece leaves (m/s) and how far short of the target it lets go. A piece let go high falls and speeds up: the reach table says so when it arrives too fast |
@@ -135,8 +151,7 @@ them) starts at step 6.
    check the game's limit on pieces controlled by hand.
 5. Compare, all from the CX files (`--file tests/concept/data/<name>_cx.txt`). Nothing is ranked or passed.
    - Shooter concepts: `fly --game <id> --target <marker> --file ...` says whether it scores, the range of distances
-     it scores from, and warns when the flywheel drive can't reach `speed`. `rate --target <marker> --file ...` gives
-     the rates, and cycle times once the pack has a pickup marker.
+     it goes in from as a gravity arc, and the exit speed to plan at its best distance and for its farthest (the arc's plus 20 % for air).
    - Elevator and arm concepts: `capability --game <id> tests/concept/data/a_cx.txt "tests/concept/data/b_cx.txt=Label"
      ...`: what each can do, per target and pickup, front and back ("-": not reached). Then `drawn --game <id>
      a_cx.txt=concept.fs` writes the reached targets into the concept so Onshape draws them. Both read arm and
@@ -146,7 +161,7 @@ them) starts at step 6.
 ## By day 7: compare and pick
 
 - The team compares in Onshape: the Pose dropdown per concept (Stow, Intake, scoring poses, All), plus the
-  `fly` / `rate` results (shooters) or the `capability` table (arms and elevators) read aloud by Claude. No HTML page.
+  `fly` results (shooters) or the `capability` table (arms and elevators) read aloud by Claude. No HTML page.
 - If the poses are not enough: export the front-runners to simulation software and test there before the final CAD.
   The first step is FRCShaper's AdvantageScope export of a concept rigged as an assembly (`docs/capabilities.md`).
 - The team picks one. Record it in `docs/decisions.md` with its concept file and Onshape link.

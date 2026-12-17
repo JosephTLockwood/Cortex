@@ -10,7 +10,7 @@ argument-hint: "<game id> <one-line pitch>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Nothing is built until the user has answered or said "take the defaults". Read `cortex.local.toml`, the team pack
 (`teams/<number>/`: standards, inventory, examples, `mode`) and `docs/brief_template.md`; `docs/brief_example.md` is a
@@ -22,11 +22,14 @@ filled one.
    name). Fill "What I understood" from the pitch (`$ARGUMENTS`): **every piece's pickup and every piece's scoring**
    (if the pitch leaves one out, that is a question), poses, frame, motors (only the pack's), COTS or custom, the
    limits that bite.
-3. Write the numbered open questions, each with the default you would take and why. Check each default against the
+3. Fill **Goals** (what `verdict` will check once it's built): the targets and pickups by column label, how many
+   pieces it holds and the height (a trench, the start height); no times or weights (kickoff is geometry). Ask any
+   you set beyond what the pitch says, with your default.
+4. Write the numbered open questions, each with the default you would take and why. Check each default against the
    library's (`cxRigDefaults()`, `cxConceptDefaults()`, the key tables in `docs/kickoff.md`) before asking it.
-4. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the
+5. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the
    robot does (what it picks up or scores, the mechanism, the team's rules); a size found by trying (beam length,
    pivot spot, travel) can wait, listed with what failed.
-5. Write the answers into the brief. Briefs are git-ignored; they live with the game's pack.
+6. Write the answers into the brief. Briefs are git-ignored; they live with the game's pack.
 
 Questions that come up later go back into the brief and are asked, never guessed. Next: `/cortex:concept`.

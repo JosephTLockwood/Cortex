@@ -1,16 +1,14 @@
-"""Phase 4, step 1: `fly` and `rate` read the `CX joint` / `CX link` / `CX sweep` / `CX move` lines
-(cortex.concept.rig), on a generic elevator and arm, the joint bench's rig and a synthetic shooter."""
+"""`fly` and `capability` read the `CX joint` / `CX link` / `CX sweep` lines (cortex.concept.rig), on a generic
+elevator and arm, the joint bench's rig and a synthetic shooter. Geometry only: where the chain is, not its times."""
 import re
 from pathlib import Path
 
 import numpy as np
 import pytest
-from cortex.concept import cx, rig
+from cortex.concept import cx, places, rig
 from cortex.concept.field import markers
 from cortex.concept.flight import reach
 from cortex.concept.flight.fly import piece
-from cortex.concept.rate import cycles
-from cortex.concept.rate.budget import Budget
 
 GAME = "reefscape_2025"
 DATA = Path(__file__).parent / "data"
@@ -44,7 +42,7 @@ def test_a_shooter_has_no_rig():
     assert cx.parse(text("shooter_cx.txt")).rig is None
 
 
-def test_the_reef_rig_reads_its_chain_sweeps_and_moves():
+def test_the_reef_rig_reads_its_chain_and_sweeps():
     r = cx.parse(text("elevator_arm_cx.txt")).rig
     assert r.poses == ["stow", "intake", "l2", "l3", "l4"] and r.shown == "l4"
     assert [j.name for j in r.driven()] == ["elevator.lift", "arm.pivot"]
@@ -53,44 +51,16 @@ def test_the_reef_rig_reads_its_chain_sweeps_and_moves():
     v = r.pose_values("l4")
     tip = r.place(v, "arm.pivot") @ np.r_[r.joints["arm.pivot"].origin + [14, 0, 0], 1]
     assert np.allclose(tip[:3], [17.3752, 0, 72], atol=1e-3)
-    s = rig.summary(r)
-    assert s["sweeps_ok"] == (5, 5)
-    gap, move = s["least_gap"]
-    assert gap == pytest.approx(4.375) and move["sweep"]["pair"] == "elevator.stage2_r/arm.effector"
+    assert len(r.sweeps) == 5 and all(sw["ok"] for sw in r.sweeps)
+    least = min(r.sweeps, key=lambda sw: float(sw["link_clear_in"]))
+    assert float(least["link_clear_in"]) == pytest.approx(4.375) and least["pair"] == "elevator.stage2_r/arm.effector"
     assert r.pose_of("arm_l4") == "l4" and r.pose_of("hood_55") is None
-
-
-@pytest.mark.parametrize("rec", ["reef", "bench"])
-def test_each_joints_time_from_its_motor_line_agrees_with_the_blocks(rec):
-    """cortex.calc (ReCalc, current and supply limits) against the block's bang-bang move at 80 A: within 25 % on each
-    move's slowest joint, and the same joint is slowest wherever the two differ by more than 10 %."""
-    r = cx.parse(text("elevator_arm_cx.txt")).rig if rec == "reef" else bench_rig()
-    for m in rig.summary(r)["moves"]:
-        blk, calc = m["block"], m["calc"]
-        assert blk is not None
-        if blk["t_s"] == 0:
-            assert calc["t_s"] == 0
-            continue
-        assert calc["t_s"] == pytest.approx(blk["t_s"], rel=0.25), (m["from"], m["to"])
-        times = sorted(blk["joints"].values())
-        if times[-1] > 1.1 * times[-2]:
-            assert calc["slowest"] == blk["slowest"]
-
-
-def test_a_cascade_lift_is_timed_on_its_hold_load_and_an_arm_on_what_it_carries():
-    r = bench_rig()
-    assert r.load_lb(r.joints["elevator.lift"]) == pytest.approx(13.7)   # CX check elevator hold load_lb
-    # the arm carries its beam, the wrist's motor (on the arm), the wrist and its effector
-    assert r.load_lb(r.joints["arm.pivot"]) == pytest.approx(3.5 + 0.75 + 1 + 3.5)
-    assert r.load_lb(r.joints["wrist.pivot"]) == pytest.approx(4.5)
-    t, how = r.joint_seconds("elevator.lift", 0, 46)
-    assert "cascade" in how and 0.2 < t < 0.6
 
 
 def test_a_held_piece_is_placed_on_the_branch_end_first():
     """An exit with an axis is the piece's leading end in the claw: its centre starts half a piece back, and the robot
-    stands so that end is at the target. With the coral 26 deg off the beam every branch scores robustly from at most
-    an inch short."""
+    stands so that end is at the target. With the coral 26 deg off the beam every branch scores from at most an inch
+    short."""
     c = cx.parse(with_axis(text("elevator_arm_cx.txt"), 26))
     marks = markers.load(GAME)
     pc = piece(GAME, "coral")
@@ -100,7 +70,7 @@ def test_a_held_piece_is_placed_on_the_branch_end_first():
         assert np.linalg.norm(held.p[0] - ex.p[0]) == pytest.approx(pc.length / 2)
         assert np.linalg.norm(held.end[0]) == pytest.approx(pc.length / 2)
         found = reach.search(c, None, marks[target], GAME, at=[(180.0, 0.0), (180.0, 0.0254)])
-        assert any(h[3] == setting for h in found["robust"]), reach.describe(found, target)[1]
+        assert any(h[3] == setting for h in found["clean"]), reach.describe(found, target)[1]
 
 
 def test_without_the_axis_the_beam_direction_never_lines_the_coral_up():
@@ -113,31 +83,14 @@ def test_without_the_axis_the_beam_direction_never_lines_the_coral_up():
     assert "not lined up with the peg" in reach.describe(found, "red_reef_f1_a_l4")[1]
 
 
-def test_a_placing_robots_release_is_its_joints_out_and_back_and_the_packs_place_time():
-    c = cx.parse(with_axis(text("elevator_arm_cx.txt"), 26))
-    pc = piece(GAME, "coral")
-    n = Budget(c, GAME, pc, "red_reef_f1_a_l4").numbers(1.0, "arm_l4")
-    put = n["placing"]
-    assert put["key"] == "reef_l4_place_time" and put["place"] == pytest.approx(1.0)
-    assert put["pick"] == "intake" and put["pose"] == "l4"
-    assert put["there"]["slowest"] == "elevator.lift"
-    assert n["binding"] == "place" and n["firing"] == pytest.approx(1 / put["total"])
-    # a shooter keeps its feed
-    s = cx.parse(text("shooter_cx.txt"))
-    assert "placing" not in Budget(s, "rebuilt_2026", piece("rebuilt_2026", "fuel"), "red_hub").numbers(7.6)
-
-
 def test_the_tests_say_which_setting_they_place_from():
     c = cx.parse(with_axis(text("elevator_arm_cx.txt"), 26))
     marks = markers.load(GAME)
-    done, problems = cycles.results(c, None, marks, GAME)
+    done, problems = places.results(c, None, marks, GAME)
     assert not problems
     got = {t["name"]: t for t in done}
     assert got["l4"]["setting"] == "arm_l4" and got["l4"]["firm"]
-    assert got["l1"]["cycle"] is None          # the claw has no L1 pose
-    assert "pickup_time_station" in got["l4"]["text"]
-
-
+    assert not got["l1"]["firm"] and "cannot" in got["l1"]["text"]          # the claw has no L1 pose
 
 def test_the_p4_joint_bench_adds_the_piece_axis_and_changes_nothing_else():
     new = text("joint_bench_p4_cx.txt").splitlines()
@@ -148,36 +101,20 @@ def test_the_p4_joint_bench_adds_the_piece_axis_and_changes_nothing_else():
     assert [x for x in new if not x.startswith(("CX bench joints cases_pass", "CX bench place_piece_axis"))] == old
 
 
-def test_a_telescope_rides_its_arm_and_slows_it_out():
+def test_a_telescope_rides_its_arm():
     """A telescope (2026-12-08): a slide whose joint rides on an arm's. Generic numbers: an arm at (-10,0,12) with a
-    2-stage 30 in slide along it, 10 lb at its carriage 24 in out. Up and out, the carriage is 24 + 30 in above the
-    pivot; the arm's load radius is taken where the carriage is (10 lb at 54 in, 4 lb beam at 11.5: 49.9 in), so
-    the arm swings slower extended than retracted, and the slide is timed on its own motor line, lifting."""
+    2-stage 30 in slide along it, its carriage 24 in out. Up and out, the carriage is 24 + 30 in above the pivot."""
     r = rig.parse(text("telescope_cx.txt").splitlines())
     assert [j.name for j in r.driven()] == ["arm.pivot", "tele.lift"]
     v = r.pose_values("up")
     car = r.place(v, "tele.lift") @ np.r_[r.joints["tele.lift"].origin + [24, 0, 0], 1]
     assert np.allclose(car[:3], [-10, 0, 66], atol=1e-9)
     assert v["tele.stage2"] == pytest.approx(15)
-    arm = r.joints["arm.pivot"]
-    assert r.arm_reach_in(arm) == pytest.approx(np.sqrt((10 * 24**2 + 4 * 11.5**2) / 14), rel=1e-6)
-    assert r.arm_reach_in(arm, v) == pytest.approx(np.sqrt((10 * 54**2 + 4 * 11.5**2) / 14), rel=1e-6)
-    swing_in = r.joint_seconds("arm.pivot", 0, 90)[0]
-    swing_out, how = r.joint_seconds("arm.pivot", 0, 90, r.arm_reach_in(arm, v))
-    assert swing_out > 1.3 * swing_in and "slide out" in how
-    m = r.move_seconds("out", "up")
-    assert m["joints"]["tele.lift"] == (0.0, "still") and "slide out" in m["joints"]["arm.pivot"][1]
-    t, how = r.joint_seconds("tele.lift", 0, 30)
-    assert t > 0 and "cascade" in how and "12.0 lb" in how
 
 
 def test_the_benchs_telescope_robot_reads_back():
     """The joint bench's whole rig robot with a telescope in its arm chain (case tele_rig, Onshape 2026-12-08, generic
-    numbers): its lines parse, the slide rides arm.pivot, and the arm swinging up with the slide out is timed with it
-    out. Onshape's own move lines time that swing 0.448 s against 0.377 s here (the generic arm differs ~10%)."""
+    numbers): its lines parse and the slide rides arm.pivot."""
     r = rig.parse(text("telescope_rig_cx.txt").splitlines())
     assert [j.name for j in r.driven()] == ["arm.pivot", "tele.lift"]
     assert r.joints["tele.lift"].parent == "arm.pivot"
-    m = r.move_seconds("out", "up")
-    assert m["slowest"] == "arm.pivot" and "slide out" in m["joints"]["arm.pivot"][1]
-    assert 0.3 < m["t_s"] < 0.5

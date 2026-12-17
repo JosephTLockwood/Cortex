@@ -10,7 +10,7 @@ disable-model-invocation: true
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 **Not built yet.** The aim: read a student's part studio or assembly in Onshape as text, compare it with the chosen
 concept's numbers, the team's `standards.md` and `docs/mechanism_checklist.md`, and list what differs, in inches,

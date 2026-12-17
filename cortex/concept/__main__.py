@@ -2,20 +2,19 @@
 | fetch [--game ID] | field [--game ID | --all] [--force]
 | mark [--game ID] NAME --use target|pickup|place --kind opening|peg|point --piece P --seed X,Y,Z --entry X,Y,Z
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
-| rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
-| capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
+| capability [--game ID] CX_FILE[=LABEL]...
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
+| verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
 | search [--game ID] [--targets L,...] [--families arm,elevator,elevator_arm,fourbar] [--approach DEG] [--top N]
   [--profiles FILE | --record FILE] [--json]
 
-`fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
-one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
-from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
-prints only those; `capability` prints what each concept can do, a column per target and pickup the pack names,
-front and back, with no ranking; `drawn` writes into each concept's FeatureScript the targets and pickups its
-poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through; `search` sweeps arm,
-elevator and four-bar geometries in the robot's side plane against the pack's targets, rules and the field, and
-prints the best ones as the concept keys a concept file sets (run it before building a concept).
+`fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints one
+line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores from (the
+reach search), each a gravity arc (geometry: no air, no scatter); `capability` prints what each concept can do, a column
+per target and pickup the pack names, front and back, with no ranking; `drawn` writes into each concept's FeatureScript
+the targets and pickups its poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through;
+`search` sweeps arm, elevator and four-bar geometries in the robot's side plane against the pack's targets, rules and
+the field, and prints the best ones as the concept keys a concept file sets (run it before building a concept).
 Needs: uv sync --extra concept."""
 import argparse
 import re
@@ -69,25 +68,20 @@ def _mark(args) -> int:
     return 0
 
 
-def assess(concept, field, marks: dict, name: str, game: str) -> dict:
-    """The reach search at one target, the rate budget at its best release and every test: {found, firm, line, top,
-    numbers, tests, problems}."""
+def assess(concept, field, marks: dict, name: str, game: str, cap: float | None = None) -> dict:
+    """The reach search at one target: {found, firm (it scores), line, top (the best release)}. `cap`: the fastest
+    exit speed a shooter may plan (m/s, air margin in), default the pack's (reach.speed_cap)."""
     from cortex.concept.flight import reach
-    from cortex.concept.flight.fly import piece
-    from cortex.concept.rate import budget, cycles
-    mark = marks[name]
-    found = reach.search(concept, field, mark, game)
+    cap = reach.speed_cap(game) if cap is None else cap
+    found = reach.search(concept, field, marks[name], game, top=reach.arc_top(cap))
     firm, line, top = reach.describe(found, name)
-    speed = top[1] if top else next(ex.speed for ex in concept.settings.values() if ex.speed)
-    numbers = budget.Budget(concept, game, piece(game, mark["piece"]), name).numbers(speed, top[3] if top else None)
-    done, problems = cycles.results(concept, field, marks, game, {name: found})
-    return {"found": found, "firm": firm, "line": line, "top": top, "numbers": numbers, "tests": done,
-            "problems": problems}
+    if cap is not None:
+        line += f" (planned exit speeds up to {cap / 0.3048:.0f} ft/s)"
+    return {"found": found, "firm": firm, "line": line, "top": top}
 
 
-def judge(text: str, game: str, target: str | None, field, reach_too: bool = True,
-          only_rate: bool = False) -> list[str]:
-    """The lines `fly` prints for one set of CX lines (`rate`: only the rate budget and the tests)."""
+def judge(text: str, game: str, target: str | None, field, reach_too: bool = True) -> list[str]:
+    """The lines `fly` prints for one set of CX lines."""
     from cortex.concept import cx
     from cortex.concept.field import markers
     from cortex.concept.flight import reach
@@ -101,13 +95,12 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
     name = target or targets[0]
     mark = marks[name]
     pc = piece(game, mark["piece"])
-    err = reach.scatter(game)
     # the FeatureScript's own drawn arcs, by (setting, lane); "CX arch ..." lines are not arcs
     arcs = {(f.get("setting", "nominal"), int(f["lane"])): f
             for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines if ln.startswith("CX arc "))}
     drawn = {s for s, _ in arcs}
     out = []
-    for ex in ([] if only_rate else concept.settings.values()):
+    for ex in concept.settings.values():
         if ex.speed is None:
             continue
         ex = reach.held(ex, pc)
@@ -130,18 +123,36 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
                              f"({diff:.2f} in apart)")
                 out.append(line)
         clean = bool((real["code"] == CLEAN).all())
-        firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ax, np.array([ex.speed]), err)[0])
-        out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
-                   f"{'robust' if firm else 'not robust'} as it stands")
-    if reach_too or only_rate:
-        from cortex.concept.rate import cycles
-        # the reach search, the rate budget at the best release's speed (else the concept's own), a cycle per test
-        a = assess(concept, field, marks, name, game)
-        if not only_rate:
-            out.append(a["line"])
-        out += [text for _, text in a["numbers"]["lines"]]
-        out += cycles.lines(a["tests"], a["problems"])
+        out.append(f"{tag}all {len(ex.lanes)} lanes: {'go in' if clean else 'do not go in'} as it stands "
+                   "(gravity arc, no air)")
+    if reach_too:
+        out.append(assess(concept, field, marks, name, game)["line"])
     return out
+
+
+def mismatch(text: str, game: str) -> str | None:
+    """Why these CX lines are not this game's (their rule limits differ from the pack's), else None. Only an
+    elevator or arm concept prints a 'CX limits' line; lines with no 'CX concept' line at all are refused."""
+    from cortex.concept.search import rules
+    if not re.search(r"^CX concept ", text, re.M):
+        return "no 'CX concept' line (not a concept's lines?)"
+    m = re.search(r"^CX limits .*$", text, re.M)
+    if not m:
+        return None
+    got = dict(re.findall(r"(\w+):(\S+)", m.group(0)))
+    r = rules(game)
+    for key, want in (("start_height_max_in", r.start), ("extension_max_in", r.ext)):
+        if key in got and got[key] != "none" and abs(float(got[key]) - want) > 0.5:
+            return f"its {key} is {got[key]}, {game}'s is {want:g}"
+    return None
+
+
+def _header(path: Path, text: str) -> str:
+    """Which concept and how old: '<file>: <concept name>, written 3 min ago'."""
+    name = re.search(r"^CX concept .*?name:(.*)$", text, re.M)
+    age = (time.time() - path.stat().st_mtime) / 60
+    when = f"{age:.0f} min" if age < 120 else f"{age / 60:.0f} h" if age < 72 * 60 else f"{age / 1440:.0f} days"
+    return f"{path}: {name.group(1).strip() if name else '(no concept name)'}, written {when} ago"
 
 
 def _fly(args) -> int:
@@ -156,16 +167,114 @@ def _fly(args) -> int:
         if stamp is not None and stamp != seen:
             seen = stamp
             t1 = time.perf_counter()
-            lines = judge(args.file.read_text(encoding="utf-8"), game, args.target, mesh,
-                          not getattr(args, "no_reach", False), args.cmd == "rate")
-            print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
-                  flush=True)
+            text = args.file.read_text(encoding="utf-8")
+            print(_header(args.file, text), flush=True)
+            why = mismatch(text, game)
+            if why:
+                print(f"not {game}'s lines: {why}. Build the concept (cx.run posts its lines) or pass --file.")
+                if not args.watch:
+                    return 1
+            else:
+                lines = judge(text, game, args.target, mesh, not getattr(args, "no_reach", False))
+                print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
+                      flush=True)
         if not args.watch:
             if seen is None:
                 print(f"no {args.file}")
                 return 1
             return 0
         time.sleep(0.5)
+
+
+def _verdict(args) -> int:
+    from cortex.concept import field, verdict
+    game = pack.choose(args.game)
+    want = verdict.goals(Path(args.brief).read_text(encoding="utf-8"))
+    if not want:
+        print(f"{args.brief}: no '## Goals' section with a goal in it (docs/brief_template.md)")
+        return 1
+    if not args.file.exists():
+        print(f"no {args.file}: build the concept first (cx.run posts its lines)")
+        return 1
+    text = args.file.read_text(encoding="utf-8")
+    print(_header(args.file, text))
+    why = mismatch(text, game)
+    if why:
+        print(f"not {game}'s lines: {why}. Build the concept or pass --file.")
+        return 1
+    lines = verdict.judge(text, game, want, field.load(game)[0])
+    for ln in lines:
+        print(ln)
+    print(verdict.summary(lines, verdict.facts(text)["warnings"]))
+    return 0 if all(ln.state in (verdict.MET, verdict.UNCHECKED) for ln in lines) else 1
+
+
+def _shooter(args) -> int:
+    import time
+
+    from cortex.concept import capability, field, shot
+    from cortex.concept import search as rig_search
+    from cortex.concept.field import markers
+    game = pack.choose(args.game)
+    marks = markers.load(game)
+    cols = {c["label"]: c for c in capability.columns(marks) if c["use"] == "target"}
+    name = args.target or next(iter(cols), None)
+    if name in cols:
+        name = cols[name]["marker"]
+    if name not in marks or marks[name]["use"] != "target":
+        print(f"no target '{args.target}' (have: {', '.join(cols)})")
+        return 1
+    from cortex.concept.flight import reach
+    cap = args.speed_max * 0.3048 if args.speed_max else reach.speed_cap(game)
+    r = rig_search.rules(game)
+    height = args.height if args.height is not None else (r.height or r.start)
+    print(f"shooter search: {name} ({marks[name]['piece']}), roof {height:g} in, axle {args.axle_x:g} in from centre, "
+          f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown); "
+          + "gravity arcs, no air (geometry); "
+          + (f"planned exit speed up to {cap / 0.3048:.0f} ft/s" if cap else "no top exit speed (the pack has none)"))
+    t0 = time.time()
+    hoods = None
+    if args.hood_range:
+        lo, hi = (float(v) for v in args.hood_range.split(","))
+        hoods = list(np.arange(lo, hi + 1e-9, shot.HOOD_STEP_DEG))
+    cells = shot.sweep(game, field.load(game)[0], marks[name], args.axle_x, args.wheel, height, lanes=args.lanes,
+                       hoods=hoods, top=reach.arc_top(cap), kind=args.kind, reach_in=args.reach,
+                       progress=lambda z, n, w: print(f"  axle {z:.1f} in: {n} hood angles fit, widest window "
+                                                      f"{w * 0.25 / 0.3048:.1f} ft/s ({time.time() - t0:.0f} s)",
+                                                      flush=True))
+    ft = 0.25 / 0.3048
+    from cortex.concept.flight.fly import piece as piece_of
+    pc = piece_of(game, marks[name]["piece"])
+    thick = round(shot.thick_in(pc), 3) if pc.shape == "torus" else None
+    best = shot.fixed(cells, args.top)
+    if not best:
+        near = max(cells, key=lambda c: c.clean, default=None)
+        print("none goes in" + (f"; most clean releases: axle {near.axle_z:.1f} in, hood {near.deg:g} deg "
+                                        f"({near.clean})" if near and near.clean else ""))
+        return 1
+    print("fixed hood (one angle), most distances first (speed run: how much of the opening is spare):")
+    for k, c in enumerate(best, 1):
+        dists = sorted(c.goes_in)
+        print(f"  {k}. axle {c.axle_z:.1f} in, hood {c.deg:g} deg: goes in from {dists[0]:.0f} to {dists[-1]:.0f} "
+              f"in ({len(dists)} distances); speed run {c.window * ft:.1f} ft/s at {c.best[0]:.0f} in, "
+              f"{c.best[1] / 0.3048:.1f} ft/s")
+    adj = shot.adjustable(cells, args.span, args.top)
+    print(f"adjustable hood (a range up to {args.span:g} deg), most distances first:")
+    for k, a in enumerate(adj, 1):
+        ds = sorted(a["distances"])
+        worst = min(v[0] for v in a["distances"].values())
+        print(f"  {k}. axle {a['axle_z']:.1f} in, hood {a['lo']:g} to {a['hi']:g} deg: goes in from {ds[0]:.0f} to "
+              f"{ds[-1]:.0f} in ({len(ds)} distances), narrowest speed run {worst * ft:.1f} ft/s")
+    c = best[0]
+    print("concept keys, over cxConceptDefaults(), for the best fixed hood:")
+    for line in shot.keys(c, args.wheel, args.axle_x, kind=args.kind, reach_in=args.reach, thick=thick):
+        print("  " + line)
+    rng = next((a for a in adj if a["axle_z"] == c.axle_z), None)
+    if rng:
+        print(f"or an adjustable hood at the same axle ({rng['lo']:g} to {rng['hi']:g} deg):")
+        for line in shot.keys(c, args.wheel, args.axle_x, rng, kind=args.kind, reach_in=args.reach, thick=thick):
+            print("  " + line)
+    return 0
 
 
 def _search(args) -> int:
@@ -235,18 +344,33 @@ def main(argv=None) -> int:
     p.add_argument("--file", type=Path, default=LATEST)
     p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     p.add_argument("--no-reach", action="store_true", help="only the shot as it stands (about 1 s, not 10)")
-    p = sub.add_parser("rate", help="the rate budget (Kraken curves) and a cycle for each of the game's tests")
-    p.add_argument("--game")
-    p.add_argument("--target", help="a target marker (default: the game's first)")
-    p.add_argument("--file", type=Path, default=LATEST)
-    p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     p = sub.add_parser("capability", help="what each concept can do: a column per target and pickup, front and back")
     p.add_argument("--game")
-    p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
+    p = sub.add_parser("verdict", help="the built concept against its brief's goals: met, weak or missed, a line each")
+    p.add_argument("--game")
+    p.add_argument("--brief", required=True, help="the brief (games/<id>/briefs/<name>.md) with its '## Goals'")
+    p.add_argument("--file", type=Path, default=LATEST)
     p = sub.add_parser("drawn", help="write the targets each pose reaches into the concept's FeatureScript (Onshape)")
     p.add_argument("--game")
     p.add_argument("files", nargs="+", help="CX_FILE=CONCEPT_FS pairs")
+    p = sub.add_parser("shooter", help="sweep a shooter's axle height and hood angle against a target, as fly flies "
+                                       "them as gravity arcs; the most distances as concept keys")
+    p.add_argument("--game")
+    p.add_argument("--target", help="a target column label or marker (default: the game's first)")
+    p.add_argument("--height", type=float, help="in: the lowest roof (a trench; default the pack's height limit)")
+    p.add_argument("--axle-x", type=float, default=-8.0, help="in from the robot's centre, + forward (default -8)")
+    p.add_argument("--wheel", type=float, default=2.0, help="in: the wheel's radius (default 2)")
+    p.add_argument("--lanes", type=int, default=1, help="lanes side by side, a piece apart (as d.lanes; default 1)")
+    p.add_argument("--span", type=float, default=40.0, help="deg: the widest hood range for an adjustable hood")
+    p.add_argument("--hood-range", help="deg lo,hi: the hood (or roller box) angles swept (default 30,86; rollers "
+                   "20,160, past 90 out the back)")
+    p.add_argument("--kind", choices=("hood", "rollers"), default="hood",
+                   help="hood: a flywheel under a hood; rollers: a top and bottom roller box pivoting at the axle")
+    p.add_argument("--reach", type=float, default=7.0, help="in: a roller box's pivot to its nip (default 7)")
+    p.add_argument("--top", type=int, default=3, help="results per kind")
+    p.add_argument("--speed-max", type=float, help="ft/s: the fastest exit speed the shooter may plan, air margin "
+                   "in (default the high end of the pack's exit_speed_max)")
     p = sub.add_parser("search", help="sweep arm, elevator and four-bar geometries in the side plane against the "
                                       "pack's targets, rules and field; the best as concept keys")
     p.add_argument("--game")
@@ -274,7 +398,7 @@ def main(argv=None) -> int:
         return _field(args)
     if args.cmd == "mark":
         return _mark(args)
-    if args.cmd in ("fly", "rate"):
+    if args.cmd == "fly":
         return _fly(args)
     if args.cmd == "capability":
         from cortex.concept import capability, cx, field
@@ -284,9 +408,13 @@ def main(argv=None) -> int:
         for spec in args.files:
             path, _, label = spec.partition("=")
             rows.append(capability.table(cx.parse(Path(path).read_text(encoding="utf-8")), mesh, game,
-                                         label or Path(path).stem, cycles=not args.no_cycles))
+                                         label or Path(path).stem))
         print("\n".join(capability.lines(rows)))
         return 0
+    if args.cmd == "verdict":
+        return _verdict(args)
+    if args.cmd == "shooter":
+        return _shooter(args)
     if args.cmd == "search":
         return _search(args)
     if args.cmd == "drawn":
@@ -319,4 +447,8 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, KeyError, FileNotFoundError) as e:  # a wrong name or path: say so, no traceback
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)

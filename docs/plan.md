@@ -1,7 +1,65 @@
 # To do
 
+The roadmap below is what we work on; the sections after it are the backlog and history.
+
 The flow is `docs/kickoff.md`; reasons are in `docs/decisions.md`. Blocks aren't meant to cover every mechanism:
 when a game needs one we don't have, the concept gets a rough custom block, built then.
+
+## Roadmap to kickoff (2027-01-09), set 2026-12-17
+
+**Building pieces, not blocks.** The library stops getting one block per mechanism. It keeps a handful of
+pieces (a pivot, a slide, a link, a release point where a piece leaves at a speed, a held point per game piece)
+plus the bought parts (frame and swerve, roller intake, hopper). Claude designs each mechanism on demand by putting
+pieces together: an elevator on a pivot is pivot + slide + pivot + held points; a shooter out the back is a pivot +
+a release point; a V intake is a link + a held point per piece. A mechanism no recipe covers gets a rough custom
+block, as before.
+
+**The rule:** work happens on a step of this graph, in order. Something new found mid-step goes under "Parked"
+below, unless it blocks the step. A step is done when its "done when" is true and the tests pass; then mark it
+`[x]` here. Changing the graph is a decision for the lead, written here first. The page that draws this graph
+reads the table below; keep the ids.
+
+```mermaid
+flowchart LR
+  A2[A2 FRCShaper Beta 10: our FeatureScripts in it] --> B1
+  A1[A1 Merge branches] --> B1[B1 Release + held points on any joint]
+  A1 --> B6[B6 Pack limits + telescope search]
+  A3[A3 Library L1.7] --> C1
+  B1 --> B2[B2 Intake + hopper as parts] --> B3[B3 Shooter recipes]
+  B1 --> B4[B4 V intake]
+  B5[B5 Ring volume]
+  B3 --> C1[C1 Dry run]
+  B4 --> C1
+  B6 --> C1
+  B5 --> C1
+  B3 --> C2[C2 Re-run 1678 exam]
+  C1 --> C3[C3 Library L1.8 + example]
+  C2 --> C3
+  C3 --> K((Kickoff Jan 9))
+  K --> D1[D1 Delete the fixed robot]
+```
+
+| Id | Step | Needs | Done when | Status |
+|---|---|---|---|---|
+| A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [ ] |
+| A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [ ] |
+| A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
+| B1 | Release points and held points on any pivot or slide (parts plan step 1) | A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
+| B2 | Intake and hopper as parts like the elevator (step 2); four-bar intake from the research | B1 | the shooter example rebuilt from parts prints the same handoff lines | [ ] |
+| B3 | Shooter recipes from parts, hood a real pivot (step 3); a shooter on an elevator | B2 | the shooter example as a rig prints the template's exit lines; one elevator-mounted shooter builds | [ ] |
+| B4 | V intake: held points per piece from any arm, mouth width in pickup | B1 | a cone and a cube held at different depths both pass pickup in `capability` | [ ] |
+| B5 | Ring pieces' volume in the hopper (holds −1) | | a NOTE hopper prints a positive count | [ ] |
+| B6 | Rig concepts take the pack's extension and start height; a telescope (tipping elevator) search family | A1 | `search --families telescope` returns keys; a new rig concept starts with the pack's limits | [ ] |
+| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B4, B5, B6, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
+| C2 | Re-run the 1678 exam against the parts library (a check, never a test) | B3 | the write-up's scorecards updated; nothing got worse | [ ] |
+| C3 | Release L1.8; pin the whole-concept example | C1, C2 | students open the example on L1.8 | [ ] |
+| D1 | After kickoff: parts plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
+
+### Parked (found mid-step; not done until it is put on the graph)
+
+- Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.
+- `--approach` is one value for every goal; target labels need the `grid_` prefix; the keys give one stand for
+  targets found from different stands.
 
 ## Rollout and flow (review of 2026-12-13; the flow is in `README.md`, "How designing goes")
 
@@ -44,8 +102,6 @@ Each workstream below is its own session on its own branch, merged when done.
         search: it says how far the robot must back off to clear);
       - `cx.run` should post only the shown configuration's lines, and should never add a second copy of the
         feature on a re-run (seen once, after adding `d.drawn = DRAWN`);
-      - `capability`'s weight should say it leaves out bumpers and battery (62.7 lb there, 75.75 lb on `CX mass`), and
-        its slowest move that it is profiled (1.02 s there, 0.32 s motor-only on `CX move`).
 - [ ] Pin a version of "Dry run REEFSCAPE 4" (L1.6, 0 warnings; make it public first) and add it to `teams/5712/examples.yaml` as the
       whole-concept example; CU3 was dropped from the list (no version, older library, over the extension limit).
 - [ ] (Human step now, 2026-12-13 review) Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but
@@ -58,8 +114,8 @@ Each workstream below is its own session on its own branch, merged when done.
 - [ ] Try L1.4's joint connectors in the AdvantageScope rig: Revolute from "arm.pivot parent" / "arm.pivot child" in
       the tree, re-pin a concept to L1.6 first.
 - [ ] A differential wrist option for the arm detail (2056 printed theirs; `docs/build_guide/arms.md`).
-- [ ] Consider splitting the elevator / arm rig path (~1,800 lines of `archetypes.fs`) into its own Feature Studio,
-      so a shooter concept doesn't carry it (a new element id: every concept's import changes; do it at a version).
+- [ ] ~~Consider splitting the elevator / arm rig path into its own Feature Studio~~: dropped, the roadmap makes the
+      shooter a rig part (D1).
 
 - [x] Old "AI Design" document sent to Onshape's trash (2026-12-14; restorable for 30 days).
 

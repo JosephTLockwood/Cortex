@@ -10,7 +10,7 @@ argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `./cx python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`).
+> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Target speed: one mechanism per session on a master sketch, replacing its block (`docs/plan.md`, "Master sketch").
 **The master sketch isn't built yet**, so today: detail from the concept's `CX` numbers, in a new work document
