@@ -1280,18 +1280,16 @@ const LANE_BOUNDS = { (unitless) : [1, 3, 6] } as IntegerBoundSpec;
 
 const WALL_BOUNDS = { (inch) : [1, 10, 20] } as LengthBoundSpec;
 
-// the air and the flight step, for the drawn arcs only (Python flies the real checks on the field mesh)
-const RHO = 1.18;
+// the flight step, for the drawn arcs only (Python flies the real checks on the field mesh)
 const G = 9.80665;
 const DT = 0.02;
 const TMAX = 4.0;
 
-// a piece's flight with drag, 0.02 s steps: metres and m/s in, points out; g: the concept's game keys
+// a piece's flight, a gravity arc (no air: kickoff is geometry), 0.02 s steps: metres and m/s in, points out; g: the
+// concept's game keys
 function fly(p0 is Vector, v0 is Vector, g is map) returns map
 {
     const aim = g.target;
-    const dd = g.piece / meter;
-    const k = 0.5 * RHO * g.drag * (PI / 4 * dd * dd) / g.pieceKg;
     var p = p0;
     var v = v0;
     var t = 0;
@@ -1300,8 +1298,7 @@ function fly(p0 is Vector, v0 is Vector, g is map) returns map
     var apex = p0[2];
     while (t <= TMAX)
     {
-        const sp = norm(v);
-        const a = vector(-k * sp * v[0], -k * sp * v[1], -k * sp * v[2] - G);
+        const a = vector(0, 0, -G);
         const np = p + v * DT + a * (0.5 * DT * DT);
         v = v + a * DT;
         t += DT;
@@ -1334,7 +1331,7 @@ function robotInputs(definition is map) returns map
 // intakeRollerD 2 in, intakeWidth the frame less 2 in. heightMax is the lowest roof the robot must fit under at
 // every pose and hood setting: the starting height, or lower for a trench or tunnel the robot drives under.
 // The game, set from its pack at kickoff: target (the marker the arcs aim at, field frame, m), the piece
-// (diameter, kg, drag coefficient), and the rules: starting height, extension past the frame, preload.
+// (diameter), and the rules: starting height, extension past the frame, preload.
 export function cxConceptDefaults() returns map
 {
     return { "pose" : CxPose.SCORE, "standX" : -4.645 * meter, "standY" : 0.2252 * meter, "heading" : 0 * degree,
@@ -1343,7 +1340,7 @@ export function cxConceptDefaults() returns map
             "speed" : 6.25, "hopperWall" : 10 * inch, "axleZ" : undefined, "turret" : undefined,
             "axleX" : undefined, "wheelR" : undefined, "hopperWidth" : undefined, "hopperFull" : false, "hopperExtend" : undefined,
             "intakeReach" : undefined, "intakeRollerD" : undefined, "intakeWidth" : undefined,
-            "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch, "pieceKg" : 0.227, "drag" : 0.5,
+            "target" : vector(-3.6449, 0.0, 1.825), "piece" : 5.91 * inch,
             "heightMax" : 30 * inch, "extMax" : 12 * inch, "preload" : 8 };
 }
 

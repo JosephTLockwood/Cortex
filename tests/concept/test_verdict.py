@@ -12,9 +12,8 @@ BRIEF = """# Brief: S
 
 - score: hub, outpost
 - holds: 80
-- cycle_s: 8 s
 - height_in: 22.25
-- weight_lb: <115 or the game's limit>
+- pickup: <a pickup column>
 
 ## Answers
 
@@ -31,7 +30,7 @@ CX envelope pose:STOW height_in:23.5 front_past_frame_in:0 WARNING sticks 3 in o
 
 
 def test_goals_are_read_from_the_goals_section_and_template_values_skipped():
-    assert verdict.goals(BRIEF) == {"score": ["hub", "outpost"], "holds": 80, "cycle_s": 8, "height_in": 22.25}
+    assert verdict.goals(BRIEF) == {"score": ["hub", "outpost"], "holds": 80, "height_in": 22.25}
 
 
 def test_an_unknown_goal_is_an_error_and_no_section_is_no_goals():
@@ -40,16 +39,22 @@ def test_an_unknown_goal_is_an_error_and_no_section_is_no_goals():
     assert verdict.goals("# Brief\n## Answers\n") == {}
 
 
-def test_facts_are_the_tallest_envelope_the_rules_weight_and_the_hopper():
-    assert verdict.facts(CX) == {"holds": 33, "height_in": 23.5, "weight_lb": 74.99, "warnings": 1}
+def test_a_time_or_weight_goal_says_kickoff_does_not_check_it():
+    for key in ("cycle_s", "per_s", "weight_lb"):
+        with pytest.raises(ValueError, match="geometry only"):
+            verdict.goals(f"## Goals\n- {key}: 5\n")
+
+
+def test_facts_are_the_tallest_envelope_and_the_hopper():
+    assert verdict.facts(CX) == {"holds": 33, "height_in": 23.5, "warnings": 1}
 
 
 def test_the_summary_counts_only_met_goals_and_names_the_misses():
-    lines = [verdict.Line(verdict.MET, "score hub", "robust"), verdict.Line(verdict.MISS, "holds", "33 of 80"),
-             verdict.Line(verdict.WEAK, "score l4", "clean; window 1 ft/s"),
+    lines = [verdict.Line(verdict.MET, "score hub", "goes in"), verdict.Line(verdict.MISS, "holds", "33 of 80"),
+             verdict.Line(verdict.MISS, "score l4", "scores nowhere; release higher"),
              verdict.Line(verdict.UNCHECKED, "pickup depot", "not measured")]
     s = verdict.summary(lines, 2)
-    assert s.startswith("verdict: meets 1 of 3 goals") and "holds (33 of 80)" in s and "score l4 (clean)" in s
+    assert s.startswith("verdict: meets 1 of 3 goals") and "holds (33 of 80)" in s and "score l4 (scores nowhere)" in s
     assert s.endswith("(and 2 build warnings)")
 
 
@@ -58,8 +63,8 @@ def test_a_turret_shooter_is_judged_by_its_flights_not_the_rig(monkeypatch):
     from cortex.concept import cx
     seen = []
     monkeypatch.setattr(verdict, "_columns", lambda game: ({"hub": {"use": "target", "marker": "red_hub"}}, {}))
-    monkeypatch.setattr(verdict, "_shooter", lambda *a: (seen.append("shooter") or [], []))
-    monkeypatch.setattr(verdict, "_rig", lambda *a: (seen.append("rig") or [], []))
+    monkeypatch.setattr(verdict, "_shooter", lambda *a: seen.append("shooter") or [])
+    monkeypatch.setattr(verdict, "_rig", lambda *a: seen.append("rig") or [])
     monkeypatch.setattr(cx, "parse", lambda text: type("C", (), {"rig": object()})())
     turret = CX.replace("CX arch hopper", "CX arch shooter lanes:2\nCX arch hopper")
     verdict.judge(turret, "g", {"score": ["hub"]}, None)

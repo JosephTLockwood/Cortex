@@ -31,8 +31,7 @@ them) starts at step 6.
 4. `python -m cortex.concept validate --all --quotes`: no number without a source.
 5. `python -m cortex.concept field --game <id>`: field STEP to mesh. If the field CAD is not Z-up, say how its axes
    map in `field/field.yaml` first (`frame: cad_axes: [x, -z, y]` for a Y-up CAD), or every height is wrong. Then a
-   marker for **every target and every pickup**: `fly`, `rate`, `capability` and `drawn` read them, and cycle times
-   need a pickup. `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
+   marker for **every target and every pickup**: `fly`, `capability` and `drawn` read them. `python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z
    --entry x,y,z` (metres, field frame): the seed is a point in the open air of the opening at about rim height, the
    entry the way the piece goes in (`0,0,-1` for a hole you drop into); it measures the real one off the mesh and
    saves it in the pack's `field/markers.yaml` (commit it with the pack). `field` again checks them all.
@@ -64,11 +63,11 @@ them) starts at step 6.
    **A shooter's search**: `uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2`
    sweeps the axle height (every 2 in up to where the hood fits under `--height`, the lowest roof) and the hood
    angle (every 2 deg) and flies the outer lanes with `fly`'s own reach search: what it ranks is what `fly` will say.
-   It prints the best fixed hoods (widest robust speed window), the best hood ranges (most distances scored
-   robustly) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`). `--axle-x`, `--wheel` set
-   the axle's place along the robot and the wheel. Lanes side by side shoot in parallel, aimed by their middle (as a
-   driver aims): each lane past one narrows the window a little (REBUILT under the trench: 4.1 ft/s one lane, 2.5
-   four).
+   Each shot is a gravity arc (no air): it prints the best fixed hoods (most distances it goes in from, then the
+   widest run of speeds that go in, which is how much of the opening the arc has to spare), the best hood ranges
+   (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
+   20 % for air). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
+   in parallel, aimed by their middle (as a driver aims).
    **Search the geometry before building** (an elevator or arm concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
@@ -93,7 +92,7 @@ them) starts at step 6.
    | Key | What | Unit |
    |---|---|---|
    | `target` | the target marker's `position` from `field/markers.yaml` | `vector(x, y, z)`, plain metres |
-   | `piece`, `pieceKg`, `drag` | the piece's diameter, mass, drag coefficient (the pack's `pieces/`) | length, kg, Cd |
+   | `piece` | the piece's diameter (the pack's `pieces/`) | length |
    | `heightMax`, `extMax`, `preload` | the lowest roof at any pose and hood setting (the starting height, or a trench the robot drives under), extension past the frame, preload | length, length, count |
    | `standX`, `standY`, `heading` | where it shoots from, field frame: a rough place in the scoring zone (`fly` then says the range it scores from) | length, angle |
    | `lanes`, `hood`, `hoodMin`, `hoodMax`, `speed` | the shooter: pieces side by side, hood angles, the piece's exit speed | count, angle, m/s |
@@ -147,8 +146,7 @@ them) starts at step 6.
    check the game's limit on pieces controlled by hand.
 5. Compare, all from the CX files (`--file tests/concept/data/<name>_cx.txt`). Nothing is ranked or passed.
    - Shooter concepts: `fly --game <id> --target <marker> --file ...` says whether it scores, the range of distances
-     it scores from, and warns when the flywheel drive can't reach `speed`. `rate --target <marker> --file ...` gives
-     the rates, and cycle times once the pack has a pickup marker.
+     it goes in from as a gravity arc, and the exit speed to plan at its best distance and for its farthest (the arc's plus 20 % for air).
    - Elevator and arm concepts: `capability --game <id> tests/concept/data/a_cx.txt "tests/concept/data/b_cx.txt=Label"
      ...`: what each can do, per target and pickup, front and back ("-": not reached). Then `drawn --game <id>
      a_cx.txt=concept.fs` writes the reached targets into the concept so Onshape draws them. Both read arm and
@@ -158,7 +156,7 @@ them) starts at step 6.
 ## By day 7: compare and pick
 
 - The team compares in Onshape: the Pose dropdown per concept (Stow, Intake, scoring poses, All), plus the
-  `fly` / `rate` results (shooters) or the `capability` table (arms and elevators) read aloud by Claude. No HTML page.
+  `fly` results (shooters) or the `capability` table (arms and elevators) read aloud by Claude. No HTML page.
 - If the poses are not enough: export the front-runners to simulation software and test there before the final CAD.
   The first step is FRCShaper's AdvantageScope export of a concept rigged as an assembly (`docs/capabilities.md`).
 - The team picks one. Record it in `docs/decisions.md` with its concept file and Onshape link.

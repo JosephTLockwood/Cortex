@@ -1,6 +1,6 @@
 ---
 name: concept
-description: Quick 3D block concept of a robot in Onshape from a pitch, about 10 minutes, with a Pose dropdown and what it reaches, stow height and cycle time. Use to try an idea at kickoff.
+description: Quick 3D block concept of a robot in Onshape from a pitch, about 10 minutes, with a Pose dropdown and what it reaches and stow height. Use to try an idea at kickoff.
 model: opus
 argument-hint: "<game id> <one-line pitch>"
 ---
@@ -22,7 +22,7 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
    `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json` (`docs/kickoff.md`,
    step 3); start from its best geometry's keys; when two families work, offer both. A shooter: `./cx python -m
    cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes>` (about 2 min,
-   run it in the background): the axle height and hood angles with the widest robust speed window, as keys (a fixed
+   run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances, as keys (a fixed
    hood, or a hood range). A search with no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
    `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`), a rough
@@ -32,9 +32,9 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
    `cx.pushed`, `cx.run` (`docs/playbook.md`, "One round"). New tabs only; never edit the library, the benches or
    another concept. Add the Pose configuration (`docs/playbook.md`, "A Pose configuration").
 5. **Record** the `CX` lines in `tests/concept/data/<name>_cx.txt` (only the shown configuration's set).
-6. **Report** in inches: shooters `fly` and `rate`; arms and elevators `capability` (about 2 min, run it in the
+6. **Report** in inches (geometry: gravity arcs, no times or weights): shooters `fly`; arms and elevators `capability` (about 2 min, run it in the
    background) then `drawn`. End with the **verdict**: `./cx python -m cortex.concept verdict --game <id> --brief
-   games/<id>/briefs/<name>.md --file tests/concept/data/<name>_cx.txt`, a line per goal (met, weak, missed) and a
+   games/<id>/briefs/<name>.md --file tests/concept/data/<name>_cx.txt`, a line per goal (met, missed) and a
    summary. Lead the report with its summary line: a clean build is not a good robot. Say what it can't do and every question that came up. Anything ambiguous mid-build is
    asked, with the default you'd take.
 

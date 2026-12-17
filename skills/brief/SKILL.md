@@ -23,8 +23,8 @@ filled one.
    (if the pitch leaves one out, that is a question), poses, frame, motors (only the pack's), COTS or custom, the
    limits that bite.
 3. Fill **Goals** (what `verdict` will check once it's built): the targets and pickups by column label, how many
-   pieces it holds, the cycle, the height (a trench, the start height) and the weight. Ask any you set beyond what
-   the pitch says, with your default.
+   pieces it holds and the height (a trench, the start height); no times or weights (kickoff is geometry). Ask any
+   you set beyond what the pitch says, with your default.
 4. Write the numbered open questions, each with the default you would take and why. Check each default against the
    library's (`cxRigDefaults()`, `cxConceptDefaults()`, the key tables in `docs/kickoff.md`) before asking it.
 5. **Ask them in chat and stop.** Wait for answers or "take the defaults". Stop on anything that changes what the

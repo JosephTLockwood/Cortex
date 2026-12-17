@@ -44,8 +44,6 @@ Each workstream below is its own session on its own branch, merged when done.
         search: it says how far the robot must back off to clear);
       - `cx.run` should post only the shown configuration's lines, and should never add a second copy of the
         feature on a re-run (seen once, after adding `d.drawn = DRAWN`);
-      - `capability`'s weight should say it leaves out bumpers and battery (62.7 lb there, 75.75 lb on `CX mass`), and
-        its slowest move that it is profiled (1.02 s there, 0.32 s motor-only on `CX move`).
 - [ ] Pin a version of "Dry run REEFSCAPE 4" (L1.6, 0 warnings; make it public first) and add it to `teams/5712/examples.yaml` as the
       whole-concept example; CU3 was dropped from the list (no version, older library, over the extension limit).
 - [ ] (Human step now, 2026-12-13 review) Nesting to DXF: the Cut studio, Shaper's Nest card and the Sheet layout feature work (`docs/playbook.md`), but

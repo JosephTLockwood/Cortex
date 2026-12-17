@@ -6,7 +6,7 @@ used to check that a kickoff concept lands near a real winning design. After a l
 **How a run goes.** A fresh agent (no memory of this folder) gets only the robot's **pitch**, in a student's words,
 with no team name and no numbers, and the game id. It runs the concept flow (`skills/concept/SKILL.md`): brief with
 defaults taken, `search` for an elevator or arm, concept file, lint. Then the concept is built in a new Part Studio of
-the work document and `fly` / `rate` or `capability` run on its lines, and `verdict` reads them against goals set
+the work document and `fly` or `capability` run on its lines, and `verdict` reads them against goals set
 from the robot's facts (what it scored, held, its height). The **scorecard** compares the concept with the
 robot's **facts** (from its binder; inches): ✅ near enough for a kickoff block, ⚠️ off but expressible, ❌ the
 library can't draw it. Each ❌ is a library gap, each ⚠️ a doc or default to fix.
@@ -46,3 +46,9 @@ family fails; a turret example (a `cxShooterSpec` made in the concept); the team
 Found 2026-12-16 with the shooter search: `fly` aimed a multi-lane shooter's lane 1 at the target, not the lanes'
 middle, so every 3- and 4-lane shooter read worse than it is (254 2026's drum: robust nowhere, now 59 to 128 in).
 Fixed in reach._releases.
+
+**Kickoff is geometry from 2026-12-16.** Drag, shot scatter, the robust test, motion times, cycles and weight were
+cut from the code (`docs/decisions.md`): guessed scatter swung a speaker shooter's range from 49 to 98 in while the design hadn't
+changed. Results above that say "robust", "cycle" or "weight" are from before the cut; a re-run reports where the
+gravity arcs go in. These robots stay a blind exam: never commit their results as tests or tune a constant to them.
+

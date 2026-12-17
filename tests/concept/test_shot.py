@@ -3,7 +3,8 @@ through flight.reach (tested there); these run without the field."""
 import pytest
 from cortex.concept import cx, shot
 
-# blind_drum4 as built (rebuilt_2026, 4 lanes, axle -8, 0, 12 in, 2 in wheel): stand -6.05, 0 heading 0
+# the FeatureScript's own exit for one block (rebuilt_2026, 4 lanes, axle -8, 0, 12 in, 2 in wheel, hood 78), standing
+# at -6.05, 0 heading 0: geometry the mirror must match, not a result (any build's exit line would do)
 BUILT = "CX exit lane:1 p:-6.2961,-0.2252,0.3918 d:0.2079,0,0.9781 speed:9.75 setting:hood_78"
 HOOD_TOP_IN = (18.163, 19.3374)     # its CX arch shooter hood_top_in over hood 60..82
 
@@ -24,10 +25,10 @@ def test_the_lines_fly_the_outer_lanes_a_piece_apart():
     assert c.box[5] == pytest.approx(22 * 0.0254)
 
 
-def cell(z, deg, robust):
-    c = shot.Cell(z, deg, robust={d: (w, v) for d, w, v in robust})
-    if robust:
-        d, w, v = max(robust, key=lambda r: r[1])
+def cell(z, deg, goes_in):
+    c = shot.Cell(z, deg, goes_in={d: (w, v) for d, w, v in goes_in})
+    if goes_in:
+        d, w, v = max(goes_in, key=lambda r: r[1])
         c.window, c.best = w, (d, v)
     return c
 
@@ -36,8 +37,8 @@ CELLS = [cell(10, 76, [(59, 5, 7.0), (69, 3, 7.0)]), cell(12, 78, [(59, 5, 7.0),
          cell(12, 64, [(150, 1, 9.0), (180, 1, 9.5)]), cell(12, 90, []), cell(14, 70, [(59, 2, 7.0)])]
 
 
-def test_a_fixed_hood_is_ranked_by_window_then_distances():
-    assert [(c.axle_z, c.deg) for c in shot.fixed(CELLS)] == [(12, 78), (10, 76), (14, 70)]
+def test_a_fixed_hood_is_ranked_by_distances_then_speed_run():
+    assert [(c.axle_z, c.deg) for c in shot.fixed(CELLS)] == [(12, 78), (10, 76), (12, 64)]
 
 
 def test_an_adjustable_hood_covers_the_most_distances_within_its_span():
@@ -46,14 +47,14 @@ def test_an_adjustable_hood_covers_the_most_distances_within_its_span():
     assert sorted(best["distances"]) == [59, 69, 79, 150, 180]
 
 
-def test_the_keys_carry_the_fastest_release_and_a_step():
+def test_the_keys_carry_the_fastest_release_plus_the_air_margin():
     c = CELLS[1]
     rng = shot.adjustable(CELLS, span=20)[0]
     fixed = shot.keys(c, 2, -8)
-    assert "d.hoodMin = 78 * degree;" in fixed and fixed[-1].startswith("d.speed = 7.5;")
+    assert "d.hoodMin = 78 * degree;" in fixed and fixed[-1].startswith("d.speed = 8.7;")       # 7.25 x 1.2
     ranged = shot.keys(c, 2, -8, rng)
     assert "d.hoodMin = 64 * degree;" in ranged and "d.hoodStep = 2 * degree;" in ranged
-    assert ranged[-1].startswith("d.speed = 9.75;")
+    assert ranged[-1].startswith("d.speed = 11.4;")                                            # 9.5 x 1.2
 
 
 def test_lanes_side_by_side_are_aimed_by_their_middle():

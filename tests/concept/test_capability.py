@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from cortex.concept import capability, cx, rig
+from cortex.concept import capability, cx
 from cortex.concept.field import markers
 
 GAME = "reefscape_2025"
@@ -29,26 +29,6 @@ def field():
 @pytest.fixture(scope="module")
 def marks():
     return markers.load(GAME)
-
-
-def test_a_trapezoidal_profile_has_known_times():
-    # 34.15 in at 400 in/s^2, 200 in/s: never reaches 200 (100 in to get there), so 2 sqrt(34.15 / 400) = 0.584 s
-    assert rig.profile_seconds(34.15, 400, 200) == pytest.approx(0.5844, abs=1e-4)
-    # long enough to cruise: 300 in at 400 in/s^2, 200 in/s = 300 / 200 + 200 / 400 = 2.0 s
-    assert rig.profile_seconds(300, 400, 200) == pytest.approx(2.0)
-    assert rig.profile_seconds(90, 600) == pytest.approx(2 * np.sqrt(90 / 600))
-
-
-def test_a_joint_with_caps_is_timed_on_them_and_one_without_takes_the_packs_default():
-    r = rig.parse((DATA / "telescope_rig_cx.txt").read_text(encoding="utf-8").replace("\r", "").splitlines())
-    motor, _ = r.joint_seconds("tele.lift", 0, 30)
-    r.accel_default = capability.accel_defaults(GAME)
-    assert r.accel_default == {"revolute": 600, "prismatic": 400}
-    t, how = r.joint_seconds("tele.lift", 0, 30)
-    assert t == pytest.approx(max(motor, 2 * np.sqrt(30 / 400))) and "the pack's default" in how
-    r.joints["tele.lift"].accel, r.joints["tele.lift"].vel = 400, 200
-    t, how = r.joint_seconds("tele.lift", 5.6, 39.75)
-    assert t == pytest.approx(0.5844, abs=1e-3) and "profile 400 in/s^2, the block's" in how
 
 
 def test_the_columns_are_every_target_and_pickup_the_pack_names(marks):
@@ -82,11 +62,11 @@ def test_a_seated_piece_marker_is_checked_on_its_radius(field, marks):
 
 
 def test_the_table_says_what_a_generic_elevator_and_arm_can_do(field):
-    cells = capability.table(concept("elevator_arm_cx.txt", 26), field, GAME, "X", cycles=False)["cells"]
+    cells = capability.table(concept("elevator_arm_cx.txt", 26), field, GAME, "X")["cells"]
     for lvl in ("reef_l2", "reef_l3", "reef_l4"):
         assert cells[lvl]["front"] and not cells[lvl]["back"], lvl     # a claw on one side scores on one side
     assert cells["reef_l4"]["front"]["short_in"] == pytest.approx(0, abs=0.01)
-    assert cells["reef_l2"]["front"]["short_in"] > 0                  # let go short of the branch
+    assert cells["reef_l2"]["front"]["short_in"] >= 0                 # on the branch, or let go short of it
     assert cells["coral_station"]["front"]["ok"]
     has = {(k, s) for k, v in cells.items() for s, c in v.items() if c and c.get("ok", True)}
     assert {k for k, _ in has} == {"reef_l2", "reef_l3", "reef_l4", "coral_station"}   # nothing else is reached

@@ -4,7 +4,7 @@ Copy to `featurescript/concepts/<name>.fs`, set the import to the current librar
 replace every number with the game's (`brief --game <id>`, the pack's `field/markers.yaml` and `pieces/`). Robot
 frame, inches: x forward, y left, z up. Field frame for the stand and target: metres. Keys left out take
 `cxConceptDefaults()` (`featurescript/archetypes/archetypes.fs`), which are REBUILT 2026's: set the game's own
-`target`, `piece`, `pieceKg`, `drag`, `heightMax`, `extMax`, `preload` for any other game.
+`target`, `piece`, `heightMax`, `extMax`, `preload` for any other game.
 
 ```
 FeatureScript 3132;
@@ -25,8 +25,6 @@ export const sDrum = defineFeature(function(context is Context, id is Id, defini
         // game: the target marker's position (field frame, m) and the piece
         d.target = vector(-3.6449, 0.0, 1.825);
         d.piece = 5.91 * inch;
-        d.pieceKg = 0.227;
-        d.drag = 0.5;
         // limits: heightMax is the lowest roof at any pose and hood setting (start height, or a trench under it)
         d.heightMax = 22 * inch;
         d.extMax = 12 * inch;
@@ -64,6 +62,6 @@ export const sDrum = defineFeature(function(context is Context, id is Id, defini
 ```
 
 Then build it (`cx.push`, ctrl+s, `cx.run`), add the Pose configuration (`docs/playbook.md`), and only then run
-`fly` and `rate`: they read the `CX` lines the build posts. Watch the lines for: `setting hood_<deg> ... WARNING
+`fly`: it reads the `CX` lines the build posts. Watch the lines for: `setting hood_<deg> ... WARNING
 taller than` (that hood setting is dropped: lower `axleZ` or narrow the hood range), `start_overhang` (the shooter's
 side plates past the frame's back: move `axleX` forward), and the hopper's `holds` count against `preload`.

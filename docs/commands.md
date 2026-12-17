@@ -55,11 +55,10 @@ uv run python -m cortex.concept validate --all --quotes   # every pack number ci
 uv run python -m cortex.concept fetch --game <id>         # download the manual (ask first)
 uv run python -m cortex.concept field --game <id>         # field STEP to mesh, check the markers
 uv run python -m cortex.concept mark --game <id> NAME --use target --kind opening --piece P --seed x,y,z --entry x,y,z
-uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # fly the page's CX lines
-uv run python -m cortex.concept rate --game <id> --target <marker> --watch   # rates and cycle times
+uv run python -m cortex.concept fly --game <id> --target <marker> --watch    # fly the page's CX lines (gravity arcs)
 uv run python -m cortex.concept capability --game <id> a_cx.txt "b_cx.txt=Label"   # what each arm/elevator concept can do
 uv run python -m cortex.concept drawn --game <id> a_cx.txt=concept.fs   # draw its reached targets (arm/elevator)
-uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<name>.md --file <name>_cx.txt   # met / weak / missed against the brief's goals
+uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<name>.md --file <name>_cx.txt   # met / missed against the brief's goals
 ```
 
 ## Where things are

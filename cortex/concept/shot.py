@@ -1,22 +1,21 @@
-"""Shooter search: where to put a shooter's axle and which hood angles to give it, so its shots score robustly,
-before a block is built.
+"""Shooter search: where to put a shooter's axle and which hood angles to give it, before a block is built.
 
 A shooter block (archetypes.fs cxShooterSpec / cxShooterExits) lets a piece go 3 in out along the hood and
 `0.4 piece + wheelR - 2 in` above the axle, along the hood angle. This module writes the CX lines such a shooter
 would print (an exit per hood angle, the robot box) and hands them to `fly`'s own reach search (flight.reach), so
-what is ranked here is what `fly` will say of the built concept: the same flights, the same field, the same shot
-errors (the pack's estimates) and the same robust test (a speed step either way and the pitch error).
+what is ranked here is what `fly` will say of the built concept.
+
+Geometry only: each release flies a gravity arc (no air) and counts if it goes in clean (no field, rim or robot in
+the way). Nothing here guesses a piece's drag or a shooter's scatter.
 
 Swept: the axle's height (every AXLE_STEP_IN up to where the hood still fits under the roof) and the hood angle
-(every HOOD_STEP_DEG). The outermost lanes are flown (a robust release scores from every lane; the lanes between
-fly between them). For each axle height
-and hood angle: the speed window (the run of release speeds that score robustly at its best distance) and the
-distances it scores robustly from. Ranked:
-- fixed: one hood angle, by its speed window, then how many distances it scores robustly from;
-- adjustable: per axle height, the hood range whose settings together score robustly from the most distances,
-  each distance at its widest window.
-A result maps onto the concept keys over `cxConceptDefaults()` (axleZ, hood, hoodMin, hoodMax, hoodStep, speed).
-Inches and degrees in reports (robot frame: x forward, z up).
+(every HOOD_STEP_DEG). The outermost lanes are flown (the lanes between fly between them). For each axle height and
+hood angle: the distances a shot goes in from, and per distance the run of speeds that go in (geometry: how much
+of the opening the arc has to spare). Ranked:
+- fixed: one hood angle, by how many distances it goes in from, then its widest speed run;
+- adjustable: per axle height, the hood range whose settings together go in from the most distances.
+A result maps onto the concept keys over `cxConceptDefaults()` (axleZ, hood, hoodMin, hoodMax, hoodStep, speed: the
+fastest release plus flight.fly.AIR_MARGIN for air). Inches and degrees in reports (robot frame: x forward, z up).
 """
 from __future__ import annotations
 
@@ -82,18 +81,18 @@ def lines(axle_x: float, axle_z: float, piece_in: float, wheel_in: float, hoods,
 
 @dataclass
 class Cell:
-    """One axle height and hood angle: its speed window (m/s steps) at its best distance, the robust distances (in)
-    and, per robust distance, the widest window there."""
+    """One axle height and hood angle: its speed run (m/s steps) at its best distance, the distances it goes in
+    from (in) and, per distance, the widest speed run there."""
     axle_z: float
     deg: float
     window: int = 0
     best: tuple | None = None        # (distance in, speed m/s) in the middle of the widest run
-    robust: dict = dc_field(default_factory=dict)    # distance in -> (window (steps), speed m/s in its middle)
-    clean: int = 0                    # clean (scoring, not robust) releases
+    goes_in: dict = dc_field(default_factory=dict)   # distance in -> (speed run (steps), speed m/s in its middle)
+    clean: int = 0                    # releases that go in
 
 
 def _runs(hits) -> dict:
-    """distance -> (widest run of neighbouring robust speeds from one side, the speed in its middle)."""
+    """distance -> (widest run of neighbouring speeds that go in, from one side, the speed in its middle)."""
     from cortex.concept.flight.reach import SPEED_STEP
     out = {}
     for dist, side in sorted({h[0::2] for h in hits}):
@@ -130,11 +129,11 @@ def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 
         found = reach.search(concept, field, mark, game)
         for h in fits:
             name = f"hood_{h:g}"
-            hits = [(round(r[0] / IN, 1), r[1], r[4]) for r in found["robust"] if r[3] == name]
+            hits = [(round(r[0] / IN, 1), r[1], r[4]) for r in found["clean"] if r[3] == name]
             cell = Cell(float(z), h, clean=sum(r[3] == name for r in found["clean"]))
             if hits:
                 runs = _runs(hits)
-                cell.robust = dict(runs)
+                cell.goes_in = dict(runs)
                 d = max(runs, key=lambda k: (runs[k][0], -k))
                 cell.window, cell.best = runs[d][0], (d, runs[d][1])
             out.append(cell)
@@ -144,12 +143,12 @@ def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 
 
 
 def fixed(cells: list[Cell], top: int = 3) -> list[Cell]:
-    """The best single hood angles: widest window, then most robust distances, then the lower axle."""
-    return sorted([c for c in cells if c.window], key=lambda c: (-c.window, -len(c.robust), c.axle_z))[:top]
+    """The best single hood angles: most distances, then the widest speed run, then the lower axle."""
+    return sorted([c for c in cells if c.window], key=lambda c: (-len(c.goes_in), -c.window, c.axle_z))[:top]
 
 
 def adjustable(cells: list[Cell], span: float = 40.0, top: int = 3) -> list[dict]:
-    """Per axle height, the hood range no wider than `span` deg whose settings together score robustly from the
+    """Per axle height, the hood range no wider than `span` deg whose settings together go in from the
     most distances (each distance at its widest window): {axle_z, lo, hi, distances {in: (window, deg, speed)}}."""
     out = []
     for z in sorted({c.axle_z for c in cells}):
@@ -159,7 +158,7 @@ def adjustable(cells: list[Cell], span: float = 40.0, top: int = 3) -> list[dict
             for b in row[i:]:
                 if b.deg - a.deg > span + 1e-9:
                     break
-                for d, (w, v) in b.robust.items():
+                for d, (w, v) in b.goes_in.items():
                     if w > cover.get(d, (0,))[0]:
                         cover[d] = (w, b.deg, v)
                 hi = b.deg
@@ -172,12 +171,12 @@ def adjustable(cells: list[Cell], span: float = 40.0, top: int = 3) -> list[dict
 
 def keys(cell: Cell, wheel_in: float, axle_x: float, rng: dict | None = None) -> list[str]:
     """Concept keys over cxConceptDefaults() for a result: a fixed hood, or with `rng` (an adjustable() row at the
-    cell's axle) its hood range. The exit speed is the fastest release it needs plus a speed step of headroom (fly
-    flies no faster than the concept's speed)."""
-    from cortex.concept.flight.reach import SPEED_STEP
+    cell's axle) its hood range. The exit speed is the fastest release it needs plus AIR_MARGIN for air."""
+    from cortex.concept.flight.fly import AIR_MARGIN
     lo, hi = (cell.deg, cell.deg) if rng is None else (rng["lo"], rng["hi"])
-    fast = max(v[-1] for v in (cell.robust.values() if rng is None else rng["distances"].values()))
+    fast = max(v[-1] for v in (cell.goes_in.values() if rng is None else rng["distances"].values()))
+    top = fast * AIR_MARGIN
     return [f"d.axleZ = {cell.axle_z:g} * inch;", f"d.axleX = {axle_x:g} * inch;", f"d.wheelR = {wheel_in:g} * inch;",
             f"d.hood = {cell.deg:g} * degree;   // the best single setting", f"d.hoodMin = {lo:g} * degree;",
             f"d.hoodMax = {hi:g} * degree;", f"d.hoodStep = {HOOD_STEP_DEG if hi > lo else 5.0:g} * degree;",
-            f"d.speed = {round(fast + SPEED_STEP, 2):g};   // m/s exit speed: the fastest release it needs and a step"]
+            f"d.speed = {round(top, 2):g};   // m/s exit speed: the fastest release it needs, with margin"]

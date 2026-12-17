@@ -3,8 +3,8 @@ and decides (docs/decisions.md, "Capabilities, not requirements").
 
 The columns come from the game pack: every target and every pickup its markers name, grouped (the same target on
 each face and alliance is one column; the first marker of a group stands for it), each from the robot's front and
-from its back; then stow height, the slowest move, a cycle per pack test from its pickup, and weight. Every number is
-geometry and timing: no physics past a piece's flight.
+from its back; then stow height and what it holds. Every number is geometry: a piece flies a gravity arc
+(flight.fly), nothing is timed or weighed (those need measured pieces and real mechanisms).
 
 What a concept holds comes from its `CX hold` lines (the last arm's effector: where the piece is held, which way it
 leaves, its length, whether it passes through, its exit speed, the poses it is held in). A record from before those
@@ -22,9 +22,6 @@ The checks per column:
   PICKUP_TOL_M of its plane); a piece on the floor or seated on a field element is reached when a held ball's
   centre comes within PICKUP_TOL_M of its centre, or a tube's end comes over it within PICKUP_TOL_M and within the
   piece's radius plus PICKUP_TOL_M of its height.
-- **motion times** under the joints' profiles: each joint's `accel:` / `vel:` caps, else the pack's
-  `joint_accel_revolute` / `joint_accel_prismatic` (cortex.concept.rig): the slowest move between the block's poses,
-  and each cell's move from the main pickup's pose.
 """
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -83,8 +80,8 @@ def columns(marks: dict) -> list[dict]:
 
 
 def main_piece(game: str, marks: dict, root: Path = pack.GAMES) -> str | None:
-    from cortex.concept.rate import cycles
-    found, _ = cycles.load(game, marks, root)
+    from cortex.concept import places
+    found, _ = places.load(game, marks, root)
     first = next(iter(found.values()), None)
     return marks[first["target"]]["piece"] if first else None
 
@@ -164,7 +161,7 @@ def _exits(hs: list[Held]) -> tuple[dict, list[tuple[Held, str, str]]]:
 
 
 def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game: str, root=pack.GAMES) -> dict:
-    """{front, back}: each None (it never gets there) or {how: robust | clean, pose, end, short_in, speed, drop}. A
+    """{front, back}: each None (it never gets there) or {pose, end, short_in, speed, stand, drop}. A
     hold with its own tilt limit (a drop, ESTIMATED) is flown with that limit; `drop` says the cell leans on it."""
     from cortex.concept.flight import reach
     from cortex.concept.flight.fly import WHY
@@ -172,7 +169,7 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
     out = {"front": None, "back": None}
     if not mine:
         return out
-    found, what, why, would = {"robust": [], "clean": []}, [], np.zeros(len(WHY) - 1, int), 0
+    found, what, why, would = {"clean": []}, [], np.zeros(len(WHY) - 1, int), 0
     searched = []
     for tilt in dict.fromkeys(h.tilt_max for h in mine):      # one search per tilt limit; hits renumbered into `what`
         group = [h for h in mine if h.tilt_max == tilt]
@@ -186,17 +183,14 @@ def target(concept: Concept, field, col: dict, mark: dict, hs: list[Held], game:
         why += got.get("why", 0)
         would += got.get("would", 0)
         what += these
-    for how in ("robust", "clean"):
-        for s in ("front", "back"):
-            if out[s]:
-                continue
-            hits = [h for h in found[how] if what[h[5]][2] == s]
-            if not hits:
-                continue
-            top, run = reach.best(hits)
-            hd, end, _ = what[top[5]]
-            out[s] = {"how": how, "pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
-                      "stand": tuple(float(v) for v in top[2]), "drop": hd.tilt_max is not None}
+    for s in ("front", "back"):
+        hits = [h for h in found["clean"] if what[h[5]][2] == s]
+        if not hits:
+            continue
+        top, run = reach.best(hits)
+        hd, end, _ = what[top[5]]
+        out[s] = {"pose": hd.pose, "end": end, "short_in": top[0] / IN, "speed": top[1],
+                  "stand": tuple(float(v) for v in top[2]), "drop": hd.tilt_max is not None}
     if out["front"] is None and out["back"] is None:
         short = None
         if would:
@@ -304,41 +298,18 @@ def _envelope(concept: Concept, key: str, pose: str = "stow") -> float | None:
     return None
 
 
-def _weight(concept: Concept) -> float | None:
-    from cortex.concept.cx import PAIR
-    for ln in concept.lines:
-        if ln.startswith("CX check mass "):
-            return float(dict(PAIR.findall(ln))["r103_lb"])
-    return None
-
-
-def accel_defaults(game: str, root: Path = pack.GAMES) -> dict:
-    """The pack's profile defaults: {"revolute": deg/s^2, "prismatic": in/s^2} (missing ones left out)."""
-    found = {e.where: e for e in pack.entries(game, root)[0]}
-    out = {}
-    for kind in ("revolute", "prismatic"):
-        e = found.get(f"estimates.yaml:estimates.joint_accel_{kind}")
-        if e:
-            out[kind] = float(e.data["nominal"])
-    return out
-
-
-def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES, cycles: bool = True) -> dict:
-    """One concept's row: {label, cells: {column: {front, back}}, columns, stow_in, slowest, weight_lb, cycles,
-    tests (each pack test's result, its cycle's parts), pickup_pose, holds, why (column: why nothing
-    scored)}. A cell's `stand` is where the robot
-    stood for it (x, y in metres, heading in degrees, the field's frame)."""
+def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES) -> dict:
+    """One concept's row: {label, cells: {column: {front, back}}, columns, stow_in, holds, main_pickup, why (column:
+    why nothing scored)}. A cell's `stand` is where the robot stood for it (x, y in metres, heading in degrees, the
+    field's frame)."""
+    from cortex.concept import places
     from cortex.concept.field import markers, radii
-    from cortex.concept.rig import moves_in_order
     marks = markers.load(game, root)
     cols = columns(marks)
     row = {"label": label, "columns": cols, "cells": {}, "stow_in": _envelope(concept, "height_in"),
-           "weight_lb": _weight(concept), "slowest": None, "cycles": {}, "tests": [], "holds": holds_of(concept),
-           "why": {}}
-    rig = concept.rig
-    if rig is None:
+           "holds": holds_of(concept), "why": {}}
+    if concept.rig is None:
         return row
-    rig.accel_default = accel_defaults(game, root)
     hs = held(concept, game, marks, root)
     rad = radii(game, root)
     for col in cols:
@@ -348,31 +319,11 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
         if cell.get("why"):
             row["why"][col["label"]] = cell.pop("why")
         row["cells"][col["label"]] = cell
-    # the main pickup (the pack tests') and its pose: the cells' moves start there
-    from cortex.concept.rate import cycles
-    found, _ = cycles.load(game, marks, root)
+    found, _ = places.load(game, marks, root)
     first = next(iter(found.values()), None)
-    pick = None
     if first:
-        main = next(c for c in cols if c["marker"] == first["pickup"] or c["label"] == _label(first["pickup"]))
-        got = [v for v in row["cells"][main["label"]].values() if v and v["ok"]]
-        pick = got[0]["pose"] if got else None
-        row["main_pickup"] = main["label"]
-    # the moves start at the block's own pickup pose (`intake`, as the rate budget's), else where the main pickup is
-    # reached
-    row["pickup_pose"] = pick = "intake" if "intake" in rig.poses else (pick or rig.poses[0])
-    for cell in row["cells"].values():
-        for v in cell.values():
-            if v and "pose" in v:
-                v["move_s"] = rig.move_seconds(pick, v["pose"])["t_s"]
-    moves = [(a, b, rig.move_seconds(a, b)) for a, b in moves_in_order(rig)]
-    if moves:
-        a, b, m = max(moves, key=lambda t: t[2]["t_s"])
-        row["slowest"] = {"from": a, "to": b, "t_s": m["t_s"], "joint": m["slowest"]}
-    if cycles:
-        done, _ = cycles.results(concept, field, marks, game, root=root)
-        row["cycles"] = {r["name"]: (r["cycle"]["total"] if r["cycle"] else None) for r in done}
-        row["tests"] = done
+        row["main_pickup"] = next(c for c in cols if c["marker"] == first["pickup"]
+                                  or c["label"] == _label(first["pickup"]))["label"]
     return row
 
 
@@ -387,18 +338,18 @@ def cell_text(v: dict | None, use: str) -> str:
         short = f", {v['short_in']:.0f} in short" if v["short_in"] >= 0.5 else ""
         drop = ", by a drop (ESTIMATED: prototype it)" if v.get("drop") else ""
         other = ", other end" if v["end"] == "back" else ""
-        return f"{v['how']} ({v['pose']}{other}{short}{drop}, {v['move_s']:.2f} s)"
+        return f"yes ({v['pose']}{other}{short}{drop})"
     if not v["ok"]:
         return f"- (nearest {v['pose']}: {v['off_in']:.0f} in off, {v['dz_in']:+.0f} in)"
-    return f"yes ({v['pose']}{', other end' if v['end'] == 'back' else ''}, {v['move_s']:.2f} s)"
+    return f"yes ({v['pose']}{', other end' if v['end'] == 'back' else ''})"
 
 
 def lines(rows: list[dict]) -> list[str]:
     """The table as text: one block per column, a line per concept; then the other numbers."""
     if not rows:
         return []
-    out = ["capabilities: what each concept does, measured (no pass, fail or ranking). Target cells: how it "
-           "scores (robust / clean), the pose, how far short it lets go, the move from its pickup pose."]
+    out = ["capabilities: where each concept reaches (geometry; no pass, fail or ranking). Target cells: yes, the "
+           "pose, how far short it lets go."]
     width = max(len(r["label"]) for r in rows)
     for col in rows[0]["columns"]:
         for s in ("front", "back"):
@@ -410,11 +361,6 @@ def lines(rows: list[dict]) -> list[str]:
                 out.append(f"  {r['label']:<{width}}  {text}")
     out.append("other numbers:")
     for r in rows:
-        sl = r["slowest"]
-        cyc = ", ".join(f"{k} {v:.1f} s" if v else f"{k} -" for k, v in r["cycles"].items())
         stow = "-" if r["stow_in"] is None else f"{r['stow_in']:.1f} in"
-        weight = "-" if r["weight_lb"] is None else f"{r['weight_lb']:.1f} lb"
-        out.append(f"  {r['label']:<{width}}  stow {stow} tall; slowest move "
-                   + (f"{sl['t_s']:.2f} s ({sl['from']} to {sl['to']}, {sl['joint']})" if sl else "-")
-                   + f"; weight {weight}" + (f"; cycle from {r.get('main_pickup')}: {cyc}" if cyc else ""))
+        out.append(f"  {r['label']:<{width}}  stow {stow} tall")
     return out

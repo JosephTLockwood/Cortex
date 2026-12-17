@@ -2,21 +2,19 @@
 | fetch [--game ID] | field [--game ID | --all] [--force]
 | mark [--game ID] NAME --use target|pickup|place --kind opening|peg|point --piece P --seed X,Y,Z --entry X,Y,Z
 | fly [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch] [--no-reach]
-| rate [--game ID] [--target NAME] [--file .cache/cx/latest.txt] [--watch]
-| capability [--game ID] [--no-cycles] CX_FILE[=LABEL]...
+| capability [--game ID] CX_FILE[=LABEL]...
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
 | verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
 | search [--game ID] [--targets L,...] [--families arm,elevator,elevator_arm,fourbar] [--approach DEG] [--top N]
   [--profiles FILE | --record FILE] [--json]
 
-`fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints
-one line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores
-from (the reach search), then the rate budget (Kraken curves) and a cycle for each of the game's tests; `rate`
-prints only those; `capability` prints what each concept can do, a column per target and pickup the pack names,
-front and back, with no ranking; `drawn` writes into each concept's FeatureScript the targets and pickups its
-poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through; `search` sweeps arm,
-elevator and four-bar geometries in the robot's side plane against the pack's targets, rules and the field, and
-prints the best ones as the concept keys a concept file sets (run it before building a concept).
+`fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints one
+line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores from (the
+reach search), each a gravity arc (geometry: no air, no scatter); `capability` prints what each concept can do, a column
+per target and pickup the pack names, front and back, with no ranking; `drawn` writes into each concept's FeatureScript
+the targets and pickups its poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through;
+`search` sweeps arm, elevator and four-bar geometries in the robot's side plane against the pack's targets, rules and
+the field, and prints the best ones as the concept keys a concept file sets (run it before building a concept).
 Needs: uv sync --extra concept."""
 import argparse
 import re
@@ -71,24 +69,15 @@ def _mark(args) -> int:
 
 
 def assess(concept, field, marks: dict, name: str, game: str) -> dict:
-    """The reach search at one target, the rate budget at its best release and every test: {found, firm, line, top,
-    numbers, tests, problems}."""
+    """The reach search at one target: {found, firm (it scores), line, top (the best release)}."""
     from cortex.concept.flight import reach
-    from cortex.concept.flight.fly import piece
-    from cortex.concept.rate import budget, cycles
-    mark = marks[name]
-    found = reach.search(concept, field, mark, game)
+    found = reach.search(concept, field, marks[name], game)
     firm, line, top = reach.describe(found, name)
-    speed = top[1] if top else next(ex.speed for ex in concept.settings.values() if ex.speed)
-    numbers = budget.Budget(concept, game, piece(game, mark["piece"]), name).numbers(speed, top[3] if top else None)
-    done, problems = cycles.results(concept, field, marks, game, {name: found})
-    return {"found": found, "firm": firm, "line": line, "top": top, "numbers": numbers, "tests": done,
-            "problems": problems}
+    return {"found": found, "firm": firm, "line": line, "top": top}
 
 
-def judge(text: str, game: str, target: str | None, field, reach_too: bool = True,
-          only_rate: bool = False) -> list[str]:
-    """The lines `fly` prints for one set of CX lines (`rate`: only the rate budget and the tests)."""
+def judge(text: str, game: str, target: str | None, field, reach_too: bool = True) -> list[str]:
+    """The lines `fly` prints for one set of CX lines."""
     from cortex.concept import cx
     from cortex.concept.field import markers
     from cortex.concept.flight import reach
@@ -102,13 +91,12 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
     name = target or targets[0]
     mark = marks[name]
     pc = piece(game, mark["piece"])
-    err = reach.scatter(game)
     # the FeatureScript's own drawn arcs, by (setting, lane); "CX arch ..." lines are not arcs
     arcs = {(f.get("setting", "nominal"), int(f["lane"])): f
             for f in (dict(re.findall(r"(\w+):(\S+)", ln)) for ln in concept.lines if ln.startswith("CX arc "))}
     drawn = {s for s, _ in arcs}
     out = []
-    for ex in ([] if only_rate else concept.settings.values()):
+    for ex in concept.settings.values():
         if ex.speed is None:
             continue
         ex = reach.held(ex, pc)
@@ -131,17 +119,10 @@ def judge(text: str, game: str, target: str | None, field, reach_too: bool = Tru
                              f"({diff:.2f} in apart)")
                 out.append(line)
         clean = bool((real["code"] == CLEAN).all())
-        firm = clean and bool(reach.robust(field, pc, mark, ex.p, ex.d, ax, np.array([ex.speed]), err)[0])
-        out.append(f"{tag}all {len(ex.lanes)} lanes: {'clean' if clean else 'not clean'}, "
-                   f"{'robust' if firm else 'not robust'} as it stands")
-    if reach_too or only_rate:
-        from cortex.concept.rate import cycles
-        # the reach search, the rate budget at the best release's speed (else the concept's own), a cycle per test
-        a = assess(concept, field, marks, name, game)
-        if not only_rate:
-            out.append(a["line"])
-        out += [text for _, text in a["numbers"]["lines"]]
-        out += cycles.lines(a["tests"], a["problems"])
+        out.append(f"{tag}all {len(ex.lanes)} lanes: {'go in' if clean else 'do not go in'} as it stands "
+                   "(gravity arc, no air)")
+    if reach_too:
+        out.append(assess(concept, field, marks, name, game)["line"])
     return out
 
 
@@ -190,8 +171,7 @@ def _fly(args) -> int:
                 if not args.watch:
                     return 1
             else:
-                lines = judge(text, game, args.target, mesh,
-                              not getattr(args, "no_reach", False), args.cmd == "rate")
+                lines = judge(text, game, args.target, mesh, not getattr(args, "no_reach", False))
                 print(f"--- {time.strftime('%H:%M:%S')} ({time.perf_counter() - t1:.1f} s)\n" + "\n".join(lines),
                       flush=True)
         if not args.watch:
@@ -243,8 +223,8 @@ def _shooter(args) -> int:
     r = rig_search.rules(game)
     height = args.height if args.height is not None else (r.height or r.start)
     print(f"shooter search: {name} ({marks[name]['piece']}), roof {height:g} in, axle {args.axle_x:g} in from centre, "
-          f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown), the pack's "
-          "shot errors (as fly)")
+          f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown); "
+          + "gravity arcs, no air (geometry)")
     t0 = time.time()
     hoods = None
     if args.hood_range:
@@ -259,22 +239,22 @@ def _shooter(args) -> int:
     best = shot.fixed(cells, args.top)
     if not best:
         near = max(cells, key=lambda c: c.clean, default=None)
-        print("none scores robustly" + (f"; most clean releases: axle {near.axle_z:.1f} in, hood {near.deg:g} deg "
+        print("none goes in" + (f"; most clean releases: axle {near.axle_z:.1f} in, hood {near.deg:g} deg "
                                         f"({near.clean})" if near and near.clean else ""))
         return 1
-    print("fixed hood (one angle), widest speed window first:")
+    print("fixed hood (one angle), most distances first (speed run: how much of the opening is spare):")
     for k, c in enumerate(best, 1):
-        dists = sorted(c.robust)
-        print(f"  {k}. axle {c.axle_z:.1f} in, hood {c.deg:g} deg: window {c.window * ft:.1f} ft/s at "
-              f"{c.best[0]:.0f} in, {c.best[1] / 0.3048:.1f} ft/s; robust from {dists[0]:.0f} to {dists[-1]:.0f} in "
-              f"({len(dists)} distances)")
+        dists = sorted(c.goes_in)
+        print(f"  {k}. axle {c.axle_z:.1f} in, hood {c.deg:g} deg: goes in from {dists[0]:.0f} to {dists[-1]:.0f} "
+              f"in ({len(dists)} distances); speed run {c.window * ft:.1f} ft/s at {c.best[0]:.0f} in, "
+              f"{c.best[1] / 0.3048:.1f} ft/s")
     adj = shot.adjustable(cells, args.span, args.top)
-    print(f"adjustable hood (a range up to {args.span:g} deg), most robust distances first:")
+    print(f"adjustable hood (a range up to {args.span:g} deg), most distances first:")
     for k, a in enumerate(adj, 1):
         ds = sorted(a["distances"])
         worst = min(v[0] for v in a["distances"].values())
-        print(f"  {k}. axle {a['axle_z']:.1f} in, hood {a['lo']:g} to {a['hi']:g} deg: robust from {ds[0]:.0f} to "
-              f"{ds[-1]:.0f} in ({len(ds)} distances), narrowest window {worst * ft:.1f} ft/s")
+        print(f"  {k}. axle {a['axle_z']:.1f} in, hood {a['lo']:g} to {a['hi']:g} deg: goes in from {ds[0]:.0f} to "
+              f"{ds[-1]:.0f} in ({len(ds)} distances), narrowest speed run {worst * ft:.1f} ft/s")
     c = best[0]
     print("concept keys, over cxConceptDefaults(), for the best fixed hood:")
     for line in shot.keys(c, args.wheel, args.axle_x):
@@ -354,14 +334,8 @@ def main(argv=None) -> int:
     p.add_argument("--file", type=Path, default=LATEST)
     p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     p.add_argument("--no-reach", action="store_true", help="only the shot as it stands (about 1 s, not 10)")
-    p = sub.add_parser("rate", help="the rate budget (Kraken curves) and a cycle for each of the game's tests")
-    p.add_argument("--game")
-    p.add_argument("--target", help="a target marker (default: the game's first)")
-    p.add_argument("--file", type=Path, default=LATEST)
-    p.add_argument("--watch", action="store_true", help="again every time the page posts new lines")
     p = sub.add_parser("capability", help="what each concept can do: a column per target and pickup, front and back")
     p.add_argument("--game")
-    p.add_argument("--no-cycles", action="store_true", help="leave out the pack tests' cycles (the slow part)")
     p.add_argument("files", nargs="+", help="CX files, each optionally file=Label")
     p = sub.add_parser("verdict", help="the built concept against its brief's goals: met, weak or missed, a line each")
     p.add_argument("--game")
@@ -371,7 +345,7 @@ def main(argv=None) -> int:
     p.add_argument("--game")
     p.add_argument("files", nargs="+", help="CX_FILE=CONCEPT_FS pairs")
     p = sub.add_parser("shooter", help="sweep a shooter's axle height and hood angle against a target, as fly flies "
-                                       "them; the widest robust speed window as concept keys")
+                                       "them as gravity arcs; the most distances as concept keys")
     p.add_argument("--game")
     p.add_argument("--target", help="a target column label or marker (default: the game's first)")
     p.add_argument("--height", type=float, help="in: the lowest roof (a trench; default the pack's height limit)")
@@ -408,7 +382,7 @@ def main(argv=None) -> int:
         return _field(args)
     if args.cmd == "mark":
         return _mark(args)
-    if args.cmd in ("fly", "rate"):
+    if args.cmd == "fly":
         return _fly(args)
     if args.cmd == "capability":
         from cortex.concept import capability, cx, field
@@ -418,7 +392,7 @@ def main(argv=None) -> int:
         for spec in args.files:
             path, _, label = spec.partition("=")
             rows.append(capability.table(cx.parse(Path(path).read_text(encoding="utf-8")), mesh, game,
-                                         label or Path(path).stem, cycles=not args.no_cycles))
+                                         label or Path(path).stem))
         print("\n".join(capability.lines(rows)))
         return 0
     if args.cmd == "verdict":
