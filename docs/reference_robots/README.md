@@ -17,6 +17,7 @@ library can't draw it. Each ❌ is a library gap, each ⚠️ a doc or default t
 | `4414_2026.md` | 4414 RIPCURRENT | rebuilt_2026 | turret shooter, rotor indexer, extending hopper |
 | `254_2025.md` | 254 Undertow | reefscape_2025 | elevator + wrist, floor intake, funnel, deep climb |
 | `254_2024.md` | 254 Vortex | crescendo_2024 | turret shooter, under-bumper intake, amp/trap elevator |
+| `1678_exam.md` | 1678, 2022 to 2024 | three games | blind exam after the geometry cut: hood shooter, tipping elevator, shooter + amp elevator |
 
 Still to add: a 2023 (Charged Up) arm robot, once that game has a pack; a pick-and-place arm without an elevator.
 
