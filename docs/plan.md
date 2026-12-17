@@ -23,18 +23,12 @@ reads the table below; keep the ids.
 flowchart LR
   A2[A2 FRCShaper Beta 10: our FeatureScripts in it] --> B1
   A1[A1 Merge branches] --> B1[B1 Release + held points on any joint]
-  A1 --> B6[B6 Pack limits + telescope search]
+  A1 --> B6[B6 Game limits in rig concepts]
   A3[A3 Library L1.7] --> C1
-  B1 --> B2[B2 Intake + hopper as parts] --> B3[B3 Shooter recipes]
-  B1 --> B4[B4 V intake]
-  B5[B5 Ring volume]
+  B1 --> B2[B2 Intake + hopper as pieces] --> B3[B3 Shooter from pieces]
   B3 --> C1[C1 Dry run]
-  B4 --> C1
   B6 --> C1
-  B5 --> C1
-  B3 --> C2[C2 Re-run 1678 exam]
   C1 --> C3[C3 Library L1.8 + example]
-  C2 --> C3
   C3 --> K((Kickoff Jan 9))
   K --> D1[D1 Delete the fixed robot]
 ```
@@ -44,19 +38,21 @@ flowchart LR
 | A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [ ] |
 | A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [x] 2026-12-17: 273 tests pass |
 | A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
-| B1 | Release points and held points on any pivot or slide (parts plan step 1) | A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
-| B2 | Intake and hopper as parts like the elevator (step 2); four-bar intake from the research | B1 | the shooter example rebuilt from parts prints the same handoff lines | [ ] |
-| B3 | Shooter recipes from parts, hood a real pivot (step 3); a shooter on an elevator | B2 | the shooter example as a rig prints the template's exit lines; one elevator-mounted shooter builds | [ ] |
-| B4 | V intake: held points per piece from any arm, mouth width in pickup | B1 | a cone and a cube held at different depths both pass pickup in `capability` | [ ] |
-| B5 | Ring pieces' volume in the hopper (holds −1) | | a NOTE hopper prints a positive count | [ ] |
-| B6 | Rig concepts take the pack's extension and start height; a telescope (tipping elevator) search family | A1 | `search --families telescope` returns keys; a new rig concept starts with the pack's limits | [ ] |
-| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B4, B5, B6, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
-| C2 | Re-run the 1678 exam against the parts library (a check, never a test) | B3 | the write-up's scorecards updated; nothing got worse | [ ] |
-| C3 | Release L1.8; pin the whole-concept example | C1, C2 | students open the example on L1.8 | [ ] |
-| D1 | After kickoff: parts plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
+| B1 | Release points and held points on any pivot or slide (pieces plan step 1) | A2, A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
+| B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [ ] |
+| B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [ ] |
+| B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
+| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
+| C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
+| D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
+
+Cut 2026-12-17 (the lead: with pieces, Claude builds mechanisms when a game needs them, so the plan builds no
+mechanism ahead): B4 V intake, the four-bar intake block, the telescope search family; B5 ring volume and C2 the exam
+re-run wait for a game or a reason. Ids are not reused.
 
 ### Parked (found mid-step; not done until it is put on the graph)
 
+- Ring pieces counted as balls in the hopper (holds −1): fix when a game has rings.
 - Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.
 - `--approach` is one value for every goal; target labels need the `grid_` prefix; the keys give one stand for
   targets found from different stands.
