@@ -246,7 +246,12 @@ def _shooter(args) -> int:
           f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown), the pack's "
           "shot errors (as fly)")
     t0 = time.time()
+    hoods = None
+    if args.hood_range:
+        lo, hi = (float(v) for v in args.hood_range.split(","))
+        hoods = list(np.arange(lo, hi + 1e-9, shot.HOOD_STEP_DEG))
     cells = shot.sweep(game, field.load(game)[0], marks[name], args.axle_x, args.wheel, height, lanes=args.lanes,
+                       hoods=hoods,
                        progress=lambda z, n, w: print(f"  axle {z:.1f} in: {n} hood angles fit, widest window "
                                                       f"{w * 0.25 / 0.3048:.1f} ft/s ({time.time() - t0:.0f} s)",
                                                       flush=True))
@@ -374,6 +379,7 @@ def main(argv=None) -> int:
     p.add_argument("--wheel", type=float, default=2.0, help="in: the wheel's radius (default 2)")
     p.add_argument("--lanes", type=int, default=1, help="lanes side by side, a piece apart (as d.lanes; default 1)")
     p.add_argument("--span", type=float, default=40.0, help="deg: the widest hood range for an adjustable hood")
+    p.add_argument("--hood-range", help="deg lo,hi: the hood angles swept (default 30,86)")
     p.add_argument("--top", type=int, default=3, help="results per kind")
     p = sub.add_parser("search", help="sweep arm, elevator and four-bar geometries in the side plane against the "
                                       "pack's targets, rules and field; the best as concept keys")

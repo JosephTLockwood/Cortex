@@ -47,6 +47,14 @@ def hood_top(axle_z: float, piece_in: float, wheel_in: float, deg: float) -> flo
                for x in (-1.5, 5.5) for cz in (-0.125, 0.125))
 
 
+def diameter_in(pc) -> float:
+    """The piece's size across, as the block's `piece` (in): a ring's outside diameter (its centre circle plus its
+    tube), a ball's diameter. (2026-12-16: a NOTE was taken as its 2 in tube.)"""
+    if pc.shape == "torus" and pc.body is not None:
+        return 2 * (float(np.linalg.norm(pc.body, axis=1).max()) + pc.radius) / IN
+    return 2 * pc.radius / IN
+
+
 def exit_at(axle: tuple[float, float], piece_in: float, wheel_in: float, deg: float):
     """cxShooterExits for the middle lane: (exit point x, z in; direction x, z)."""
     a = np.radians(deg)
@@ -108,7 +116,7 @@ def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 
     from cortex.concept.flight import reach
     from cortex.concept.flight.fly import piece as piece_of
     pc = piece_of(game, mark["piece"])
-    piece_in = 2 * pc.radius / IN
+    piece_in = diameter_in(pc)
     hoods = list(np.arange(HOOD_RANGE_DEG[0], HOOD_RANGE_DEG[1] + 1e-9, HOOD_STEP_DEG)) if hoods is None else hoods
     lo = DECK_IN + wheel_in + piece_in / 2          # the wheel above the deck, a piece under it
     if axle_zs is None:

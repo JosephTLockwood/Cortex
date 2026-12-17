@@ -66,3 +66,9 @@ def test_lanes_side_by_side_are_aimed_by_their_middle():
     assert where[1] == pytest.approx(0.0, abs=1e-9)                          # straddling the target's line
     assert p[:, 1] == pytest.approx([-8.866 * 0.0254, 8.866 * 0.0254], abs=1e-3)
     assert -p[:, 0].mean() == pytest.approx(1.5)                             # the middle 1.5 m short
+
+
+def test_a_rings_size_is_its_outside_diameter():
+    from cortex.concept.flight.fly import piece
+    assert shot.diameter_in(piece("crescendo_2024", "note")) == pytest.approx(14.0, abs=0.1)
+    assert shot.diameter_in(piece("rebuilt_2026", "fuel")) == pytest.approx(5.91, abs=0.05)
