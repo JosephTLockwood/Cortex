@@ -2,8 +2,8 @@
 
 The roadmap below is what we work on; the sections after it are the backlog and history.
 
-The flow is `docs/kickoff.md`; reasons are in `docs/decisions.md`. Blocks aren't meant to cover every mechanism:
-when a game needs one we don't have, the concept gets a rough custom block, built then.
+The flow is `docs/kickoff.md`; reasons are in `docs/decisions.md`. The library gives building pieces, not a block
+per mechanism: Claude puts a mechanism together from them when a game needs it (below, and `docs/decisions.md`).
 
 ## Roadmap to kickoff (2027-01-09), set 2026-12-17
 
@@ -31,6 +31,7 @@ flowchart LR
   C1 --> C3[C3 Library L1.8 + example]
   C3 --> K((Kickoff Jan 9))
   K --> D1[D1 Delete the fixed robot]
+  K --> D2[D2 Search chains of pieces]
 ```
 
 | Id | Step | Needs | Done when | Status |
@@ -44,6 +45,7 @@ flowchart LR
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
 | C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
 | C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
+| D2 | After kickoff: the geometry search (`cortex/concept/search.py`) searches chains of pivots and slides instead of four families written in code (arm, elevator, elevator + arm, four-bar) | kickoff, B1 | `search` finds an elevator on a pivot with no family for it; the four family classes are deleted; tests pass | [ ] |
 | D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
 
 Cut 2026-12-17 (the lead: with pieces, Claude builds mechanisms when a game needs them, so the plan builds no
@@ -78,15 +80,14 @@ Each workstream below is its own session on its own branch, merged when done.
       approach), rules, frame and bumper; returns the ones that reach every target, stow under the start height and
       clear the bumper, ranked by margin, as `cxRigDefaults()` keys; `docs/kickoff.md` step 3 runs it before
       building. `capability` says how far short ("in the way" with a distance). Next: the `/concept` skill reads
-      `--json`; a telescope (arm + slide) family; pickups other than openings and floor points; a four-bar block.
+      `--json`; pickups other than openings and floor points; the families become chains of pieces (roadmap D2).
 - [x] **FeatureScript checker** (`tools/fs_lint.py`): a local lint for the playbook's known traps (`box`/`size`/`is` as names, `==` binding
       tighter than `~`, enums not exported, missing inputs to FRCDesign calls) run before each push.
 - [ ] **Master sketch**: a feature that draws the chosen concept's skeleton from its CX numbers (frame, bumpers, limits,
       pivots and swing circles, travel, motor and bearing points) with a Variable Studio; detail features derive it and
       replace one block at a time; a plate helper (circles round bearing points joined by tangents).
-- [ ] **Intake blocks**: today only a single-pivot over-the-bumper roller (`cxIntake`, `intake_otb.fs`). Add a
-      deploying four-bar and a linear slide-out intake (block, sweep checks, detail example), and a WCP in-tube elevator
-      as the default elevator block.
+- [ ] ~~**Intake blocks**~~: dropped 2026-12-17. A four-bar or slide-out intake is put together from pieces when a
+      game needs one (roadmap B2); `docs/build_guide/four_bar.md` and `cortex/calc/fourbar.py` stay as reference.
 
 ## Before kickoff (2027-01-09)
 
@@ -109,7 +110,8 @@ Each workstream below is its own session on its own branch, merged when done.
       logged pose.
 - [ ] Try L1.4's joint connectors in the AdvantageScope rig: Revolute from "arm.pivot parent" / "arm.pivot child" in
       the tree, re-pin a concept to L1.6 first.
-- [ ] A differential wrist option for the arm detail (2056 printed theirs; `docs/build_guide/arms.md`).
+- [ ] ~~A differential wrist option for the arm detail~~: dropped 2026-12-17, a choice made from
+      `docs/build_guide/arms.md` when a game needs one, not built ahead.
 - [ ] ~~Consider splitting the elevator / arm rig path into its own Feature Studio~~: dropped, the roadmap makes the
       shooter a rig part (D1).
 

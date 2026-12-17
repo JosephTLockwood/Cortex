@@ -85,12 +85,14 @@ them) starts at step 6.
    result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
    effector against two ways in says a wrist would): write that into the brief, it is the answer to "why not a
    single arm". The search is geometry only: whether the piece settles is still `capability`'s, after the build.
-   A four-bar has no block yet: its keys draw the crank as an arm and the effector as a wrist, the rocker in a
-   comment. Keep one concept outside the library's shapes (a rough custom block); the search does not cover it.
+   A four-bar is put together from pieces: its keys draw the crank as an arm and the effector as a wrist, the rocker
+   in a comment. Keep one concept outside the search's shapes (from pieces, or a rough custom block if they can't
+   make it); the search does not cover it.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +
    `cxRigConceptBuild()` for an elevator or arm robot (`cxElevator`, `cxArm`, poses named by the concept; the
-   defaults' l2..l4 poses are an example), or a rough custom block when none fits. A shooter concept starts from
+   defaults' l2..l4 poses are an example). A mechanism the library has no recipe for is put together from pieces
+   (pivots, slides, links, held points); a rough custom block only when they can't make it. A shooter concept starts from
    `docs/shooter_concept_example.md` and sets these over `cxConceptDefaults()`:
 
    | Key | What | Unit |

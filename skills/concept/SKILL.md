@@ -25,8 +25,9 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
    run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances, as keys (a fixed
    hood, or a hood range). A search with no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
-   `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`), a rough
-   custom block when none fits. Check every default against the library before using it.
+   `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`). A mechanism
+   the library has no recipe for is put together from the rig's pieces (pivots, slides, links, held points); a rough
+   custom block only when the pieces can't make it. Never add a library block for one game. Check every default against the library before using it.
 4. **Lint, then push and run**: `./cx python tools/fs_lint.py featurescript/concepts/<name>.fs` must print no
    errors before a push. Then in the work document, one Part Studio per concept named after it: `cx.push`, a real `ctrl+s`,
    `cx.pushed`, `cx.run` (`docs/playbook.md`, "One round"). New tabs only; never edit the library, the benches or

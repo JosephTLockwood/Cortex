@@ -40,8 +40,14 @@ reached is in git history.
   while drag moved a needed exit speed by under 20 %: so a shooter's exit speed is the arc's speed plus 20 %
   (`AIR_MARGIN`), and the rest waits for measured pieces and real mechanisms (detail design, `cortex.calc`). The
   physics code was deleted, not switched off, so it can't creep back in by accident.
-- **Blocks don't cover every mechanism.** When a game needs one we don't have, the concept gets a rough custom
-  block, built then.
+- **Building pieces, not a block per mechanism (2026-12-17).** The library keeps a handful of pieces: a pivot, a
+  slide, a link, a release point (a piece leaves at a speed along a direction), a held point per game piece, plus
+  the bought parts (frame and swerve, roller intake, hopper). Claude puts each mechanism together from them when a
+  game needs it: an elevator on a pivot is pivot + slide + pivot + held points, a shooter out the back a pivot + a
+  release point, a V intake a link + a held point per piece. No mechanism is built ahead of a game. A rough custom
+  block only when the pieces can't make it. Why: every new game had meant new library code (the exam's gaps: a
+  shooter on an elevator, a roller shooter, a V intake), a catalogue that never ends. The shooter template and the
+  search's four families move over after kickoff (`docs/plan.md`, D1 and D2).
 - **Our own blocks, not KrayonCAD.** KrayonCAD (FRCDesign) is Assemblies only and its Part Studios are in a document
   we can't open, so FeatureScript can't import or measure it; it has no piece entry/exit, mass or motors. Students
   can use it for a quick look; it's never the concept of record.
