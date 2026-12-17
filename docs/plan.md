@@ -42,7 +42,7 @@ flowchart LR
 | Id | Step | Needs | Done when | Status |
 |---|---|---|---|---|
 | A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [ ] |
-| A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [ ] |
+| A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [x] 2026-12-17: 273 tests pass |
 | A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
 | B1 | Release points and held points on any pivot or slide (parts plan step 1) | A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
 | B2 | Intake and hopper as parts like the elevator (step 2); four-bar intake from the research | B1 | the shooter example rebuilt from parts prints the same handoff lines | [ ] |
