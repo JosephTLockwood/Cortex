@@ -44,7 +44,7 @@ flowchart LR
 | B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [x] 2026-12-17: `cxIntake` returns joints (`intake.pivot`), links and a mouth hold; `cxHopper` fixed links; `cxRigConceptBuild` takes `d.intake`, `d.hopper` (+ `meet`); the template keys moved into `cxIntakeKeys`/`cxHopperKeys`/`cxShooterKeys`. The shooter example's keys as pieces (`b2_pieces_cx.txt`) print the template's (`b2_template_cx.txt`) hopper, hand-off and hopper-count lines exactly; archetype bench 30/30 (4 new `pieces_*` cases); 287 tests pass |
 | B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [x] 2026-12-17: `cxHoodShooter` (hood a real revolute `<name>.hood`), `cxRollerBox`, `cxTurretOn`, `d.recipes`; the shooter example as a rig (`b3_rig_cx.txt`) prints the template's (`b3_template_cx.txt`) 40 exits, 0 in and 1e-6 deg apart, and the same verdict; a roller box on an elevator's carriage (`b3_elevator_cx.txt`) builds and verdict reads it; archetype bench 34/34 (4 `recipe_*` cases), joint bench 40/40; exit lanes now turn with their link (a turret); then a roller's link box fixed (it was padded along its axle by its radius since 2026-12-12, so the example's flywheel read 1.88 in past the frame's sides): joint bench 41/41 (`rig_roller_box`), `b3_rig_rollerfix_cx.txt` |
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
-| B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [ ] |
+| B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [x] 2026-12-17: `Chain` (shapes P, S-F, S-P, P-P, P-S-F, P-S-P, S-P-P, P-P-P; design below); P-S-P (a pivot with a telescope and a wrist) places on L2-L4 at margin 2.4 in; S-P, S-F and P give the old families' results number for number (S-P's best 1.8 in, the same sizes, motion and joint values; P's failure message differs, see below); the four-bar dropped (lead), P-P covers its L2/L3 case at 6.0 in. The reef search takes 61 s, against 16 s before (the mesh slices 11 s of both); `Arm`, `Elevator`, `FixedElevator`, `FourBar`, `FAMILIES` deleted; kickoff and `/concept` use it |
 | C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
 | C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
 | D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
@@ -78,6 +78,96 @@ re-run wait for a game or a reason. Ids are not reused.
 - Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.
 - `--approach` is one value for every goal; target labels need the `grid_` prefix; the keys give one stand for
   targets found from different stands.
+- Found in B7: the new shapes' keys (a telescope as an elevator spec in `d.arms`, a wrist on `arm.tip` or a
+  telescope's carriage, a 2 in arm stub under a telescope) have not been built in Onshape yet; the first concept that
+  uses one is the check. The best result on the reef is now S-P-P (an elevator with an arm and a wrist, 5.1 in), so
+  `search`'s "concept keys for the best" names a shape never built.
+- Found in B7: links are not checked against each other (a wrist can fold through its own arm, a telescope's
+  carriage through the pivot below it); the old families never needed it.
+- Found in B7: a pivot on a pivot stows from a 15 deg grid (the first pivot 5 deg). P-P reaches L2-L4 with 12 sizes,
+  but none of them stows; a finer stow might find one.
+- Found in B7: a slide on the frame can tilt (`elevator.tilt`, drawn and printed as `e.tilt`), but no grid sweeps it.
+
+### B7 design: the search over chains of pieces (2026-12-17, before building)
+
+Baseline (main, 2026-12-17): the reef search (`--targets reef_l4,reef_l3,reef_l2`) takes 16 s wall time, about 11 s of
+it slicing the mesh; the four families take 4.8 s together (arm 27540 sizes, none; elevator 8000, none; elevator_arm 6480,
+best margin 1.8 in; fourbar 32400, none, "a wrist" hint).
+
+**A chain** is a serial list of joints in the side plane, from the frame to the held piece, with up to three
+moving joints. A joint is `{kind, sizes, range}` and hangs on the moving end of the joint before it (the first one
+on the frame):
+- `pivot`: a revolute about the robot's y axis. Its sizes are where it sits on its parent (on the frame: `px, pz`; on a
+  carriage: `dx, dz` from the connector; on a pivot: at that link's tip) and its link length; its range is
+  [-90, 270) deg. Its link is drawn as the arm's beam (`beam_links`).
+- `slide`: a prismatic joint. Its sizes are its base (on the frame: `bx`; on a pivot: how far along the link),
+  its axis (the angle from its parent's link, or from vertical on the frame) and its tube length (on the frame:
+  as tall as the starting height allows, as today); its range is 0 to the travel its tubes take (today's
+  `Elevator.travel` rule). Drawn as the mast and carriage.
+- `fixed`: an effector bolted on at a set angle (one size, not a joint): the old fixed elevator is `slide + fixed`.
+
+The end of the chain is the effector (`EFF_LEN, EFF_H`) and the piece, turned `pd` from the last link. A shape is
+written like `S-P` (slide, then pivot). Each shape is named by what it is: `P` an arm, `S-F` an elevator with a fixed
+effector, `S-P` an elevator with an arm, `P-P` an arm with a wrist, `P-S-F` a pivot with a telescope and a fixed
+effector, `P-S-P` a pivot with a telescope and a wrist, `S-P-P` an elevator with an arm and a wrist, `P-P-P` an arm
+with an elbow and a wrist. `--families` takes these codes and keeps the old names as aliases: arm=`P`,
+elevator=`S-F`, elevator_arm=`S-P`. The default runs all eight shapes. No slide sits straight on a slide (that is
+just one longer slide).
+
+**No four-bar** (lead, 2026-12-17): an arm with a wrist (`P-P`) reaches everything a four-bar does. A four-bar's
+advantages (one motor, a fixed effector angle) are detail choices, not concept geometry, and four-bar intakes are
+designed in detail (`cortex/calc/fourbar.py` stays). So `FourBar` goes with no replacement. A pivot on a pivot
+whose link holds within 5 deg of one angle to the world across the goal poses gets the note "a parallelogram
+four-bar could replace the wrist motor".
+
+**Sizes on a grid, without the grid exploding.** The four old shapes keep their old grids exactly, so their results
+can be compared number for number. New shapes get a grid per joint, built one joint at a time from the frame out:
+after each joint is added, a combination is dropped if, with the links still to come at their longest, its effector
+cannot reach every goal's held point. That means reaching the goal's height and reaching ahead of where the field
+stops the bumpers (`stand_min`). This bound is cheap and needs no field. The new shapes' grids are a few thousand
+combinations each (coarser steps than the old one-joint grids).
+
+**Joint values per goal.** A goal fixes the held end's height, and its way in when it has one; the robot's stand
+(x) is free, as today. The angles are worked in absolute terms (each link's angle against the floor), because then
+the way in depends only on the last link and the height is a sum of `L sin(angle)` and `s sin(axis)` terms:
+- the last revolute is set by the way in: the goal's angle minus `pd`, from either end of the beam, every 2.5 deg
+  within DEG_TOL, as `Elevator.thetas` does today. With no way in, it is tried every 5 deg;
+- one joint is solved for the height in closed form: a slide when the chain has one (linear in its travel), else
+  the first pivot (`asin`, both roots). It is solved to the middle of the goal's band, as elevator_arm does today. A
+  lone pivot sets both the height and the way, so it is still swept every degree, as the old arm was;
+- whatever is left is sampled: the third joint's redundant degree of freedom, every 5 deg or 1 in over its range.
+  This is the "small numeric solve" for three joints. A 1-D sweep with the other two in closed form is simpler and
+  vectorises better than Newton, and the ranking picks the best of it.
+
+When a goal has more than 500k tries, the ones whose tip falls short of `stand_min + u_lo` are dropped before
+forward kinematics (from the tip alone). Only what survives is built into links. Below that, everything is evaluated,
+as today, so the old shapes give the old messages.
+
+**What carries over unchanged:** `Goal`, `Profile` and the slices, `body`, `field_clearance`, `evaluate`,
+`stow_eval`, `run`'s goal order (goals with a way in first, each one cutting the live sizes), the stow search, the
+margins, ranking (smallest margin to MARGIN_CAP, then least motion), `path_warnings`, `lines` and `as_json`. The
+chain replaces the `Family` interface (`grid`, `fk`, `candidates`, `stow`, `motion_between`) and nothing else. `fixed_way`
+(and so the "a wrist" hint) is true when no joint turns the last link.
+
+**Keys.** A slide on the frame becomes `d.elevator` (`tilt` from its axis). A pivot becomes a `cxArmSpec` in `d.arms`,
+on `frame.mount`, `<slide>.carriage` or `<pivot>.tip`. A slide on a pivot becomes a telescope: an elevator spec in
+`d.arms` with `parentJoint` set to the pivot's joint and `tilt` from its axis. A fixed effector is an arm with `effLen
+= length`, as today. The held piece stays on the last arm's `pieceDeg` and `exitPoses`, as today (lead, 2026-12-17:
+not B1's `cxExit` yet). Joints are named from the chain (`elevator`, `arm`, `telescope`, `elbow`, `wrist`,
+`effector`), so the joint lines read like today's.
+
+**Built (2026-12-17).** As above, with two cheap cuts added for time: past 500k tries at a goal, the tip is checked
+before the links; past 1000 stow tries per size, the joints and tip are checked against the start height and overhang
+before the links. Neither changes a result; the old shapes are below both thresholds. Each shape's time on the reef
+(L2-L4): P 0.0 s, S-F 0.0 s, S-P 0.6 s, P-P 0.3 s, P-S-F 0.0 s, P-S-P 11 s, S-P-P 11 s, P-P-P 26 s. The reach bound
+drops arms too short for L4 before L2 is tried, so on the tests' goals P now fails at L2's extension limit, not
+at L3's stand. Both
+messages still say how far it misses.
+
+**Order of work.** First `Chain`, behind the old families, with the old shapes giving the old tests' numbers.
+Then the new shapes, and a test that P-S-P (an elevator on a pivot) finds a result on the reef slices with no class
+of its own. Then time it, switch `__main__`, kickoff and the skill over, and delete `Arm`, `Elevator`, `FixedElevator`,
+`FourBar` and `FAMILIES`.
 
 ## Rollout and flow (review of 2026-12-13; the flow is in `README.md`, "How designing goes")
 

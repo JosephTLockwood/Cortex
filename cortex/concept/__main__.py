@@ -5,7 +5,7 @@
 | capability [--game ID] CX_FILE[=LABEL]...
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
 | verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
-| search [--game ID] [--targets L,...] [--families arm,elevator,elevator_arm,fourbar] [--approach DEG] [--top N]
+| search [--game ID] [--targets L,...] [--families S-P,P-S-P,...] [--approach DEG] [--top N]
   [--profiles FILE | --record FILE] [--json]
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints one
@@ -13,8 +13,9 @@ line each: every lane as it stands, the FeatureScript's own flight against this 
 reach search), each a gravity arc (geometry: no air, no scatter); `capability` prints what each concept can do, a column
 per target and pickup the pack names, front and back, with no ranking; `drawn` writes into each concept's FeatureScript
 the targets and pickups its poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through;
-`search` sweeps arm, elevator and four-bar geometries in the robot's side plane against the pack's targets, rules and
-the field, and prints the best ones as the concept keys a concept file sets (run it before building a concept).
+`search` sweeps chains of pivots and slides (an arm, an elevator with an arm, a pivot with a telescope and a wrist...)
+in the robot's side plane against the pack's targets, rules and the field, and prints the best ones as the concept keys
+a concept file sets (run it before building a concept).
 Needs: uv sync --extra concept."""
 import argparse
 import re
@@ -302,9 +303,14 @@ def _search(args) -> int:
             search.record(args.record, profiles, gs)
             print(f"slices written to {args.record}")
     fams = [f for f in (args.families or "").split(",") if f] or None
-    bad = [f for f in fams or [] if f not in search.FAMILIES]
+    bad = []
+    for f in fams or []:
+        try:
+            search.shape_of(f)
+        except ValueError:
+            bad.append(f)
     if bad:
-        print(f"no family {', '.join(bad)} (have: {', '.join(search.FAMILIES)})")
+        print(f"no chain {', '.join(bad)} (have: {', '.join(search.SHAPES)}; aliases {', '.join(search.ALIASES)})")
         return 1
     outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top)
     print(search.as_json(outcomes, frame) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
@@ -371,14 +377,16 @@ def main(argv=None) -> int:
     p.add_argument("--top", type=int, default=3, help="results per kind")
     p.add_argument("--speed-max", type=float, help="ft/s: the fastest exit speed the shooter may plan, air margin "
                    "in (default the high end of the pack's exit_speed_max)")
-    p = sub.add_parser("search", help="sweep arm, elevator and four-bar geometries in the side plane against the "
-                                      "pack's targets, rules and field; the best as concept keys")
+    p = sub.add_parser("search", help="sweep chains of pivots and slides in the side plane against the pack's "
+                                      "targets, rules and field; the best as concept keys")
     p.add_argument("--game")
     p.add_argument("--targets", help="column labels (capability's) or markers, comma separated (default: every "
                                      "target of the main piece)")
-    p.add_argument("--families", help="comma separated: arm, elevator, elevator_arm, fourbar (default: all)")
+    p.add_argument("--families", help="comma separated chain shapes, frame out: P pivot, S slide, F fixed effector "
+                                      "(P, S-F, S-P, P-P, P-S-F, P-S-P, S-P-P, P-P-P; arm, elevator, elevator_arm "
+                                      "are aliases; default: all)")
     p.add_argument("--approach", type=float, help="deg, field frame: the way the robot drives in, for every goal")
-    p.add_argument("--top", type=int, default=3, help="results per family")
+    p.add_argument("--top", type=int, default=3, help="results per chain shape")
     p.add_argument("--profiles", type=Path, help="read the field slices from this file (no mesh)")
     p.add_argument("--record", type=Path, help="write the field slices to this file")
     p.add_argument("--json", action="store_true", help="the results as JSON (keys included)")

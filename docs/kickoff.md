@@ -72,21 +72,26 @@ them) starts at step 6.
    limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
    release (found by a blind exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
    in parallel, aimed by their middle (as a driver aims).
-   **Search the geometry before building** (an elevator or arm concept): `uv run python -m
+   **Search the geometry before building** (an elevator, arm or telescope concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
-   `intake`). It sweeps four families in the robot's side plane, `--families arm,elevator,elevator_arm,fourbar`
-   (default all): pivot place, link lengths, travel, the way the piece is held, the robot standing as close as the
-   field lets its bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
+   `intake`). It sweeps chains of pieces in the robot's side plane, frame out, up to three moving joints: `P` an
+   arm, `S-F` an elevator with a fixed effector, `S-P` an elevator with an arm, `P-P` an arm with a wrist, `P-S-F`
+   and `P-S-P` a pivot with a telescope (and a fixed effector or a wrist), `S-P-P` an elevator with an arm and a
+   wrist, `P-P-P` an arm with an elbow and a wrist (`--families S-P,P-S-P`, default all; `arm`, `elevator`,
+   `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel and the way the piece is held,
+   with the robot standing as close as the field lets its bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
    the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
-   ranked by the smallest margin (inches); about 10 s with the field mesh. For the best it prints the keys to set
-   over `cxRigDefaults()` (poses, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, `pieceDeg`,
-   `exitPoses`): copy them into the concept file below, then add the plates, rollers and hand-offs. A family with no
-   result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
+   ranked by the smallest margin (inches); about a minute with the field mesh, all shapes. For the best it prints
+   the keys to set over `cxRigDefaults()` (poses, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, a
+   telescope as an elevator spec in `arms`, `pieceDeg`, `exitPoses`): copy them into the concept file below, then add
+   the plates, rollers and hand-offs. A shape with no result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
    effector against two ways in says a wrist would): write that into the brief, it is the answer to "why not a
    single arm". The search is geometry only: whether the piece settles is still `capability`'s, after the build.
-   A four-bar is put together from pieces: its keys draw the crank as an arm and the effector as a wrist, the rocker
-   in a comment. Keep one concept outside the search's shapes (from pieces, or a rough custom block if they can't
+   The search has no four-bar: an arm with a wrist (`P-P`) reaches what one would. When a result's wrist keeps
+   about one angle to the world at every goal, its line says a parallelogram four-bar could replace the wrist motor;
+   that is a detail choice (`cortex/calc/fourbar.py`, `docs/build_guide/four_bar.md`), drawn at the concept stage as
+   the arm and wrist the keys give. Keep one concept outside the search's shapes (from pieces, or a rough custom block if they can't
    make it); the search does not cover it.
    Then Claude writes `featurescript/concepts/<name>.fs` with `cxConceptDefaults()` +
    `cxConceptBuild()` (frame, intake, hopper, shooter, turret: a shooter robot), or `cxRigDefaults()` +

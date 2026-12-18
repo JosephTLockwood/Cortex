@@ -18,9 +18,9 @@ starting", "Setup", "One round", "A Pose configuration" and "FeatureScript traps
 must be in front; load the Claude in Chrome tools in one ToolSearch call.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
-2. **Search first**: the brief fixed the archetype, the search sizes it. An elevator or arm concept:
+2. **Search first**: the brief fixed the archetype, the search sizes it. An elevator, arm or telescope concept:
    `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json` (`docs/kickoff.md`,
-   step 3); start from its best geometry's keys; when two families work, offer both. A shooter: `./cx python -m
+   step 3); start from its best geometry's keys; when two chain shapes work, offer both. A shooter: `./cx python -m
    cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes> --speed-max <the brief's exit_speed_ft_s>` (`--kind rollers` for a top and bottom roller box; about 2 min,
    run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances, as keys (a fixed
    hood, or a hood range). A search with no result says why and by how much: put that in the brief.

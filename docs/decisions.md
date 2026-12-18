@@ -47,7 +47,8 @@ reached is in git history.
   release point, a V intake a link + a held point per piece. No mechanism is built ahead of a game. A rough custom
   block only when the pieces can't make it. Why: every new game had meant new library code (the exam's gaps: a
   shooter on an elevator, a roller shooter, a V intake), a catalogue that never ends. The shooter template and the
-  search's four families move over after kickoff (`docs/plan.md`, B7 and D1).
+  search's four families became chains of pivots and slides (B7, 2026-12-17); the shooter template moves over
+  after kickoff (`docs/plan.md`, D1).
 - **Our own blocks, not KrayonCAD.** KrayonCAD (FRCDesign) is Assemblies only and its Part Studios are in a document
   we can't open, so FeatureScript can't import or measure it; it has no piece entry/exit, mass or motors. Students
   can use it for a quick look; it's never the concept of record.

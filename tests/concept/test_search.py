@@ -98,19 +98,42 @@ def test_a_box_wall_is_sliced_where_it_stands():
     assert prof.clearance(search.WIDE, -10.0, 10.0) == pytest.approx(9.5, abs=0.6)   # 10 in short of the face
     assert prof.clearance(search.WIDE, 5.0, 30.0) > 9.0                                # over its top (19.7 in)
     # an arm over the wall to the goal never touches it
-    fam = search.Arm(search.Frame(), search.Rules(), 0.0, 0.0)
+    fam = search.Chain("P", search.Frame(), search.Rules(), 0.0, 0.0)
     out = search.run(fam, [g], {"shelf": prof}, top=1)
     assert out.results and out.results[0].margins["field_in"] >= 0
 
 
-def test_the_piece_leaves_downward_and_a_parallelogram_keeps_its_coupler_square():
+def test_the_piece_leaves_downward():
     assert search.down(80) == pytest.approx(-100) and search.down(-35) == pytest.approx(-35)
-    P = {k: np.array([v]) for k, v in dict(ax=0.0, az=30.0, a=20.0, d=0.0, g=4.0, e=8.0, pd=0.0).items()}
-    _, _, psi, _ = search.FourBar.solve(P, np.array([[-60.0, 0.0, 45.0, 120.0]]))
-    assert psi == pytest.approx(90.0)
-    P["d"] = np.array([1.0])                                                 # the rocker an inch longer: it tilts
-    _, _, psi, _ = search.FourBar.solve(P, np.array([[-30.0, 60.0]]))
-    assert np.isfinite(psi).all() and abs(psi[0, 0] - psi[0, 1]) > 2
+
+
+def test_a_chain_is_named_by_what_it_is():
+    assert search.describe("S-P") == "an elevator with an arm"
+    assert search.describe("P-S-P") == "a pivot with a telescope and a wrist"
+    assert search.describe("P-P-P") == "an arm with an elbow and a wrist"
+    assert search.describe("S-F") == "an elevator with a fixed effector"
+    assert [search.shape_of(a) for a in ("arm", "elevator", "elevator_arm")] == ["P", "S-F", "S-P"]
+    assert [j.name for j in search.parts("P-S-P")] == ["arm", "telescope", "wrist"]
+    for bad in ("S", "S-S-P", "P-P-P-P", "F-P", "fourbar", "P-F"):              # P-F: a chain with no grid
+        with pytest.raises(ValueError):
+            search.shape_of(bad)
+
+
+def test_a_chain_at_its_values_puts_the_held_end_where_the_closed_form_says():
+    # an elevator straight up with an arm on its carriage, by hand: base 4 in up, 2 stages and half a 13.5 in carriage
+    ch = search.Chain("S-P", search.Frame(), search.Rules())
+    P = {k: np.array([v]) for k, v in {"elevator.x": 3.0, "arm.dx": 5.5, "arm.dz": 7.0, "arm.length": 18.0,
+                                         "pd": 30.0}.items()}
+    pose = ch.fk(P, {"elevator": np.array([10.0]), "arm": np.array([-30.0])})
+    pivot = np.array([3.0 + 1.0 + 5.5, 4.0 + 2.0 + 6.75 + 10.0 + 7.0])
+    assert pose.tip[0] == pytest.approx(pivot + 18.0 * np.array([np.cos(np.radians(-30)), np.sin(np.radians(-30))]))
+    assert ch.travel(ch.parts[0], P) == pytest.approx(2 * min(37 - 1 - 13.5, 37 - 1 - 6))
+    # a telescope turns with its pivot: at 0 deg it runs forward, its carriage below its axis
+    tel = search.Chain("P-S-P", search.Frame(), search.Rules())
+    P = {k: np.array([v]) for k, v in {"arm.x": 0.0, "arm.z": 10.0, "telescope.tube": 26.0, "wrist.dx": 0.0,
+                                         "wrist.length": 10.0, "pd": 0.0}.items()}
+    pose = tel.fk(P, {"arm": np.array([0.0]), "telescope": np.array([5.0]), "wrist": np.array([0.0])})
+    assert pose.tip[0] == pytest.approx([search.TELE_AT + 2 + 4 + 5 + 10, 10.0 - 1.0])
 
 
 def check_result(res, gs, fam):
@@ -132,10 +155,13 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places):
     (out,) = outcomes
     assert out.results, out.why
     assert out.seconds < 15                                                  # seconds, not minutes
-    fam = search.Elevator(frame, rl)
+    fam = search.Chain("S-P", frame, rl)
     for res in out.results:
         check_result(res, gs, fam)
-        assert max(v["h"] for v in res.poses.values()) <= fam.travel
+        assert max(v["elevator"] for v in res.poses.values()) <= fam.travel(fam.parts[0], res.sizes)
+    # what the four-family search found before the chains (B7: the same best geometry and margin)
+    best = out.results[0]
+    assert list(best.sizes.values()) == [3, 5.5, 7, 18, 30] and best.score == pytest.approx(1.8, abs=0.05)
     assert [r.score for r in out.results] == sorted((r.score for r in out.results), reverse=True)
     # what /concept builds from: the keys a concept file sets over cxRigDefaults()
     keys = search.keys(out.results[0], frame)
@@ -145,14 +171,14 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places):
               "d.standX = ", "d.heading = 180.0 * degree;"):
         assert k in keys, k
     text = "\n".join(search.lines(outcomes, gs, frame, rl))
-    assert "elevator_arm: 6480 sizes" in text and "concept keys for the best (elevator_arm)" in text
+    assert "S-P (an elevator with an arm): 6480 sizes" in text
+    assert "concept keys for the best (S-P, an elevator with an arm)" in text
 
 
 def test_a_fixed_effector_cannot_meet_two_ways_in_and_says_a_wrist_would(places):
     gs, prof = places
-    outcomes, _, _ = search.search(GAME, gs, prof, ["elevator", "fourbar"], frame=search.Frame())
-    for out in outcomes:
-        assert not out.results and "wrist" in out.why, out.why
+    (out,), _, _ = search.search(GAME, gs, prof, ["elevator"], frame=search.Frame())
+    assert not out.results and "wrist" in out.why, out.why
 
 
 def test_a_fixed_effector_meets_one_way_in_but_sticks_out_at_the_start(places):
@@ -169,15 +195,50 @@ def test_a_single_arm_says_how_far_it_misses(places):
     assert not out.results and "misses by" in out.why, out.why
 
 
-def test_a_four_bar_maps_onto_a_crank_and_an_effector_wrist(places):
+def test_an_arm_with_a_wrist_reaches_what_the_four_bar_did_and_says_when_a_parallelogram_would_do(places):
+    # the old four-bar family placed on L2 and L3 (margin 5.0 in); an arm with a wrist reaches them too
     gs, prof = places
     two = [g for g in gs if g.name != "reef_l4"]
-    (out,), frame, rl = search.search(GAME, two, prof, ["fourbar"], frame=search.Frame(), top=1)
+    (out,), frame, rl = search.search(GAME, two, prof, ["P-P"], frame=search.Frame(), top=3)
     assert out.results, out.why
-    check_result(out.results[0], two, search.FourBar(frame, rl))
+    assert out.results[0].score >= 5.0
+    for res in out.results:
+        check_result(res, two, search.Chain("P-P", frame, rl))
     keys = search.keys(out.results[0], frame)
-    assert 'cxArmSpec("crank", "frame.mount", "robot"' in keys and "d.arms = [crank, eff];" in keys
-    assert "rocker pivot" in keys
+    assert 'cxArmSpec("arm", "frame.mount", "robot"' in keys and "d.arms = [arm, wrist];" in keys
+    assert 'cxArmSpec("wrist", "arm.tip", "arm.pivot", arm.pivot + vector(arm.length' in keys
+    assert "wrist.pieceDeg = " in keys and 'wrist.exitPoses = ["reef_l2", "reef_l3"];' in keys
+    notes = [n for r in out.results for n in r.notes]
+    assert notes and all("parallelogram four-bar" in n for n in notes)
+
+
+def test_an_elevator_on_a_pivot_is_found_with_no_class_of_its_own(places):
+    gs, prof = places
+    (out,), frame, rl = search.search(GAME, gs, prof, ["P-S-P"], frame=search.Frame())
+    assert out.results, out.why
+    assert out.seconds < 60
+    fam = search.Chain("P-S-P", frame, rl)
+    for res in out.results:
+        check_result(res, gs, fam)
+        assert max(v["telescope"] for v in res.poses.values()) <= fam.travel(fam.parts[1], res.sizes)
+    keys = search.keys(out.results[0], frame)
+    for k in ('var telescope = cxElevatorSpec(', 'telescope.parentJoint = "arm.pivot";',
+              "telescope.tilt = 90 * degree;",
+              'cxArmSpec("wrist", "telescope.carriage", "telescope.lift", cxElevatorConn(telescope).carriage.p',
+              "d.elevator = undefined;", "d.arms = [arm, telescope, wrist];", 'wrist.exitPoses = ["reef_l2", '):
+        assert k in keys, k
+
+
+def test_the_reach_bound_drops_only_what_cannot_reach(places):
+    # every size with a result at a goal passes the bound (it is a bound, not a guess)
+    gs, prof = places
+    fam = search.Chain("S-P", search.Frame(), search.Rules())
+    P = fam.grid()
+    g = gs[0]
+    x_min = prof[g.name].stand_min(fam.frame)
+    ci, J = fam.candidates(P, g, x_min)
+    ev = search.evaluate(fam, P, ci, J, g, prof[g.name], x_min)
+    assert ev["ok"].any() and fam.reaches(P, g, x_min)[ci[ev["ok"]]].all()
 
 
 def test_capability_says_how_far_short_a_blocked_robot_is(monkeypatch):
