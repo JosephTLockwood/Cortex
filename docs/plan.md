@@ -41,7 +41,7 @@ flowchart LR
 | A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [x] 2026-12-17: 273 tests pass |
 | A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
 | B1 | Release points and held points on any pivot or slide (pieces plan step 1) | A2, A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [x] 2026-12-17: `cxExit`, `cxHoldOn`, `d.exits`, `d.holds`, aim settings `<exit>_<pose>@<v>`; Joint Bench 40/40; the test concept `b1_exits` (reef elevator + arm, its tip a `cxExit`, a back slide with an aimed 2-lane exit) recorded as `tests/concept/data/b1_exits_cx.txt`: its arm exits equal the old tip lines, reach flies its aim settings, verdict judges it; 282 tests pass |
-| B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [ ] |
+| B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [x] 2026-12-17: `cxIntake` returns joints (`intake.pivot`), links and a mouth hold; `cxHopper` fixed links; `cxRigConceptBuild` takes `d.intake`, `d.hopper` (+ `meet`); the template keys moved into `cxIntakeKeys`/`cxHopperKeys`/`cxShooterKeys`. The shooter example's keys as pieces (`b2_pieces_cx.txt`) print the template's (`b2_template_cx.txt`) hopper, hand-off and hopper-count lines exactly; archetype bench 30/30 (4 new `pieces_*` cases); 287 tests pass |
 | B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [ ] |
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
 | B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [ ] |
@@ -61,6 +61,13 @@ re-run wait for a game or a reason. Ids are not reused.
   it goes when every concept prints its tip through `cxExit` (the pieces plan's step 1 deletion, moved to D1).
 - A concept with a shot exit is judged wholly by arcs; its place exits are capped at their own speed
   (`reach.PLACE_SPEED_MAX`), but a miss's "closest" line can still name a faster release. Step 5 (D1) fixes both.
+
+- Found in B2: in our shooter example (docs/shooter_concept_example.md) the stowed intake's X44 passes 0.5 in into the
+  hopper's left wall (the rig's sweep shows it; the template never swept the intake against the hopper). Its feeder,
+  met to the shooter's entry, also sticks 0.84 in past the frame's back stowed in the rig (the template recording is
+  at SCORE, where its shooter already reaches 2.47 in back). The example's numbers, not the pieces.
+- The intake's mouth hold has `speed:0`, and `capability.target` would also try it as a place (it scores nothing).
+  Not run yet: the B2 recording has no exit, so no verdict reads it; check when B3 gives the rig an exit.
 
 - Ring pieces counted as balls in the hopper (holds −1): fix when a game has rings.
 - Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.

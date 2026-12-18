@@ -482,9 +482,84 @@ function bumperSweep(s is map) returns map
     return { "clear" : best, "at" : at };
 }
 
-export function cxIntake(context is Context, id is Id, s is map, pose is CxPose) returns map
+// The intake as a rig piece (pieces plan step 2): its pivot joint "intake.pivot" (revolute about -y at s.pivot, deg
+// above level, + lifts the roller), a value per pose from s.values (undefined: intakeDeg at s.intakePoses, else
+// ["intake"], stowDeg at every other pose of `poses`).
+export function cxIntakeValues(s is map, poses is array) returns map
 {
-    const a = pose == CxPose.INTAKE ? s.intakeDeg : s.stowDeg;
+    if (s.values != undefined)
+        return s.values;
+    const at = s.intakePoses == undefined ? ["intake"] : s.intakePoses;
+    var v = {};
+    for (var p in poses)
+        v[p] = isIn(p, at) ? s.intakeDeg / degree : s.stowDeg / degree;
+    return v;
+}
+
+export function cxIntakeJoints(s is map, poses is array) returns array
+{
+    const vals = cxIntakeValues(s, poses);
+    var lo = min(s.stowDeg, s.intakeDeg) / degree;
+    var hi = max(s.stowDeg, s.intakeDeg) / degree;
+    for (var k, v in vals)
+    {
+        lo = min(lo, v);
+        hi = max(hi, v);
+    }
+    return [cxJoint("intake", "pivot", "revolute", "intake.mount", "robot", vector(0, -1, 0), s.pivot, [lo, hi], [lo - 5, hi + 5], vals)];
+}
+
+// the poses the intake takes a piece at: its values' lowest angle (intakeDeg when values were made from it)
+export function cxIntakePoses(s is map, poses is array) returns array
+{
+    const vals = cxIntakeValues(s, poses);
+    var out = [];
+    for (var p in poses)
+        if (vals[p] != undefined && abs(vals[p] - s.intakeDeg / degree) < 1e-6)
+            out = append(out, p);
+    return out;
+}
+
+// the hold at its mouth, on the pivot (home frame): the floor point under the roller at intakeDeg, the piece moving in
+// (-x at intakeDeg). A ball (length 0), taken at the intake poses; it leaves at no speed (an intake places nothing)
+export function cxIntakeHold(s is map, poses is array) returns map
+{
+    const m = cxIntakeConn(s, 0 * degree).mouth;
+    return cxHoldOn("intake.pivot", s.holdPiece, m.p, m.z, 0 * inch, "front", 0, cxIntakePoses(s, poses));
+}
+
+// its links at home (arm level): the arms, the roller and the X44 on the pivot; the towers and the X60 fixed. lbs: the
+// parts' (the envelope bodies' share of s.lb, the motors' own), in the order cxIntake builds them
+function intakeLinks(s is map, lbs is array) returns array
+{
+    const P = s.pivot;
+    const hw = s.width / 2;
+    const r = s.rollerD / 2;
+    const x44 = KRAKEN.X44;
+    const x60 = KRAKEN.X60;
+    var out = [cxLink("intake.arm_r", "intake.pivot", P + vector(-0.5 * inch, -hw, -0.5 * inch), P + vector(s.reach, -hw + inch, 0.5 * inch), lbs[0]),
+               cxLink("intake.arm_l", "intake.pivot", P + vector(-0.5 * inch, hw - inch, -0.5 * inch), P + vector(s.reach, hw, 0.5 * inch), lbs[1]),
+               cxLink("intake.roller", "intake.pivot", P + vector(s.reach - r, -hw + inch, -r), P + vector(s.reach + r, hw - inch, r), lbs[2])];
+    for (var i = 0; i < 2; i += 1)
+    {
+        const side = i == 0 ? -1 : 1;
+        const b = boundsOf([vector(P[0] - 1.5 * inch, side * hw, s.deck), vector(P[0] + inch, side * (hw + 0.25 * inch), P[2] + inch)]);
+        out = append(out, cxLink("intake.tower_" ~ (side > 0 ? "l" : "r"), "robot", b[0], b[1], lbs[3 + i]));
+    }
+    const fr = P + vector(0.4 * s.reach, hw - inch, 0 * inch);
+    out = append(out, cxLink("intake.motor_roller", "intake.pivot", fr + vector(-x44.r, -x44.len, -x44.r) * inch, fr + vector(x44.r, 0, x44.r) * inch, lbs[5]));
+    const fp = vector(P[0] - 0.25 * inch, hw, P[2] - 2.5 * inch);
+    out = append(out, cxLink("intake.motor_pivot", "robot", fp + vector(-x60.r, -x60.len, -x60.r) * inch, fp + vector(x60.r, 0, x60.r) * inch, lbs[6]));
+    return out;
+}
+
+// pose: a CxPose (the shooter template: built turned to it) or "home" (a rig piece: built level, its parts on their
+// joints, cxRigRobot turns them). Either way it returns its joints, links and mouth hold (poses: s.rigPoses, else
+// stow / intake).
+export function cxIntake(context is Context, id is Id, s is map, pose) returns map
+{
+    const home = pose == "home";
+    const a = home ? 0 * degree : (pose == CxPose.INTAKE ? s.intakeDeg : s.stowDeg);
     const P = s.pivot;
     const hw = s.width / 2;
     // the arms and the roller, built level, then turned to the pose
@@ -546,8 +621,27 @@ export function cxIntake(context is Context, id is Id, s is map, pose is CxPose)
     lines = append(lines, "check intake stow_beyond_frame_in:" ~ r4(stowOut) ~ (stowOut > 0 ? " WARNING stowed roller outside the frame perimeter" : " OK"));
     lines = append(lines, motorLine("intake", "roller", "X44", 1, s.rollerReduction, s.rollerD / inch));
     lines = append(lines, motorLine("intake", "pivot", "X60", 1, s.pivotReduction, 0));
-    return { "name" : "intake", "parts" : parts, "owner" : towers[1], "conn" : c, "lines" : lines, "clear" : sweep.clear, "stowOut" : stowOut,
-            "ghost" : moving, "look" : concatenateArrays([lookMoving, towers, [axle, mRoller.q, mPivot.q]]) };
+    // as a rig piece: each part on its joint (the arms, the roller and the X44 turn with the pivot); built at home,
+    // the moving look rides the pivot as parts of no mass (before the envelopes, so they own the joint's connector)
+    const poses = s.rigPoses == undefined ? ["stow", "intake"] : s.rigPoses;
+    var lbs = [];
+    for (var p in parts)
+        lbs = append(lbs, p.lb);
+    var tagged = [];
+    var look = concatenateArrays([lookMoving, towers, [axle, mRoller.q, mPivot.q]]);
+    if (home)
+    {
+        tagged = [{ "q" : qUnion(concatenateArrays([lookMoving, [axle]])), "lb" : 0, "joint" : "intake.pivot", "c" : P }];
+        look = [];
+    }
+    for (var i = 0; i < size(parts); i += 1)
+    {
+        const j = (i < 3 || i == 5) ? "intake.pivot" : "robot";
+        tagged = append(tagged, mergeMaps(parts[i], { "joint" : j, "c" : evApproximateCentroid(context, { "entities" : parts[i].q }) }));
+    }
+    return { "name" : "intake", "parts" : tagged, "owner" : towers[1], "conn" : c, "lines" : lines, "clear" : sweep.clear, "stowOut" : stowOut,
+            "ghost" : moving, "look" : look, "joints" : cxIntakeJoints(s, poses), "links" : intakeLinks(s, lbs), "hold" : cxIntakeHold(s, poses),
+            "spec" : s };
 }
 
 // =============================================================================================
@@ -987,8 +1081,27 @@ export function cxHopper(context is Context, id is Id, s is map) returns map
             ~ (s.extend != undefined && s.extend > 0.01 * inch ? " extend_in:" ~ r4(s.extend / inch) ~ " holds_out:" ~ h.out : "")];
     lines = append(lines, motorLine("hopper", "floor", "X60", 1, s.floorReduction, s.rollerD / inch));
     lines = append(lines, motorLine("hopper", "feeder", "X60", 1, s.feederReduction, s.rollerD / inch));
-    return { "name" : "hopper", "parts" : parts, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
-            "ghost" : [floorQ, feeder], "look" : lk };
+    // as a rig piece: every part fixed ("robot"), and its links: the bin (floor and walls), the leaned feeder, the floor X60
+    var tagged = [];
+    for (var p in parts)
+        tagged = append(tagged, mergeMaps(p, { "joint" : "robot", "c" : evApproximateCentroid(context, { "entities" : p.q }) }));
+    return { "name" : "hopper", "parts" : tagged, "owner" : walls[0], "conn" : c, "lines" : lines, "holds" : h,
+            "ghost" : [floorQ, feeder], "look" : lk, "links" : hopperLinks(context, s, parts, mFloor), "spec" : s };
+}
+
+// the hopper's fixed links, robot frame: boxes round its bodies as built (turned round when facing -1). The bin is open:
+// its floor and walls each a box, so what hangs over it (an intake's motor stowed) is not inside a link
+function hopperLinks(context is Context, s is map, parts is array, mFloor is map) returns array
+{
+    var out = [];
+    const names = [["hopper.floor", parts[0].q, parts[0].lb], ["hopper.wall_r", parts[1].q, parts[1].lb], ["hopper.wall_l", parts[2].q, parts[2].lb],
+                   ["hopper.feeder", parts[3].q, parts[3].lb + parts[5].lb], ["hopper.motor_floor", mFloor.q, parts[4].lb]];
+    for (var n in names)
+    {
+        const bb = evBox3d(context, { "topology" : n[1], "tight" : true });
+        out = append(out, cxLink(n[0], "robot", bb.minCorner, bb.maxCorner, n[2]));
+    }
+    return out;
 }
 
 // =============================================================================================
@@ -1268,11 +1381,21 @@ function cxShooterAtPose(ss is map, pose is CxPose) returns map
     return out;
 }
 
-function cxRobot(context is Context, id is Id, d is map, T is Transform) returns map
+// The shooter template's keys (cxConceptDefaults, robotInputs) as each piece's spec, so a rig concept builds its
+// intake and hopper from the same keys as the template (pieces plan step 2): the frame spec (d.piece), the intake
+// (stowDeg, intakeDeg, intakeReach, intakeRollerD, intakeWidth), the shooter (lanes, hood range, axleX/Z, wheelR,
+// shooter, rollerReach, pieceThick) and the hopper (lanes, hopperWall, hopperFull, hopperWidth, hopperExtend), its
+// feeder's top placed at `handoffIn` (the next piece's entry, robot frame)
+export function cxFrameKeys(d is map) returns map
 {
     var fs = cxFrameSpec(d.length, d.width);
     if (d.piece != undefined)
         fs.piece = d.piece;
+    return fs;
+}
+
+export function cxIntakeKeys(fs is map, d is map) returns map
+{
     var ins = cxIntakeSpec(fs);
     ins.stowDeg = d.stowDeg;
     ins.intakeDeg = d.intakeDeg;
@@ -1282,6 +1405,11 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
         ins.rollerD = d.intakeRollerD;
     if (d.intakeWidth != undefined)
         ins.width = d.intakeWidth;
+    return ins;
+}
+
+export function cxShooterKeys(fs is map, d is map) returns map
+{
     var ss = cxShooterSpec(fs, d.lanes);
     ss.hood = d.hood;
     ss.hoodMin = d.hoodMin;
@@ -1300,12 +1428,12 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
         ss.reach = d.rollerReach;
     if (d.pieceThick != undefined)
         ss.thick = d.pieceThick;
-    const ssPose = cxShooterAtPose(ss, d.pose);
-    const shooterHood = ssPose.hood;
+    return ss;
+}
 
-    const frame = cxFrame(context, id + "frame", fs);
-    const intake = cxIntake(context, id + "intake", ins, d.pose);
-    var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), cxShooterConn(ss).handoff_in.p);
+export function cxHopperKeys(fs is map, d is map, handoffIn is Vector) returns map
+{
+    var hs = cxHopperMeet(cxHopperSpec(fs, d.lanes), handoffIn);
     if (d.hopperWall != undefined)
         hs.wall = d.hopperWall;
     // hopperFull: the bin across the frame inside its 1 in rails (the floor motor under it), walls up to the
@@ -1326,6 +1454,20 @@ function cxRobot(context is Context, id is Id, d is map, T is Transform) returns
     }
     if (d.hopperExtend != undefined)
         hs.extend = d.hopperExtend;
+    return hs;
+}
+
+function cxRobot(context is Context, id is Id, d is map, T is Transform) returns map
+{
+    const fs = cxFrameKeys(d);
+    const ins = cxIntakeKeys(fs, d);
+    const ss = cxShooterKeys(fs, d);
+    const ssPose = cxShooterAtPose(ss, d.pose);
+    const shooterHood = ssPose.hood;
+
+    const frame = cxFrame(context, id + "frame", fs);
+    const intake = cxIntake(context, id + "intake", ins, d.pose);
+    const hs = cxHopperKeys(fs, d, cxShooterConn(ss).handoff_in.p);
     const hopper = cxHopper(context, id + "hopper", hs);
     var shooter = cxShooter(context, id + "shooter", ssPose);
     // the turret: a yaw joint under the shooter; the hand-offs are made at its home (yaw 0)
@@ -3309,6 +3451,34 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     if (d.joints != undefined)
         for (var j in d.joints)
             rig = cxRigAdd(rig, j);
+    // the bought parts as rig pieces (pieces plan step 2). d.intake: a cxIntakeSpec (or cxIntakeKeys, the template's
+    // keys) on its own pivot "intake.pivot", a value per pose (cxIntakeValues), a hold at its mouth at the intake poses.
+    // d.hopper: a cxHopperSpec (or cxHopperKeys), fixed; d.hopper.meet = { name, joint, p, z, pose } (the next piece's
+    // entry, home frame on `joint`, placed at `pose`) puts its feeder's top there and checks that hand-off
+    var pcIntake = undefined;
+    var pcHopper = undefined;
+    var pcMeet = undefined;
+    if (d.intake != undefined)
+    {
+        var pcIns = d.intake;
+        pcIns.rigPoses = d.poses;
+        pcIntake = cxIntake(context, id + "intake", pcIns, "home");
+        for (var j in pcIntake.joints)
+            rig = cxRigAdd(rig, j);
+        blocks = append(blocks, pcIntake);
+    }
+    if (d.hopper != undefined)
+    {
+        var pcHs = d.hopper;
+        if (pcHs.meet != undefined)
+        {
+            const Tm = placeOn(rig, cxRigAt(rig, pcHs.meet.pose == undefined ? d.poses[0] : pcHs.meet.pose), pcHs.meet.joint);
+            pcMeet = { "name" : pcHs.meet.name, "p" : Tm * pcHs.meet.p, "x" : vector(1, 0, 0), "z" : normalize(Tm.linear * pcHs.meet.z) };
+            pcHs = cxHopperMeet(pcHs, pcMeet.p);
+        }
+        pcHopper = cxHopper(context, id + "hopper", pcHs);
+        blocks = append(blocks, pcHopper);
+    }
     var fixedLinks = [cxLink("frame.drive", "robot", vector(-fs.length / 2, -fs.width / 2, fs.bottom), vector(fs.length / 2, fs.width / 2, fs.deck), fs.lb)];
     const bumperNames = ["front", "back", "left", "right"];
     for (var i = 0; i < 4; i += 1)
@@ -3675,6 +3845,24 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             lines = concatenateArrays([lines, cxExitLines(e)]);
             exits = append(exits, { "e" : e, "settings" : cxExitSettings(rig, e) });
         }
+    // the intake's mouth hold, and the piece path through the bought parts, printed as the shooter template prints it
+    // (cxRobot): intake -> hopper with the intake at its intake angle, hopper -> the next piece, then the hopper's count
+    var pcHand = [];
+    if (pcIntake != undefined)
+        lines = append(lines, cxHoldLine("intake", pcIntake.hold));
+    if (pcIntake != undefined && pcHopper != undefined)
+        pcHand = append(pcHand, cxHandoff("intake.handoff_out->hopper.handoff_in", cxIntakeConn(pcIntake.spec, pcIntake.spec.intakeDeg).handoff_out,
+                    pcHopper.conn.handoff_in, 0.5 * pcIntake.spec.piece, 45 * degree));
+    if (pcHopper != undefined && pcMeet != undefined)
+        pcHand = append(pcHand, cxHandoff("hopper.handoff_out->" ~ pcMeet.name, pcHopper.conn.handoff_out, pcMeet, 0.5 * pcHopper.spec.piece, 45 * degree));
+    for (var h in pcHand)
+        lines = append(lines, h.line);
+    var pcCheck = undefined;
+    if (pcHopper != undefined && d.preload != undefined)
+    {
+        pcCheck = cxHopperCheck(pcHopper.holds, d.preload);
+        lines = append(lines, pcCheck.line);
+    }
     lines = concatenateArrays([lines, plateLines]);
     // the piece path (d.handoffs): where the piece leaves one part and enters the next, each a point and the way the
     // piece moves, on a joint ("robot": fixed; home frame, robot coordinates), checked at a pose:
@@ -3694,6 +3882,8 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     for (var p in parts)
         bodies = append(bodies, p.q);
     bodies = concatenateArrays([bodies, frame.look]);
+    for (var b in blocks)
+        bodies = concatenateArrays([bodies, lookOf(b)]);
     // what is drawn only: the held piece, the other poses ("all"), the targets the poses reach
     if (size(arms) > 0)
         bodies = concatenateArrays([bodies, cxDrawExtras(context, id + "drawn", rig, arms[size(arms) - 1].spec, parts, d, shownPose, all)]);
@@ -3714,7 +3904,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             var jn = "robot";
             if (n == "carriage")
                 jn = cc[0] ~ ".lift";
-            else if (n == "tip")
+            else if (n == "tip" || (n == "mouth" && cc[0] == "intake"))
                 jn = cc[0] ~ ".pivot";
             else if (n == "pivot")
                 for (var a in arms)
@@ -3771,7 +3961,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         lines = append(lines, "mate joint:" ~ n ~ " kind:" ~ j.kind ~ made ~ " pose:" ~ shownPose);
     }
     // the frame's envelope body goes (its look stays)
-    cxDropGhosts(context, id + "ghosts", [frame]);
+    cxDropGhosts(context, id + "ghosts", concatenateArrays([[frame], pcIntake == undefined ? [] : [pcIntake], pcHopper == undefined ? [] : [pcHopper]]));
     var cs = [];
     for (var l in links)
         for (var c in corners(l.c1, l.c2))
@@ -3779,7 +3969,8 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     const fb = boundsOf(cs);
     lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ shownPose);
     return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "exits" : exits, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
-            "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob };
+            "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob, "intake" : pcIntake, "hopper" : pcHopper, "handoffs" : pcHand,
+            "holdsCheck" : pcCheck };
 }
 
 // The rig robot at its stand in the field frame, its CX lines printed; the last arm's tip at its exit poses as
@@ -3960,6 +4151,35 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         const left = size(evaluateQuery(context, qBodyType(qCreatedBy(id + "robot", EntityType.BODY), BodyType.MATE_CONNECTOR)));
         cases = append(cases, ["look_connectors_kept", "on_deleted:" ~ onGhost ~ " connectors:" ~ left ~ " conn_lines:" ~ connLines,
                     onGhost == 0 && left == connLines && connLines > 0, "0 on deleted bodies, one per conn line"]);
+        // 14 the intake and hopper as rig pieces (pieces plan step 2), from the bench robot's own keys, 6 m the other side:
+        // the same hand-off and hopper count lines as the template robot above, the mouth hold where the template's mouth is
+        var pbD = cxRigDefaults();
+        const pbFs = cxFrameKeys(d);
+        pbD.length = d.length;
+        pbD.width = d.width;
+        pbD.elevator = undefined;
+        pbD.arms = [];
+        pbD.poses = ["stow", "intake"];
+        pbD.shown = "intake";
+        pbD.preload = d.preload;
+        pbD.extMax = d.extMax;
+        pbD.heightMax = d.heightMax;
+        pbD.startMax = d.heightMax;
+        pbD.intake = cxIntakeKeys(pbFs, d);
+        const pbIn = cxShooterConn(cxShooterKeys(pbFs, d)).handoff_in;
+        pbD.hopper = cxHopperKeys(pbFs, d, pbIn.p);
+        pbD.hopper.meet = { "name" : "shooter.handoff_in", "joint" : "robot", "p" : pbIn.p, "z" : pbIn.z, "pose" : "intake" };
+        const pbR = cxRigRobot(context, id + "pieces", pbD, transform(vector(0, -6, 0) * meter));
+        const pbH = pbR.hopper.holds;
+        cases = append(cases, ["pieces_hopper_capacity", "holds:" ~ pbH.total ~ " bin:" ~ pbH.bin ~ " feeder:" ~ pbH.feeder ~ " " ~ pbR.holdsCheck.line,
+                    pbH.total == hh.total && pbH.bin == hh.bin && pbH.feeder == hh.feeder && pbR.holdsCheck.line == r.holdsCheck.line, "the template's: " ~ hh.total]);
+        cases = append(cases, ["pieces_handoff_in", pbR.handoffs[0].line, pbR.handoffs[0].line == r.handoff.line, "the template's line"]);
+        cases = append(cases, ["pieces_handoff_out", pbR.handoffs[1].line, pbR.handoffs[1].line == r.handoff2.line, "the template's line"]);
+        const pbHold = pbR.intake.hold;
+        const pbMouth = cxRigPlace(pbR.rig, cxRigAt(pbR.rig, "intake"), "intake.pivot") * pbHold.at;
+        const pbWant = cxIntakeConn(r.ins, r.ins.intakeDeg).mouth.p;
+        cases = append(cases, ["pieces_mouth_hold", "at_intake_in:" ~ inV(pbMouth) ~ " poses:" ~ pbHold.poses[0] ~ " links:" ~ size(pbR.links),
+                    norm(pbMouth - pbWant) < 1e-6 * inch && size(pbHold.poses) == 1 && pbHold.poses[0] == "intake", "the template's mouth at intake, " ~ inV(pbWant)]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));
@@ -3971,6 +4191,8 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             println("CX " ~ l);
         for (var l in r.lines)
             println("CX bench robot " ~ l);
+        for (var l in pbR.lines)
+            println("CX bench pieces " ~ l);
     });
 
 // =============================================================================================

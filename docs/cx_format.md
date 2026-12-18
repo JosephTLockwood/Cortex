@@ -54,6 +54,16 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
   (`Rig.setting_values`; no sweeps run between aim values, and they are not yet checked against the limits). A
   `cxHoldOn` hold prints `CX hold arch:<the joint's arch> joint:<joint> ...` with a full `dir`. The reach search
   flies an exit printed under 2.5 m/s no faster than its own speed, and exits of different lane counts apart.
+- **The intake and hopper as rig pieces** (`d.intake`: a `cxIntakeSpec` or `cxIntakeKeys(fs, d)`; `d.hopper`: a
+  `cxHopperSpec` or `cxHopperKeys(fs, d, entry)`; pieces plan step 2): the intake prints `CX arch intake pose:home
+  ...`, its joint `intake.pivot` (revolute about -y, deg above level, values from `values` or `intakeDeg` at the
+  `intake` pose and `stowDeg` elsewhere), links `intake.arm_r|arm_l|roller|motor_roller` on it and
+  `intake.tower_r|tower_l|motor_pivot` fixed, and a hold at its mouth `CX hold arch:intake joint:intake.pivot ...
+  length_in:0 speed:0 poses:<intake poses>`. The hopper prints its template lines and fixed links
+  `hopper.floor|wall_r|wall_l|feeder|motor_floor`. Then, as the template prints them: `CX handoff
+  intake.handoff_out->hopper.handoff_in ...`, `CX handoff hopper.handoff_out-><meet name> ...` when
+  `d.hopper.meet = { name, joint, p, z, pose }` is given (the feeder's top placed there), and `CX check hopper
+  holds:<n> preload:<n>` when `d.preload` is.
 
 - **`CX sweep`** (the lead, 2026-12-07): one line per move, from the joint helper (`cxSweepMove` in
   `archetypes.fs`), the worst value of each check over the move's steps and the step where it happens (0 is the
