@@ -182,22 +182,24 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places, elevator_arm):
 
 
 def test_the_simplest_shape_that_clears_the_minimum_ranks_first_and_the_richer_ones_say_what_they_add(places):
-    # B8: margin alone put S-P-P (5.1 in) over S-P (1.8 in) on the reef; the fewest joints that clear MIN_MARGIN win
+    # B8: margin alone put S-P-P (5.1 in) over S-P (1.8 in) on the reef; the fewest joints that clear MIN_MARGIN win.
+    # C1G: that 5.1 in S-P-P must order its moves (the build can't), so S-P-P's best is now 4.5 in
     gs, prof = places
     outcomes, frame, rl = search.search(GAME, gs, prof, ["S-P-P", "S-P", "P"], frame=search.Frame(), tilts=(0.0,))
     order = search.ranked(outcomes)
     assert [r.family for r in order] == ["S-P", "S-P-P"]                    # P has no result
     sp, spp = order
-    assert sp.score == pytest.approx(1.8, abs=0.05) and spp.score == pytest.approx(5.1, abs=0.05)
-    assert search.adds(spp, sp) == "a wrist adds 3.3 in of margin"
+    assert sp.score == pytest.approx(1.8, abs=0.05) and spp.score == pytest.approx(4.5, abs=0.05)
+    assert not search.needs_order(sp) and not search.needs_order(spp)
+    assert search.adds(spp, sp) == "a wrist adds 2.6 in of margin"
     text = "\n".join(search.lines(outcomes, gs, frame, rl))
     assert "  1. S-P (an elevator with an arm): 2 moving joints, margin 1.8 in" in text
-    assert ("  2. S-P-P (an elevator with an arm and a wrist): 3 moving joints, margin 5.1 in: a wrist adds 3.3 in "
+    assert ("  2. S-P-P (an elevator with an arm and a wrist): 3 moving joints, margin 4.5 in: a wrist adds 2.6 in "
             "of margin") in text
     assert "concept keys for the best (S-P, an elevator with an arm)" in text
     data = {o["family"]: o for o in __import__("json").loads(search.as_json(outcomes, frame, rl))}
     assert (data["S-P"]["rank"], data["S-P-P"]["rank"], data["P"]["rank"]) == (1, 2, None)
-    assert data["S-P-P"]["adds"] == "a wrist adds 3.3 in of margin" and data["S-P"]["moving_joints"] == 2
+    assert data["S-P-P"]["adds"] == "a wrist adds 2.6 in of margin" and data["S-P"]["moving_joints"] == 2
 
 
 def test_under_the_minimum_a_simpler_shape_ranks_after_and_with_none_clearing_the_margin_decides():
@@ -243,6 +245,17 @@ def test_the_tilt_grid_is_15_deg_either_way_and_the_cli_takes_others(capsys):
         "forward" in out, out
     assert main(argv + ["--tilts", "0"]) == 1 and "elevator.tilt" not in capsys.readouterr().out
     assert main(argv + ["--tilts", "x"]) == 1 and "--tilts takes degrees" in capsys.readouterr().out
+
+
+def test_a_negative_first_tilt_parses_as_a_value_not_an_option(capsys):
+    # C1R: `--tilts -15,0` stopped with "expected one argument"; only `--tilts=-15,0` worked
+    from cortex.concept.__main__ import _glued, main
+    assert _glued(["search", "--tilts", "-15,0", "--top", "1"]) == ["search", "--tilts=-15,0", "--top", "1"]
+    assert _glued(["search", "--tilts", "--top", "1"]) == ["search", "--tilts", "--top", "1"]   # left to argparse
+    argv = ["search", "--game", GAME, "--targets", "reef_l2,reef_l3", "--families", "S-F", "--profiles", str(SLICES)]
+    main(argv + ["--tilts", "-15,0"])
+    out = capsys.readouterr().out
+    assert "S-F (an elevator with a fixed effector)" in out and "--tilts takes degrees" not in out, out
 
 
 def test_a_floor_pickup_is_driven_at_from_the_fields_centre(marks):
@@ -351,3 +364,27 @@ def test_capability_says_how_far_short_a_blocked_robot_is(monkeypatch):
     assert "it is 12 in short" in capability.miss_reason(why, 2, 12.0)
     assert "more than 24 in short" in capability.miss_reason(why, 2, np.inf)
     assert capability.miss_reason(why, 2) == "the robot or the field is in the way where it would score"
+
+
+def test_a_shape_whose_moves_must_be_ordered_ranks_after_one_that_needs_none():
+    # C1G: C1R's P-P-P went 7.9 in below the floor moving all at once; the rig sweeps the joints together and has
+    # no way to order them, so a shape that needs it ranks after those that don't (if they clear the minimum)
+    def res(shape, score, order=False):
+        w = [f"stow to reef_l2 with the joints together goes 7.9 in below the floor: {search.ORDER}"] if order else []
+        return search.Result(shape, {}, {}, {}, score, 0.0, warnings=w)
+    out = [search.Outcome(s, [res(s, m, o)], 1, 0.0)
+           for s, m, o in (("P", 3.0, True), ("S-P", 1.8, False), ("P-P-P", 3.1, False), ("S-F", 0.5, False))]
+    assert [r.family for r in search.ranked(out)] == ["S-P", "P-P-P", "P", "S-F"]
+    assert search.needs_order(out[0].results[0]) and not search.needs_order(out[1].results[0])
+
+
+def test_the_moves_are_checked_as_the_build_sweeps_them_and_ordered_ones_go_last(places):
+    # stow to each pose, then each pose to the next and back (cxMoves), joints together: on the reef the third S-P
+    # geometry swings its 24 in arm past the extension limit on the way; it is listed after the two that don't
+    gs, prof = places
+    (o,), _, _ = search.search(GAME, gs, prof, ["S-P"], frame=search.Frame(), tilts=(0.0,))
+    flags = [search.needs_order(r) for r in o.results]
+    assert flags == [False, False, True], [r.warnings for r in o.results]
+    w = o.results[2].warnings
+    assert "reef_l3 to reef_l4 with the joints together reaches 23.0 in past the frame (limit 18): order the moves" \
+        in w, w

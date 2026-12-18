@@ -37,8 +37,20 @@ CELLS = [cell(10, 76, [(59, 5, 7.0), (69, 3, 7.0)]), cell(12, 78, [(59, 5, 7.0),
          cell(12, 64, [(150, 1, 9.0), (180, 1, 9.5)]), cell(12, 90, []), cell(14, 70, [(59, 2, 7.0)])]
 
 
-def test_a_fixed_hood_is_ranked_by_distances_then_speed_run():
-    assert [(c.axle_z, c.deg) for c in shot.fixed(CELLS)] == [(12, 78), (10, 76), (12, 64)]
+def test_a_fixed_hood_is_ranked_flattest_of_those_near_the_most_distances_then_by_distances():
+    # 78 deg goes in from 3 distances, 76 and 64 from 2 (half or more): 76 tops out lowest, 64 (9 m/s) highest;
+    # 70 deg (1 distance) is under half and follows
+    assert [(c.axle_z, c.deg) for c in shot.fixed(CELLS, 4)] == [(10, 76), (12, 78), (12, 64), (14, 70)]
+
+
+def test_the_shooter_search_prefers_the_flatter_of_two_shots_that_both_score():
+    # C1G: C1R's D took 82 deg (20 distances, best shot 10.75 m/s, about 19 ft up) over 76 deg (13 distances, 9 m/s)
+    lob = cell(34, 82, [(137.8 + 9.8 * k, 16 if k == 0 else 3, 10.75) for k in range(20)])
+    flat = cell(22, 76, [(137.8 + 9.8 * k, 15 if k == 0 else 3, 9.0) for k in range(13)])
+    rare = cell(20, 50, [(206.7, 1, 8.25)])                   # flatter still, but from one distance
+    assert shot.apex_in(lob) / 12 == pytest.approx(21.7, abs=0.1)       # 18.9 ft above a 34 in axle
+    assert shot.apex_in(flat) / 12 == pytest.approx(14.6, abs=0.1)
+    assert [c.deg for c in shot.fixed([lob, rare, flat])] == [76, 82, 50]
 
 
 def test_an_adjustable_hood_covers_the_most_distances_within_its_span():

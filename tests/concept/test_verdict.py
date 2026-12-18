@@ -88,3 +88,81 @@ def test_the_brief_templates_height_is_the_lowest_in_match_roof_not_the_start_he
     line = next(ln for ln in (root / "docs" / "brief_template.md").read_text(encoding="utf-8").splitlines()
                 if ln.startswith("- height_in:"))
     assert "lowest roof" in line and "leave it out if the game has none" in line and "or the start height" not in line
+
+
+# C1G: no goal is met in a pose whose build warns of a collision or past a limit
+SWEEPS = ("CX envelope pose:stow height_in:41.1 front_past_frame_in:0.03 start_height OK WARNING sticks 0.03 in out "
+          "of the frame perimeter stowed (starting overhang)\n"
+          "CX sweep from:stow to:intake steps:24 joints:OK WARNING a.b/c.d pass 0.81 in into each other at step 0; "
+          "a link goes 7.92 in below the floor at step 15\n") + """CX envelope pose:SCORE height_in:41.1 extension OK
+CX sweep from:intake to:reef_l2 steps:24 joints:OK WARNING reaches 24.95 in past the frame at step 11 (limit 18)
+CX sweep from:reef_l2 to:reef_l3 steps:21 joints:OK OK
+CX sweep from:reef_l3 to:reef_l4 steps:24 joints:OK WARNING a link passes 0 in into the frame at step 24
+CX sweep from:reef_l4 to:stow steps:24 joints:OK WARNING a.b/c.d pass 0.12 in into each other at step 24
+CX handoff x pose:reef_l3 gap_in:2.4 WARNING the piece turns 51.31 deg (allowed 30)
+"""
+
+
+def test_a_sweep_warning_is_the_pose_at_its_step_and_a_mid_move_one_is_both_ends():
+    bad = verdict.faults(SWEEPS)
+    assert set(bad) == {"stow", "intake", "reef_l2"}           # reef_l3 (a handoff, a 0 in sliver) and reef_l4 clean
+    assert bad["intake"] == ["a link goes 7.92 in below the floor (stow to intake, step 15 of 24)",
+                             "reaches 24.95 in past the frame (limit 18) (intake to reef_l2, step 11 of 24)"]
+    assert bad["reef_l2"] == ["reaches 24.95 in past the frame (limit 18) (intake to reef_l2, step 11 of 24)"]
+    assert "a.b/c.d pass 0.81 in into each other (stow to intake, step 0 of 24)" in bad["stow"]
+    assert any("starting overhang" in w for w in bad["stow"])
+
+
+def test_a_goal_reached_only_in_a_pose_that_warns_is_a_miss_that_says_why():
+    bad = verdict.faults(SWEEPS)
+    l2 = {"front": {"pose": "reef_l2", "end": "front", "short_in": 0.0}, "back": None}
+    v, why = verdict._pick(l2, "target", bad)
+    assert v is None and why == ("only from reef_l2, whose build warns: reaches 24.95 in past the frame (limit 18) "
+                                 "(intake to reef_l2, step 11 of 24)")
+    l3 = {"front": {"pose": "reef_l3", "end": "front", "short_in": 0.0}, "back": None}
+    assert verdict._pick(l3, "target", bad) == (l3["front"], None)
+    st = {"front": {"pose": "intake", "ok": True}, "back": {"pose": "station", "ok": True}}
+    assert verdict._pick(st, "pickup", bad) == (st["back"], None)
+    s = verdict.summary([verdict.Line(verdict.MISS, "score reef_l2", why)], 5)
+    assert s.startswith("verdict: meets 0 of 1 goals, 1 lost to a collision or a limit in the build; misses: "
+                        "score reef_l2 (only from reef_l2, whose build warns:")
+
+
+def test_a_place_more_than_about_an_inch_short_is_a_miss():
+    # C1R: E let go 9 in above the trough and the verdict met reef_l1
+    def cell(short):
+        return {"front": {"pose": "reef_l1", "end": "front", "short_in": short}, "back": None}
+    assert verdict._pick(cell(1.2), "target", {})[0] is not None                # printed "1 in short": met
+    v, why = verdict._pick(cell(9.0), "target", {})
+    assert v is None and why == "lets go 9 in short at reef_l1 (more than 1.5 in short is not met)"
+
+
+C1R = {  # concept: the goals met before C1G, after (C1R's recordings and briefs, judged again)
+    "a_lift_claw": (6, 6), "b_lean_box": (3, 1), "c_pivot_arm": (4, 1), "d_algae_shooter": (2, 2),
+    "e_trough_chute": (3, 0)}
+
+
+@pytest.mark.parametrize("name", sorted(C1R))
+def test_c1r_judged_again_loses_the_goals_its_collisions_touch(name):
+    # C1G: B, C and E met every goal through their collisions; A and D (no collision) are unchanged
+    from pathlib import Path
+
+    from cortex.concept import field
+    root = Path(__file__).parents[2]
+    game = "reefscape_2025"
+    text = (root / "tests" / "concept" / "data" / f"c1r_{name}_cx.txt").read_text(encoding="utf-8")
+    want = verdict.goals((root / "games" / game / "briefs" / f"c1r_{name}.md").read_text(encoding="utf-8"))
+    lines = verdict.judge(text, game, want, field.load(game)[0])
+    got = {ln.goal: ln for ln in lines}
+    assert sum(ln.state == verdict.MET for ln in lines) == C1R[name][1], "\n".join(map(str, lines))
+    if name == "b_lean_box":
+        assert got["score reef_l2"].state == verdict.MET
+        assert all("whose build warns" in got[g].text for g in ("score reef_l3", "pickup coral_station"))
+    if name == "c_pivot_arm":
+        assert got["score reef_l3"].state == verdict.MET
+        assert "past the frame" in got["score reef_l2"].text and "into each other" in got["score reef_l4"].text
+        assert "reef_l2" not in got["pickup coral_station"].text      # the station is not taken from a scoring pose
+    if name == "e_trough_chute":
+        assert all("whose build warns" in ln.text for ln in lines)
+    if name == "a_lift_claw":
+        assert got["pickup reef_algae_low"].state == verdict.MISS and got["score processor"].state == verdict.MET

@@ -15,6 +15,15 @@ Goals live in the brief's `## Goals` section (docs/brief_template.md), one `- ke
              goal counts only shots under it. Left out: the high end of the pack's exit_speed_max (none in
              the pack: 49 ft/s, reach.PLANNED_MAX)
 A line left out is not checked; a value still in <angle brackets> is the template's and is skipped.
+
+What counts as met (C1G, 2026-12-18: C1R's B, C and E met every goal through their collisions):
+- no goal is met in a pose whose build warns of a collision (links into each other, the frame, a bumper, the
+  floor) or past a limit (extension, height, the start box): `faults`. A sweep's warning at its first step is the
+  pose it leaves, at its last the pose it reaches, in between the move joining them, so both ends: the robot can't
+  get from one to the other as built. A goal it reached only there is a miss that says so, in its line and the
+  headline. Handoff warnings (a piece turning or jumping between holds) are not collisions and cost no goal.
+- a place let go more than SHORT_MAX_IN short is a miss (C1R's E "met" the trough 9 in short)
+- a pickup is met only by a pose at a pickup, not a scoring pose (`capability.table`)
 """
 from __future__ import annotations
 
@@ -25,6 +34,11 @@ KEYS = ("score", "pickup", "holds", "height_in", "exit_speed_ft_s")
 LISTS = ("score", "pickup")
 GONE = ("cycle_s", "per_s", "weight_lb")      # timed or weighed: not known at kickoff (cut 2026-12-16)
 MET, MISS, UNCHECKED = "MET", "MISS", "NOT CHECKED"
+SHORT_MAX_IN = 1.5      # "about 1 in": a release the table prints as 1 in short still counts, 2 in does not
+# a sweep or envelope warning that is a collision or a limit (the FeatureScript's cxSweepMove / envelope wording)
+FAULT = re.compile(r"into each other|into the frame|into a bumper|below the floor|past the frame|taller than|"
+                   r"out of the frame perimeter")
+SLIVER = re.compile(r"\b(?:pass|passes|goes) 0 in\b")   # 0.00 in: the search and the build disagree at zero (B7)
 
 
 @dataclass
@@ -70,6 +84,53 @@ def facts(text: str) -> dict:
             "warnings": len(re.findall(r"^CX .*\bWARNING\b", text, re.M))}
 
 
+def faults(text: str) -> dict[str, list[str]]:
+    """{pose: what its build warns of}, collisions and limits only, from the `CX sweep` and `CX envelope` lines."""
+    from cortex.concept.cx import PAIR
+    out: dict[str, list[str]] = {}
+    for ln in text.splitlines():
+        if not (ln.startswith("CX sweep ") or ln.startswith("CX envelope ")) or " WARNING " not in ln:
+            continue
+        f = dict(PAIR.findall(ln.split(" WARNING ", 1)[0]))
+        for item in ln.split(" WARNING ", 1)[1].split("; "):
+            if not FAULT.search(item) or SLIVER.search(item):
+                continue
+            if ln.startswith("CX envelope "):
+                if "pose" in f:
+                    out.setdefault(f["pose"].lower(), []).append(f"{item} (at {f['pose'].lower()})")
+                continue
+            a, b, n = f.get("from", ""), f.get("to", ""), int(f.get("steps", "1"))
+            m = re.search(r" at step (\d+)", item)
+            k = int(m.group(1)) if m else n
+            what = re.sub(r" at step \d+", "", item)
+            where = f"{a} to {b}, step {k} of {n}"
+            for pose in ([a] if k == 0 else [b] if k >= n else [a, b]):
+                out.setdefault(pose, []).append(f"{what} ({where})")
+    return out
+
+
+def _warns(pose: str, bad: dict) -> str:
+    more = len(bad[pose]) - 1
+    return f"only from {pose}, whose build warns: {bad[pose][0]}" + (f" (and {more} more)" if more else "")
+
+
+def _pick(cells: dict, use: str, bad: dict) -> tuple[dict | None, str | None]:
+    """The cell that meets the goal (a clean pose, not too short), else None and why (None: never reached)."""
+    got = [v for v in cells.values() if v and (use == "target" or v["ok"])]
+    clean = [v for v in got if v["pose"] not in bad]
+    if use == "target":
+        near = [v for v in clean if v["short_in"] <= SHORT_MAX_IN]
+        if near:
+            return near[0], None
+        if clean:
+            v = min(clean, key=lambda v: v["short_in"])
+            return None, (f"lets go {v['short_in']:.0f} in short at {v['pose']} (more than {SHORT_MAX_IN:g} in short "
+                          "is not met)")
+    elif clean:
+        return clean[0], None
+    return (None, _warns(got[0]["pose"], bad)) if got else (None, None)
+
+
 def _columns(game: str) -> dict:
     from cortex.concept import capability
     from cortex.concept.field import markers
@@ -83,31 +144,42 @@ def _unknown(names: list[str], cols: dict, use: str) -> list[Line]:
             for n in names if n not in cols or cols[n]["use"] != use]
 
 
-def _rig(concept, field, game: str, want: dict, cols: dict) -> list[Line]:
+def _rig(concept, field, game: str, want: dict, cols: dict, bad: dict) -> list[Line]:
     from cortex.concept import capability
     row = capability.table(concept, field, game)
+    clean_row = None        # the table again without the poses that warn: another pose may still reach the goal
     out = []
-    for name in want.get("score", []):
-        if name not in cols or cols[name]["use"] != "target":
-            continue
-        got = [v for v in row["cells"].get(name, {}).values() if v]
-        out.append(Line(MET, f"score {name}", capability.cell_text(got[0], "target")) if got else
-                   Line(MISS, f"score {name}", row["why"].get(name, "it never gets there")))
-    for name in want.get("pickup", []):
-        if name not in cols or cols[name]["use"] != "pickup":
-            continue
-        got = [v for v in row["cells"].get(name, {}).values() if v]
-        ok = next((v for v in got if v["ok"]), None)
-        out.append(Line(MET, f"pickup {name}", capability.cell_text(ok, "pickup")) if ok else
-                   Line(MISS, f"pickup {name}", capability.cell_text(got[0], "pickup") if got else "never gets there"))
+    for goal, use in (("score", "target"), ("pickup", "pickup")):
+        for name in want.get(goal, []):
+            if name not in cols or cols[name]["use"] != use:
+                continue
+            cells = row["cells"].get(name, {})
+            v, why = _pick(cells, use, bad)
+            if v is None and why and why.startswith("only from "):
+                clean_row = clean_row or capability.table(concept, field, game, skip=frozenset(bad))
+                v, short = _pick(clean_row["cells"].get(name, {}), use, bad)
+                why = why if short is None else f"{short}; {why}"
+            if v is not None:
+                out.append(Line(MET, f"{goal} {name}", capability.cell_text(v, use)))
+            elif why:
+                out.append(Line(MISS, f"{goal} {name}", why))
+            elif use == "target":
+                out.append(Line(MISS, f"{goal} {name}", row["why"].get(name, "it never gets there")))
+            else:
+                got = [c for c in cells.values() if c]
+                out.append(Line(MISS, f"{goal} {name}",
+                                capability.cell_text(got[0], "pickup") if got else "never gets there"))
     return out
 
 
-def _shooter(concept, field, game: str, want: dict, cols: dict, marks: dict) -> list[Line]:
+def _shooter(concept, field, game: str, want: dict, cols: dict, marks: dict, bad: dict) -> list[Line]:
     from cortex.concept.__main__ import assess
     out = []
     for name in want.get("score", []):
         if name not in cols or cols[name]["use"] != "target":
+            continue
+        if "score" in bad:          # a shooter shoots from its SCORE pose
+            out.append(Line(MISS, f"score {name}", _warns("score", bad)))
             continue
         cap = want["exit_speed_ft_s"] * 0.3048 if "exit_speed_ft_s" in want else None
         a = assess(concept, field, marks, cols[name]["marker"], game, cap)
@@ -124,13 +196,14 @@ def judge(text: str, game: str, want: dict, field) -> list[Line]:
     concept = cx.parse(text)
     cols, marks = _columns(game)
     f = facts(text)
+    bad = faults(text)
     out = _unknown(want.get("score", []), cols, "target") + _unknown(want.get("pickup", []), cols, "pickup")
     # a shooter is judged by its arcs (fly), whatever joints it has (a turret prints one): the shooter template
     # (`CX arch shooter`) or a release point that shoots (`CX hold ... kind:shot`); else the rig's table
     if re.search(r"^CX arch shooter ", text, re.M) or re.search(r"^CX hold .* kind:shot\b", text, re.M):
-        out += _shooter(concept, field, game, want, cols, marks)
+        out += _shooter(concept, field, game, want, cols, marks, bad)
     elif concept.rig is not None:
-        out += _rig(concept, field, game, want, cols)
+        out += _rig(concept, field, game, want, cols, bad)
     else:
         out += [Line(UNCHECKED, f"score {n}", "no shooter and no joints in the CX lines")
                 for n in want.get("score", [])]
@@ -150,6 +223,8 @@ def summary(lines: list[Line], warnings: int) -> str:
     met = [ln for ln in lines if ln.state == MET]
     checked = [ln for ln in lines if ln.state != UNCHECKED]
     short = [f"{ln.goal} ({ln.text.split(';')[0]})" for ln in lines if ln.state == MISS]
+    lost = sum(ln.state == MISS and "whose build warns" in ln.text for ln in lines)
     head = f"verdict: meets {len(met)} of {len(checked)} goals"
+    head += f", {lost} lost to a collision or a limit in the build" if lost else ""
     tail = f"; misses: {'; '.join(short)}" if short else "; meets every goal it checked"
     return head + tail + (f" (and {warnings} build warning{'s' * (warnings != 1)})" if warnings else "")

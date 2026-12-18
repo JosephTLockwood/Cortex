@@ -300,10 +300,15 @@ def _envelope(concept: Concept, key: str, pose: str = "stow") -> float | None:
     return None
 
 
-def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES) -> dict:
+def table(concept: Concept, field, game: str, label: str = "", root: Path = pack.GAMES,
+          skip: frozenset = frozenset()) -> dict:
     """One concept's row: {label, cells: {column: {front, back}}, columns, stow_in, holds, main_pickup, why (column:
     why nothing scored)}. A cell's `stand` is where the robot stood for it (x, y in metres, heading in degrees, the
-    field's frame)."""
+    field's frame). `skip`: poses left out (the verdict's, whose build warns).
+
+    A pickup is taken only by a pose at a pickup: a pose named for a target column (`reef_l2`) is a scoring pose,
+    and a claw at L2 that happens to sit by the station's chute is not how the robot picks up (C1R: B and C took
+    the station from their L2 pose)."""
     from cortex.concept import places
     from cortex.concept.field import markers, radii
     marks = markers.load(game, root)
@@ -312,12 +317,14 @@ def table(concept: Concept, field, game: str, label: str = "", root: Path = pack
            "holds": holds_of(concept), "why": {}}
     if concept.rig is None:
         return row
-    hs = held(concept, game, marks, root)
+    hs = [h for h in held(concept, game, marks, root) if h.pose not in skip]
+    scoring = {c["label"] for c in cols if c["use"] == "target"}
+    picks = [h for h in hs if h.pose not in scoring]
     rad = radii(game, root)
     for col in cols:
         mark = marks[col["marker"]]
         cell = (target(concept, field, col, mark, hs, game, root) if col["use"] == "target"
-                else pickup(concept, field, col, mark, hs, rad.get(col["piece"], 0.0)))
+                else pickup(concept, field, col, mark, picks, rad.get(col["piece"], 0.0)))
         if cell.get("why"):
             row["why"][col["label"]] = cell.pop("why")
         row["cells"][col["label"]] = cell

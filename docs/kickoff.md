@@ -63,8 +63,10 @@ them) starts at step 6.
    **A shooter's search**: `uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2`
    sweeps the axle height (every 2 in up to where the hood fits under `--height`, the lowest roof) and the hood
    angle (every 2 deg) and flies the outer lanes with `fly`'s own reach search: what it ranks is what `fly` will say.
-   Each shot is a gravity arc (no air): it prints the best fixed hoods (most distances it goes in from, then the
-   widest run of speeds that go in, which is how much of the opening the arc has to spare), the best hood ranges
+   Each shot is a gravity arc (no air): it prints the best fixed hoods (of those going in from at least half the
+   most distances, the flattest first, by the top of the highest arc it scores with, its `apex`; then the rest by
+   most distances it goes in from and the widest run of speeds that go in, which is how much of the opening the arc
+   has to spare; a lob 20 ft up flies long through air the search doesn't model), the best hood ranges
    (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
    20 % for air). `--kind rollers` sweeps a top and bottom roller box instead (the usual NOTE shooter): the axle is its
    pivot, the hood its angle from 20 to 160 deg (past 90 out the back), `--reach` its pivot to nip. No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
@@ -80,11 +82,15 @@ them) starts at step 6.
    and `P-S-P` a pivot with a telescope (and a fixed effector or a wrist), `S-P-P` an elevator with an arm and a
    wrist, `P-P-P` an arm with an elbow and a wrist (`--families S-P,P-S-P`, default all; `arm`, `elevator`,
    `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel, an elevator's tilt (15 deg back
-   to 15 deg forward, every 5; `--tilts 20,25` sweeps others, `--tilts 0` keeps it upright) and the way the piece is held, with the robot standing as close as the field lets its
+   to 15 deg forward, every 5; `--tilts 20,25` or `--tilts -20,0` sweeps others, `--tilts 0` keeps it upright) and the way the piece is held, with the robot standing as close as the field lets its
    bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
    the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
-   each shape's best few by the smallest margin (inches). Across shapes it ranks the simplest that works first: the
-   fewest moving joints with at least `MIN_MARGIN` (1 in) of margin, then margin; the richer shapes follow with what
+   each shape's best few by the smallest margin (inches). The build sweeps every move with the joints together (it
+   can't move one joint after another), so the search checks each move that way too (stow to each pose, each pose to
+   the next and back): one that comes into the bumper gap, goes below the floor or past the extension limit warns
+   `order the moves`, and such a geometry is listed after those that need no order. Across shapes it ranks the
+   simplest that works first: shapes whose moves need no order, then the fewest moving joints with at least
+   `MIN_MARGIN` (1 in) of margin, then margin; the richer shapes follow with what
    their extra joints add (`S-P-P ...: a wrist adds 2.6 in of margin`). Extra joints nearly always buy margin, so the
    brief's goals decide whether that margin is worth a motor, not the ranking. About a minute and a half with the
    field mesh, all shapes. For the first in the ranking (the best) it prints

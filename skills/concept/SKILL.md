@@ -25,8 +25,8 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
    margin"). Start from rank 1's keys; offer a richer shape only when the brief's goals need what it adds, and say
    what it adds. When two shapes work, offer both. A shooter: `./cx python -m
    cortex.concept shooter --game <id> --target <target> --height <the lowest roof> --lanes <lanes> --speed-max <the brief's exit_speed_ft_s>` (`--kind rollers` for a top and bottom roller box; about 2 min,
-   run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances, as keys (a fixed
-   hood, or a hood range). A search with no result says why and by how much: put that in the brief.
+   run it in the background): the axle height and hood angles whose gravity arcs go in from the most distances (the flattest of
+   those near the most first), as keys (a fixed hood, or a hood range). A search with no result says why and by how much: put that in the brief.
 3. **Write** `featurescript/concepts/<name>.fs`: `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot,
    `cxRigDefaults()` + `cxRigConceptBuild()` for an elevator or arm robot (`docs/rig_concept_example.md`). A mechanism
    the library has no recipe for is put together from the rig's pieces (pivots, slides, links, held points); a rough
@@ -39,7 +39,9 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
 6. **Report** in inches (geometry: gravity arcs, no times or weights): shooters `fly`; arms and elevators `capability` (about 2 min, run it in the
    background) then `drawn`. End with the **verdict**: `./cx python -m cortex.concept verdict --game <id> --brief
    games/<id>/briefs/<name>.md --file tests/concept/data/<name>_cx.txt`, a line per goal (met, missed) and a
-   summary. Lead the report with its summary line: a clean build is not a good robot. Say what it can't do and every question that came up. Anything ambiguous mid-build is
+   summary. No goal is met in a pose whose build warns of a collision or a limit, nor a place let go more than
+   1.5 in short, nor a pickup taken from a scoring pose: a miss says which. Lead the report with its summary line: a
+   clean build is not a good robot. Say what it can't do and every question that came up. Anything ambiguous mid-build is
    asked, with the default you'd take.
 
 Pin every library import to a version (`docs/pins.md`). Every surprise becomes a case in

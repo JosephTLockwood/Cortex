@@ -34,6 +34,7 @@ OUT_IN = 3.0                        # cxShooterExits: the exit 3 in out along th
 FRAME_IN = 26.0                     # the frame square, bumper 3.25 in (cxConceptDefaults, the team pack's 26 x 26)
 BUMPER_IN = 3.25
 DECK_IN = 5.0
+COVER_SHARE = 0.5                   # ESTIMATED: a hood scoring from half the best's distances "also scores" (C1G)
 
 
 def hood_r(piece_in: float, wheel_in: float) -> float:
@@ -178,9 +179,27 @@ def sweep(game: str, field, mark: dict, axle_x: float = -8.0, wheel_in: float = 
     return out
 
 
+def apex_in(cell: Cell) -> float:
+    """How high it lobs (in above the floor, from the axle): the top of the highest gravity arc it scores with,
+    over every distance it goes in from (a close shot alone says little of a steep hood)."""
+    if not cell.goes_in:
+        return np.inf
+    vz = max(v for _, v in cell.goes_in.values()) * np.sin(np.radians(cell.deg))
+    return cell.axle_z + vz * vz / (2 * 9.81) / IN
+
+
 def fixed(cells: list[Cell], top: int = 3) -> list[Cell]:
-    """The best single hood angles: most distances, then the widest speed run, then the lower axle."""
-    return sorted([c for c in cells if c.window], key=lambda c: (-len(c.goes_in), -c.window, c.axle_z))[:top]
+    """The best single hood angles. Of those that go in from at least COVER_SHARE of the most distances, the
+    flattest first (the lowest apex_in), then the rest by most distances, the widest speed run, the lower
+    axle. C1G: most distances alone picked C1R's D at 82 deg, a lob about 19 ft up, over a 76 deg hood that also
+    scores and tops out 6 ft lower; a high lob flies longer through air `fly` does not model."""
+    live = sorted([c for c in cells if c.window], key=lambda c: (-len(c.goes_in), -c.window, c.axle_z))
+    if not live:
+        return []
+    most = len(live[0].goes_in)
+    flat = sorted([c for c in live if len(c.goes_in) >= COVER_SHARE * most],
+                  key=lambda c: (round(apex_in(c)), -len(c.goes_in), -c.window, c.axle_z))
+    return (flat + [c for c in live if c not in flat])[:top]
 
 
 def adjustable(cells: list[Cell], span: float = 40.0, top: int = 3) -> list[dict]:

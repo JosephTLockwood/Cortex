@@ -254,12 +254,14 @@ def _shooter(args) -> int:
         print("none goes in" + (f"; most clean releases: axle {near.axle_z:.1f} in, hood {near.deg:g} deg "
                                         f"({near.clean})" if near and near.clean else ""))
         return 1
-    print("fixed hood (one angle), most distances first (speed run: how much of the opening is spare):")
+    print(f"fixed hood (one angle): of those going in from at least {shot.COVER_SHARE:.0%} of the most distances, "
+          "the flattest first (apex: its highest scoring arc's top), then most distances (speed run: how much of "
+          "the opening is spare):")
     for k, c in enumerate(best, 1):
         dists = sorted(c.goes_in)
         print(f"  {k}. axle {c.axle_z:.1f} in, hood {c.deg:g} deg: goes in from {dists[0]:.0f} to {dists[-1]:.0f} "
               f"in ({len(dists)} distances); speed run {c.window * ft:.1f} ft/s at {c.best[0]:.0f} in, "
-              f"{c.best[1] / 0.3048:.1f} ft/s")
+              f"{c.best[1] / 0.3048:.1f} ft/s, apex {shot.apex_in(c) / 12:.1f} ft")
     adj = shot.adjustable(cells, args.span, args.top)
     print(f"adjustable hood (a range up to {args.span:g} deg), most distances first:")
     for k, a in enumerate(adj, 1):
@@ -321,6 +323,24 @@ def _search(args) -> int:
     outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top, tilts=tilts or (0.0,))
     print(search.as_json(outcomes, frame, rl) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
     return 0 if any(o.results for o in outcomes) else 1
+
+
+# options whose value may start with a minus (argparse reads "-15,0" as an option and stops): glued to them
+NEGATIVE_OK = ("--tilts", "--approach", "--axle-x", "--hood-range")
+
+
+def _glued(argv: list[str]) -> list[str]:
+    """`--tilts -15,0` as `--tilts=-15,0`: argparse takes a value starting with '-' for an option unless it is
+    glued on (C1R: the docs' leans were all positive, so nobody had hit it)."""
+    out, i = [], 0
+    while i < len(argv):
+        if argv[i] in NEGATIVE_OK and i + 1 < len(argv) and argv[i + 1].startswith("-") and argv[i + 1][1:2] != "-":
+            out.append(f"{argv[i]}={argv[i + 1]}")
+            i += 2
+            continue
+        out.append(argv[i])
+        i += 1
+    return out
 
 
 def main(argv=None) -> int:
@@ -398,7 +418,7 @@ def main(argv=None) -> int:
     p.add_argument("--profiles", type=Path, help="read the field slices from this file (no mesh)")
     p.add_argument("--record", type=Path, help="write the field slices to this file")
     p.add_argument("--json", action="store_true", help="the results as JSON (keys included)")
-    args = ap.parse_args(argv)
+    args = ap.parse_args(_glued(sys.argv[1:] if argv is None else list(argv)))
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
     if args.cmd == "brief":

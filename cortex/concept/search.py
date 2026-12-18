@@ -56,6 +56,7 @@ MARGIN_CAP = 6.0           # in: a margin counts up to this in the ranking
 MIN_MARGIN = 1.0           # in: across shapes, the fewest-joint shape with at least this margin ranks first (B8)
 TILTS = (-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0)   # deg: a slide on the frame leans back (-) or forward (+)
                            # (`elevator.tilt`); `search --tilts` sweeps others (C1F: C1 needed 25 deg)
+ORDER_LOOK = 30            # geometries per shape whose moves are checked, to find one that needs no ordering
 STEPS = 8                  # between stow and each pose, the joints moved together (the warning only)
 FAR = 99.0                 # in: clearance where the slice has no field
 
@@ -1120,7 +1121,9 @@ def run(fam: Chain, gs: list[Goal], profiles: dict[str, Profile | None], top: in
         motion += fam.motion_between(Ps, stowJ, Jp)
         travel = np.minimum(travel, fam.slack(Ps, Jp))
     total = np.minimum(total, np.minimum(travel, MARGIN_CAP))
-    order = np.lexsort((motion, -total))[:top]
+    # the best by margin, then least motion; a geometry whose moves need ordering (the build can't) after one that
+    # doesn't, among the first few dozen (path_warnings is cheap)
+    order = np.lexsort((motion, -total))[:max(top, ORDER_LOOK)]
     results = []
     for o in order:
         c = live[o]
@@ -1145,24 +1148,45 @@ def run(fam: Chain, gs: list[Goal], profiles: dict[str, Profile | None], top: in
         res.warnings = path_warnings(fam, P, c, res)
         res.notes = parallel_notes(fam, res, names)
         results.append(res)
+    free = [r for r in results if not needs_order(r)]
+    results = (free + [r for r in results if needs_order(r)])[:top]
     return Outcome(fam.shape, results, n, time.perf_counter() - t0)
 
 
+ORDER = "order the moves"     # a path warning's last words: the build sweeps the joints together, so it collides
+
+
 def path_warnings(fam: Chain, P: dict, c: int, res: Result) -> list[str]:
-    """Moving straight from stow to each pose (the joints together): where a link comes within the bumper gap."""
+    """Moving the joints together, as the build sweeps them (cxRigSweep): from stow to each pose, and each pose to
+    the next and back to stow (cxMoves, the poses in their order): where a link comes within the bumper gap, goes
+    below the floor or past the extension limit. The rig can't move joints one after another, so such a result
+    needs its moves ordered by hand and ranks below one that doesn't (`ranked`)."""
     out = []
     Pc = _take(P, np.array([c]))
     s = np.linspace(0, 1, STEPS + 1)[1:-1]
-    stow = res.poses["stow"]
-    for pname, v in res.poses.items():
-        if pname == "stow":
-            continue
-        J = {j: stow[j] + s * (v[j] - stow[j]) for j in fam.joints}
-        b = body(fam.fk(_take(Pc, np.zeros(len(s), int)), J), fam.frame)
-        if b["bumper"].min() < 0:
-            out.append(f"stow to {pname} with the joints together comes {b['bumper'].min() + fam.frame.gap:.1f} in "
-                       f"from the frame or bumpers (gap {fam.frame.gap:g} in): order the moves")
+    names = list(res.poses)
+    moves = [("stow", p) for p in names if p != "stow"]
+    moves += [m for m in zip(names, names[1:] + names[:1], strict=True) if m not in moves and m[0] != m[1]]
+    for a, b in moves:
+        va, vb = res.poses[a], res.poses[b]
+        J = {j: va[j] + s * (vb[j] - va[j]) for j in fam.joints}
+        bd = body(fam.fk(_take(Pc, np.zeros(len(s), int)), J), fam.frame)
+        what = []
+        if bd["bumper"].min() < 0:
+            what.append(f"comes {bd['bumper'].min() + fam.frame.gap:.1f} in from the frame or bumpers (gap "
+                        f"{fam.frame.gap:g} in)")
+        if bd["floor"].min() < 0:
+            what.append(f"goes {-bd['floor'].min():.1f} in below the floor")
+        if (fam.rules.ext - bd["ext"]).min() < 0:
+            what.append(f"reaches {bd['ext'].max():.1f} in past the frame (limit {fam.rules.ext:g})")
+        if what:
+            out.append(f"{a} to {b} with the joints together {', '.join(what)}: {ORDER}")
     return out
+
+
+def needs_order(r: Result) -> bool:
+    """Its moves collide unless its joints move one after another (path_warnings)."""
+    return any(w.endswith(ORDER) for w in r.warnings)
 
 
 def parallel_notes(fam: Chain, res: Result, goal_poses: list[str]) -> list[str]:
@@ -1336,10 +1360,13 @@ def clears(r: Result) -> bool:
 
 
 def ranked(outcomes: list[Outcome]) -> list[Result]:
-    """Each shape's best result, the simplest that works first: the ones that clear MIN_MARGIN by fewest moving
-    joints, then margin, then least motion; then the ones that don't, by margin."""
+    """Each shape's best result, the simplest that works first: the ones that clear MIN_MARGIN and move as the
+    build sweeps them (no `order the moves`) by fewest moving joints, then margin, then least motion; then those
+    that clear but need their moves ordered (C1G: C1R's P-P-P went 7.9 in below the floor moving all at once);
+    then the ones that don't clear, by margin."""
     best = [o.results[0] for o in outcomes if o.results]
-    return sorted(best, key=lambda r: (not clears(r), moving(r.family) if clears(r) else 0, -r.score, r.motion))
+    return sorted(best, key=lambda r: (not clears(r), clears(r) and needs_order(r),
+                                       moving(r.family) if clears(r) else 0, -r.score, r.motion))
 
 
 def adds(r: Result, base: Result) -> str:
@@ -1391,15 +1418,18 @@ def lines(outcomes: list[Outcome], gs: list[Goal], frame: Frame, rl: Rules) -> l
     order = ranked(outcomes)
     best = order[0] if order else None
     if best:
-        head = (f"the simplest shape with at least {MIN_MARGIN:g} in of margin first (fewest moving joints, then "
-                "margin)" if clears(best) else f"no shape clears {MIN_MARGIN:g} in of margin: by margin")
+        head = (f"the simplest shape with at least {MIN_MARGIN:g} in of margin first (moves the build can sweep "
+                "as they are, then fewest moving joints, then margin)" if clears(best)
+                else f"no shape clears {MIN_MARGIN:g} in of margin: by margin")
         out.append(f"ranking: {head}:")
         for k, r in enumerate(order, 1):
             tilt = r.sizes.get("elevator.tilt", 0.0)
             lean = f", elevator tilted {_n(abs(tilt))} deg {'forward' if tilt > 0 else 'back'}" if tilt else ""
             what = "" if k == 1 else f": {adds(r, best)}"
+            seq = (", its moves must be ordered (the build sweeps the joints together: ranked after those that "
+                   "needn't be)" if clears(r) and needs_order(r) else "")
             out.append(f"  {k}. {r.family} ({r.name}): {moving(r.family)} moving joints, margin {r.score:.1f} in"
-                       f"{lean}{what}")
+                       f"{lean}{seq}{what}")
         out.append(f"concept keys for the best ({best.family}, {best.name}), over cxRigDefaults():")
         out += ["  " + ln for ln in keys(best, frame, rl).splitlines()]
     return out
