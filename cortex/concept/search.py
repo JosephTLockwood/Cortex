@@ -23,9 +23,13 @@ What is checked, all geometry (the reach and capability tools judge the piece af
 - a slide's travel fits its tubes (the block's `carriage_room_in` and overlap checks; an elevator's tubes as tall as
   the starting height allows).
 
-Ranked by the smallest margin (inches: field, bumper, extension, stow, travel; each counted to MARGIN_CAP), then
-the least motion. A result maps onto the concept keys a concept file sets over `cxRigDefaults()` (`keys`), so
-`/concept` builds the best one. Inches and degrees throughout (robot frame: x forward, z up; 0 deg forward, 90 up).
+Within a shape, ranked by the smallest margin (inches: field, bumper, extension, stow, travel; each counted to
+MARGIN_CAP), then the least motion. Across shapes (`ranked`), the simplest shape that clears MIN_MARGIN comes first:
+fewest moving joints, then margin; the richer shapes follow with what their extra joints add ("a wrist adds 3.3 in
+of margin"), because extra joints nearly always buy margin and the brief's goals, not the margin, decide when a
+robot needs them. A slide on the frame is also swept over a few tilts (TILTS). A result maps onto the concept keys a
+concept file sets over `cxRigDefaults()` (`keys`), so `/concept` builds the best one. Inches and degrees throughout
+(robot frame: x forward, z up; 0 deg forward, 90 up).
 """
 import json
 from dataclasses import dataclass
@@ -49,6 +53,8 @@ DEG_TOL = 10.0             # deg ESTIMATED: the piece's way against a target's e
 PEG_KEEP_IN = 2.5          # field this near a peg (tip to base) is what the piece goes on, not in its way
 NEAR_M = 0.35              # a target entered straight down borrows the approach of a marker of its piece this near
 MARGIN_CAP = 6.0           # in: a margin counts up to this in the ranking
+MIN_MARGIN = 1.0           # in: across shapes, the fewest-joint shape with at least this margin ranks first (B8)
+TILTS = (-10.0, -5.0, 0.0, 5.0, 10.0)   # deg: a slide on the frame leans back (-) or forward (+) (`elevator.tilt`)
 STEPS = 8                  # between stow and each pose, the joints moved together (the warning only)
 FAR = 99.0                 # in: clearance where the slice has no field
 
@@ -573,8 +579,10 @@ class Chain:
     them."""
     EFF_LEN, EFF_H = 6.0, 5.0      # cxRigDefaults' claw
 
-    def __init__(self, shape: str, frame: Frame, rules: Rules, piece_len: float = 0.0, piece_r: float = 0.0):
+    def __init__(self, shape: str, frame: Frame, rules: Rules, piece_len: float = 0.0, piece_r: float = 0.0,
+                 tilts=TILTS):
         self.shape = shape_of(shape)
+        self.tilts = tuple(float(t) for t in tilts)
         self.parts = parts(self.shape)
         self.name = describe(self.shape)
         self.frame, self.rules, self.piece_len, self.piece_r = frame, rules, piece_len, piece_r
@@ -585,9 +593,16 @@ class Chain:
 
     # sizes
     def grid(self) -> dict:
+        """The shape's sizes (`GRIDS`), with a slide on the frame swept over `tilts` (none added at tilt 0 alone, so
+        the old shapes' grids are unchanged)."""
         if self.shape not in GRIDS:
             raise ValueError(f"no grid for {self.shape} (have: {', '.join(GRIDS)})")
-        return _grid(**GRIDS[self.shape])
+        axes = dict(GRIDS[self.shape])
+        first = self.parts[0]
+        if first.kind == "slide" and self.tilts != (0.0,):
+            axes = {k: v for k, v in axes.items() if k == f"{first.name}.x"} | {f"{first.name}.tilt": self.tilts} \
+                | {k: v for k, v in axes.items() if k != f"{first.name}.x"}
+        return _grid(**axes)
 
     @staticmethod
     def size(P: dict, j: Joint, key: str, default: float = 0.0):
@@ -1276,8 +1291,9 @@ def keys(res: Result, frame: Frame, rl: Rules, family: Chain | None = None) -> s
 # --- the command ------------------------------------------------------------------------------------------------
 
 def search(game: str, gs: list[Goal], profiles: dict, families=None, frame: Frame | None = None,
-           top: int = 3, root: Path = pack.GAMES) -> tuple[list[Outcome], Frame, Rules]:
-    """Run each chain shape (`SHAPES` by default; the old family names are aliases) against the goals."""
+           top: int = 3, root: Path = pack.GAMES, tilts=TILTS) -> tuple[list[Outcome], Frame, Rules]:
+    """Run each chain shape (`SHAPES` by default; the old family names are aliases) against the goals; a slide on
+    the frame leans to each of `tilts` (deg)."""
     from cortex.concept.flight.fly import piece
     frame = frame or team_frame()
     rl = rules(game, root)
@@ -1285,8 +1301,43 @@ def search(game: str, gs: list[Goal], profiles: dict, families=None, frame: Fram
     piece_len = 0.0 if pc.shape == "sphere" else pc.length / IN
     out = []
     for name in families or SHAPES:
-        out.append(run(Chain(name, frame, rl, piece_len, gs[0].radius), gs, profiles, top))
+        out.append(run(Chain(name, frame, rl, piece_len, gs[0].radius, tilts), gs, profiles, top))
     return out, frame, rl
+
+
+def moving(shape: str) -> int:
+    """A shape's moving joints (a fixed effector is not one)."""
+    return sum(j.kind != "fixed" for j in parts(shape))
+
+
+def clears(r: Result) -> bool:
+    return r.score >= MIN_MARGIN - 1e-9
+
+
+def ranked(outcomes: list[Outcome]) -> list[Result]:
+    """Each shape's best result, the simplest that works first: the ones that clear MIN_MARGIN by fewest moving
+    joints, then margin, then least motion; then the ones that don't, by margin."""
+    best = [o.results[0] for o in outcomes if o.results]
+    return sorted(best, key=lambda r: (not clears(r), moving(r.family) if clears(r) else 0, -r.score, r.motion))
+
+
+def adds(r: Result, base: Result) -> str:
+    """What a result has over the ranking's first: "a wrist adds 3.3 in of margin"."""
+    gain = r.score - base.score
+    if not clears(r):
+        return f"under the {MIN_MARGIN:g} in minimum"
+    n, m = moving(r.family), moving(base.family)
+    if n == m:
+        return f"as many moving joints, {gain:+.1f} in of margin"
+    mine = [j.kind for j in parts(r.family)]
+    theirs = [j.kind for j in parts(base.family) if j.kind != "fixed"]
+    extra = parts(r.family)[len(theirs):] if n > m and mine[:len(theirs)] == theirs else None
+    if extra:
+        nouns = [j.noun for j in extra if j.kind != "fixed"]
+        what = nouns[0] if len(nouns) == 1 else ", ".join(nouns[:-1]) + " and " + nouns[-1]
+        verb = "adds" if len(nouns) == 1 else "add"
+        return f"{what} {verb} {gain:.1f} in of margin" if gain > 0.05 else f"{what} {verb} no margin ({gain:+.1f} in)"
+    return f"{n} moving joints against {m}: {gain:+.1f} in of margin"
 
 
 def lines(outcomes: list[Outcome], gs: list[Goal], frame: Frame, rl: Rules) -> list[str]:
@@ -1316,8 +1367,18 @@ def lines(outcomes: list[Outcome], gs: list[Goal], frame: Frame, rl: Rules) -> l
                 out.append(f"     WARNING {w}")
             for note in r.notes:
                 out.append(f"     NOTE {note}")
-    best = max((r for o in outcomes for r in o.results), key=lambda r: (r.score, -r.motion), default=None)
+    order = ranked(outcomes)
+    best = order[0] if order else None
     if best:
+        head = (f"the simplest shape with at least {MIN_MARGIN:g} in of margin first (fewest moving joints, then "
+                "margin)" if clears(best) else f"no shape clears {MIN_MARGIN:g} in of margin: by margin")
+        out.append(f"ranking: {head}:")
+        for k, r in enumerate(order, 1):
+            tilt = r.sizes.get("elevator.tilt", 0.0)
+            lean = f", elevator tilted {_n(abs(tilt))} deg {'forward' if tilt > 0 else 'back'}" if tilt else ""
+            what = "" if k == 1 else f": {adds(r, best)}"
+            out.append(f"  {k}. {r.family} ({r.name}): {moving(r.family)} moving joints, margin {r.score:.1f} in"
+                       f"{lean}{what}")
         out.append(f"concept keys for the best ({best.family}, {best.name}), over cxRigDefaults():")
         out += ["  " + ln for ln in keys(best, frame, rl).splitlines()]
     return out
@@ -1332,8 +1393,11 @@ def as_json(outcomes: list[Outcome], frame: Frame, rl: Rules) -> str:
         if isinstance(v, (np.floating, float)):
             return None if not np.isfinite(v) else round(float(v), 4)
         return v
+    order = ranked(outcomes)
+    rank = {r.family: k for k, r in enumerate(order, 1)}
     data = [{"family": o.family, "name": o.name, "sizes_tried": o.combos, "seconds": round(o.seconds, 2),
-             "why": o.why,
+             "why": o.why, "moving_joints": moving(o.family), "rank": rank.get(o.family),
+             "adds": adds(o.results[0], order[0]) if o.results and rank[o.family] > 1 else "",
              "results": [clean({"sizes": r.sizes, "poses": r.poses, "margins": r.margins, "score": r.score,
                                 "motion": r.motion, "warnings": r.warnings, "notes": r.notes,
                                 "keys": keys(r, frame, rl)})

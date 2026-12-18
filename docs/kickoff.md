@@ -79,10 +79,15 @@ them) starts at step 6.
    arm, `S-F` an elevator with a fixed effector, `S-P` an elevator with an arm, `P-P` an arm with a wrist, `P-S-F`
    and `P-S-P` a pivot with a telescope (and a fixed effector or a wrist), `S-P-P` an elevator with an arm and a
    wrist, `P-P-P` an arm with an elbow and a wrist (`--families S-P,P-S-P`, default all; `arm`, `elevator`,
-   `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel and the way the piece is held,
-   with the robot standing as close as the field lets its bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
+   `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel, an elevator's tilt (10 deg back
+   to 10 deg forward, every 5) and the way the piece is held, with the robot standing as close as the field lets its
+   bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
    the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
-   ranked by the smallest margin (inches); about a minute with the field mesh, all shapes. For the best it prints
+   each shape's best few by the smallest margin (inches). Across shapes it ranks the simplest that works first: the
+   fewest moving joints with at least `MIN_MARGIN` (1 in) of margin, then margin; the richer shapes follow with what
+   their extra joints add (`S-P-P ...: a wrist adds 2.6 in of margin`). Extra joints nearly always buy margin, so the
+   brief's goals decide whether that margin is worth a motor, not the ranking. About a minute and a half with the
+   field mesh, all shapes. For the first in the ranking (the best) it prints
    the keys to set over `cxRigDefaults()` (poses, the game's limits `startMax`, `extMax` and `heightMax` from its
    pack's `rules.yaml`, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, a telescope as an elevator
    spec in `arms`, `pieceDeg`, `exitPoses`): copy them into the concept file below, then add

@@ -152,7 +152,7 @@ def check_result(res, gs, fam):
 @pytest.fixture(scope="module")
 def elevator_arm(places):
     gs, prof = places
-    return search.search(GAME, gs, prof, ["elevator_arm"], frame=search.Frame())
+    return search.search(GAME, gs, prof, ["elevator_arm"], frame=search.Frame(), tilts=(0.0,))   # B7's numbers
 
 
 def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places, elevator_arm):
@@ -179,6 +179,57 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places, elevator_arm):
     text = "\n".join(search.lines(outcomes, gs, frame, rl))
     assert "S-P (an elevator with an arm): 6480 sizes" in text
     assert "concept keys for the best (S-P, an elevator with an arm)" in text
+
+
+def test_the_simplest_shape_that_clears_the_minimum_ranks_first_and_the_richer_ones_say_what_they_add(places):
+    # B8: margin alone put S-P-P (5.1 in) over S-P (1.8 in) on the reef; the fewest joints that clear MIN_MARGIN win
+    gs, prof = places
+    outcomes, frame, rl = search.search(GAME, gs, prof, ["S-P-P", "S-P", "P"], frame=search.Frame(), tilts=(0.0,))
+    order = search.ranked(outcomes)
+    assert [r.family for r in order] == ["S-P", "S-P-P"]                    # P has no result
+    sp, spp = order
+    assert sp.score == pytest.approx(1.8, abs=0.05) and spp.score == pytest.approx(5.1, abs=0.05)
+    assert search.adds(spp, sp) == "a wrist adds 3.3 in of margin"
+    text = "\n".join(search.lines(outcomes, gs, frame, rl))
+    assert "  1. S-P (an elevator with an arm): 2 moving joints, margin 1.8 in" in text
+    assert ("  2. S-P-P (an elevator with an arm and a wrist): 3 moving joints, margin 5.1 in: a wrist adds 3.3 in "
+            "of margin") in text
+    assert "concept keys for the best (S-P, an elevator with an arm)" in text
+    data = {o["family"]: o for o in __import__("json").loads(search.as_json(outcomes, frame, rl))}
+    assert (data["S-P"]["rank"], data["S-P-P"]["rank"], data["P"]["rank"]) == (1, 2, None)
+    assert data["S-P-P"]["adds"] == "a wrist adds 3.3 in of margin" and data["S-P"]["moving_joints"] == 2
+
+
+def test_under_the_minimum_a_simpler_shape_ranks_after_and_with_none_clearing_the_margin_decides():
+    def res(shape, score):
+        return search.Result(shape, {}, {}, {}, score, 0.0)
+    out = [search.Outcome(s, [res(s, m)], 1, 0.0) for s, m in (("P", 0.5), ("S-P", 1.2), ("P-S-P", 4.0))]
+    assert [r.family for r in search.ranked(out)] == ["S-P", "P-S-P", "P"]
+    assert search.adds(search.ranked(out)[2], search.ranked(out)[0]) == "under the 1 in minimum"
+    assert search.adds(res("P-S-P", 4.0), res("P", 1.5)) == "a telescope and a wrist add 2.5 in of margin"
+    assert search.adds(res("P-P-P", 3.1), res("S-P", 3.0)) == "3 moving joints against 2: +0.1 in of margin"
+    low = [search.Outcome(s, [res(s, m)], 1, 0.0) for s, m in (("P", 0.5), ("S-P-P", 0.8))]
+    assert [r.family for r in search.ranked(low)] == ["S-P-P", "P"]
+
+
+def test_a_frame_slide_is_swept_over_its_tilt(places):
+    # B8: elevator.tilt in the grid (tilt 0 kept); S-P leans forward for more margin, and the keys set it
+    gs, prof = places
+    assert "elevator.tilt" not in search.Chain("S-P", search.Frame(), search.Rules(), tilts=(0.0,)).grid()
+    ch = search.Chain("S-P", search.Frame(), search.Rules())
+    assert sorted(set(ch.grid()["elevator.tilt"])) == sorted(search.TILTS) and 0.0 in search.TILTS
+    assert "arm.tilt" not in search.Chain("P-S-P", search.Frame(), search.Rules()).grid()   # a telescope: no sweep
+    (out,), frame, rl = search.search(GAME, gs, prof, ["S-P"], frame=search.Frame())
+    best = out.results[0]
+    assert best.score > 1.8 + 0.5 and best.sizes["elevator.tilt"] != 0
+    for res in out.results:
+        check_result(res, gs, search.Chain("S-P", frame, rl))
+    assert f"e.tilt = {search._n(best.sizes['elevator.tilt'])} * degree;" in search.keys(best, frame, rl)
+    # a forward lean brings an elevator with a fixed effector to L4 (1.4 in short upright); it then sticks out at stow
+    l4 = [g for g in gs if g.name == "reef_l4"]
+    (up,), _, _ = search.search(GAME, l4, prof, ["S-F"], frame=search.Frame(), tilts=(0.0,))
+    (lean,), _, _ = search.search(GAME, l4, prof, ["S-F"], frame=search.Frame())
+    assert "misses by 1.4 in" in up.why and "none stows" in lean.why, (up.why, lean.why)
 
 
 def test_the_keys_set_the_games_limits_not_the_librarys(elevator_arm):
