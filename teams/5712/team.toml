@@ -12,7 +12,7 @@ part_prefix = "5712"
 workspace = "FRC Team 5712"
 # the Feature Studios game documents import, and the version to import (docs/pins.md); public
 library_document = "37cb9ebabbd2a1ca1883ba26"
-library_version = "L1.6"
+library_version = "L1.7"
 
 [robot]
 # the only motors concepts and detail may use

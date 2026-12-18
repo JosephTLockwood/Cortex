@@ -6,34 +6,34 @@
 - name: Frame Assembly
   use_for: the chassis; four MK5n modules (B at back-left) on the frame, with bumpers and belly pan
   document: 37cb9ebabbd2a1ca1883ba26   # Cortex Library
-  version: 34712db16a77b7d6f67b43f5    # L1.6
+  version: aa67a59afe101b7633efe022    # L1.7
   element: 33ed992a5a4d3b5489c86ed3
   source: featurescript/frame_detail.fs
 
 - name: Intake Detail
   use_for: a fixed over-the-bumper roller intake; bearing plates, rollers, belt drive from an X44
   document: 37cb9ebabbd2a1ca1883ba26
-  version: 34712db16a77b7d6f67b43f5
+  version: aa67a59afe101b7633efe022
   element: df4cfa93dfc9321f6b062a0a
   source: featurescript/intake_otb.fs
 
 - name: Shooter Bench
   use_for: a flywheel shooter with a hood
   document: 37cb9ebabbd2a1ca1883ba26
-  version: 34712db16a77b7d6f67b43f5
+  version: aa67a59afe101b7633efe022
   element: a37c6be9bfcfc549bec9a40f
   source: featurescript/shooter_detail.fs
 
 - name: Elevator Bench
   use_for: a 2-stage cascade elevator of 2x1 tube; printed roller blocks, belt-in-tube rigging, bearing blocks
   document: 37cb9ebabbd2a1ca1883ba26
-  version: 34712db16a77b7d6f67b43f5
+  version: aa67a59afe101b7633efe022
   element: 6b0e2dafc3a7cd3946114866
   source: featurescript/elevator_detail.fs
 
 - name: Arm Bench
   use_for: a pivoting claw on the elevator carriage; belt reduction, printed towers, hard stops
   document: 37cb9ebabbd2a1ca1883ba26
-  version: 34712db16a77b7d6f67b43f5
+  version: aa67a59afe101b7633efe022
   element: 2b530cef94f1c1ce2cf9d859
   source: featurescript/arm_detail.fs

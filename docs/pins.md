@@ -12,14 +12,12 @@ Feature Studios and their benches, no game. It is **public** (2026-12-13: all On
 and export), so any team's documents can import it; anything put in it is public too. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.6** `34712db16a77b7d6f67b43f5` (2026-12-13): the frame detail (`frame_detail.fs`: rails, belly
-pan, bumpers) and the Frame Assembly (four MK5n, measured); the concept frame at the MK5n's numbers (rails 1.75 in up,
-pan corners cut 7 in, 4 x 2.25 in wheels; mechanisms on the rails stand 0.75 in higher than at L1.5); the controller
-named SystemCore; plates laser-cut. Benches at L1.6: Bench C1 26/26, Joint Bench 39/39, Belt Bench 6/6, Intake,
-Shooter, Elevator, Arm and Frame benches OK, Test Bench cases 0-29. A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/34712db16a77b7d6f67b43f5/261b42bd0af409b257a5db40", version : "e3dbe3d126ef095a11895ee6")`.
+**Current version: L1.7** `aa67a59afe101b7633efe022` (2026-12-18): pieces (B1-B3: exits and held points on any joint, the intake and hopper as rig pieces, a shooter from roller boxes and a turret), the game's limits in rig concepts (B6), a roller's link box its cylinder. Only Archetypes changed; the detail studios are L1.6's with their imports moved. Benches at L1.7: Bench C1 34/34, Joint Bench 41/41, Belt Bench 6/6; Intake Detail, Elevator Bench and Arm Bench no warnings; Shooter Bench its one squeeze warning, as at L1.6; Test Bench and Frame Bench output identical to L1.6. A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/aa67a59afe101b7633efe022/261b42bd0af409b257a5db40", version : "a663812a72b32f4dd208831d")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.5 `1ff18c0150810dc20035d23b`, Archetypes
+Still pinned by older concept files: L1.6 `34712db16a77b7d6f67b43f5`, Archetypes
+`37cb9ebabbd2a1ca1883ba26/34712db16a77b7d6f67b43f5/261b42bd0af409b257a5db40` @ `e3dbe3d126ef095a11895ee6` (works; no pieces
+or exits); L1.5 `1ff18c0150810dc20035d23b`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/1ff18c0150810dc20035d23b/261b42bd0af409b257a5db40` @ `572d183a32988cceb3a5d463` (works; the
 concept frame's rails 1 in up); L1.4 `d3ce6cbeabe25c8e485bb3b1`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/d3ce6cbeabe25c8e485bb3b1/261b42bd0af409b257a5db40` @ `893256a4f21a88ddb1c6af3a` (works; the
@@ -56,12 +54,12 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace at L1.6, 2026-12-13; `intake_otb.fs`, `shooter_detail.fs`,
-`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `e3dbe3d126ef095a11895ee6`,
+Imports inside the library (read from its workspace at L1.7, 2026-12-18; `intake_otb.fs`, `shooter_detail.fs`,
+`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `a663812a72b32f4dd208831d`,
 Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
 `b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `96864d34c48f2fb3381dbebe`, Intake OTB
-`f9d04336228ebb1f2a4869ae` @ `732195a14a04bafd25b112e7`, Elevator Detail `b2bd5ffc709fa70065aad798` @
-`8ef916fd81dd9742c1e20a13`.
+`f9d04336228ebb1f2a4869ae` @ `28c103500e4bcb04b88ac4e9`, Elevator Detail `b2bd5ffc709fa70065aad798` @
+`0593912b041281b4388aa6a8`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only

@@ -1,9 +1,9 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxElevatorSpec, the frame
-export import(path : "261b42bd0af409b257a5db40", version : "e3dbe3d126ef095a11895ee6");
+export import(path : "261b42bd0af409b257a5db40", version : "a663812a72b32f4dd208831d");
 // the intake detail's plate, shaft, spacer and pulley helpers (Feature Studio "Intake OTB", same document)
-Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "732195a14a04bafd25b112e7");
+Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "28c103500e4bcb04b88ac4e9");
 Motors::import(path : "5526c4e36e073c2673ef42ee", version : "6dd45663b895e875daba1285");
 Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "b83ed1401c571c29413dbaae");
 Belts::import(path : "381dbcb0cff9222e5973c2dc", version : "96864d34c48f2fb3381dbebe");
