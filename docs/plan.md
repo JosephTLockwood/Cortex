@@ -46,7 +46,7 @@ flowchart LR
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [x] 2026-12-17: `search.keys` takes the game's `Rules` and prints `d.startMax`, `d.extMax` and (when the game has one) `d.heightMax` from its `rules.yaml`; the elevator's `tubeLen` now follows the game's start height too (`keys` built its chain on the library's `Rules()`, so a 30 in game got 42 in tubes); the rig and shooter examples set the three with where they come from, kickoff's key table says so; `cxRigDefaults()`' 42 / 18 in fallbacks kept. The search's best on Charged Up's cube nodes (P, an arm), built from its keys as printed (`b6_limits_cx.txt`): `CX limits height_max_in:78 extension_max_in:48 start_height_max_in:54`, 0 warnings, `verdict`'s `mismatch` takes it as Charged Up's and refuses it as REEFSCAPE's (`test_game_limits.py`); keys for REBUILT print 30 / 12 / 30 (`test_search.py`) |
 | B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [x] 2026-12-17: `Chain` (shapes P, S-F, S-P, P-P, P-S-F, P-S-P, S-P-P, P-P-P; design below); P-S-P (a pivot with a telescope and a wrist) places on L2-L4 at margin 2.4 in; S-P, S-F and P give the old families' results number for number (S-P's best 1.8 in, the same sizes, motion and joint values; P's failure message differs, see below); the four-bar dropped (lead), P-P covers its L2/L3 case at 6.0 in. The reef search takes 61 s, against 16 s before (the mesh slices 11 s of both); `Arm`, `Elevator`, `FixedElevator`, `FourBar`, `FAMILIES` deleted; kickoff and `/concept` use it |
 | B8 | The geometry search ranks by the simplest shape that clears a minimum margin (fewest joints first, then margin; the minimum about 1 in, a constant), and still lists the richer shapes with what their extra joint buys ("a wrist adds 3.3 in of margin"); and it sweeps a frame slide's tilt (`elevator.tilt`, a few degrees back and forward), so an elevator with a fixed effector gets a fair try. Python only (`search.py`). Why (lead, 2026-12-17): extra joints always buy margin, so ranking by margin alone favours the most complex robot; the search should offer the simplest one that works, and the brief's goals decide when it needs more (a fixed shooter only wins if it meets them) | B7 | on the reef test, the best is the fewest-joint shape that clears the minimum (S-P today, or S-F if tilt lets it pass), with S-P-P listed with its extra margin; tilt changes no result of the old shapes' tests at tilt 0; a plain search still takes a few minutes | [x] 2026-12-18: `ranked` (fewest moving joints among those at `MIN_MARGIN` = 1 in or more, then margin, then motion; the rest after by margin) and `adds` ("a wrist adds 3.3 in of margin"); `lines` prints the ranking, `--json` gives `rank`, `moving_joints`, `adds`; the best's keys follow the ranking. `TILTS` (-10 to 10 deg, every 5) on a slide on the frame (`Chain(tilts=)`, `search(tilts=)`; tilt 0 alone adds no grid key, so the old tests give B7's numbers). Reef test slices at tilt 0: S-P 1.8 in first, S-P-P 5.1 in second, "a wrist adds 3.3 in". The plain reef search with tilt: S-P leans 5 deg forward for 3.0 in (from 1.8) and ranks first; S-P-P (10 deg forward, 5.6 in) second, "a wrist adds 2.6 in"; P-P-P 3.1 in, P-S-P 2.4 in. S-F does not pass at any tilt: leaning 2.5 deg forward or more clears L4's stand (1.4 in short upright), but its effector, straight down for L4, then sticks out past the perimeter at stow (0.6 in at 10 deg), and one fixed angle cannot meet L4's -90 and L2/L3's -35 deg. Reef search 49 s before, 79 s after (S-P-P 8.5 s to 38 s, its grid 5 times larger) |
-| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, B8, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
+| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, B8, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [~] 2026-12-18 (Opus, REEFSCAPE, 5 groups from 30 drafted ideas, C dropped by the team): A lift + arm 5 of 7 (coral L2-L4 + station + processor; algae off the reef missed), B lean lift 3 of 3 (L2, L3, station; needed a 25 deg tilt the CLI can't sweep), D tele arm 3 of 4 (floor missed), E algae shooter 2 of 2 (net 138-236 in); all parked below. Still to do: a Sonnet run |
 | C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
 | D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
 
@@ -106,6 +106,36 @@ re-run wait for a game or a reason. Ids are not reused.
   grid (and whether the mast lean suits the team's elevator kit) is a detail choice; the grid stops at 10 deg.
 - Found in B8: S-F reaches L4 leaning forward but its stowed effector sticks out 0.6 in at 10 deg; a fixed effector
   that folds for the start (or a wider tilt) is not a shape the search has.
+
+Found in C1 (dry run, REEFSCAPE, 2026-12-18; Opus, not Sonnet; work document's tabs "C1 A..E"; briefs
+`games/reefscape_2025/briefs/c1_*.md`; lines `tests/concept/data/c1_*_cx.txt`). Blocking none of the five builds:
+- **Tilt grid too narrow for a fixed box** (follows B8's): S-F on L2+L3 fails at -10..10 deg (+5 in past the perimeter
+  stowed) and passes only at 25 deg forward (margin 1.0 in; 15 deg +3.2 in, 20 deg +1.0 in). Found only by calling
+  `search(tilts=...)` from a scratch script: the CLI has no `--tilts`. Concept B was built from those keys.
+- **A drop tolerance the search suggests but can't take**: S-F's failure says "a wrist ... or a drop tolerance", but no
+  option sets one. With L4 at any angle (scratch: the goal's `deg` cleared) no 2-stage S-F reaches L4's height at
+  all; the search doesn't sweep elevator stages, so "a 3-stage lift for L4" is untested.
+- **A second piece on one mechanism has no tool**: the search sizes one piece; A's algae (the team's "same elevator,
+  clever with wheel locations") was sized by hand and missed both reef pickups twice (processor met).
+  `capability`'s "nearest algae_high: 21 in off, +3 in" doesn't say which way to move. `brief --game` prints a staged
+  algae marker's touch point (47 in), not its `centre` (51.7 in): the first hand guess was low because of it.
+- **Floor pickup**: `search --targets ...,floor_coral` errors "entered straight down with no marker of its piece near
+  it: give --approach" (a kickoff team won't know the value; 180 worked). P-S-P with the floor: none, 0.2 in short.
+  The L2-L4 best's pivot swings 80-125 deg only, so D misses the floor by 29 in as built.
+- **Shooter search speed cap**: `docs/kickoff.md` says no pack `exit_speed_max` means up to 49 ft/s, but `shooter`
+  printed "no top exit speed" and keys at 18 m/s (59 ft/s); `--speed-max 49` gave 14.7 m/s. Docs or code is wrong.
+  Then `fly` says the built lane MISSES "as it stands" at the 138 in stand: the keys' speed is the farthest shot's.
+- **Hopper holds by volume for a big ball**: E's 8 in bin held 0 algae (16.1 in long, 16.25 in ball); the full-width
+  bin "holds 3 (by volume)" with the same 16.1 in length. A sphere wider than a bin side should hold 0.
+- **Brief template `height_in`** says "(a trench or the start height)": written as 42 in, `verdict` checks it at every
+  pose and A "missed" at 75 in. REEFSCAPE has no in-match limit; the line should only be the lowest roof.
+- **`cx.run` doubled a feature on a re-run** ("reused ... Parts (130)", no warning), the next run hit the stale
+  dialog; deleting the copy fixed it. The helper could compare the part count with the last run.
+- **B's pickup**: `verdict` credits `coral_station` at B's `reef_l2` pose (the fixed box at L2 height) and D's too;
+  the funnel and its hand-off weren't drawn, so the station cell is the box, not the funnel the pitch had.
+- **Search vs build at stow**: B's search result (stow margin 4.3 in) builds with "a link passes 0 in into the frame"
+  (0.0003 in) on three sweeps: the build's frame check and the search's disagree by a sliver at zero.
+- Not done in C1: the Pose configurations (the feature's Pose dropdown is there), `drawn`, and a Sonnet run.
 
 ### B7 design: the search over chains of pieces (2026-12-17, before building)
 

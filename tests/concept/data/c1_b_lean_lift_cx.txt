@@ -1,0 +1,74 @@
+CX concept stand:5.5677,-0.1645 heading_deg:180 pose:stow name:B: lean lift 25 deg, fixed box, L2-L3
+CX poses list:stow,intake,reef_l2,reef_l3 shown:stow
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch elevator kind:elevator stages:2 rigging:cascade tube_in:36.48 travel_in:43 carriage_in:18x13.5 base_in:-6,0,4.516 tilt_deg:25 chain_free_in_s:71.99 carriage_free_in_s:143.99 payload_lb:15.97 mass_lb:11.9
+CX check elevator overlap stage_overlap_in:13.98 min_in:6 carriage_room_in:0.48 rel_travel_in:21.5 (min ESTIMATED) OK
+CX check elevator hold force_lb:119.41 load_lb:17.87 rigging:cascade factor:2 margin:6.68 OK
+CX motor arch:elevator role:lift kind:X60 count:2 reduction:7.75 out_free_rpm:782.58 out_d_in:1.757 surface_free_ftps:6
+CX arch effector kind:arm parent:elevator.carriage pivot_in:3.0132,0,14.3806 length_in:8 effector_in:8x6.5x5 range:-43..-32 stops:-48..-27 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:effector role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0.4226,0,0.9063 origin_in:-6,0,4.516 range:0..43 stops:-0.25..43.25 value:stow=0,intake=0,reef_l2=24.9,reef_l3=42.39
+CX joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0.4226,0,0.9063 origin_in:-6,0,4.516 range:0..21.5 stops:0..21.5 value:stow=0,intake=0,reef_l2=12.45,reef_l3=21.195 follows:elevator.lift table:0:0,43:21.5
+CX joint name:effector.pivot kind:revolute parent:elevator.carriage parent_joint:elevator.lift axis:0,-1,0 origin_in:3.0132,0,14.3806 range:-43..-32 stops:-48..-27 value:stow=-37.5,intake=-37.5,reef_l2=-37.5,reef_l3=-37.5
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:elevator.stage1_r joint:robot box_in:-6.9063,-11.5,4.0934,10.3234,-10.5,38.0007 lb:2
+CX link name:elevator.stage1_l joint:robot box_in:-6.9063,10.5,4.0934,10.3234,11.5,38.0007 lb:2
+CX link name:elevator.stage2_r joint:elevator.stage2 box_in:-0.4837,-10.25,0.4837,16.746,-9.25,34.391 lb:1.75
+CX link name:elevator.stage2_l joint:elevator.stage2 box_in:-0.4837,9.25,0.4837,16.746,10.25,34.391 lb:1.75
+CX link name:elevator.carriage joint:elevator.lift box_in:-0.0611,-9,1.39,7.4569,9,14.4704 lb:2
+CX link name:elevator.motors joint:robot box_in:-9.425,-1.3479,5.1821,-4.7037,1.3479,11.3524 lb:2.4
+CX link name:effector.beam joint:effector.pivot box_in:-1,-0.5,-1,8,0.5,1 lb:4
+CX link name:effector.effector joint:effector.pivot box_in:0,-3.25,-2.5,8,3.25,2.5
+CX link name:effector.motor joint:elevator.lift box_in:5.6653,-3.35,6.5167,8.3611,-0.75,9.2125 lb:1.2
+CX check elevator pose:stow travel_in:0 range:0..43 stage_top_in:40.996 carriage_top_in:18.9864 front_past_frame_in:-2.254 back_past_frame_in:-3.575 OK
+CX check elevator pose:intake travel_in:0 range:0..43 stage_top_in:40.996 carriage_top_in:18.9864 front_past_frame_in:-2.254 back_past_frame_in:-3.575 OK
+CX check elevator pose:reef_l2 travel_in:24.9 range:0..43 stage_top_in:50.1906 carriage_top_in:41.5535 front_past_frame_in:3.0076 back_past_frame_in:-3.575 OK
+CX check elevator pose:reef_l3 travel_in:42.39 range:0..43 stage_top_in:58.1162 carriage_top_in:57.4048 front_past_frame_in:6.7034 back_past_frame_in:-3.575 OK
+CX check effector pose:stow angle_deg:-37.5 range:-43..-32 stops:-48..-27 OK
+CX check effector pose:stow tip_in:9.36,0,9.5105 top_in:16.364 front_past_frame_in:-2.1181 back_past_frame_in:-14.4913 side_past_frame_in:-9.75 clear_frame_in:2.5271 clear_bumper_in:5.0433 clear_floor_in:7.5271 OK
+CX check effector pose:intake angle_deg:-37.5 range:-43..-32 stops:-48..-27 OK
+CX check effector pose:intake tip_in:9.36,0,9.5105 top_in:16.364 front_past_frame_in:-2.1181 back_past_frame_in:-14.4913 side_past_frame_in:-9.75 clear_frame_in:2.5271 clear_bumper_in:5.0433 clear_floor_in:7.5271 OK
+CX check effector pose:reef_l2 angle_deg:-37.5 range:-43..-32 stops:-48..-27 OK
+CX check effector pose:reef_l2 tip_in:19.8832,0,32.0775 top_in:38.931 front_past_frame_in:8.4051 back_past_frame_in:-25.0145 side_past_frame_in:-9.75 clear_frame_in:25.6605 clear_bumper_in:24.1865 clear_floor_in:30.0942 OK
+CX check effector pose:reef_l3 angle_deg:-37.5 range:-43..-32 stops:-48..-27 OK
+CX check effector pose:reef_l3 tip_in:27.2748,0,47.9289 top_in:54.7823 front_past_frame_in:15.7967 back_past_frame_in:-32.4061 side_past_frame_in:-9.75 clear_frame_in:42.8855 clear_bumper_in:41.0603 clear_floor_in:45.9455 OK
+CX check effector torque gravity_nm:1.43 at_deg:-37.5 level_share:0.7934 hold_nm:91.76 margin:63.98 OK
+CX envelope pose:stow height_in:38.907 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK
+CX envelope pose:intake height_in:38.907 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l2 height_in:50.1906 front_past_frame_in:8.4051 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l3 height_in:58.1162 front_past_frame_in:15.7967 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX sweep from:stow to:intake steps:1 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/effector.effector frame_clear_in:-0.0003 frame_at:0 bumper_clear_in:2.254 bumper_at:0 floor_clear_in:4.9997 floor_at:0 height_in:38.907 height_at:0 extension_in:-1.5 extension_at:0 WARNING a link passes 0 in into the frame at step 0
+CX sweep from:intake to:reef_l2 steps:24 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/effector.effector frame_clear_in:-0.0003 frame_at:0 bumper_clear_in:1.6343 bumper_at:4 floor_clear_in:4.9997 floor_at:0 height_in:50.1906 height_at:24 extension_in:8.4051 extension_at:24 WARNING a link passes 0 in into the frame at step 0
+CX sweep from:reef_l2 to:reef_l3 steps:24 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/effector.effector frame_clear_in:11.2832 frame_at:0 bumper_clear_in:10.2832 bumper_at:0 floor_clear_in:16.2832 floor_at:0 height_in:58.1162 height_at:24 extension_in:15.7967 extension_at:24 OK
+CX sweep from:reef_l3 to:stow steps:24 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/effector.effector frame_clear_in:-0.0003 frame_at:24 bumper_clear_in:1.6227 bumper_at:22 floor_clear_in:4.9997 floor_at:24 height_in:58.1162 height_at:0 extension_in:15.7967 extension_at:0 WARNING a link passes 0 in into the frame at step 24
+CX move from:stow to:intake t_s:0 slowest:none elevator.lift:0 effector.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX move from:intake to:reef_l2 t_s:0.248 slowest:elevator.lift elevator.lift:0.248 effector.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l2 to:reef_l3 t_s:0.196 slowest:elevator.lift elevator.lift:0.196 effector.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l3 to:stow t_s:0.34 slowest:elevator.lift elevator.lift:0.34 effector.pivot:0 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:72.1 with_bumpers_lb:86.1 cg_in:0.1987,-0.0286,5.8971
+CX mass pose:intake total_lb:72.1 with_bumpers_lb:86.1 cg_in:0.1987,-0.0286,5.8971
+CX mass pose:reef_l2 total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.2926,-0.0286,8.2429
+CX mass pose:reef_l3 total_lb:72.1 with_bumpers_lb:86.1 cg_in:2.0609,-0.0286,9.8906
+CX check mass r103_lb:59.09 limit_lb:115 margin_lb:55.91 r408_lb:73.09 r408_limit_lb:135 r408_margin_lb:61.91 battery_lb:13.01 (left out, R103 B) OK
+CX check place pose:reef_l2 tip_in:19.8832,0,32.0775 target_in:19.89,0,32.08 off_in:0.0072 piece_below_level_deg:37.5 want_deg:35.09 OK
+CX check place pose:reef_l3 tip_in:27.2748,0,47.9289 target_in:27.27,0,47.93 off_in:0.005 piece_below_level_deg:37.5 want_deg:34.77 OK
+CX hold arch:effector joint:effector.pivot at_in:11.0132,0,14.3806 dir:1,0,0 ends:front speed:1 poses:stow,intake,reef_l2,reef_l3
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:stow
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:stow
+CX conn elevator.carriage p_in:-1.3958,0,12.0236 d:0.9063,0,-0.4226 pose:stow
+CX conn elevator.mount p_in:-6,0,4.516 d:0,0,1 pose:stow
+CX conn effector.pivot p_in:3.0132,0,14.3806 d:0,-1,0 pose:stow
+CX conn effector.tip p_in:9.36,0,9.5105 d:0.7934,0,-0.6088 pose:stow
+CX mate joint:elevator.lift kind:prismatic parent:named child:named pose:stow
+CX mate joint:elevator.stage2 kind:prismatic parent:named child:named pose:stow
+CX mate joint:effector.pivot kind:revolute parent:named child:named pose:stow
+CX footprint box_in:-16.25,-16.25,1.5,16.25,16.25,38.907 pose:stow
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:5.0627,-0.1645,0.8148 d:-0.7934,0,-0.6088 speed:1 setting:effector_reef_l2 axis:-0.7934,0,-0.6088
+CX exit lane:1 p:4.8749,-0.1645,1.2174 d:-0.7934,0,-0.6088 speed:1 setting:effector_reef_l3 axis:-0.7934,0,-0.6088
+Regeneration complete

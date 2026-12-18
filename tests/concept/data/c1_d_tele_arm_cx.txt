@@ -1,0 +1,94 @@
+CX concept stand:5.6032,-0.1645 heading_deg:180 pose:stow name:D: pivot + telescope + wrist, L2-L4
+CX poses list:stow,reef_l2,reef_l3,reef_l4 shown:stow
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch arm kind:arm parent:frame.mount pivot_in:8,0,10 length_in:2 effector_in:0x0x0 range:80..125 stops:75..130 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX arch telescope kind:elevator stages:2 rigging:cascade tube_in:32 travel_in:44 carriage_in:10x8 base_in:10,0,10 tilt_deg:90 chain_free_in_s:111.59 carriage_free_in_s:223.18 payload_lb:10 mass_lb:11.9 on_joint:arm.pivot
+CX check telescope overlap stage_overlap_in:9 min_in:6 carriage_room_in:1 rel_travel_in:22 (min ESTIMATED) OK
+CX check telescope hold force_lb:77.04 load_lb:13.75 rigging:cascade factor:2 margin:5.6 along:worst OK
+CX motor arch:telescope role:lift kind:X60 count:2 reduction:5 out_free_rpm:1213 out_d_in:1.757 surface_free_ftps:9.3
+CX arch wrist kind:arm parent:telescope.carriage pivot_in:16,0,9 length_in:14 effector_in:6x6.5x5 range:-138..-14 stops:-143..-9 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:wrist role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX joint name:arm.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:8,0,10 range:80..125 stops:75..130 value:stow=120,reef_l2=85,reef_l3=90,reef_l4=85
+CX joint name:telescope.lift kind:prismatic parent:telescope.mount parent_joint:arm.pivot axis:1,0,0 origin_in:10,0,10 range:0..44 stops:-0.25..44.25 value:stow=0,reef_l2=24.63,reef_l3=38.88,reef_l4=43.06
+CX joint name:telescope.stage2 kind:prismatic parent:telescope.mount parent_joint:arm.pivot axis:1,0,0 origin_in:10,0,10 range:0..22 stops:0..22 value:stow=0,reef_l2=12.315,reef_l3=19.44,reef_l4=21.53 follows:telescope.lift table:0:0,44:22
+CX joint name:wrist.pivot kind:revolute parent:telescope.carriage parent_joint:telescope.lift axis:0,-1,0 origin_in:16,0,9 range:-138..-14 stops:-143..-9 value:stow=-30,reef_l2=-132.6,reef_l3=-129.8,reef_l4=-19.93
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:arm.beam joint:arm.pivot box_in:-1,-0.5,-1,2,0.5,1 lb:4
+CX link name:arm.motor joint:robot box_in:4.6521,-3.35,6.6521,7.3479,-0.75,9.3479 lb:1.2
+CX link name:telescope.stage1_r joint:arm.pivot box_in:2,-7.5,-1,34,-6.5,1 lb:2
+CX link name:telescope.stage1_l joint:arm.pivot box_in:2,6.5,-1,34,7.5,1 lb:2
+CX link name:telescope.stage2_r joint:telescope.stage2 box_in:1,-6.25,-1,33,-5.25,1 lb:1.75
+CX link name:telescope.stage2_l joint:telescope.stage2 box_in:1,5.25,-1,33,6.25,1 lb:1.75
+CX link name:telescope.carriage joint:telescope.lift box_in:2,-5,-1,10,5,1 lb:2
+CX link name:telescope.motors joint:arm.pivot box_in:2.1521,-1.3479,1.25,7.7479,1.3479,3.85 lb:2.4
+CX link name:wrist.beam joint:wrist.pivot box_in:-1,-2.5,-1.5,14,2.5,1.5 lb:4
+CX link name:wrist.effector joint:wrist.pivot box_in:8,-3.25,-2.5,14,3.25,2.5
+CX link name:wrist.motor joint:telescope.lift box_in:2.6521,-5.35,-4.3479,5.3479,-2.75,-1.6521 lb:1.2
+CX check telescope pose:stow travel_in:0 range:0..44 stage_top_in:40.8109 carriage_top_in:20.8923 front_past_frame_in:-5.134 back_past_frame_in:-2.634 OK
+CX check telescope pose:reef_l2 travel_in:24.63 range:0..44 stage_top_in:57.2221 carriage_top_in:46.5778 front_past_frame_in:0.12 back_past_frame_in:-17.3522 OK
+CX check telescope pose:reef_l3 travel_in:38.88 range:0..44 stage_top_in:64.44 carriage_top_in:60.88 front_past_frame_in:-4 back_past_frame_in:-17.15 OK
+CX check telescope pose:reef_l4 travel_in:43.06 range:0..44 stage_top_in:66.402 carriage_top_in:64.9376 front_past_frame_in:0.9231 back_past_frame_in:-17.3522 OK
+CX check arm pose:stow angle_deg:120 range:80..125 stops:75..130 OK
+CX check arm pose:stow tip_in:7,0,11.7321 top_in:12.2321 front_past_frame_in:-3.634 back_past_frame_in:-19.134 side_past_frame_in:-12.5 clear_frame_in:3.634 clear_bumper_in:5.1392 clear_floor_in:8.634 OK
+CX check arm pose:reef_l2 angle_deg:85 range:80..125 stops:75..130 OK
+CX check arm pose:reef_l2 tip_in:8.1743,0,11.9924 top_in:12.0795 front_past_frame_in:-3.8295 back_past_frame_in:-19.9166 side_past_frame_in:-12.5 clear_frame_in:3.9166 clear_bumper_in:5.0242 clear_floor_in:8.9166 OK
+CX check arm pose:reef_l3 angle_deg:90 range:80..125 stops:75..130 OK
+CX check arm pose:reef_l3 tip_in:8,0,12 top_in:12 front_past_frame_in:-4 back_past_frame_in:-20 side_past_frame_in:-12.5 clear_frame_in:4 clear_bumper_in:5 clear_floor_in:9 OK
+CX check arm pose:reef_l4 angle_deg:85 range:80..125 stops:75..130 OK
+CX check arm pose:reef_l4 tip_in:8.1743,0,11.9924 top_in:12.0795 front_past_frame_in:-3.8295 back_past_frame_in:-19.9166 side_past_frame_in:-12.5 clear_frame_in:3.9166 clear_bumper_in:5.0242 clear_floor_in:8.9166 OK
+CX check arm torque gravity_nm:12.3 at_deg:114.17 level_share:0.4094 hold_nm:91.76 margin:7.46 OK
+CX check wrist pose:stow angle_deg:-30 range:-138..-14 stops:-143..-9 OK
+CX check wrist pose:stow tip_in:4.866,0,31.4282 top_in:31.4282 front_past_frame_in:-5.634 back_past_frame_in:-15.366 side_past_frame_in:-9.75 clear_frame_in:11.4282 clear_bumper_in:12.3595 clear_floor_in:16.4282 OK
+CX check wrist pose:reef_l2 angle_deg:-132.6 range:-138..-14 stops:-143..-9 OK
+CX check wrist pose:reef_l2 tip_in:21.2803,0,32.0803 top_in:44.1686 front_past_frame_in:10.1265 back_past_frame_in:-23.0581 side_past_frame_in:-9.75 clear_frame_in:26.197 clear_bumper_in:24.6015 clear_floor_in:30.3945 OK
+CX check wrist pose:reef_l3 angle_deg:-129.8 range:-138..-14 stops:-143..-9 OK
+CX check wrist pose:reef_l3 tip_in:19.756,0,47.9185 top_in:58.6725 front_past_frame_in:8.3562 back_past_frame_in:-20.2716 side_past_frame_in:-9.75 clear_frame_in:41.3207 clear_bumper_in:40.0431 clear_floor_in:45.9978 OK
+CX check wrist pose:reef_l4 angle_deg:-19.93 range:-138..-14 stops:-143..-9 OK
+CX check wrist pose:reef_l4 tip_in:19.3475,0,73.4741 top_in:74.5279 front_past_frame_in:8.6146 back_past_frame_in:-24.6646 side_past_frame_in:-9.75 clear_frame_in:54.2571 clear_bumper_in:53.2395 clear_floor_in:59.2395 OK
+CX check wrist torque gravity_nm:3.16 at_deg:-88.6 level_share:1 hold_nm:91.76 margin:29.01 OK
+CX envelope pose:stow height_in:40.8109 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK
+CX envelope pose:reef_l2 height_in:57.2221 front_past_frame_in:10.1265 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l3 height_in:64.44 front_past_frame_in:8.3562 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l4 height_in:74.5279 front_past_frame_in:8.6146 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX sweep from:stow to:reef_l2 steps:24 joints:OK link_clear_in:0.471 link_at:0 pair:telescope.motors/wrist.beam frame_clear_in:3.634 frame_at:0 bumper_clear_in:4.9889 bumper_at:16 floor_clear_in:8.634 floor_at:0 height_in:57.2221 height_at:24 extension_in:10.1265 extension_at:24 OK
+CX sweep from:reef_l2 to:reef_l3 steps:24 joints:OK link_clear_in:2.75 link_at:0 pair:telescope.stage2_r/wrist.beam frame_clear_in:3.9166 frame_at:0 bumper_clear_in:5 bumper_at:24 floor_clear_in:8.9166 floor_at:0 height_in:64.44 height_at:24 extension_in:10.1265 extension_at:0 OK
+CX sweep from:reef_l3 to:reef_l4 steps:24 joints:OK link_clear_in:2.75 link_at:1 pair:telescope.stage2_r/wrist.beam frame_clear_in:3.9166 frame_at:24 bumper_clear_in:5 bumper_at:0 floor_clear_in:8.9166 floor_at:24 height_in:74.5279 height_at:24 extension_in:12.4564 extension_at:14 OK
+CX sweep from:reef_l4 to:stow steps:24 joints:OK link_clear_in:0.471 link_at:24 pair:telescope.motors/wrist.beam frame_clear_in:3.634 frame_at:24 bumper_clear_in:4.9889 bumper_at:8 floor_clear_in:8.634 floor_at:24 height_in:74.5279 height_at:0 extension_in:8.6146 extension_at:0 OK
+CX move from:stow to:reef_l2 t_s:0.32 slowest:arm.pivot telescope.lift:0.228 arm.pivot:0.32 wrist.pivot:0.18 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l2 to:reef_l3 t_s:0.172 slowest:telescope.lift telescope.lift:0.172 arm.pivot:0.156 wrist.pivot:0.012 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l3 to:reef_l4 t_s:0.192 slowest:wrist.pivot telescope.lift:0.092 arm.pivot:0.184 wrist.pivot:0.192 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l4 to:stow t_s:0.504 slowest:arm.pivot telescope.lift:0.276 arm.pivot:0.504 wrist.pivot:0.024 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:77.3 with_bumpers_lb:91.3 cg_in:0.8049,-0.0802,7.2862
+CX mass pose:reef_l2 total_lb:77.3 with_bumpers_lb:91.3 cg_in:2.5445,-0.0802,9.4829
+CX mass pose:reef_l3 total_lb:77.3 with_bumpers_lb:91.3 cg_in:2.1627,-0.0802,10.927
+CX mass pose:reef_l4 total_lb:77.3 with_bumpers_lb:91.3 cg_in:2.6299,-0.0802,11.7512
+CX check mass r103_lb:64.29 limit_lb:115 margin_lb:50.71 r408_lb:78.29 r408_limit_lb:135 r408_margin_lb:56.71 battery_lb:13.01 (left out, R103 B) OK
+CX check place pose:reef_l2 tip_in:21.2803,0,32.0803 target_in:21.28,0,32.08 off_in:0.0004 piece_below_level_deg:32.6 want_deg:35.09 OK
+CX check place pose:reef_l3 tip_in:19.756,0,47.9185 target_in:19.76,0,47.93 off_in:0.0122 piece_below_level_deg:24.8 want_deg:34.77 OK
+CX check place pose:reef_l4 tip_in:19.3475,0,73.4741 target_in:19.35,0,73.48 off_in:0.0064 piece_below_level_deg:80.07 want_deg:89.93 OK
+CX hold arch:wrist joint:wrist.pivot at_in:30,0,9 dir:0.9659,0,0.2588 ends:front speed:1 poses:stow,reef_l2,reef_l3
+CX hold arch:wrist joint:wrist.pivot at_in:30,0,9 dir:-0.9659,0,-0.2588 ends:front speed:1 poses:reef_l4
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:stow
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:stow
+CX conn arm.pivot p_in:8,0,10 d:0,-1,0 pose:stow
+CX conn arm.tip p_in:7,0,11.7321 d:-0.5,0,0.866 pose:stow
+CX conn telescope.carriage p_in:4.866,0,17.4282 d:0.866,0,0.5 pose:stow
+CX conn telescope.mount p_in:10,0,10 d:0,0,1 pose:stow
+CX conn wrist.pivot p_in:4.866,0,17.4282 d:0,-1,0 pose:stow
+CX conn wrist.tip p_in:4.866,0,31.4282 d:0,0,1 pose:stow
+CX mate joint:arm.pivot kind:revolute parent:named child:named pose:stow
+CX mate joint:telescope.lift kind:prismatic parent:named child:named pose:stow
+CX mate joint:telescope.stage2 kind:prismatic parent:named child:named pose:stow
+CX mate joint:wrist.pivot kind:revolute parent:named child:named pose:stow
+CX footprint box_in:-16.25,-16.25,1.5,16.25,16.25,40.8109 pose:stow
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:5.0627,-0.1645,0.8148 d:-0.8425,0,-0.5388 speed:1 setting:wrist_reef_l2 axis:-0.8425,0,-0.5388
+CX exit lane:1 p:5.1014,-0.1645,1.2171 d:-0.9078,0,-0.4195 speed:1 setting:wrist_reef_l3 axis:-0.9078,0,-0.4195
+CX exit lane:1 p:5.1118,-0.1645,1.8662 d:0.1724,0,-0.985 speed:1 setting:wrist_reef_l4 axis:0.1724,0,-0.985
+Regeneration complete
