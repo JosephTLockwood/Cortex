@@ -984,17 +984,21 @@ export function cxHopperConn(s is map) returns map
 }
 
 // pieces held: the bin (from the feeder's front face to the inlet, wall high) x 0.6 / one piece,
-// plus whole pieces standing in each lane of the feeder
+// plus whole pieces standing in each lane of the feeder. A piece longer or wider than the bin's floor
+// holds 0 there, whatever the volume says (C1F: a 16.25 in ball in a 16.1 in bin counted 3); one taller
+// than the wall still sits on the floor, proud of it
 export function cxHopperHolds(s is map) returns map
 {
     const one = PI / 6 * (s.piece / inch) ^ 3;
     const binLen = max((s.inletX - (s.feederX + (s.piece + inch) / 2)) / inch, 0);
     const vol = binLen * (s.binW / inch) * (s.wall / inch);
-    const inBin = floor(0.6 * vol / one);
+    const p = s.piece / inch;
+    const inBin = (p > binLen || p > s.binW / inch) ? 0 : floor(0.6 * vol / one);
     const inFeeder = s.lanes * floor(s.feederLen / s.piece);
     // an extending hopper: the bin longer by `extend` with the intake out
     const ext = s.extend == undefined ? 0 : s.extend / inch;
-    const outBin = floor(0.6 * (binLen + ext) * (s.binW / inch) * (s.wall / inch) / one);
+    const outBin = (p > binLen + ext || p > s.binW / inch) ? 0
+        : floor(0.6 * (binLen + ext) * (s.binW / inch) * (s.wall / inch) / one);
     return { "bin" : inBin, "feeder" : inFeeder, "total" : inBin + inFeeder, "vol" : vol, "binLen" : binLen,
             "out" : outBin + inFeeder, "binOut" : outBin };
 }
@@ -4389,6 +4393,13 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         hsLow.lanes = 1;
         const hl = cxHopperCheck(cxHopperHolds(hsLow), cxConceptDefaults().preload);
         cases = append(cases, ["hopper_below_preload", hl.line, !hl.ok && cxHopperHolds(hsLow).total == 2, "2, WARNING under 8"]);
+        // C1F: a piece wider than the bin's floor holds 0 there (by volume a bin 0.1 in narrower than the piece
+        // held some); only the feeder's 3 are left
+        var hsWide = r.hs;
+        hsWide.binW = hsWide.piece - 0.1 * inch;
+        const hw = cxHopperHolds(hsWide);
+        cases = append(cases, ["hopper_piece_wider", "bin:" ~ hw.bin ~ " feeder:" ~ hw.feeder ~ " bin_by_volume:" ~ floor(0.6 * hw.vol / (PI / 6 * (hsWide.piece / inch) ^ 3)),
+                    hw.bin == 0 && hw.binOut == 0 && hw.feeder == 3, "bin 0, feeder 3"]);
         // 12 weight: the bench robot, 99.5 lb with bumpers, weighs 99.5 - 14 - 13.01 = 72.49
         // by R103 (margin 42.51), OK; 133 lb with 14 of bumpers weighs 105.99, 9.01 under 115: a WARNING
         const mOk = cxMassCheck(lb, r.fs.bumperLb);

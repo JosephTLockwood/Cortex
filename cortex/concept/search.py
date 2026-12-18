@@ -54,7 +54,8 @@ PEG_KEEP_IN = 2.5          # field this near a peg (tip to base) is what the pie
 NEAR_M = 0.35              # a target entered straight down borrows the approach of a marker of its piece this near
 MARGIN_CAP = 6.0           # in: a margin counts up to this in the ranking
 MIN_MARGIN = 1.0           # in: across shapes, the fewest-joint shape with at least this margin ranks first (B8)
-TILTS = (-10.0, -5.0, 0.0, 5.0, 10.0)   # deg: a slide on the frame leans back (-) or forward (+) (`elevator.tilt`)
+TILTS = (-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0)   # deg: a slide on the frame leans back (-) or forward (+)
+                           # (`elevator.tilt`); `search --tilts` sweeps others (C1F: C1 needed 25 deg)
 STEPS = 8                  # between stow and each pose, the joints moved together (the warning only)
 FAR = 99.0                 # in: clearance where the slice has no field
 
@@ -177,6 +178,15 @@ def approach(name: str, marks: dict) -> np.ndarray | None:
     return None if best is None else best[1]
 
 
+def floor_approach(position) -> np.ndarray:
+    """The way in to a piece lying on the carpet, which has none of its own (C1F): the robot drives at it straight
+    out from the field's centre, the side that is open in every game, so a wall or station behind the piece is
+    past it, not under the robot. A piece at the centre itself: along +x."""
+    xy = np.asarray(position[:2], float)
+    n = np.hypot(*xy)
+    return xy / n if n > 0.3 else np.array([1.0, 0.0])
+
+
 def goal(name: str, marks: dict, game: str, label: str | None = None, root: Path = pack.GAMES,
          bearing=None) -> Goal:
     """A marker as a goal. `bearing` (deg) overrides the approach."""
@@ -184,15 +194,17 @@ def goal(name: str, marks: dict, game: str, label: str | None = None, root: Path
     from cortex.concept.field import radii
     from cortex.concept.flight.fly import piece
     m = marks[name]
+    pc = piece(game, m["piece"], root)
+    r = radii(game, root).get(m["piece"], pc.radius) / IN
     if bearing is not None:
         b = np.radians(float(bearing))
         h = np.array([np.cos(b), np.sin(b)])
     else:
         h = approach(name, marks)
+        if h is None and m["use"] == "pickup" and m["position"][2] / IN < 2 * r + 1:
+            h = floor_approach(m["position"])
         if h is None:
             raise ValueError(f"{name}: entered straight down with no marker of its piece near it: give --approach")
-    pc = piece(game, m["piece"], root)
-    r = radii(game, root).get(m["piece"], pc.radius) / IN
     length = 0.0 if pc.shape == "sphere" else pc.length / IN
     pos = np.asarray(m["position"], float)
     z = pos[2] / IN

@@ -1,0 +1,123 @@
+CX bench archetypes cases_pass:35/35
+CX bench frame_28x24 got:perimeter_in:104 outside_in:34.5x30.5 expect:perimeter 104, outside 34.5x30.5 PASS
+CX bench intake_stow got:stow_beyond_frame_in:-2.2365 expect:<= 0 PASS
+CX bench intake_sweep got:bumper_clear_in:0.799 expect:> 0 from stow to intake PASS
+CX bench intake_short_arm got:bumper_clear_in:-1 expect:< 0 (a WARNING in the concept) PASS
+CX bench hood_settings got:50/55/60/65/70/75/77/80/85/86/ expect:50/55/60/65/70/75/77/80/85/86/ PASS
+CX bench exit_vs_spike got:p_m:-0.2446,-0.2252,0.5653 d:0.225,0,0.9744 expect:-0.2446,-0.2252,0.5653 within 0.2 mm PASS
+CX bench handoff_near got:handoff near gap_in:1.118 dx_in:-1 dy_in:0 dz_in:0.5 turn_deg:16.7 OK expect:OK (1.118 in, 16.7 deg) PASS
+CX bench handoff_far got:handoff far gap_in:23.3238 dx_in:-20 dy_in:0 dz_in:12 turn_deg:26.57 WARNING the points are 23.32 in apart (allowed 3): something must carry the piece between them expect:WARNING apart PASS
+CX bench handoff_reversed got:handoff reversed gap_in:1 dx_in:-1 dy_in:0 dz_in:0 turn_deg:180 WARNING the piece turns 180 deg (allowed 45) expect:WARNING turns 180 PASS
+CX bench mass_table got:99.5 lb expect:99.5 lb with bumpers PASS
+CX bench stow_hood got:hood_deg:86 height_in:24.6457 top_at_50_in:26.3226 expect:86 deg, height <= 30 (50 deg: 26.32) PASS
+CX bench stow_overhang got:over_in:2.41 expect:2.41 (a WARNING in the concept) PASS
+CX bench handoff_at_limit got:handoff at_limit gap_in:1.4142 dx_in:-1 dy_in:0 dz_in:1 turn_deg:45 OK expect:OK (45 deg allowed) PASS
+CX bench hopper_in_near got:handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK expect:OK (0 in, 0 deg) PASS
+CX bench hopper_out_near got:handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK expect:OK (0 in, 39 deg) PASS
+CX bench hopper_far got:handoff hopper_far gap_in:3.3817 dx_in:-0.3535 dy_in:0 dz_in:3.3632 turn_deg:39 WARNING the points are 3.38 in apart (allowed 2.96): something must carry the piece between them expect:WARNING apart (3.3817 in) PASS
+CX bench hopper_reversed got:handoff hopper_reversed gap_in:24 dx_in:-24 dy_in:0 dz_in:0 turn_deg:180 WARNING the points are 24 in apart (allowed 2.96): something must carry the piece between them; the piece turns 180 deg (allowed 45) expect:WARNING 24 in apart, turns 180 PASS
+CX bench hopper_capacity got:holds:19 bin:16 feeder:3 check hopper holds:19 preload:8 OK expect:19 (bin 16 + feeder 3), >= preload 8 PASS
+CX bench hopper_below_preload got:check hopper holds:2 preload:8 WARNING holds fewer than the 8 pieces a robot may preload expect:2, WARNING under 8 PASS
+CX bench hopper_piece_wider got:bin:0 feeder:3 bin_by_volume:6 expect:bin 0, feeder 3 PASS
+CX bench mass_check got:check mass r103_lb:72.49 limit_lb:115 margin_lb:42.51 r408_lb:86.49 r408_limit_lb:135 r408_margin_lb:48.51 battery_lb:13.01 (left out, R103 B) OK expect:OK (72.49 lb, 42.51 under 115) PASS
+CX bench mass_check_near got:check mass r103_lb:105.99 limit_lb:115 margin_lb:9.01 r408_lb:119.99 r408_limit_lb:135 r408_margin_lb:15.01 battery_lb:13.01 (left out, R103 B) WARNING within 10 lb of the 115 lb robot limit (R103) expect:WARNING (105.99 lb, 9.01 under 115) PASS
+CX bench look_on_envelope_frame got:out_in:0 expect:<= 0.5 PASS
+CX bench look_on_envelope_intake got:out_in:0 expect:<= 0.5 PASS
+CX bench look_on_envelope_hopper got:out_in:0.405 expect:<= 0.5 PASS
+CX bench look_on_envelope_shooter got:out_in:0 expect:<= 0.5 PASS
+CX bench look_connectors_kept got:on_deleted:0 connectors:16 conn_lines:16 expect:0 on deleted bodies, one per conn line PASS
+CX bench pieces_hopper_capacity got:holds:19 bin:16 feeder:3 check hopper holds:19 preload:8 OK expect:the template's: 19 PASS
+CX bench pieces_handoff_in got:handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK expect:the template's line PASS
+CX bench pieces_handoff_out got:handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK expect:the template's line PASS
+CX bench pieces_mouth_hold got:at_intake_in:21.8969,0,2.955 poses:intake links:17 expect:the template's mouth at intake, 21.8969,0,2.955 PASS
+CX bench recipe_hood_exits got:settings:10 named:true worst_in:0 worst_deg:0 first:shooter_score@50 expect:10 settings, the template's within 1e-6 in and 1e-6 deg PASS
+CX bench recipe_hood_entry_stow got:entry_in:-11.5037,0,15.2963 stow_hood_deg:86 joint:shooter.hood links:4 plates:3 expect:the template's handoff_in; stowed at the template's stow hood (86); the hood a revolute about the axle PASS
+CX bench recipe_rollers_exits got:settings:6 named:true worst_in:0 worst_deg:0 first:box_score@20 entry_at_score_in:-8,0,18.8 expect:6 settings (20..120), the roller template's; the entry the template's handoff_in at 60 PASS
+CX bench recipe_turret got:worst_in:0 arch turret axis_in:-8,0,5 yaw_deg:30 travel_deg:-200..200 joint:shooter.turret pose:score expect:the exits turned 30 deg; arch turret axis_in:-8,0,5 yaw_deg:30 travel_deg:-200..200 PASS
+CX bench robot arch frame size_in:28x24 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:34.5x30.5 mass_lb:55 bumpers_lb:14
+CX bench robot arch intake pose:STOW width_in:22 reach_in:10 pivot_in:12.5,0,9 travel_deg:100..-20 roller_at_intake_in:21.8969,0,5.5798 beyond_frame_in:8.8969 top_in:19.8481 mass_lb:9
+CX bench robot check intake bumper_clear_in:0.799 at_deg:-20 OK
+CX bench robot check intake stow_beyond_frame_in:-2.2365 OK
+CX bench robot motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2 surface_free_ftps:36.1
+CX bench robot motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
+CX bench robot arch hopper lanes:3 bin_in:19.2771x15.3x10 inlet_in:12,0,7.955 feeder_foot_in:-10.7321,0,7.955 lean_deg:6 feeder_len_in:7.3817 top_in:15.6574 holds:19 bin_holds:16 feeder_holds:3 facing:1 mass_lb:8
+CX bench robot motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX bench robot motor arch:hopper role:feeder kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX bench robot arch shooter lanes:3 width_in:18.23 axle_in:-8,0,18.8 wheel_d_in:4 hood_deg:86 hood_range_deg:50..86 settings:10 hood_top_in:24.6457..26.3226 mass_lb:13.5
+CX bench robot motor arch:shooter role:flywheel kind:X60 count:4 reduction:1.333 out_free_rpm:4549.89 out_d_in:4 surface_free_ftps:79.41
+CX bench robot conn frame.front p_in:14,0,5 d:0,0,1 pose:STOW
+CX bench robot conn frame.mount p_in:0,0,5 d:0,0,1 pose:STOW
+CX bench robot conn intake.handoff_out p_in:12,0,7.955 d:-1,0,0 pose:STOW
+CX bench robot conn intake.mount p_in:12.5,0,5 d:0,0,1 pose:STOW
+CX bench robot conn intake.mouth p_in:13.0367,0,20.1605 d:0.5,0,-0.866 pose:STOW
+CX bench robot conn intake.pivot p_in:12.5,0,9 d:0,-1,0 pose:STOW
+CX bench robot conn hopper.feeder p_in:-10.7321,0,7.955 d:-0.1045,0,0.9945 pose:STOW
+CX bench robot conn hopper.handoff_in p_in:12,0,7.955 d:-1,0,0 pose:STOW
+CX bench robot conn hopper.handoff_out p_in:-11.5037,0,15.2963 d:-0.1045,0,0.9945 pose:STOW
+CX bench robot conn hopper.mount p_in:2.3614,0,5 d:0,0,1 pose:STOW
+CX bench robot conn shooter.exit1 p_in:-10.149,-5.91,21.9576 d:0.0698,0,0.9976 pose:STOW
+CX bench robot conn shooter.exit2 p_in:-10.149,0,21.9576 d:0.0698,0,0.9976 pose:STOW
+CX bench robot conn shooter.exit3 p_in:-10.149,5.91,21.9576 d:0.0698,0,0.9976 pose:STOW
+CX bench robot conn shooter.handoff_in p_in:-11.5037,0,15.2963 d:-0.7071,0,0.7071 pose:STOW
+CX bench robot conn shooter.mount p_in:-8,0,5 d:0,0,1 pose:STOW
+CX bench robot conn shooter.pivot p_in:-8,0,18.8 d:0,-1,0 pose:STOW
+CX bench robot handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
+CX bench robot handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK
+CX bench robot check hopper holds:19 preload:8 OK
+CX bench robot mass total_lb:85.5 with_bumpers_lb:99.5 cg_in:-0.7117,0.2034,6.7804 pose:STOW
+CX bench robot check mass r103_lb:72.49 limit_lb:115 margin_lb:42.51 r408_lb:86.49 r408_limit_lb:135 r408_margin_lb:48.51 battery_lb:13.01 (left out, R103 B) OK
+CX bench robot envelope pose:STOW height_in:24.6457 front_past_frame_in:0 back_past_frame_in:2.41 side_past_frame_in:0 start_height OK WARNING sticks 2.41 in out of the frame perimeter stowed (starting overhang)
+CX bench robot footprint box_in:-17.25,-15.25,1.5,17.25,15.25,24.6457 pose:STOW
+CX bench pieces poses list:stow,intake shown:intake
+CX bench pieces limits height_max_in:30 extension_max_in:12 start_height_max_in:30 bumper_gap_in:1
+CX bench pieces arch frame size_in:28x24 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:34.5x30.5 mass_lb:55 bumpers_lb:14
+CX bench pieces arch intake pose:home width_in:22 reach_in:10 pivot_in:12.5,0,9 travel_deg:100..-20 roller_at_intake_in:21.8969,0,5.5798 beyond_frame_in:8.8969 top_in:10 mass_lb:9
+CX bench pieces check intake bumper_clear_in:0.799 at_deg:-20 OK
+CX bench pieces check intake stow_beyond_frame_in:-2.2365 OK
+CX bench pieces motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:2 surface_free_ftps:36.1
+CX bench pieces motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
+CX bench pieces arch hopper lanes:3 bin_in:19.2771x15.3x10 inlet_in:12,0,7.955 feeder_foot_in:-10.7321,0,7.955 lean_deg:6 feeder_len_in:7.3817 top_in:15.6574 holds:19 bin_holds:16 feeder_holds:3 facing:1 mass_lb:8
+CX bench pieces motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX bench pieces motor arch:hopper role:feeder kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX bench pieces joint name:intake.pivot kind:revolute parent:intake.mount parent_joint:robot axis:0,-1,0 origin_in:12.5,0,9 range:-20..100 stops:-25..105 value:stow=100,intake=-20
+CX bench pieces link name:frame.drive joint:robot box_in:-14,-12,1.75,14,12,5 lb:55
+CX bench pieces link name:frame.bumper_front joint:robot box_in:14,-15.25,1.5,17.25,15.25,6 lb:14
+CX bench pieces link name:frame.bumper_back joint:robot box_in:-17.25,-15.25,1.5,-14,15.25,6
+CX bench pieces link name:frame.bumper_left joint:robot box_in:-14,12,1.5,14,15.25,6
+CX bench pieces link name:frame.bumper_right joint:robot box_in:-14,-15.25,1.5,14,-12,6
+CX bench pieces link name:intake.arm_r joint:intake.pivot box_in:-0.5,-11,-0.5,10,-10,0.5 lb:0.82
+CX bench pieces link name:intake.arm_l joint:intake.pivot box_in:-0.5,10,-0.5,10,11,0.5 lb:0.82
+CX bench pieces link name:intake.roller joint:intake.pivot box_in:9,-10,-1,11,10,1 lb:4.92
+CX bench pieces link name:intake.tower_r joint:robot box_in:11,-11.25,5,13.5,-11,10 lb:0.24
+CX bench pieces link name:intake.tower_l joint:robot box_in:11,11,5,13.5,11.25,10 lb:0.24
+CX bench pieces link name:intake.motor_roller joint:intake.pivot box_in:3.0261,7.7,-0.9739,4.9739,10,0.9739 lb:0.75
+CX bench pieces link name:intake.motor_pivot joint:robot box_in:10.9021,8.4,5.1521,13.5979,11,7.8479 lb:1.2
+CX bench pieces link name:hopper.floor joint:robot box_in:-7.2771,-7.65,5,12,7.65,5.25 lb:0.29
+CX bench pieces link name:hopper.wall_r joint:robot box_in:-7.2771,-7.9,5,12,-7.65,15 lb:0.19
+CX bench pieces link name:hopper.wall_l joint:robot box_in:-7.2771,7.65,5,12,7.9,15 lb:0.19
+CX bench pieces link name:hopper.feeder joint:robot box_in:-14.9398,-8.865,4.655,-6.9872,8.865,15.6574 lb:6.14
+CX bench pieces link name:hopper.motor_floor joint:robot box_in:-6.625,7.9,5.1521,-3.9292,10.5,7.8479 lb:1.2
+CX bench pieces envelope pose:stow height_in:20.0065 front_past_frame_in:0 back_past_frame_in:0.9398 side_past_frame_in:0 start_height OK WARNING sticks 0.94 in out of the frame perimeter stowed (starting overhang) height OK
+CX bench pieces envelope pose:intake height_in:15.6574 front_past_frame_in:9.1786 back_past_frame_in:0.9398 side_past_frame_in:0 extension OK height OK
+CX bench pieces sweep from:stow to:intake steps:24 joints:OK link_clear_in:-0.05 link_at:0 pair:intake.motor_roller/hopper.wall_l frame_clear_in:2.2854 frame_at:24 bumper_clear_in:0.3837 bumper_at:24 floor_clear_in:4.2981 floor_at:24 height_in:20.0453 height_at:1 extension_in:9.5453 extension_at:19 WARNING intake.motor_roller/hopper.wall_l pass 0.05 in into each other at step 0
+CX bench pieces move from:stow to:intake t_s:0 slowest:none (no controller, 80 A stator: ESTIMATED)
+CX bench pieces mass pose:stow total_lb:72 with_bumpers_lb:86 cg_in:0.3447,0.2353,5.2275
+CX bench pieces mass pose:intake total_lb:72 with_bumpers_lb:86 cg_in:1.1212,0.2353,4.3021
+CX bench pieces check mass r103_lb:58.99 limit_lb:115 margin_lb:56.01 r408_lb:72.99 r408_limit_lb:135 r408_margin_lb:62.01 battery_lb:13.01 (left out, R103 B) OK
+CX bench pieces hold arch:intake joint:intake.pivot at_in:23.3977,0,6.5335 dir:-0.9397,0,-0.342 length_in:0 ends:front speed:0 poses:intake
+CX bench pieces handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
+CX bench pieces handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK
+CX bench pieces check hopper holds:19 preload:8 OK
+CX bench pieces conn frame.front p_in:14,0,5 d:0,0,1 pose:intake
+CX bench pieces conn frame.mount p_in:0,0,5 d:0,0,1 pose:intake
+CX bench pieces conn intake.handoff_out p_in:12,0,7.955 d:-1,0,0 pose:intake
+CX bench pieces conn intake.mount p_in:12.5,0,5 d:0,0,1 pose:intake
+CX bench pieces conn intake.mouth p_in:21.8969,0,2.955 d:-1,0,0 pose:intake
+CX bench pieces conn intake.pivot p_in:12.5,0,9 d:0,-1,0 pose:intake
+CX bench pieces conn hopper.feeder p_in:-10.7321,0,7.955 d:-0.1045,0,0.9945 pose:intake
+CX bench pieces conn hopper.handoff_in p_in:12,0,7.955 d:-1,0,0 pose:intake
+CX bench pieces conn hopper.handoff_out p_in:-11.5037,0,15.2963 d:-0.1045,0,0.9945 pose:intake
+CX bench pieces conn hopper.mount p_in:2.3614,0,5 d:0,0,1 pose:intake
+CX bench pieces mate joint:intake.pivot kind:revolute parent:named child:named pose:intake
+CX bench pieces footprint box_in:-17.25,-15.25,1.5,23.1786,15.25,15.6574 pose:intake
+Regeneration complete

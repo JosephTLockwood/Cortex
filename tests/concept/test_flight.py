@@ -212,7 +212,12 @@ def test_a_top_speed_tries_no_release_faster(monkeypatch):
 
 def test_the_speed_cap_is_the_packs_high_estimate_less_the_air_margin():
     assert reach.speed_cap("rebuilt_2026") == pytest.approx(12.0)      # estimates.yaml exit_speed_max high
-    assert reach.speed_cap("crescendo_2024") is None                    # no estimate: no cap
+    # C1F: no estimate means the documented 49 ft/s (docs/kickoff.md), not no cap (keys at 59 ft/s in C1)
+    assert reach.speed_cap("crescendo_2024") == pytest.approx(reach.PLANNED_MAX)
+    assert round(reach.PLANNED_MAX / 0.3048) == 49
+    assert reach.has_cap("rebuilt_2026") and not reach.has_cap("crescendo_2024")
+    doc = (__import__("pathlib").Path(__file__).parents[2] / "docs" / "kickoff.md").read_text(encoding="utf-8")
+    assert "(none in the pack: 49 ft/s)" in doc
     assert reach.arc_top(12.0) == pytest.approx(12.0 / fl.AIR_MARGIN) and reach.arc_top(None) is None
 
 

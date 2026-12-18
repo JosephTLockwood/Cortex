@@ -47,7 +47,7 @@ goal: the verdict is where that shows.
 - score: <targets, comma separated>
 - pickup: <pickups, comma separated (elevator or arm concepts)>
 - holds: <pieces held at once (a hopper)>
-- height_in: <the tallest at any pose, in (a trench or the start height)>
+- height_in: <the lowest roof the robot drives under in a match (a trench), in; leave it out if the game has none: the start height is the rules' and the search already keeps the stow under it>
 - exit_speed_ft_s: <a shooter's fastest planned exit speed, ft/s (left out: the high end of the pack's exit_speed_max)>
 
 ## Answers

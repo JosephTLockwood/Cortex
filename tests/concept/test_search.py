@@ -232,6 +232,31 @@ def test_a_frame_slide_is_swept_over_its_tilt(places):
     assert "misses by 1.4 in" in up.why and "none stows" in lean.why, (up.why, lean.why)
 
 
+def test_the_tilt_grid_is_15_deg_either_way_and_the_cli_takes_others(capsys):
+    # C1F: S-F on L2 + L3 passed only leaning 25 deg forward, found from a scratch script; now `--tilts` sweeps it
+    from cortex.concept.__main__ import main
+    assert search.TILTS == (-15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0)
+    argv = ["search", "--game", GAME, "--targets", "reef_l2,reef_l3", "--families", "S-F", "--profiles", str(SLICES)]
+    assert main(argv + ["--tilts", "20,25"]) == 0
+    out = capsys.readouterr().out
+    assert "1. S-F (an elevator with a fixed effector): 1 moving joints, margin 1.0 in, elevator tilted 25 deg " \
+        "forward" in out, out
+    assert main(argv + ["--tilts", "0"]) == 1 and "elevator.tilt" not in capsys.readouterr().out
+    assert main(argv + ["--tilts", "x"]) == 1 and "--tilts takes degrees" in capsys.readouterr().out
+
+
+def test_a_floor_pickup_is_driven_at_from_the_fields_centre(marks):
+    # C1F: floor_coral errored "give --approach"; a piece on the carpet now gets one, straight out from the centre
+    g = search.goal("floor_coral_pos_x_a", marks, GAME)
+    assert g.bearing == pytest.approx([1.0, 0.0]) and g.floor
+    b = search.goal("floor_coral_neg_x_b", marks, GAME).bearing
+    assert b[0] < -0.9 and b[1] > 0.1                          # the blue end, out toward its +y side
+    assert search.goal("floor_coral_pos_x_a", marks, GAME, bearing=180).bearing == pytest.approx([-1.0, 0.0])
+    up = {"red_reef_f1_l1": marks["red_reef_f1_l1"] | {"use": "pickup", "position": np.array([0.0, 0.0, 1.0])}}
+    with pytest.raises(ValueError, match="give --approach"):  # off the floor, nothing near: still asks
+        search.goal("red_reef_f1_l1", up, GAME)
+
+
 def test_the_keys_set_the_games_limits_not_the_librarys(elevator_arm):
     # B6: FeatureScript cannot read the rules, so the keys carry them; cxRigDefaults() has REEFSCAPE's 18 / 42 in
     (out,), frame, rl = elevator_arm

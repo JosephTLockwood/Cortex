@@ -5,8 +5,8 @@
 | capability [--game ID] CX_FILE[=LABEL]...
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
 | verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
-| search [--game ID] [--targets L,...] [--families S-P,P-S-P,...] [--approach DEG] [--top N]
-  [--profiles FILE | --record FILE] [--json]
+| search [--game ID] [--targets L,...] [--families S-P,P-S-P,...] [--approach DEG] [--tilts DEG,...]
+  [--top N] [--profiles FILE | --record FILE] [--json]
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints one
 line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores from (the
@@ -232,7 +232,8 @@ def _shooter(args) -> int:
     print(f"shooter search: {name} ({marks[name]['piece']}), roof {height:g} in, axle {args.axle_x:g} in from centre, "
           f"{args.wheel:g} in wheel, {args.lanes} lane{'s' * (args.lanes > 1)} (the outer ones flown); "
           + "gravity arcs, no air (geometry); "
-          + (f"planned exit speed up to {cap / 0.3048:.0f} ft/s" if cap else "no top exit speed (the pack has none)"))
+          + f"planned exit speed up to {cap / 0.3048:.0f} ft/s"
+          + ("" if args.speed_max or reach.has_cap(game) else " (no exit_speed_max in the pack: the default)"))
     t0 = time.time()
     hoods = None
     if args.hood_range:
@@ -312,7 +313,12 @@ def _search(args) -> int:
     if bad:
         print(f"no chain {', '.join(bad)} (have: {', '.join(search.SHAPES)}; aliases {', '.join(search.ALIASES)})")
         return 1
-    outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top)
+    try:
+        tilts = tuple(float(t) for t in args.tilts.split(",") if t.strip()) if args.tilts else search.TILTS
+    except ValueError:
+        print(f"--tilts takes degrees, comma separated (got {args.tilts!r})")
+        return 1
+    outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top, tilts=tilts or (0.0,))
     print(search.as_json(outcomes, frame, rl) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
     return 0 if any(o.results for o in outcomes) else 1
 
@@ -376,7 +382,7 @@ def main(argv=None) -> int:
     p.add_argument("--reach", type=float, default=7.0, help="in: a roller box's pivot to its nip (default 7)")
     p.add_argument("--top", type=int, default=3, help="results per kind")
     p.add_argument("--speed-max", type=float, help="ft/s: the fastest exit speed the shooter may plan, air margin "
-                   "in (default the high end of the pack's exit_speed_max)")
+                   "in (default the high end of the pack's exit_speed_max; none in the pack: 49)")
     p = sub.add_parser("search", help="sweep chains of pivots and slides in the side plane against the pack's "
                                       "targets, rules and field; the best as concept keys")
     p.add_argument("--game")
@@ -386,6 +392,8 @@ def main(argv=None) -> int:
                                       "(P, S-F, S-P, P-P, P-S-F, P-S-P, S-P-P, P-P-P; arm, elevator, elevator_arm "
                                       "are aliases; default: all)")
     p.add_argument("--approach", type=float, help="deg, field frame: the way the robot drives in, for every goal")
+    p.add_argument("--tilts", help="deg, comma separated: the leans a slide on the frame is swept over, + forward "
+                                   "(default -15 to 15 every 5; 0 alone for an upright elevator)")
     p.add_argument("--top", type=int, default=3, help="results per chain shape")
     p.add_argument("--profiles", type=Path, help="read the field slices from this file (no mesh)")
     p.add_argument("--record", type=Path, help="write the field slices to this file")

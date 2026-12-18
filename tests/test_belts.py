@@ -73,3 +73,22 @@ def test_the_page_helper_has_no_control_characters():
     with no error."""
     bad = [i for i, c in enumerate(PAGE) if ord(c) < 32 and c not in "\n\r\t"]
     assert not bad, bad[:5]
+
+
+
+def test_the_page_helper_never_adds_a_second_copy():
+    """C1F: a re-run added a duplicate (C1); a dialog opened on a bench that hadn't loaded (A3).
+    cx.run waits for the whole feature list, reads a feature that is there, refuses when unsure;
+    the Onshape re-run is recorded in tests/concept/data/c1f_page_helper_cx.txt."""
+    run = PAGE[PAGE.index("\n  async run("):PAGE.index("\n  featureErrors(")]
+    before = run[:run.index("Custom features in this workspace")]   # before the menu opens
+    for refusal in ("hasn't loaded after 20 s", "copies of ${feature}",
+                    "and no ${feature} row: nothing added", "await this.featureRows()"):
+        assert refusal in before, refusal
+    assert "WARNING ${mine().length} copies" in run
+    data = ROOT / "tests" / "concept" / "data" / "c1f_page_helper_cx.txt"
+    lines = [ln for ln in data.read_text(encoding="utf-8").splitlines() if ln.startswith("run ")]
+    assert len(lines) >= 3 and "created " in lines[0] and "reused " in lines[1], lines
+    assert all("copies" not in ln for ln in lines[:2])
+    assert lines[0].split(" | ")[1] == lines[1].split(" | ")[1]      # same parts: no second copy
+    assert any("nothing added" in ln for ln in lines[2:]), lines

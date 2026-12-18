@@ -1,5 +1,7 @@
 """What a design session needs from a game pack, on one screen: the size rules, the pieces, what scores, the
-estimates it has, the field dimensions it cites, and the field markers grouped so that 72 pegs are 3 lines."""
+estimates it has, the field dimensions it cites, and the field markers grouped so that 72 pegs are 3 lines. A peg or
+opening is shown at its tip or rim; a point (a piece set down or picked up) at the piece's centre, which is what a
+concept aims at, with where it touches."""
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +29,15 @@ def _common(names: list[str]) -> str:
     return ""
 
 
+def centre(m: dict, r: float) -> np.ndarray:
+    """A point marker's piece centre (metres): the `centre` the field CAD staged, else one radius back from where it
+    touches, against its way in (as the search and capability aim at it)."""
+    if "centre" in m:
+        return np.asarray(m["centre"], float)
+    e = np.asarray(m["entry"], float)
+    return np.asarray(m["position"], float) - r * e / np.linalg.norm(e)
+
+
 def lines(game: str, root: Path = pack.GAMES) -> list[str]:
     found = {e.where: e for e in pack.entries(game, root)[0]}
     out = [f"{game}: size rules (rules.yaml:rules.<key>, inches): " + ", ".join(
@@ -52,6 +63,8 @@ def lines(game: str, root: Path = pack.GAMES) -> list[str]:
                                   if k.startswith("field/field.yaml:dimensions.")
                                   and isinstance(e.data.get("value"), (int, float, dict)) and "apriltag" not in k)))
     groups = {}
+    from cortex.concept.field import radii
+    rad = radii(game, root)
     for name, m in markers.load(game, root).items():
         tilt = round(float(np.degrees(np.arcsin(-m["entry"][2]))) / 5) * 5
         groups.setdefault((m["use"], m["kind"], m["piece"], round(m["position"][2] / 0.05), tilt), []).append((name, m))
@@ -61,6 +74,10 @@ def lines(game: str, root: Path = pack.GAMES) -> list[str]:
         way = ("straight down" if tilt == 90 else "level" if tilt == 0
                else f"{abs(tilt)} deg {'down' if tilt > 0 else 'up'}")
         label = f'names contain "{_common(names)}"' if len(names) > 1 and _common(names) else ", ".join(names[:4])
+        where = f"{z:.0f} in. up"
+        if kind == "point":   # the marker is where the piece touches; a concept aims at its centre (C1F)
+            c = np.mean([centre(m, rad.get(piece, 0.0))[2] for _, m in group]) / units.IN
+            where = f"centre {c:.1f} in. up (touches at {z:.1f} in.)"
         out.append(f"{game}: {use} {kind} for {piece}: {len(names)} marker{'s' * (len(names) > 1)}, {label}, "
-                   f"{z:.0f} in. up, a piece goes in {way} (e.g. {names[0]})")
+                   f"{where}, a piece goes in {way} (e.g. {names[0]})")
     return out

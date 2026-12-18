@@ -80,3 +80,11 @@ def test_an_extending_hopper_counts_what_it_holds_with_the_intake_out():
     out = CX.replace("holds:33 bin_holds:33 feeder_holds:0",
                      "holds:37 bin_holds:37 feeder_holds:0 extend_in:12 holds_out:66")
     assert verdict.facts(out)["holds"] == 66
+
+
+def test_the_brief_templates_height_is_the_lowest_in_match_roof_not_the_start_height():
+    # C1F: "(a trench or the start height)" was written as 42 in and every raised pose then missed
+    root = __import__("pathlib").Path(__file__).parents[2]
+    line = next(ln for ln in (root / "docs" / "brief_template.md").read_text(encoding="utf-8").splitlines()
+                if ln.startswith("- height_in:"))
+    assert "lowest roof" in line and "leave it out if the game has none" in line and "or the start height" not in line

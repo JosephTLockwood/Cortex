@@ -9,9 +9,11 @@ Goals live in the brief's `## Goals` section (docs/brief_template.md), one `- ke
   score      targets, the capability table's column labels (`reef_l4, reef_l2`, `hub`, `speaker`)
   pickup     pickups, column labels (`coral_station`, `floor_coral`); an elevator or arm concept only
   holds      pieces the robot holds at once (a hopper's count by volume)
-  height_in  the tallest the robot may be at any pose it prints, inches
+  height_in  the lowest roof the robot drives under in a match (a trench), inches: no pose it prints may be
+             taller. Left out when the game has none (the start height is the rules', kept by the search)
   exit_speed_ft_s  not a goal of its own: the fastest exit speed a shooter may plan (air margin in); a score
-             goal counts only shots under it. Left out: the high end of the pack's exit_speed_max
+             goal counts only shots under it. Left out: the high end of the pack's exit_speed_max (none in
+             the pack: 49 ft/s, reach.PLANNED_MAX)
 A line left out is not checked; a value still in <angle brackets> is the template's and is skipped.
 """
 from __future__ import annotations

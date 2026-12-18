@@ -293,20 +293,48 @@ window.cx = {
     // on Commit, which moves with the studio's toolbar (575,51 empty; 421,51 with custom features)
     return clean(`${made} | ${src.length} chars | errors ${errs.length}${errs.length ? ': ' + errs.slice(0, 3).join('; ') : ''} | now ctrl+s (or Commit @${this.commitAt()}), then cx.pushed('${studio}')`);
   },
+  // every row of the shown feature list: it is virtual (only rows on screen exist), so it is scrolled through.
+  // { loaded, rows, parts }: loaded once the "Parts (n)" row shows (it comes after the features)
+  async featureRows() {
+    const vis = () => [...document.querySelectorAll('.os-list-item-name')].filter(visible);
+    const seen = new Set(vis().map((e) => e.textContent.trim()));
+    let sc = vis()[0];
+    while (sc && !(sc.scrollHeight > sc.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    if (sc) {
+      const was = sc.scrollTop;
+      for (let top = 0; top <= sc.scrollHeight; top += sc.clientHeight / 2) {
+        sc.scrollTop = top;
+        await this.sleep(150);
+        vis().forEach((e) => seen.add(e.textContent.trim()));
+      }
+      sc.scrollTop = was;
+    }
+    const rows = [...seen];
+    const p = rows.map((r) => /^Parts \((\d+)\)/.exec(r)).find(Boolean);
+    return { loaded: !!p, rows, parts: p ? +p[1] : null };
+  },
   // run a custom feature of this workspace in Part Studio `studio` (made or reused by name): the custom
   // features menu, its OK, the rebuild, the notices; posts the CX lines to fs_serve and returns a summary.
-  // A studio that already holds the feature is just read (no second copy).
+  // It never adds a second copy (C1F): it waits for the studio's whole feature list, reads a feature that is
+  // already there, and refuses (adds nothing, says why) when the list hasn't loaded, when it holds two copies,
+  // or when a studio it didn't just make has parts and no row of the feature.
   async run(feature, studio, { post = true, ms = 25000, from = null } = {}) {
     const made = await this.create('Part Studio', studio);
     if (/^(no|created,)/.test(made)) return made;
+    const fresh = /^created /.test(made);
     await this.sleep(1000);
-    // other studios' feature lists stay in the page, hidden: only this one's rows are visible
-    const inTree = () => [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && e.textContent.trim().startsWith(feature));
-    // a studio just switched to draws its tree late; looking once after 1 s missed the
-    // feature and inserted a second copy (a 145-part studio drew it after 11 s). Wait for the whole tree
-    // (its "Parts (n)" row comes after the features), then look.
-    await this.until(() => inTree() || [...document.querySelectorAll('.os-list-item-name')].some((e) => visible(e) && /^Parts \(\d+\)/.test(e.textContent.trim())) || null, 20000);
-    if (!(await this.until(() => inTree() || null, 2000))) {
+    // other studios' feature lists stay in the page, hidden: only this one's rows are visible. A studio just
+    // switched to draws its tree late (a 145-part studio after 11 s): wait for its "Parts (n)" row
+    let t = { loaded: false, rows: [] };
+    for (const t0 = Date.now(); Date.now() - t0 < 20000; await this.sleep(500)) {
+      t = await this.featureRows();
+      if (t.loaded) break;
+    }
+    if (!t.loaded) return clean(`${made} | the feature list hasn't loaded after 20 s (no Parts row): nothing added; cx.run again once it shows`);
+    const mine = () => t.rows.filter((r) => r.startsWith(feature));
+    if (mine().length > 1) return clean(`${made} | ${mine().length} copies of ${feature} (${mine().join(', ')}): nothing added; delete the newer one, then cx.run again`);
+    if (!mine().length && !fresh && t.parts > 0) return clean(`${made} | Parts (${t.parts}) and no ${feature} row: nothing added (unsure it isn't there); use a new Part Studio, or delete what is there`);
+    if (!mine().length) {
       const b = [...document.querySelectorAll('.tool.is-button')].find((e) => e.getAttribute('data-bs-original-title') === 'Custom features in this workspace');
       if (!b) return `${made} | no custom features menu`;
       this.fire(b);
@@ -346,14 +374,17 @@ window.cx = {
     const n = (await this.until(() => { const x = this.notices(studio); return x.some((l) => /^Regeneration/.test(l)) ? x : null; }, 8000)) || this.notices(studio);
     const cxl = n.filter((l) => /^CX /.test(l));
     const parts = this.text(/^Parts \(\d+\)/)[0] || '';
+    // a second copy is never added here; if one is there anyway (a slow page), say so
+    t = await this.featureRows();
+    const dup = mine().length > 1 ? ` | WARNING ${mine().length} copies of ${feature} (${mine().join(', ')}): delete the newer one` : '';
     let posted = '';
     if (post && cxl.length) posted = ' | ' + (await this.post(this.notices(studio, true)));
     const count = (re) => cxl.filter((l) => re.test(l)).length;
     if (!cxl.length && /\(0\)/.test(parts)) {
       const err = [...this.featureErrors(), ...n.filter((l) => /error|not found|cannot|failed/i.test(l))];
-      return clean(`${made} | ${parts} | CX 0: the feature failed: ${err.length ? err.join(' / ') : 'no message read: hover its red feature, or read the Feature Studio\'s notices'}`);
+      return clean(`${made} | ${parts} | CX 0: the feature failed: ${err.length ? err.join(' / ') : 'no message read: hover its red feature, or read the Feature Studio\'s notices'}${dup}`);
     }
-    return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${posted}`);
+    return clean(`${made} | ${parts} | CX ${cxl.length}: OK ${count(/\bOK\b/)} PASS ${count(/\bPASS\b/)} FAIL ${count(/\bFAIL\b/)} WARNING ${count(/WARNING/)} | ${n.filter((l) => /^Regeneration/.test(l)).pop() || 'no Regeneration line'}${dup}${posted}`);
   },
   // the error texts the page shows for a failed feature: its dialog's message and the feature list's red rows
   featureErrors() {

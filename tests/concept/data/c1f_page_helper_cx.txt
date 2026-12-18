@@ -1,0 +1,7 @@
+# C1F (2026-12-18): tools/onshape_page.js cx.run in the work document (cortex.local.toml), tabs "C1F archetypes"
+# (archetypes.fs pushed, committed, 0 errors) and "C1F bench". 1: a new studio gets the feature; 2: the same call
+# again reads it (same parts, no second copy); 3: another feature in a studio that has parts and no row of it is
+# refused. The feature list after: "Cortex archetype bench 1", "Parts (105)" (one copy).
+run 1 cx.run('Cortex archetype bench', 'C1F bench'): created C1F bench 4f6b01f34a3c15600aadc1fc | Parts (105) | CX 122: OK 25 PASS 35 FAIL 0 WARNING 11 | Regeneration complete | posted 123 200
+run 2 cx.run('Cortex archetype bench', 'C1F bench'): reused C1F bench | Parts (105) | CX 122: OK 25 PASS 35 FAIL 0 WARNING 11 | Regeneration complete
+run 3 cx.run('Cortex joint bench', 'C1F bench'): reused C1F bench | Parts (105) and no Cortex joint bench row: nothing added (unsure it isn't there); use a new Part Studio, or delete what is there

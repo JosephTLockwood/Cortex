@@ -313,6 +313,18 @@ def test_brief_puts_a_pack_on_one_screen(game):
     assert brief._common(["x_trap_1", "y_trap_22"]) == "_trap_" and brief._common(["ab", "cd"]) == ""
 
 
+def test_brief_gives_a_point_markers_piece_centre_not_where_it_touches():
+    # C1F: REEFSCAPE's high algae was printed at its touch point (47 in); a concept aims at its centre (51.7 in)
+    from cortex.concept import brief
+    lines = brief.lines("reefscape_2025")
+    high = next(line for line in lines if "reef_algae_high_pos_x," in line)
+    assert "centre 51.7 in. up (touches at 46.5 in.)" in high, high
+    floor = next(line for line in lines if '"floor_coral_"' in line)
+    assert "centre 2.3 in. up" in floor, floor                  # a 4.5 in coral lying on the carpet
+    peg = next(line for line in lines if " peg for coral" in line)
+    assert "centre" not in peg                                  # a peg is shown at its tip
+
+
 def test_a_round_rim_keeps_its_shape():
     """A circle's outline is simplified to a polygon close to the circle, not shrunk to a square."""
     a = np.arange(360) * 2 * np.pi / 360

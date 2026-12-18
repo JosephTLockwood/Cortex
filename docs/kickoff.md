@@ -68,19 +68,19 @@ them) starts at step 6.
    (most distances) and the keys (`axleZ`, `hood`, `hoodMin`, `hoodMax`, `hoodStep`, `speed`: the arc's fastest plus
    20 % for air). `--kind rollers` sweeps a top and bottom roller box instead (the usual NOTE shooter): the axle is its
    pivot, the hood its angle from 20 to 160 deg (past 90 out the back), `--reach` its pivot to nip. No release needs more than the top exit speed, air margin in: `--speed-max` (ft/s), else the high
-   end of the pack's `exit_speed_max` (none in the pack: up to 49 ft/s); the brief's `exit_speed_ft_s` is the same
-   limit for `verdict`, and `fly` uses the pack's. Without one the search prefers steep hoods that need a very fast
-   release (found by a blind exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
+   end of the pack's `exit_speed_max` (none in the pack: 49 ft/s); the brief's `exit_speed_ft_s` is the same
+   limit for `verdict` (left out: the same default), and `fly` uses the pack's (or 49 ft/s). Without a cap the search
+   preferred steep hoods that need a very fast release (found by a blind exam). `--axle-x`, `--wheel` set the axle's place along the robot and the wheel. Lanes side by side shoot
    in parallel, aimed by their middle (as a driver aims).
    **Search the geometry before building** (an elevator, arm or telescope concept): `uv run python -m
    cortex.concept search --game <id> --targets reef_l2,reef_l3,reef_l4` (the capability table's column labels, or
    marker names; default every target of the main piece; add a pickup column to have its pose solved too, named
-   `intake`). It sweeps chains of pieces in the robot's side plane, frame out, up to three moving joints: `P` an
+   `intake`; a floor pickup is driven at straight out from the field's centre unless `--approach` sets the way in). It sweeps chains of pieces in the robot's side plane, frame out, up to three moving joints: `P` an
    arm, `S-F` an elevator with a fixed effector, `S-P` an elevator with an arm, `P-P` an arm with a wrist, `P-S-F`
    and `P-S-P` a pivot with a telescope (and a fixed effector or a wrist), `S-P-P` an elevator with an arm and a
    wrist, `P-P-P` an arm with an elbow and a wrist (`--families S-P,P-S-P`, default all; `arm`, `elevator`,
-   `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel, an elevator's tilt (10 deg back
-   to 10 deg forward, every 5) and the way the piece is held, with the robot standing as close as the field lets its
+   `elevator_arm` still work). It sweeps pivot places, link and tube lengths, travel, an elevator's tilt (15 deg back
+   to 15 deg forward, every 5; `--tilts 20,25` sweeps others, `--tilts 0` keeps it upright) and the way the piece is held, with the robot standing as close as the field lets its
    bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
    the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
    each shape's best few by the smallest margin (inches). Across shapes it ranks the simplest that works first: the

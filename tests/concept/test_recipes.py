@@ -125,3 +125,15 @@ def test_a_rollers_box_is_its_cylinder_not_padded_at_its_ends():
     bench = lines("b3_joint_bench_rollerfix_cx.txt")
     assert "CX bench joints cases_pass:41/41" in bench
     assert any(ln.startswith("CX bench rig_roller_box ") and ln.endswith(" PASS") for ln in bench)
+
+
+def test_a_piece_wider_than_the_hopper_bin_holds_none_there():
+    # C1F: the hopper's volume rule counted 3 algae in a bin shorter than one ball; it now checks the piece fits.
+    # The archetype bench in Onshape (work document, tab "C1F bench"), every other line as B3's
+    bench = lines("c1f_archetype_bench_cx.txt")
+    assert "CX bench archetypes cases_pass:35/35" in bench
+    wide = next(ln for ln in bench if " hopper_piece_wider " in ln)
+    assert "bin:0 feeder:3 bin_by_volume:6" in wide and wide.endswith("PASS")
+    old = {ln for ln in lines("b3_archetype_bench_cx.txt") if "cases_pass" not in ln}
+    new = {ln for ln in bench if "cases_pass" not in ln and "hopper_piece_wider" not in ln}
+    assert new == old

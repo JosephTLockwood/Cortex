@@ -16,9 +16,10 @@ becomes a case in `featurescript/test_bench.fs`.
   sessions run their own.
 - Close the FeatureScript notices panel (and the Versions panel) before a screenshot **or a click by coordinate**:
   they stay open after `cx.run` and shift the layout.
-- `cx.run` can answer "Failed to fetch" once with `fs_serve` up: run it again. After a re-run, check the feature list
-  has one concept feature: once in a while a re-run adds a second copy (twice the parts, two sets of lines); delete
-  the newer one.
+- `cx.run` can answer "Failed to fetch" once with `fs_serve` up: run it again. It never adds a second copy of a
+  feature (C1F): it waits for the studio's whole feature list (its `Parts (n)` row), reads a feature already there,
+  and adds nothing, saying why, when the list hasn't loaded, when it holds two copies, or when a studio it didn't just
+  make has parts but no row of the feature (then use a new Part Studio).
 - Turn off connectors the session won't use: they cost tokens on every call.
 - Cost is tool calls x context: read results as text, one page script per step, screenshots only for 3D picks.
 
@@ -45,12 +46,13 @@ becomes a case in `featurescript/test_bench.fs`.
    here).
 4. `await cx.run('<feature name>', '<Part Studio name>')`: makes or opens the Part Studio, inserts the feature,
    reads the notices, posts the `CX` lines to `fs_serve` and returns `Parts (n) | CX n: OK n PASS n FAIL n WARNING n
-   | Regeneration complete`. A studio that already has the feature is only read.
+   | Regeneration complete`. A studio that already has the feature is only read; one it can't be sure of gets
+   nothing (`nothing added: ...`).
 
 When it goes wrong:
 - A javascript call gets 45 s. A first `cx.run` on a heavy feature can outlast it: call it again; if it opened a
-  second copy's dialog, cancel it (its X) and read the notices. Twice the parts it should have means a second copy
-  went in: delete it.
+  second copy's dialog, cancel it (its X) and read the notices. A line with `WARNING 2 copies` means a second copy
+  went in anyway: delete the newer one.
 - Right after a commit the custom-feature menu may still offer the **previous** microversion; its OK stays disabled.
   Cancel, reload the page, `cx.run` again.
 - A new Feature Studio can take over 10 s to show its editor and name; a second `cx.push` before that makes a
