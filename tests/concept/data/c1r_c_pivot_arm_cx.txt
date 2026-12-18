@@ -1,0 +1,101 @@
+CX concept stand:5.6265,-0.1645 heading_deg:180 pose:stow name:C1R C: front arm, elbow and wrist
+CX poses list:stow,intake,reef_l2,reef_l3,reef_l4 shown:stow
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch arm kind:arm parent:frame.mount pivot_in:8,0,30 length_in:20 effector_in:0x0x0 range:92..250 stops:87..255 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX arch elbow kind:arm parent:arm.tip pivot_in:28,0,30 length_in:20 effector_in:0x0x0 range:-170..181 stops:-175..186 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:elbow role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX arch wrist kind:arm parent:elbow.tip pivot_in:48,0,30 length_in:8 effector_in:6x6.5x5 range:-185..85 stops:-190..90 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:wrist role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX joint name:arm.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:8,0,30 range:92..250 stops:87..255 value:stow=245,intake=189.8,reef_l2=114.4,reef_l3=119.5,reef_l4=97.29
+CX joint name:elbow.pivot kind:revolute parent:arm.tip parent_joint:arm.pivot axis:0,-1,0 origin_in:28,0,30 range:-170..181 stops:-175..186 value:stow=-165,intake=175.2,reef_l2=-144.4,reef_l3=-99.46,reef_l4=-42.29
+CX joint name:wrist.pivot kind:revolute parent:elbow.tip parent_joint:elbow.pivot axis:0,-1,0 origin_in:48,0,30 range:-185..85 stops:-190..90 value:stow=-180,intake=80,reef_l2=-20.09,reef_l3=-72.27,reef_l4=10.07
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:arm.beam joint:arm.pivot box_in:-1,-2.5,-1.5,20,2.5,1.5 lb:4
+CX link name:arm.motor joint:robot box_in:4.6521,-5.35,26.6521,7.3479,-2.75,29.3479 lb:1.2
+CX link name:elbow.beam joint:elbow.pivot box_in:-1,-2.5,-1.5,20,2.5,1.5 lb:4
+CX link name:elbow.motor joint:arm.pivot box_in:16.6521,-5.35,-3.3479,19.3479,-2.75,-0.6521 lb:1.2
+CX link name:wrist.beam joint:wrist.pivot box_in:-1,-2.5,-1.5,8,2.5,1.5 lb:4
+CX link name:wrist.effector joint:wrist.pivot box_in:2,-3.25,-2.5,8,3.25,2.5
+CX link name:wrist.motor joint:elbow.pivot box_in:16.6521,-5.35,-3.3479,19.3479,-2.75,-0.6521 lb:1.2
+CX check arm pose:stow angle_deg:245 range:92..250 stops:87..255 OK
+CX check arm pose:stow tip_in:-0.4524,0,11.8738 top_in:31.5402 front_past_frame_in:-3.2179 back_past_frame_in:-11.1882 side_past_frame_in:-10.5 clear_frame_in:6.2399 clear_bumper_in:11.7349 clear_floor_in:11.2399 OK
+CX check arm pose:intake angle_deg:189.8 range:92..250 stops:87..255 OK
+CX check arm pose:intake tip_in:-11.7082,0,26.5958 top_in:31.6483 front_past_frame_in:-3.7593 back_past_frame_in:-1.0365 side_past_frame_in:-10.5 clear_frame_in:20.1177 clear_bumper_in:19.1802 clear_floor_in:25.1177 OK
+CX check arm pose:reef_l2 angle_deg:114.4 range:92..250 stops:87..255 OK
+CX check arm pose:reef_l2 tip_in:-0.2621,0,48.2137 top_in:48.8333 front_past_frame_in:-3.2209 back_past_frame_in:-11.3719 side_past_frame_in:-10.5 clear_frame_in:23.4697 clear_bumper_in:23.2448 clear_floor_in:28.4697 OK
+CX check arm pose:reef_l3 angle_deg:119.5 range:92..250 stops:87..255 OK
+CX check arm pose:reef_l3 tip_in:-1.8485,0,47.4071 top_in:48.1457 front_past_frame_in:-3.202 back_past_frame_in:-9.846 side_past_frame_in:-10.5 clear_frame_in:23.391 clear_bumper_in:23.1333 clear_floor_in:28.391 OK
+CX check arm pose:reef_l4 angle_deg:97.29 range:92..250 stops:87..255 OK
+CX check arm pose:reef_l4 tip_in:5.4622,0,49.8383 top_in:50.0287 front_past_frame_in:-3.3852 back_past_frame_in:-16.9743 side_past_frame_in:-10.5 clear_frame_in:23.8177 clear_bumper_in:23.4441 clear_floor_in:28.8177 OK
+CX check arm torque gravity_nm:6.96 at_deg:183.45 level_share:0.9982 hold_nm:91.76 margin:13.18 OK
+CX check elbow pose:stow angle_deg:-165 range:-170..181 stops:-175..186 OK
+CX check elbow pose:stow tip_in:3.0206,0,31.57 top_in:31.8305 front_past_frame_in:-8.5022 back_past_frame_in:-10.8968 side_past_frame_in:-10.5 clear_frame_in:5.6286 clear_bumper_in:11.4749 clear_floor_in:10.6286 OK
+CX check elbow pose:intake angle_deg:175.2 range:-170..181 stops:-175..186 OK
+CX check elbow pose:intake tip_in:8.2157,0,28.3389 top_in:29.8332 front_past_frame_in:-4.6535 back_past_frame_in:-0.1649 side_past_frame_in:-10.5 clear_frame_in:20.0144 clear_bumper_in:19.0191 clear_floor_in:25.0144 OK
+CX check elbow pose:reef_l2 angle_deg:-144.4 range:-170..181 stops:-175..186 OK
+CX check elbow pose:reef_l2 tip_in:17.0584,0,38.2137 top_in:50.0127 front_past_frame_in:4.8084 back_past_frame_in:-11.1219 side_past_frame_in:-10.5 clear_frame_in:32.0857 clear_bumper_in:30.9147 clear_floor_in:36.9146 OK
+CX check elbow pose:reef_l3 angle_deg:-99.46 range:-170..181 stops:-175..186 OK
+CX check elbow pose:reef_l3 tip_in:16.9406,0,54.2606 top_in:55.6698 front_past_frame_in:4.4546 back_past_frame_in:-9.6981 side_past_frame_in:-10.5 clear_frame_in:40.6553 clear_bumper_in:41.0218 clear_floor_in:45.6553 OK
+CX check elbow pose:reef_l4 angle_deg:-42.29 range:-170..181 stops:-175..186 OK
+CX check elbow pose:reef_l4 tip_in:16.9337,0,66.2214 top_in:67.0817 front_past_frame_in:5.1624 back_past_frame_in:-16.6599 side_past_frame_in:-10.5 clear_frame_in:43.1588 clear_bumper_in:42.7169 clear_floor_in:48.1588 OK
+CX check elbow torque gravity_nm:6.96 at_deg:-117.77 level_share:0.9987 hold_nm:91.76 margin:13.18 OK
+CX check wrist pose:stow angle_deg:-180 range:-185..85 stops:-190..90 OK
+CX check wrist pose:stow tip_in:1.6314,0,23.6915 top_in:32.8153 front_past_frame_in:-7.8647 back_past_frame_in:-12.1694 side_past_frame_in:-9.75 clear_frame_in:18.2574 clear_bumper_in:19.4202 clear_floor_in:23.2574 OK
+CX check wrist pose:intake angle_deg:80 range:-185..85 stops:-190..90 OK
+CX check wrist pose:intake tip_in:8.913,0,36.3085 top_in:36.5264 front_past_frame_in:-1.5965 back_past_frame_in:-18.8996 side_past_frame_in:-9.75 clear_frame_in:22.212 clear_bumper_in:21.4791 clear_floor_in:27.212 OK
+CX check wrist pose:reef_l2 angle_deg:-20.09 range:-185..85 stops:-190..90 OK
+CX check wrist pose:reef_l2 tip_in:22.1911,0,32.0772 top_in:39.9431 front_past_frame_in:11.1087 back_past_frame_in:-28.2663 side_past_frame_in:-9.75 clear_frame_in:26.4913 clear_bumper_in:24.8018 clear_floor_in:30.4733 OK
+CX check wrist pose:reef_l3 angle_deg:-72.27 range:-185..85 stops:-190..90 OK
+CX check wrist pose:reef_l3 tip_in:21.8405,0,47.9368 top_in:55.9699 front_past_frame_in:10.8167 back_past_frame_in:-28.1424 side_past_frame_in:-9.75 clear_frame_in:41.9707 clear_bumper_in:40.5669 clear_floor_in:46.4056 OK
+CX check wrist pose:reef_l4 angle_deg:10.07 range:-185..85 stops:-190..90 OK
+CX check wrist pose:reef_l4 tip_in:20.3058,0,73.476 top_in:74.5297 front_past_frame_in:9.5728 back_past_frame_in:-28.152 side_past_frame_in:-9.75 clear_frame_in:59.8808 clear_bumper_in:58.7047 clear_floor_in:64.6823 OK
+CX check wrist torque gravity_nm:1.81 at_deg:-34.53 level_share:0.9996 hold_nm:91.76 margin:50.78 OK
+CX envelope pose:stow height_in:32.8153 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK
+CX envelope pose:intake height_in:36.5264 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l2 height_in:50.0127 front_past_frame_in:11.1087 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l3 height_in:55.9699 front_past_frame_in:10.8167 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l4 height_in:74.5297 front_past_frame_in:9.5728 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX sweep from:stow to:intake steps:24 joints:OK link_clear_in:-0.809 link_at:0 pair:arm.beam/wrist.effector frame_clear_in:-1.2949 frame_at:15 bumper_clear_in:-0.9555 bumper_at:14 floor_clear_in:-7.9205 floor_at:15 height_in:36.5264 height_at:24 extension_in:19.7699 extension_at:11 WARNING arm.beam/wrist.effector pass 0.81 in into each other at step 0; a link passes 1.29 in into the frame at step 15; a link passes 0.96 in into a bumper at step 14; a link goes 7.92 in below the floor at step 15; reaches 19.77 in past the frame at step 11 (limit 18)
+CX sweep from:intake to:reef_l2 steps:24 joints:OK link_clear_in:0 link_at:0 pair:arm.beam/wrist.beam frame_clear_in:1.2298 frame_at:6 bumper_clear_in:1.3277 bumper_at:7 floor_clear_in:6.2298 floor_at:6 height_in:71.8899 height_at:17 extension_in:24.9528 extension_at:11 WARNING reaches 24.95 in past the frame at step 11 (limit 18)
+CX sweep from:reef_l2 to:reef_l3 steps:21 joints:OK link_clear_in:8.2683 link_at:0 pair:arm.beam/wrist.effector frame_clear_in:23.391 frame_at:21 bumper_clear_in:23.1333 bumper_at:21 floor_clear_in:28.391 floor_at:21 height_in:55.9699 height_at:21 extension_in:12.8262 extension_at:10 OK
+CX sweep from:reef_l3 to:reef_l4 steps:24 joints:OK link_clear_in:14.3754 link_at:0 pair:elbow.motor/wrist.effector frame_clear_in:23.391 frame_at:0 bumper_clear_in:23.1333 bumper_at:0 floor_clear_in:28.391 floor_at:0 height_in:74.5297 height_at:24 extension_in:12.9079 extension_at:14 OK
+CX sweep from:reef_l4 to:stow steps:24 joints:OK link_clear_in:-0.1165 link_at:22 pair:arm.beam/wrist.effector frame_clear_in:5.6286 frame_at:24 bumper_clear_in:10.1959 bumper_at:24 floor_clear_in:10.6286 floor_at:24 height_in:74.5297 height_at:0 extension_in:9.5728 extension_at:0 WARNING arm.beam/wrist.effector pass 0.12 in into each other at step 22
+CX move from:stow to:intake t_s:0.604 slowest:elbow.pivot arm.pivot:0.128 elbow.pivot:0.604 wrist.pivot:0.568 (no controller, 80 A stator: ESTIMATED)
+CX move from:intake to:reef_l2 t_s:0.568 slowest:elbow.pivot arm.pivot:0.16 elbow.pivot:0.568 wrist.pivot:0.2 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l2 to:reef_l3 t_s:0.108 slowest:elbow.pivot arm.pivot:0.032 elbow.pivot:0.108 wrist.pivot:0.108 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l3 to:reef_l4 t_s:0.164 slowest:wrist.pivot arm.pivot:0.068 elbow.pivot:0.128 wrist.pivot:0.164 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l4 to:stow t_s:0.376 slowest:wrist.pivot arm.pivot:0.28 elbow.pivot:0.236 wrist.pivot:0.376 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:70.6 with_bumpers_lb:84.6 cg_in:0.4899,-0.1723,7.1778
+CX mass pose:intake total_lb:70.6 with_bumpers_lb:84.6 cg_in:0.2653,-0.1723,8.1365
+CX mass pose:reef_l2 total_lb:70.6 with_bumpers_lb:84.6 cg_in:1.8042,-0.1723,9.9757
+CX mass pose:reef_l3 total_lb:70.6 with_bumpers_lb:84.6 cg_in:1.7149,-0.1723,11.2464
+CX mass pose:reef_l4 total_lb:70.6 with_bumpers_lb:84.6 cg_in:2.149,-0.1723,12.6635
+CX check mass r103_lb:57.59 limit_lb:115 margin_lb:57.41 r408_lb:71.59 r408_limit_lb:135 r408_margin_lb:63.41 battery_lb:13.01 (left out, R103 B) OK
+CX check place pose:reef_l2 tip_in:22.1911,0,32.0772 target_in:22.2,0,32.08 off_in:0.0093 piece_below_level_deg:35.09 want_deg:35.09 OK
+CX check place pose:reef_l3 tip_in:21.8405,0,47.9368 target_in:21.85,0,47.93 off_in:0.0117 piece_below_level_deg:37.23 want_deg:34.77 OK
+CX check place pose:reef_l4 tip_in:20.3058,0,73.476 target_in:20.31,0,73.48 off_in:0.0058 piece_below_level_deg:80.07 want_deg:89.93 OK
+CX hold arch:wrist joint:wrist.pivot at_in:56,0,30 dir:0.9659,0,0.2588 ends:front speed:1 poses:stow,intake,reef_l2,reef_l3
+CX hold arch:wrist joint:wrist.pivot at_in:56,0,30 dir:-0.9659,0,-0.2588 ends:front speed:1 poses:reef_l4
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:stow
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:stow
+CX conn arm.pivot p_in:8,0,30 d:0,-1,0 pose:stow
+CX conn arm.tip p_in:-0.4524,0,11.8738 d:-0.4226,0,-0.9063 pose:stow
+CX conn elbow.pivot p_in:-0.4524,0,11.8738 d:0,-1,0 pose:stow
+CX conn elbow.tip p_in:3.0206,0,31.57 d:0.1736,0,0.9848 pose:stow
+CX conn wrist.pivot p_in:3.0206,0,31.57 d:0,-1,0 pose:stow
+CX conn wrist.tip p_in:1.6314,0,23.6915 d:-0.1736,0,-0.9848 pose:stow
+CX mate joint:arm.pivot kind:revolute parent:named child:named pose:stow
+CX mate joint:elbow.pivot kind:revolute parent:named child:named pose:stow
+CX mate joint:wrist.pivot kind:revolute parent:named child:named pose:stow
+CX footprint box_in:-16.25,-16.25,1.5,16.25,16.25,32.8153 pose:stow
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:5.0628,-0.1645,0.8148 d:-0.8183,0,-0.5749 speed:1 setting:wrist_reef_l2 axis:-0.8183,0,-0.5749
+CX exit lane:1 p:5.0718,-0.1645,1.2176 d:-0.7962,0,-0.605 speed:1 setting:wrist_reef_l3 axis:-0.7962,0,-0.605
+CX exit lane:1 p:5.1107,-0.1645,1.8663 d:0.1724,0,-0.985 speed:1 setting:wrist_reef_l4 axis:0.1724,0,-0.985
+Regeneration complete

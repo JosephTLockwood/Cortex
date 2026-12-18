@@ -1,0 +1,37 @@
+CX concept stand:-3.505,1.9896 heading_deg:0 pose:SCORE hood_deg:82 speed:14.7 lanes:1 name:C1R D: fixed algae shooter, hood 82 deg, roller intake
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch intake pose:SCORE width_in:23 reach_in:12 pivot_in:11.5,0,9 travel_deg:100..-20 roller_at_intake_in:22.7763,0,4.8958 beyond_frame_in:11.2763 top_in:22.3177 mass_lb:9
+CX check intake bumper_clear_in:0.8583 at_deg:-20 OK
+CX check intake stow_beyond_frame_in:-2.0838 OK
+CX motor arch:intake role:roller kind:X44 count:1 reduction:1.875 out_free_rpm:4137.07 out_d_in:3 surface_free_ftps:54.15
+CX motor arch:intake role:pivot kind:X60 count:1 reduction:45 out_free_rpm:134.78
+CX arch hopper lanes:1 bin_in:16.0929x24x36.5 inlet_in:11,0,13.125 feeder_foot_in:-13.7179,0,13.125 lean_deg:6 feeder_len_in:13.7911 top_in:41.5 holds:3 bin_holds:3 feeder_holds:0 facing:1 mass_lb:8
+CX motor arch:hopper role:floor kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX motor arch:hopper role:feeder kind:X60 count:1 reduction:3 out_free_rpm:2021.67 out_d_in:2 surface_free_ftps:17.64
+CX arch shooter lanes:1 width_in:16.75 axle_in:-8,0,34 wheel_d_in:4 hood_deg:82 hood_range_deg:82..82 settings:1 hood_top_in:41.3862..41.3862 mass_lb:8.5
+CX motor arch:shooter role:flywheel kind:X60 count:2 reduction:1.5 out_free_rpm:4043.33 out_d_in:4 surface_free_ftps:70.57
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:SCORE
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:SCORE
+CX conn intake.handoff_out p_in:11,0,13.125 d:-1,0,0 pose:SCORE
+CX conn intake.mount p_in:11.5,0,5 d:0,0,1 pose:SCORE
+CX conn intake.mouth p_in:6.6196,0,19.2031 d:0.5,0,-0.866 pose:SCORE
+CX conn intake.pivot p_in:11.5,0,9 d:0,-1,0 pose:SCORE
+CX conn hopper.feeder p_in:-13.7179,0,13.125 d:-0.1045,0,0.9945 pose:SCORE
+CX conn hopper.handoff_in p_in:11,0,13.125 d:-1,0,0 pose:SCORE
+CX conn hopper.handoff_out p_in:-15.1595,0,26.8405 d:-0.1045,0,0.9945 pose:SCORE
+CX conn hopper.mount p_in:2.9536,0,5 d:0,0,1 pose:SCORE
+CX conn shooter.exit1 p_in:-14.0192,0,37.8754 d:0.1392,0,0.9903 pose:SCORE
+CX conn shooter.handoff_in p_in:-15.1595,0,26.8405 d:-0.7071,0,0.7071 pose:SCORE
+CX conn shooter.mount p_in:-8,0,5 d:0,0,1 pose:SCORE
+CX conn shooter.pivot p_in:-8,0,34 d:0,-1,0 pose:SCORE
+CX handoff intake.handoff_out->hopper.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:0 OK
+CX handoff hopper.handoff_out->shooter.handoff_in gap_in:0 dx_in:0 dy_in:0 dz_in:0 turn_deg:39 OK
+CX check hopper holds:3 preload:1 OK
+CX mass total_lb:80.5 with_bumpers_lb:94.5 cg_in:-1.0029,0.1171,7.8264 pose:SCORE
+CX check mass r103_lb:67.49 limit_lb:115 margin_lb:47.51 r408_lb:81.49 r408_limit_lb:135 r408_margin_lb:53.51 battery_lb:13.01 (left out, R103 B) OK
+CX envelope pose:SCORE height_in:41.5 front_past_frame_in:0 back_past_frame_in:13.75 side_past_frame_in:0 extension OK
+CX footprint box_in:-26.75,-16.25,1.5,16.25,16.25,41.5 pose:SCORE
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green intake:orange storage:teal storage_walls:teal_see_through shooter:violet turret:yellow motors:black
+CX exit lane:1 p:-3.8611,1.9896,0.962 d:0.1392,0,0.9903 speed:14.7 setting:hood_82
+CX arc lane:1 closest_m:2.0075 apex_m:11.7661 t_s:2.88 points:145 setting:hood_82
+Regeneration complete

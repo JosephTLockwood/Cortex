@@ -1,0 +1,47 @@
+CX concept stand:5.5677,-0.1645 heading_deg:180 pose:stow name:C1R E: L1 chute, back funnel, roller intake
+CX poses list:stow,intake,station,reef_l1 shown:stow
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX joint name:intake.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:10,0,10 range:-34..95 stops:-39..100 value:stow=95,intake=-34,station=95,reef_l1=95
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:plate.chute_floor joint:robot box_in:-12.5,-8,24.0262,13.0301,8,41.104 lb:2.48
+CX link name:plate.intake_arm_left joint:intake.pivot box_in:0,9,-1.5,14,9.25,1.5 lb:1.02
+CX link name:plate.intake_arm_right joint:intake.pivot box_in:0,-9,-1.5,14,-8.75,1.5 lb:1.02
+CX link name:roller.intake_roller joint:intake.pivot box_in:13,-9,-1,15,9,1 lb:0.5
+CX link name:roller.chute_roller joint:robot box_in:11,-7,25,13,7,27 lb:0.5
+CX envelope pose:stow height_in:41.104 front_past_frame_in:0.0301 back_past_frame_in:0 side_past_frame_in:0 start_height OK WARNING sticks 0.03 in out of the frame perimeter stowed (starting overhang)
+CX envelope pose:intake height_in:41.104 front_past_frame_in:9.9948 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:station height_in:41.104 front_past_frame_in:0.0301 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l1 height_in:41.104 front_past_frame_in:0.0301 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX sweep from:stow to:intake steps:24 joints:OK link_clear_in:-1.0039 link_at:0 pair:roller.intake_roller/plate.chute_floor frame_clear_in:1.2043 frame_at:24 bumper_clear_in:-0.1911 bumper_at:23 floor_clear_in:0.7831 floor_at:24 height_in:41.104 height_at:0 extension_in:12.0332 extension_at:17 WARNING roller.intake_roller/plate.chute_floor pass 1 in into each other at step 0; a link passes 0.19 in into a bumper at step 23
+CX sweep from:intake to:station steps:24 joints:OK link_clear_in:-0.8849 link_at:21 pair:roller.intake_roller/plate.chute_floor frame_clear_in:1.2043 frame_at:0 bumper_clear_in:-0.5987 bumper_at:0 floor_clear_in:0.7831 floor_at:0 height_in:41.104 height_at:0 extension_in:12.0332 extension_at:7 WARNING roller.intake_roller/plate.chute_floor pass 0.88 in into each other at step 21; a link passes 0.6 in into a bumper at step 0
+CX sweep from:station to:reef_l1 steps:1 joints:OK link_clear_in:-1.0039 link_at:0 pair:roller.intake_roller/plate.chute_floor frame_clear_in:4.8693 frame_at:0 bumper_clear_in:4.3966 bumper_at:0 floor_clear_in:9.8693 floor_at:0 height_in:41.104 height_at:0 extension_in:0.0301 extension_at:0 WARNING roller.intake_roller/plate.chute_floor pass 1 in into each other at step 0
+CX sweep from:reef_l1 to:stow steps:1 joints:OK link_clear_in:-1.0039 link_at:0 pair:roller.intake_roller/plate.chute_floor frame_clear_in:4.8693 frame_at:0 bumper_clear_in:4.3966 bumper_at:0 floor_clear_in:9.8693 floor_at:0 height_in:41.104 height_at:0 extension_in:0.0301 extension_at:0 WARNING roller.intake_roller/plate.chute_floor pass 1 in into each other at step 0
+CX move from:stow to:intake t_s:0 slowest:none (no controller, 80 A stator: ESTIMATED)
+CX move from:intake to:station t_s:0 slowest:none (no controller, 80 A stator: ESTIMATED)
+CX move from:station to:reef_l1 t_s:0 slowest:none (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l1 to:stow t_s:0 slowest:none (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:60.53 with_bumpers_lb:74.53 cg_in:0.4062,0.0034,5.0818
+CX mass pose:intake total_lb:60.53 with_bumpers_lb:74.53 cg_in:0.6684,0.0034,4.6366
+CX mass pose:station total_lb:60.53 with_bumpers_lb:74.53 cg_in:0.4062,0.0034,5.0818
+CX mass pose:reef_l1 total_lb:60.53 with_bumpers_lb:74.53 cg_in:0.4062,0.0034,5.0818
+CX check mass r103_lb:47.52 limit_lb:115 margin_lb:67.48 r408_lb:61.52 r408_limit_lb:135 r408_margin_lb:73.48 battery_lb:13.01 (left out, R103 B) OK
+CX hold arch:robot joint:robot piece:coral at_in:-12,0,42 dir:-1,0,0 ends:front speed:0 poses:station
+CX hold arch:intake joint:intake.pivot piece:coral at_in:26,0,10 dir:1,0,0 ends:front speed:0 poses:intake
+CX arch exit name:chute joint:robot lanes:1 aim:none
+CX hold arch:chute joint:robot at_in:12.5,0,24.5 dir:0.8321,0,-0.5547 length_in:0 ends:front speed:1 poses:reef_l1 kind:place
+CX plate name:chute_floor joint:robot material:polycarb thick_in:0.125 flat_in:30.6x16 area_in2:459 lb:2.48 (ESTIMATED from the area)
+CX plate name:intake_arm_left joint:intake.pivot material:aluminum thick_in:0.25 flat_in:14x3 area_in2:42 lb:1.02 (ESTIMATED from the area)
+CX plate name:intake_arm_right joint:intake.pivot material:aluminum thick_in:0.25 flat_in:14x3 area_in2:42 lb:1.02 (ESTIMATED from the area)
+CX handoff intake_chute pose:stow gap_in:2.391 dx_in:1.1855 dy_in:0 dz_in:2.0764 turn_deg:51.31 WARNING the points are 2.39 in apart (allowed 2): something must carry the piece between them; the piece turns 51.31 deg (allowed 30)
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:stow
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:stow
+CX mate joint:intake.pivot kind:revolute parent:named child:named pose:stow
+CX footprint box_in:-16.25,-16.25,1.5,16.25,16.25,41.104 pose:stow
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:5.2502,-0.1645,0.6223 d:-0.8321,0,-0.5547 speed:1 setting:chute_reef_l1
+Regeneration complete

@@ -1,0 +1,106 @@
+CX concept stand:5.5648,-0.1645 heading_deg:180 pose:stow name:C1R A: leaning lift, tilting claw, coral and algae
+CX poses list:stow,intake,reef_l2,reef_l3,reef_l4,algae_low,algae_high,processor shown:stow
+CX limits height_max_in:none extension_max_in:18 start_height_max_in:42 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch elevator kind:elevator stages:2 rigging:cascade tube_in:36.91 travel_in:42 carriage_in:18x13.5 base_in:3,0,4.091 tilt_deg:5 chain_free_in_s:71.99 carriage_free_in_s:143.99 payload_lb:15.97 mass_lb:11.9
+CX check elevator overlap stage_overlap_in:14.91 min_in:6 carriage_room_in:1.41 rel_travel_in:21 (min ESTIMATED) OK
+CX check elevator hold force_lb:119.41 load_lb:19.64 rigging:cascade factor:2 margin:6.08 OK
+CX motor arch:elevator role:lift kind:X60 count:2 reduction:7.75 out_free_rpm:782.58 out_d_in:1.757 surface_free_ftps:6
+CX arch arm kind:arm parent:elevator.carriage pivot_in:8.3578,0,19.4325 length_in:16 effector_in:6x6.5x5 range:-61..100 stops:-66..105 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX joint name:elevator.lift kind:prismatic parent:elevator.mount parent_joint:robot axis:0.0872,0,0.9962 origin_in:3,0,4.091 range:0..42 stops:-0.25..42.25 value:stow=0,intake=0.947,reef_l2=25.87,reef_l3=41.72,reef_l4=41.93,algae_low=16.4,algae_high=21.8,processor=0
+CX joint name:elevator.stage2 kind:prismatic parent:elevator.mount parent_joint:robot axis:0.0872,0,0.9962 origin_in:3,0,4.091 range:0..21 stops:0..21 value:stow=0,intake=0.4735,reef_l2=12.935,reef_l3=20.86,reef_l4=20.965,algae_low=8.2,algae_high=10.9,processor=0 follows:elevator.lift table:0:0,42:21
+CX joint name:arm.pivot kind:revolute parent:elevator.carriage parent_joint:elevator.lift axis:0,-1,0 origin_in:8.3578,0,19.4325 range:-61..100 stops:-66..105 value:stow=95,intake=85,reef_l2=-55.09,reef_l3=-54.77,reef_l4=50.07,algae_low=0,algae_high=41,processor=-9
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:elevator.stage1_r joint:robot box_in:2.0038,-11.5,4.0038,7.2131,-10.5,40.9477 lb:2
+CX link name:elevator.stage1_l joint:robot box_in:2.0038,10.5,4.0038,7.2131,11.5,40.9477 lb:2
+CX link name:elevator.stage2_r joint:elevator.stage2 box_in:-0.909,-10.25,0.909,4.3003,-9.25,37.8529 lb:1.75
+CX link name:elevator.stage2_l joint:elevator.stage2 box_in:-0.909,9.25,0.909,4.3003,10.25,37.8529 lb:1.75
+CX link name:elevator.carriage joint:elevator.lift box_in:-0.8219,-9,1.9052,2.3471,9,15.5282 lb:2
+CX link name:elevator.motors joint:robot box_in:-0.8221,-1.3479,4.3515,2.2557,1.3479,10.1526 lb:2.4
+CX link name:arm.beam joint:arm.pivot box_in:-1,-2.5,-1.5,16,2.5,1.5 lb:4
+CX link name:arm.effector joint:arm.pivot box_in:10,-3.25,-2.5,16,3.25,2.5
+CX link name:arm.motor joint:elevator.lift box_in:2.0099,-5.35,11.9936,4.7057,-2.75,14.6894 lb:1.2
+CX check elevator pose:stow travel_in:0 range:0..42 stage_top_in:41.9439 carriage_top_in:19.6192 front_past_frame_in:-5.6997 back_past_frame_in:-12.1779 OK
+CX check elevator pose:intake travel_in:0.947 range:0..42 stage_top_in:42.4156 carriage_top_in:20.5626 front_past_frame_in:-5.6585 back_past_frame_in:-12.1779 OK
+CX check elevator pose:reef_l2 travel_in:25.87 range:0..42 stage_top_in:54.8297 carriage_top_in:45.3907 front_past_frame_in:-4.5724 back_past_frame_in:-12.1779 OK
+CX check elevator pose:reef_l3 travel_in:41.72 range:0..42 stage_top_in:62.7245 carriage_top_in:61.1804 front_past_frame_in:-3.8817 back_past_frame_in:-12.1779 OK
+CX check elevator pose:reef_l4 travel_in:41.93 range:0..42 stage_top_in:62.8291 carriage_top_in:61.3896 front_past_frame_in:-3.8725 back_past_frame_in:-12.1779 OK
+CX check elevator pose:algae_low travel_in:16.4 range:0..42 stage_top_in:50.1127 carriage_top_in:35.9568 front_past_frame_in:-4.9851 back_past_frame_in:-12.1779 OK
+CX check elevator pose:algae_high travel_in:21.8 range:0..42 stage_top_in:52.8024 carriage_top_in:41.3362 front_past_frame_in:-4.7497 back_past_frame_in:-12.1779 OK
+CX check elevator pose:processor travel_in:0 range:0..42 stage_top_in:41.9439 carriage_top_in:19.6192 front_past_frame_in:-5.6997 back_past_frame_in:-12.1779 OK
+CX check arm pose:stow angle_deg:95 range:-61..100 stops:-66..105 OK
+CX check arm pose:stow tip_in:6.9633,0,35.3717 top_in:35.5896 front_past_frame_in:-3.0233 back_past_frame_in:-17.4728 side_past_frame_in:-9.75 clear_frame_in:13.3056 clear_bumper_in:12.9344 clear_floor_in:18.3056 OK
+CX check arm pose:intake angle_deg:85 range:-61..100 stops:-66..105 OK
+CX check arm pose:intake tip_in:9.8348,0,36.3151 top_in:36.5329 front_past_frame_in:-0.6747 back_past_frame_in:-19.8214 side_past_frame_in:-9.75 clear_frame_in:14.249 clear_bumper_in:13.6189 clear_floor_in:19.249 OK
+CX check arm pose:reef_l2 angle_deg:-55.09 range:-61..100 stops:-66..105 OK
+CX check arm pose:reef_l2 tip_in:19.7692,0,32.0833 top_in:46.8826 front_past_frame_in:8.8193 back_past_frame_in:-21.8102 side_past_frame_in:-9.75 clear_frame_in:26.083 clear_bumper_in:24.6963 clear_floor_in:30.6526 OK
+CX check arm pose:reef_l3 angle_deg:-54.77 range:-61..100 stops:-66..105 OK
+CX check arm pose:reef_l3 tip_in:21.2237,0,47.9243 top_in:62.6759 front_past_frame_in:10.2658 back_past_frame_in:-23.1918 side_past_frame_in:-9.75 clear_frame_in:41.9402 clear_bumper_in:40.5882 clear_floor_in:46.4822 OK
+CX check arm pose:reef_l4 angle_deg:50.07 range:-61..100 stops:-66..105 OK
+CX check arm pose:reef_l4 tip_in:22.2819,0,73.4723 top_in:75.0769 front_past_frame_in:11.1989 back_past_frame_in:-23.2202 side_past_frame_in:-9.75 clear_frame_in:54.4734 clear_bumper_in:53.4755 clear_floor_in:59.4734 OK
+CX check arm pose:algae_low angle_deg:0 range:-61..100 stops:-66..105 OK
+CX check arm pose:algae_low tip_in:25.7872,0,35.7701 top_in:38.2701 front_past_frame_in:12.7872 back_past_frame_in:-21.7872 side_past_frame_in:-9.75 clear_frame_in:29.0735 clear_bumper_in:27.4986 clear_floor_in:33.2701 OK
+CX check arm pose:algae_high angle_deg:41 range:-61..100 stops:-66..105 OK
+CX check arm pose:algae_high tip_in:22.3332,0,51.6465 top_in:53.5333 front_past_frame_in:10.9733 back_past_frame_in:-21.519 side_past_frame_in:-9.75 clear_frame_in:34.3615 clear_bumper_in:33.456 clear_floor_in:39.3615 OK
+CX check arm pose:processor angle_deg:-9 range:-61..100 stops:-66..105 OK
+CX check arm pose:processor tip_in:24.1608,0,16.9296 top_in:21.0705 front_past_frame_in:11.5519 back_past_frame_in:-20.1355 side_past_frame_in:-9.75 clear_frame_in:11.4717 clear_bumper_in:9.5331 clear_floor_in:14.4604 OK
+CX check arm torque gravity_nm:3.62 at_deg:0 level_share:1 hold_nm:91.76 margin:25.38 OK
+CX envelope pose:stow height_in:41.9439 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK
+CX envelope pose:intake height_in:42.4156 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l2 height_in:54.8297 front_past_frame_in:8.8193 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l3 height_in:62.7245 front_past_frame_in:10.2658 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:reef_l4 height_in:75.0769 front_past_frame_in:11.1989 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:algae_low height_in:50.1127 front_past_frame_in:12.7872 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:algae_high height_in:53.5333 front_past_frame_in:10.9733 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX envelope pose:processor height_in:41.9439 front_past_frame_in:11.5519 back_past_frame_in:0 side_past_frame_in:0 extension OK
+CX sweep from:stow to:intake steps:4 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/arm.effector frame_clear_in:0 frame_at:0 bumper_clear_in:2.75 bumper_at:0 floor_clear_in:5 floor_at:0 height_in:42.4156 height_at:4 extension_in:-0.6747 extension_at:4 OK
+CX sweep from:intake to:reef_l2 steps:24 joints:OK link_clear_in:6 link_at:0 pair:elevator.stage2_r/arm.effector frame_clear_in:0.4717 frame_at:0 bumper_clear_in:2.75 bumper_at:0 floor_clear_in:5.4717 floor_at:0 height_in:54.8297 height_at:24 extension_in:13.1026 extension_at:17 OK
+CX sweep from:reef_l2 to:reef_l3 steps:24 joints:OK link_clear_in:6.7608 link_at:0 pair:elevator.stage2_r/arm.beam frame_clear_in:12.8858 frame_at:0 bumper_clear_in:12.1998 bumper_at:0 floor_clear_in:17.8858 floor_at:0 height_in:62.7245 height_at:24 extension_in:10.2658 extension_at:24 OK
+CX sweep from:reef_l3 to:reef_l4 steps:24 joints:OK link_clear_in:6.8348 link_at:0 pair:elevator.stage2_r/arm.beam frame_clear_in:20.7807 frame_at:0 bumper_clear_in:19.9709 bumper_at:0 floor_clear_in:25.7807 floor_at:0 height_in:75.0769 height_at:24 extension_in:15.1909 extension_at:15 OK
+CX sweep from:reef_l4 to:algae_low steps:24 joints:OK link_clear_in:6.7914 link_at:19 pair:elevator.stage2_r/arm.beam frame_clear_in:8.1688 frame_at:24 bumper_clear_in:7.6782 bumper_at:24 floor_clear_in:13.1688 floor_at:24 height_in:75.0769 height_at:0 extension_in:13.5748 extension_at:15 OK
+CX sweep from:algae_low to:algae_high steps:17 joints:OK link_clear_in:6.7553 link_at:17 pair:elevator.stage2_r/arm.beam frame_clear_in:8.1688 frame_at:0 bumper_clear_in:7.6782 bumper_at:0 floor_clear_in:13.1688 floor_at:0 height_in:53.5333 height_at:17 extension_in:13.0948 extension_at:5 OK
+CX sweep from:algae_high to:processor steps:24 joints:OK link_clear_in:6.75 link_at:23 pair:elevator.stage2_r/arm.beam frame_clear_in:0 frame_at:24 bumper_clear_in:2.75 bumper_at:22 floor_clear_in:5 floor_at:24 height_in:53.5333 height_at:0 extension_in:12.3771 extension_at:12 OK
+CX sweep from:processor to:stow steps:24 joints:OK link_clear_in:6 link_at:21 pair:elevator.stage2_r/arm.effector frame_clear_in:0 frame_at:0 bumper_clear_in:2.75 bumper_at:0 floor_clear_in:5 floor_at:0 height_in:41.9439 height_at:0 extension_in:11.5519 extension_at:0 OK
+CX move from:stow to:intake t_s:0.044 slowest:elevator.lift elevator.lift:0.044 arm.pivot:0.028 (no controller, 80 A stator: ESTIMATED)
+CX move from:intake to:reef_l2 t_s:0.248 slowest:elevator.lift elevator.lift:0.248 arm.pivot:0.244 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l2 to:reef_l3 t_s:0.184 slowest:elevator.lift elevator.lift:0.184 arm.pivot:0.004 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l3 to:reef_l4 t_s:0.184 slowest:arm.pivot elevator.lift:0.02 arm.pivot:0.184 (no controller, 80 A stator: ESTIMATED)
+CX move from:reef_l4 to:algae_low t_s:0.228 slowest:elevator.lift elevator.lift:0.228 arm.pivot:0.096 (no controller, 80 A stator: ESTIMATED)
+CX move from:algae_low to:algae_high t_s:0.104 slowest:elevator.lift elevator.lift:0.104 arm.pivot:0.08 (no controller, 80 A stator: ESTIMATED)
+CX move from:algae_high to:processor t_s:0.2 slowest:elevator.lift elevator.lift:0.2 arm.pivot:0.096 (no controller, 80 A stator: ESTIMATED)
+CX move from:processor to:stow t_s:0.184 slowest:arm.pivot elevator.lift:0 arm.pivot:0.184 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:72.1 with_bumpers_lb:86.1 cg_in:0.9589,-0.0564,6.7565
+CX mass pose:intake total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.0282,-0.0564,6.8546
+CX mass pose:reef_l2 total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.423,-0.0564,8.8026
+CX mass pose:reef_l3 total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.5682,-0.0564,10.445
+CX mass pose:reef_l4 total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.5928,-0.0564,11.0186
+CX mass pose:algae_low total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.4863,-0.0564,8.1077
+CX mass pose:algae_high total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.4497,-0.0564,8.8955
+CX mass pose:processor total_lb:72.1 with_bumpers_lb:86.1 cg_in:1.3334,-0.0564,6.3549
+CX check mass r103_lb:59.09 limit_lb:115 margin_lb:55.91 r408_lb:73.09 r408_limit_lb:135 r408_margin_lb:61.91 battery_lb:13.01 (left out, R103 B) OK
+CX check place pose:reef_l2 tip_in:19.7692,0,32.0833 target_in:19.77,0,32.08 off_in:0.0034 piece_below_level_deg:25.09 want_deg:35.09 OK
+CX check place pose:reef_l3 tip_in:21.2237,0,47.9243 target_in:21.22,0,47.93 off_in:0.0068 piece_below_level_deg:24.77 want_deg:34.77 OK
+CX check place pose:reef_l4 tip_in:22.2819,0,73.4723 target_in:22.28,0,73.48 off_in:0.008 piece_below_level_deg:80.07 want_deg:89.93 OK
+CX hold arch:arm joint:arm.pivot at_in:24.3578,0,19.4325 dir:0.866,0,0.5 ends:front speed:1 poses:stow,intake,reef_l2,reef_l3,algae_low,algae_high,processor
+CX hold arch:arm joint:arm.pivot at_in:24.3578,0,19.4325 dir:-0.866,0,-0.5 ends:front speed:1 poses:reef_l4
+CX hold arch:arm joint:arm.pivot piece:algae at_in:24.3578,0,19.4325 dir:1,0,0 length_in:0 ends:front speed:1 poses:algae_low,algae_high,processor
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:stow
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:stow
+CX conn elevator.carriage p_in:4.7588,0,12.7205 d:0.9962,0,-0.0872 pose:stow
+CX conn elevator.mount p_in:3,0,4.091 d:0,0,1 pose:stow
+CX conn arm.pivot p_in:8.3578,0,19.4325 d:0,-1,0 pose:stow
+CX conn arm.tip p_in:6.9633,0,35.3717 d:-0.0872,0,0.9962 pose:stow
+CX mate joint:elevator.lift kind:prismatic parent:named child:named pose:stow
+CX mate joint:elevator.stage2 kind:prismatic parent:named child:named pose:stow
+CX mate joint:arm.pivot kind:revolute parent:named child:named pose:stow
+CX footprint box_in:-16.25,-16.25,1.5,16.25,16.25,41.9439 pose:stow
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:5.0627,-0.1645,0.8149 d:-0.9056,0,-0.424 speed:1 setting:arm_reef_l2 axis:-0.9056,0,-0.424
+CX exit lane:1 p:5.0257,-0.1645,1.2173 d:-0.908,0,-0.419 speed:1 setting:arm_reef_l3 axis:-0.908,0,-0.419
+CX exit lane:1 p:4.9988,-0.1645,1.8662 d:0.1724,0,-0.985 speed:1 setting:arm_reef_l4 axis:0.1724,0,-0.985
+Regeneration complete
