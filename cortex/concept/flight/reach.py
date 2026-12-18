@@ -23,6 +23,8 @@ BEARINGS_DEG = (0, 90, 180, 270)   # sides tried when a target can be approached
 SPEED_STEP = 0.25                  # m/s between release speeds tried; a speed window is counted in these steps
 SPEED_MIN = 0.5                    # m/s: slower than this is a drop, not a toss
 CARRY = 3                          # joint settings per place to stand that go on to the real field
+PLACE_SPEED_MAX = 2.5             # m/s: an exit printed slower than this places (FeatureScript's EXIT_SHOT_MS) and
+                                   # is flown no faster than it says, even in a concept with a shooter
 SPEED_MAX = 15.0                   # m/s (49 ft/s): the fastest release tried; the report says what speed a shot needs
 BACK_STEP_M = 0.0254               # how far short a blocked robot is: backed off along its approach this much at a time
 BACK_MAX_M = 0.61                  # up to 24 in
@@ -52,14 +54,17 @@ def box_points(box) -> np.ndarray:
 
 def rig_points(concept: Concept, setting: str | None):
     """(points on every link's box at the pose a setting stands for, robot frame m; which are a bumper's), from the
-    CX joint / link lines; None when the concept has no rig or the setting names no pose. Cached on the concept."""
+    CX joint / link lines; None when the concept has no rig or the setting names no pose. A setting with an aim value
+    (`<exit>_<pose>@<v>`) stands its aim joint at that value. Cached on the concept."""
     rig = concept.rig
     pose = rig.pose_of(setting) if rig is not None and setting else None
     if pose is None:
         return None
+    aim = rig.aim_of(setting)
+    key = pose if aim is None else (pose, aim)
     cache = concept.__dict__.setdefault("_rig_points", {})
-    if pose not in cache:
-        v = rig.pose_values(pose)
+    if key not in cache:
+        v = rig.setting_values(setting)
         out, bump = [], []
         for lk in rig.links.values():
             o = np.zeros(3) if lk.joint == "robot" else rig.joints[lk.joint].origin
@@ -67,8 +72,8 @@ def rig_points(concept: Concept, setting: str | None):
             m = rig.place(v, lk.joint)
             out.append((pts @ m[:3, :3].T + m[:3, 3]) * 0.0254)
             bump.append(np.full(len(pts), "bumper" in lk.name))
-        cache[pose] = (np.vstack(out), np.concatenate(bump))
-    return cache[pose]
+        cache[key] = (np.vstack(out), np.concatenate(bump))
+    return cache[key]
 
 
 def touches(field, concept: Concept, where, setting: str | None = None, mark: dict | None = None,
@@ -209,16 +214,27 @@ def search(concept: Concept, field, mark: dict, game: str, root: Path = pack.GAM
                     f"{'below' if mark['entry'][2] < 0 else 'above'} level"}
     if not cases:
         return out | {"nowhere": True}
-    lanes = len(cases[0][4])
     n, m = len(speeds), len(cases)
-    P, D, A = (np.repeat(np.array([c[k] for c in cases]), n, axis=0) for k in (4, 5, 6))
-    code, raw = _fly(None, pc, mark, P, D, A, np.tile(speeds, m))
-    good = (code >= RIM).all(1).reshape(m, n)
-    k = int(raw["closest"].argmin())
-    why = np.bincount(raw["why"], minlength=len(WHY))[1:]
-    out["nearest"] = (float(raw["closest"][k]), raw["off"][k], int(why.argmax()) + 1 if why.any() else 0,
-                      cases[k // (n * lanes)][2], float(speeds[(k // lanes) % n]))
-    out["tried"] = m * n * lanes
+    # exits with different lane counts (an arm's tip and a 2-lane shooter in one concept) are flown apart
+    good = np.zeros((m, n), dtype=bool)
+    why = np.zeros(len(WHY) - 1, dtype=int)
+    near = None
+    for lanes in sorted({len(c[4]) for c in cases}):
+        idx = [k for k, c in enumerate(cases) if len(c[4]) == lanes]
+        P, D, A = (np.repeat(np.array([cases[k][j] for k in idx]), n, axis=0) for j in (4, 5, 6))
+        code, raw = _fly(None, pc, mark, P, D, A, np.tile(speeds, len(idx)))
+        good[idx] = (code >= RIM).all(1).reshape(len(idx), n)
+        why += np.bincount(raw["why"], minlength=len(WHY))[1:]
+        k = int(raw["closest"].argmin())
+        if near is None or raw["closest"][k] < near[0]:
+            near = (float(raw["closest"][k]), raw["off"][k], cases[idx[k // (n * lanes)]][2],
+                    float(speeds[(k // lanes) % n]))
+        out["tried"] += len(idx) * n * lanes
+    for k, c in enumerate(cases):
+        sp = sets[c[0]].speed
+        if sp is not None and sp < PLACE_SPEED_MAX:
+            good[k] &= speeds <= sp + 1e-9
+    out["nearest"] = (near[0], near[1], int(why.argmax()) + 1 if why.any() else 0, near[2], near[3])
     out["why"] = why                                     # misses by reason (WHY[1:]), nothing in the way
     # per place to stand, the CARRY settings with the most speeds that go in move on to the real field
     score = good.sum(1)

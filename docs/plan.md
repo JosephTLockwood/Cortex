@@ -37,10 +37,10 @@ flowchart LR
 
 | Id | Step | Needs | Done when | Status |
 |---|---|---|---|---|
-| A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [ ] |
+| A2 | **First.** FRCShaper Beta 10: try "link your own FeatureScripts" with the Cortex library (can students run our features from FRCShaper?); re-check the cards and buttons the page helper reads, nest DXF download, AdvantageScope export | | we know whether FRCShaper can run our features and how; `docs/capabilities.md` FRCShaper section says checked; the two human steps retried | [~] 2026-12-17: linked FeatureScripts is a swap of seven fixed slots, not a way to add ours (capabilities.md); card helpers checked on Beta 10; the two human steps still to retry (Joe) |
 | A1 | Merge into `main`: `claude/kickoff-cleanup` (all of 2026-12-16/17's work), `claude/musing-nobel-ee6a19` (four-bar intake research and geometry; it already holds `claude/buy-print-make-research`), `claude/elated-moore-cdd009` (the building-pieces plan, a doc) | lead's OK | `main` has them; tests and lint pass on `main` | [x] 2026-12-17: 273 tests pass |
 | A3 | Release library version L1.7 (exam fixes, speed cap, roller shooter) | A1, lead's OK | the example concepts build on L1.7 with no new warnings | [ ] |
-| B1 | Release points and held points on any pivot or slide (pieces plan step 1) | A2, A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [ ] |
+| B1 | Release points and held points on any pivot or slide (pieces plan step 1) | A2, A1 | a test concept prints exits from an arm tip and from a slide; reach and verdict read them; old recordings judge the same | [x] 2026-12-17: `cxExit`, `cxHoldOn`, `d.exits`, `d.holds`, aim settings `<exit>_<pose>@<v>`; Joint Bench 40/40; the test concept `b1_exits` (reef elevator + arm, its tip a `cxExit`, a back slide with an aimed 2-lane exit) recorded as `tests/concept/data/b1_exits_cx.txt`: its arm exits equal the old tip lines, reach flies its aim settings, verdict judges it; 282 tests pass |
 | B2 | Intake and hopper as pieces like the elevator (step 2) | B1 | the shooter example rebuilt from pieces prints the same handoff lines | [ ] |
 | B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [ ] |
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
@@ -54,6 +54,13 @@ mechanism ahead): B4 V intake, the four-bar intake block, the telescope search f
 re-run wait for a game or a reason. Ids are not reused.
 
 ### Parked (found mid-step; not done until it is put on the graph)
+
+- `fs_lint` misses a variable declared twice in one scope (Onshape: "Variable ts already declared"); found in B1.
+- Exit settings are not checked against the height and extension limits (pieces plan: such a setting prints no exit).
+- The arm's own tip code (`tips` in `cxRigRobot`, the arm branch of `cxRigHolds`) is still there beside `cxExit`;
+  it goes when every concept prints its tip through `cxExit` (the pieces plan's step 1 deletion, moved to D1).
+- A concept with a shot exit is judged wholly by arcs; its place exits are capped at their own speed
+  (`reach.PLACE_SPEED_MAX`), but a miss's "closest" line can still name a faster release. Step 5 (D1) fixes both.
 
 - Ring pieces counted as balls in the hopper (holds −1): fix when a game has rings.
 - Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.

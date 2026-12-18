@@ -2649,18 +2649,92 @@ export function cxHoldLinesDrop(rig is map, s is map, poses is array, drop) retu
     for (var h in holds)
     {
         const q = h.deg * degree;
-        var l = "hold arch:" ~ s.name ~ " joint:" ~ s.name ~ ".pivot" ~ (h.piece == undefined ? "" : " piece:" ~ h.piece)
-            ~ " at_in:" ~ inV(s.pivot + h.at) ~ " dir:" ~ dV(vector(cos(q), 0, sin(q)));
-        if (h.len != undefined)
-            l ~= " length_in:" ~ r4(h.len / inch);
-        l ~= " ends:" ~ h.ends ~ " speed:" ~ r4(h.speed) ~ " poses:";
-        for (var i = 0; i < size(h.poses); i += 1)
-            l ~= (i > 0 ? "," : "") ~ h.poses[i];
-        if (h.tilt != undefined)
-            l ~= " tilt_max_deg:" ~ r2(h.tilt);
-        out = append(out, l);
+        var g = cxHoldOn(s.name ~ ".pivot", h.piece, s.pivot + h.at, vector(cos(q), 0, sin(q)), h.len, h.ends, h.speed, h.poses);
+        g.tilt = h.tilt;
+        out = append(out, cxHoldLine(s.name, g));
     }
     return out;
+}
+
+export function cxHoldOn(joint is string, piece, at is Vector, dir is Vector, len, ends is string, speed is number, poses is array) returns map
+{
+    return { "joint" : joint, "piece" : piece, "at" : at, "dir" : dir, "len" : len, "ends" : ends, "speed" : speed, "poses" : poses };
+}
+
+// one `hold` line (the capability table's): h from cxHoldOn, plus optional tilt (deg) and kind ("shot" | "place")
+export function cxHoldLine(arch is string, h is map) returns string
+{
+    var l = "hold arch:" ~ arch ~ " joint:" ~ h.joint ~ (h.piece == undefined ? "" : " piece:" ~ h.piece)
+        ~ " at_in:" ~ inV(h.at) ~ " dir:" ~ dV(normalize(h.dir));
+    if (h.len != undefined)
+        l ~= " length_in:" ~ r4(h.len / inch);
+    l ~= " ends:" ~ h.ends ~ " speed:" ~ r4(h.speed) ~ " poses:";
+    for (var i = 0; i < size(h.poses); i += 1)
+        l ~= (i > 0 ? "," : "") ~ h.poses[i];
+    if (h.tilt != undefined)
+        l ~= " tilt_max_deg:" ~ r2(h.tilt);
+    if (h.kind != undefined)
+        l ~= " kind:" ~ h.kind;
+    return l;
+}
+
+// faster than this (m/s) an exit shoots (`kind:shot`, judged by its arcs); slower, it places. ESTIMATED: a claw lets
+// go at about 1 m/s, the slowest flywheel shot is several
+const EXIT_SHOT_MS = 2.5;
+
+// A release point on any joint's link (pieces plan step 1): a piece leaves at `at` along `dir` (home, robot frame, on
+// the link `joint` moves) at up to `speed` m/s. `lanes` exits side by side, `pitch` (length) apart, across the robot.
+// `poses`: where it releases. `aim`: undefined, or { joint, values } a joint swept through those values inside each
+// pose (a hood, a roller box's angle): one setting per value, `<name>_<pose>@<v>`, never a pose of its own (no sweeps
+// run between them). Settings are not checked against the limits yet: the poses' sweeps are.
+export function cxExit(name is string, joint is string, at is Vector, dir is Vector, speed is number, lanes is number, pitch, poses is array, aim) returns map
+{
+    return { "name" : name, "joint" : joint, "at" : at, "dir" : dir, "speed" : speed, "lanes" : lanes,
+            "pitch" : pitch == undefined ? 0 * inch : pitch, "poses" : poses, "aim" : aim };
+}
+
+// an exit's settings: [{ setting, pose, ps (a point per lane), d (unit way out) }], home robot frame
+export function cxExitSettings(rig is map, e is map) returns array
+{
+    var out = [];
+    for (var pose in e.poses)
+    {
+        const base = cxRigAt(rig, pose);
+        const vals = e.aim == undefined ? [undefined] : e.aim.values;
+        for (var a in vals)
+        {
+            var v = base;
+            var setting = e.name ~ "_" ~ pose;
+            if (a != undefined)
+            {
+                var dr = base;
+                dr[e.aim.joint] = a;
+                v = cxRigValues(rig, dr);
+                setting ~= "@" ~ r2(a);
+            }
+            const Tp = placeOn(rig, v, e.joint);
+            const p = Tp * e.at;
+            const d = normalize(Tp.linear * e.dir);
+            // lanes across the robot: its y made square to the way out (y itself for a shot along x)
+            var side = vector(0, 1, 0) - dot(vector(0, 1, 0), d) * d;
+            side = norm(side) < 1e-6 ? vector(1, 0, 0) : normalize(side);
+            var ps = [];
+            for (var k = 0; k < e.lanes; k += 1)
+                ps = append(ps, p + side * (e.pitch * (k - (e.lanes - 1) / 2)));
+            out = append(out, { "setting" : setting, "pose" : pose, "ps" : ps, "d" : d });
+        }
+    }
+    return out;
+}
+
+// an exit's home-frame lines: the marker `verdict` keys on and its hold for the capability table
+export function cxExitLines(e is map) returns array
+{
+    const kind = e.speed > EXIT_SHOT_MS ? "shot" : "place";
+    var h = cxHoldOn(e.joint, undefined, e.at, e.dir, 0 * inch, "front", e.speed, e.poses);
+    h.kind = kind;
+    return ["arch exit name:" ~ e.name ~ " joint:" ~ e.joint ~ " lanes:" ~ e.lanes ~ " aim:" ~ (e.aim == undefined ? "none" : e.aim.joint),
+            cxHoldLine(e.name, h)];
 }
 
 export function cxArmJoint(s is map) returns map
@@ -3588,6 +3662,19 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
         }
         lines = concatenateArrays([lines, cxHoldLinesDrop(rig, s, d.poses, d.dropTol)]);
     }
+    // held points and release points on any joint (d.holds: cxHoldOn maps; d.exits: cxExit maps)
+    if (d.holds != undefined)
+        for (var h in d.holds)
+        {
+            lines = append(lines, cxHoldLine(h.joint == "robot" ? "robot" : archOf(h.joint), h));
+        }
+    var exits = [];
+    if (d.exits != undefined)
+        for (var e in d.exits)
+        {
+            lines = concatenateArrays([lines, cxExitLines(e)]);
+            exits = append(exits, { "e" : e, "settings" : cxExitSettings(rig, e) });
+        }
     lines = concatenateArrays([lines, plateLines]);
     // the piece path (d.handoffs): where the piece leaves one part and enters the next, each a point and the way the
     // piece moves, on a joint ("robot": fixed; home frame, robot coordinates), checked at a pose:
@@ -3691,7 +3778,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             cs = append(cs, cxRigPlace(rig, shown, l.joint) * c);
     const fb = boundsOf(cs);
     lines = append(lines, "footprint box_in:" ~ inV(fb[0]) ~ "," ~ inV(fb[1]) ~ " pose:" ~ shownPose);
-    return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
+    return { "lines" : lines, "rig" : rig, "links" : links, "parts" : parts, "tips" : tips, "exits" : exits, "arms" : arms, "elev" : elev, "fs" : fs, "frame" : frame,
             "sweeps" : sweeps, "pairs" : pairs, "swept" : swept, "lb" : lb, "ob" : ob };
 }
 
@@ -3720,6 +3807,11 @@ export function cxRigConceptBuild(context is Context, id is Id, d is map, name i
                     ~ (t.a == undefined ? "" : " axis:" ~ dV(T.linear * t.a)));
         }
     }
+    for (var x in r.exits)
+        for (var st in x.settings)
+            for (var k = 0; k < size(st.ps); k += 1)
+                println("CX exit lane:" ~ (k + 1) ~ " p:" ~ mV(T * st.ps[k]) ~ " d:" ~ dV(T.linear * st.d) ~ " speed:" ~ r4(x.e.speed)
+                        ~ " setting:" ~ st.setting);
     return r;
 }
 
@@ -4342,6 +4434,27 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
             && size(fl) == 2 && match(fl[0], ".* poses:s,a").hasMatch && match(fl[1], ".* poses:b tilt_max_deg:40").hasMatch;
         cases = append(cases, ["hold_flip", "holds:" ~ size(fh) ~ (size(fh) == 2 ? " deg:" ~ fh[0].deg ~ "/" ~ fh[1].deg : "") ~ " lines:" ~ size(fl),
                     flipOk, "180 for s,a; 0 for b, tilt_max_deg:40 on b only"]);
+        // 5b release and held points on any joint (pieces plan step 1): the arm fa with a slide sl.lift beside it. An exit
+        // at fa's tip (20 in out), aimed by fa itself through 0 and 90 at pose a: (20,0,20) along x, then (0,0,40) up.
+        // An exit on the slide, 6 in up its carriage, 2 lanes 6 in apart, at pose b (the slide at 30): (-8,+-3,40) up,
+        // 8 m/s, so a shot. A hold on the slide prints its own joint
+        const exRig = cxRigAdd(frig, cxJoint("sl", "lift", "prismatic", "frame.side", "robot", vector(0, 0, 1), w(-8, 0, 4), [0, 30], [0, 30],
+                    { "s" : 0, "a" : 10, "b" : 30 }));
+        const exTip = cxExit("tip", "fa.pivot", w(20, 0, 20), vector(1, 0, 0), 1, 1, undefined, ["a"], { "joint" : "fa.pivot", "values" : [0, 90] });
+        const exTop = cxExit("top", "sl.lift", w(-8, 0, 10), vector(0, 0, 1), 8, 2, 6 * inch, ["b"], undefined);
+        const exTs = cxExitSettings(exRig, exTip);
+        const exSs = cxExitSettings(exRig, exTop);
+        const exTl = cxExitLines(exTop);
+        const exHl = cxHoldLine("sl", cxHoldOn("sl.lift", "coral", w(-8, 0, 10), vector(0, 0, 1), undefined, "front", 1, ["b"]));
+        const exOk = size(exTs) == 2 && exTs[0].setting == "tip_a@0" && exTs[1].setting == "tip_a@90"
+            && norm(exTs[0].ps[0] - w(20, 0, 20)) < 1e-6 * inch && norm(exTs[1].ps[0] - w(0, 0, 40)) < 1e-6 * inch && norm(exTs[1].d - vector(0, 0, 1)) < 1e-9
+            && size(exSs) == 1 && exSs[0].setting == "top_b" && size(exSs[0].ps) == 2
+            && norm(exSs[0].ps[0] - w(-8, -3, 40)) < 1e-6 * inch && norm(exSs[0].ps[1] - w(-8, 3, 40)) < 1e-6 * inch
+            && exTl[0] == "arch exit name:top joint:sl.lift lanes:2 aim:none" && match(exTl[1], "hold arch:top joint:sl\\.lift .* kind:shot").hasMatch
+            && match(exHl, "hold arch:sl joint:sl\\.lift piece:coral at_in:-8,0,10 dir:0,0,1 ends:front .*poses:b").hasMatch;
+        cases = append(cases, ["exit_any_joint", "tip:" ~ (size(exTs) == 2 ? inV(exTs[0].ps[0]) ~ "/" ~ inV(exTs[1].ps[0]) : "?") ~ " top:"
+                    ~ (size(exSs) == 1 ? inV(exSs[0].ps[0]) ~ "/" ~ inV(exSs[0].ps[1]) : "?") ~ " marker:" ~ exTl[0],
+                    exOk, "tip 20,0,20 / 0,0,40; top -8,-3,40 / -8,3,40; shot; the slide's hold on sl.lift"]);
         // 6 a concept's own parts and piece path: a 1 lb box fixed on the robot prints its link, and a handoff from a point
         // on the slide (0,0,20) to one fixed at (31,0,20): out (the slide at 30, the arm level) they are 1 in apart (OK
         // within 2), in they are 31 apart (WARNING)

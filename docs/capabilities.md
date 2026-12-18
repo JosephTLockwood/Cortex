@@ -48,15 +48,28 @@ docs only; **part** = some of it tested. FRCShaper's full catalogue: `docs/resea
   after undoes the whole run.
 - Keys: `shift+A` auto-assembler, `shift+L` assembly check, `shift+O` tidy (Part Studios and assemblies, Beta 10;
   was `shift+F`), `shift+B` calculator, `A` part search, `shift+K` quick settings, `shift+M` nest (Part Studio).
-- **Beta 10 (2026-12-17 release notes, not yet re-checked here):** smaller popups, combined buttons and one-time
-  hints (they may cover a card the first time: close them), a quick setup page on first install. Nest: download the
-  layout as DXF, default sheets, small parts in big parts' holes. Typed offset for wheels and motion parts; one
-  custom spacer instead of a COTS stack; link your own FeatureScripts; the auto-assembler uses tapped holes round
-  bearings for retention and detects mirrored and patterned parts; AdvantageScope and Blender export fixed for some
-  parts. Re-check `cx.card()` and `cx.shaperButtons()` against the new popups before relying on them.
+- **Beta 10 (2026-12-17 release notes):** smaller popups, combined buttons and one-time hints (they may cover a card
+  the first time: close them), a quick setup page on first install. Nest: download the layout as DXF, default
+  sheets, small parts in big parts' holes. Typed offset for wheels and motion parts; one custom spacer instead of a
+  COTS stack; the auto-assembler uses tapped holes round bearings for retention and detects mirrored and patterned
+  parts; AdvantageScope and Blender export fixed for some parts.
+- **"Linked FeatureScripts" (Beta 10; checked 2026-12-17, A2): a swap, not a plug-in.** FRCShaper's settings page
+  (Claude can't open it: `chrome-extension://` pages are blocked; the user does) lists seven fixed slots: Robot
+  shaft, Robot spacer, Robot frame, Robot nut strip, FTC Shaft, Origin Cube, Sheet layout. Each tool fills its
+  feature's dialog **by input name**; a slot can point at another version or fork of that feature only if it takes
+  the same inputs under the same names. **Our features can't become FRCShaper cards**, and none of ours matches a
+  slot. Leave every slot on FRCShaper's version: shaft and spacer already point at "Alex's FeatureScripts"
+  (`9cffa92db8b62219498f89af`), the same FRCDesign features the placer calls. Sheet layout is linked at a version
+  (`c45956bd159c37926df1355b/v/51ed42a35492b49f2485b3d5`): when it lands in a Part Studio, list that pin rather
+  than call it unpinned. For students to run **our** features from a menu, use Onshape's own feature toolbar
+  ("Add custom features", the Cortex Library at its current version), not FRCShaper.
+- `shift+K` quick settings (Beta 10): Cards on/off, Standards (FRC / FTC, in / mm), Theme, Accent, "Open FRCShaper"
+  (opens the extension's window, which Claude can't see).
 - Cards render in **two shadow roots**: `#frcshaper-host` (assembly check, per-click cards) and
   `#frcshaper-worker-host` (the auto-assembler plan). Read both (`cx.card()`); click its buttons with real clicks at
-  their positions (`cx.shaperButtons(re)`); `cx.click` doesn't trigger them.
+  their positions (`cx.shaperButtons(re)`); `cx.click` doesn't trigger them. Re-checked on Beta 10 (2026-12-17):
+  both read the quick settings box and the Nest window's title bar, and the click points land. The Nest window
+  (`shift+M` with parts selected) still shows only its title bar under automation: its body isn't in the page.
 - **No card appears while Isolate is on**: hide parts instead.
 - When FRCShaper needs a FeatureScript it adds it to the document: that's an import we didn't pin. After a run in a
   Part Studio, check the feature list and pin or remove it.

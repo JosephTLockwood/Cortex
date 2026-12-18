@@ -46,6 +46,14 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
 - **Tips**: an arm's tip at each pose is also printed as `CX exit lane:1 p:<x,y,z m> d:<dx,dy,dz> speed:<m/s>
   setting:<arch>_<pose>` (field frame, the reader in `cortex/concept/cx.py`), so `fly` treats placing as a short
   toss.
+- **Release points and held points on any joint** (`d.exits`: `cxExit`; `d.holds`: `cxHoldOn`; pieces plan
+  step 1): an exit prints `CX arch exit name:<exit> joint:<joint> lanes:<n> aim:<joint>|none`, its hold
+  `CX hold arch:<exit> joint:<joint> at_in dir length_in:0 ends:front speed poses kind:shot|place` (home frame;
+  `kind:shot` above 2.5 m/s, ESTIMATED: `verdict` then judges the concept by its arcs), and one `CX exit` line per
+  lane and setting, `setting:<exit>_<pose>`, or `<exit>_<pose>@<v>` with the aim joint at `<v>` inside the pose
+  (`Rig.setting_values`; no sweeps run between aim values, and they are not yet checked against the limits). A
+  `cxHoldOn` hold prints `CX hold arch:<the joint's arch> joint:<joint> ...` with a full `dir`. The reach search
+  flies an exit printed under 2.5 m/s no faster than its own speed, and exits of different lane counts apart.
 
 - **`CX sweep`** (the lead, 2026-12-07): one line per move, from the joint helper (`cxSweepMove` in
   `archetypes.fs`), the worst value of each check over the move's steps and the step where it happens (0 is the

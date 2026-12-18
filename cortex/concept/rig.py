@@ -3,7 +3,9 @@
 
 - The chain is put back together by the product of exponentials at home (`Rig.place`), followers by their tables.
 - The sweeps are the FeatureScript's (`CX sweep`, one per move): read, not redone.
-- `CX hold` lines: what the last arm's effector holds, where and which way it leaves (`Rig.holds`).
+- `CX hold` lines: what a joint's link holds, where and which way it leaves (`Rig.holds`).
+- `CX arch exit` lines: a release point on a joint's link (`Rig.exits`); its settings are `<exit>_<pose>`, or
+  `<exit>_<pose>@<v>` with its aim joint at `<v>` inside the pose (`Rig.setting_values`).
 A concept with no `CX joint` line has no rig (`parse` returns None): a shooter.
 """
 from dataclasses import dataclass, field
@@ -72,6 +74,7 @@ class Rig:
     sweeps: list[dict]            # the CX sweep lines' fields, `ok` (bool) and `line` added
     checks: list[str] = field(default_factory=list)   # the CX check / envelope lines that name a joint's block
     holds: list[dict] = field(default_factory=list)   # the CX hold lines' fields
+    exits: dict[str, dict] = field(default_factory=dict)   # CX arch exit lines' fields by exit name
 
     # ---- the chain -------------------------------------------------------------------------------
     def values(self, driven: dict[str, float]) -> dict[str, float]:
@@ -132,16 +135,41 @@ class Rig:
         return out
 
     def pose_of(self, setting: str) -> str | None:
-        """The pose a `CX exit` setting stands for (`<arch>_<pose>`)."""
+        """The pose a `CX exit` setting stands for (`<arch>_<pose>`, or `<exit>_<pose>@<v>`)."""
+        base = setting.split("@", 1)[0]
         for p in sorted(self.poses, key=len, reverse=True):
-            if setting.endswith("_" + p):
+            if base.endswith("_" + p):
                 return p
         return None
+
+    def aim_of(self, setting: str) -> tuple[str, float] | None:
+        """(the aim joint, its value) a `<exit>_<pose>@<v>` setting holds, or None (no `@`, or no aim joint)."""
+        if "@" not in setting:
+            return None
+        base, v = setting.rsplit("@", 1)
+        pose = self.pose_of(setting)
+        ex = self.exits.get(base.removesuffix("_" + pose)) if pose else None
+        joint = ex.get("aim") if ex else None
+        if not joint or joint == "none" or joint not in self.joints:
+            return None
+        return joint, float(v)
+
+    def setting_values(self, setting: str) -> dict[str, float] | None:
+        """Every joint's value at a setting: its pose's, the aim joint set to the setting's `@<v>`."""
+        pose = self.pose_of(setting)
+        if pose is None:
+            return None
+        aim = self.aim_of(setting)
+        if aim is None:
+            return self.pose_values(pose)
+        driven = {n: j.values.get(pose, 0.0) for n, j in self.joints.items()}
+        driven[aim[0]] = aim[1]
+        return self.values(driven)
 
 
 def parse(lines: list[str]) -> Rig | None:
     """The rig in a concept's CX lines, or None when it has no joint."""
-    joints, links, sweeps, checks, holds = {}, {}, [], [], []
+    joints, links, sweeps, checks, holds, exits = {}, {}, [], [], [], {}
     poses, shown, limits = [], None, {}
     for ln in lines:
         f = dict(PAIR.findall(ln))
@@ -170,10 +198,12 @@ def parse(lines: list[str]) -> Rig | None:
             sweeps.append(s)
         elif ln.startswith(("CX check ", "CX arch ", "CX envelope ")):
             checks.append(ln)
+            if ln.startswith("CX arch exit ") and "name" in f:
+                exits[f["name"]] = dict(f)
         elif ln.startswith("CX hold "):
             holds.append(dict(f))
     if not joints:
         return None
     if not poses:
         poses = list(next(iter(joints.values())).values)
-    return Rig(poses, shown, limits, joints, links, sweeps, checks, holds)
+    return Rig(poses, shown, limits, joints, links, sweeps, checks, holds, exits)

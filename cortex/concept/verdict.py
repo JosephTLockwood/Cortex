@@ -123,8 +123,9 @@ def judge(text: str, game: str, want: dict, field) -> list[Line]:
     cols, marks = _columns(game)
     f = facts(text)
     out = _unknown(want.get("score", []), cols, "target") + _unknown(want.get("pickup", []), cols, "pickup")
-    # a shooter is judged by its arcs (fly), whatever joints it has (a turret prints one); else the rig's table
-    if re.search(r"^CX arch shooter ", text, re.M):
+    # a shooter is judged by its arcs (fly), whatever joints it has (a turret prints one): the shooter template
+    # (`CX arch shooter`) or a release point that shoots (`CX hold ... kind:shot`); else the rig's table
+    if re.search(r"^CX arch shooter ", text, re.M) or re.search(r"^CX hold .* kind:shot\b", text, re.M):
         out += _shooter(concept, field, game, want, cols, marks)
     elif concept.rig is not None:
         out += _rig(concept, field, game, want, cols)
