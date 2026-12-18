@@ -110,3 +110,18 @@ def test_the_benches_pass_with_a_case_per_recipe():
     assert any("worst_in:0 worst_deg:0" in ln for ln in cases if "recipe_hood_exits" in ln)
     joints = lines("b3_joint_bench_cx.txt")
     assert "CX bench joints cases_pass:40/40" in joints
+
+
+def test_a_rollers_box_is_its_cylinder_not_padded_at_its_ends():
+    # the rig boxed a roller with its radius added along its axle too (since 2026-12-12): the shooter example's 23.64 in
+    # flywheel read 28.77 in, 1.88 in past a 25 in frame's sides. Rebuilt after the fix, only that box and the side
+    # overhang it made change
+    old, new = lines(RIG), lines("b3_rig_rollerfix_cx.txt")
+    changed = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
+    assert {a.split(" ", 2)[1] for a, _ in changed} == {"link", "envelope"} and len(changed) == 4
+    (box,) = [ln for ln in new if ln.startswith("CX link name:roller.shooter_flywheel ")]
+    assert "box_in:-10.5625,-11.82,10.4375,-5.4375,11.82,15.5625 " in box
+    assert all(" side_past_frame_in:0 " in ln for ln in new if ln.startswith("CX envelope "))
+    bench = lines("b3_joint_bench_rollerfix_cx.txt")
+    assert "CX bench joints cases_pass:41/41" in bench
+    assert any(ln.startswith("CX bench rig_roller_box ") and ln.endswith(" PASS") for ln in bench)

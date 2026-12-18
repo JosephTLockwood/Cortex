@@ -3798,7 +3798,9 @@ export function cxRigRobot(context is Context, id is Id, d0 is map, T is Transfo
             cxLook(context, q, ro.name, "roller");
             if (lb > 0)
                 cxMass(context, [q], lb, ro.name);
-            const r = vector(1, 1, 1) * ro.dia / 2 * inch;
+            // the cylinder's own box: its radius round the axle, none along it (each axis gets R * sqrt(1 - u_i^2))
+            const u = normalize(ro.b - ro.a);
+            const r = vector(sqrt(max(0, 1 - u[0] * u[0])), sqrt(max(0, 1 - u[1] * u[1])), sqrt(max(0, 1 - u[2] * u[2]))) * ro.dia / 2 * inch;
             const b = boundsOf([ro.a - r, ro.a + r, ro.b - r, ro.b + r]);
             links = append(links, cxLink("roller." ~ ro.name, ro.joint, b[0], b[1], lb));
             extras = append(extras, { "q" : q, "lb" : lb, "joint" : ro.joint, "c" : (ro.a + ro.b) / 2 });
@@ -5007,11 +5009,14 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         var xStart = false;
         var xPlate = false;
         var xStack = 0;
+        var xRollBox = false;
         for (var l in xr.lines)
         {
             xPlate = xPlate || match(l, "plate name:chute joint:robot material:polycarb thick_in:0.125 flat_in:10x5 area_in2:50 lb:0.27 .*").hasMatch;
             if (match(l, "(plate name:st_(left|right) .*flat_in:6x3 .*|link name:roller\\.st_roller[12] .*)").hasMatch)
                 xStack += 1;
+            // a roller's box is the cylinder's: 2 in round its axle, 6 in along it, not padded at its ends
+            xRollBox = xRollBox || match(l, "link name:roller\\.st_roller1 joint:robot box_in:-11,-3,29,-9,3,31 .*").hasMatch;
             xStart = xStart || match(l, "envelope pose:in .*start_height.*").hasMatch;
             xLink = xLink || match(l, "link name:custom\\.box joint:robot .*lb:1").hasMatch;
             xOut = xOut || match(l, "handoff feed pose:out gap_in:1 .* OK").hasMatch;
@@ -5019,6 +5024,7 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
         }
         cases = append(cases, ["rig_extras_handoffs", "link:" ~ xLink ~ " out_ok:" ~ xOut ~ " in_warn:" ~ xIn ~ " start_at_in:" ~ xStart,
                     xLink && xOut && xIn && xStart, "the box's link; out 1 in OK; in 31 in WARNING; no stow pose: the start checks at in"]);
+        cases = append(cases, ["rig_roller_box", "st_roller1 box -11,-3,29,-9,3,31:" ~ xRollBox, xRollBox, "true (the axle's ends not padded)"]);
         cases = append(cases, ["rig_plates", "chute:" ~ xPlate ~ " stack_lines:" ~ xStack ~ " side_plates_in:" ~ inV(st.plates[0].origin) ~ "/" ~ inV(st.plates[1].origin),
                     xPlate && xStack == 4 && norm(st.plates[0].origin - w(-10, -3.25, 30)) < 1e-6 * inch && norm(st.plates[1].origin - w(-10, 3, 30)) < 1e-6 * inch,
                     "chute 10x5, 50 in2, 0.27 lb; 2 side plates 6x3 (rollers 5 x 2 + 0.5 round) and 2 roller links; plates from y -3.25 and 3"]);
