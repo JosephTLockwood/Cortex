@@ -1,0 +1,48 @@
+CX concept stand:6.3598,1.26 heading_deg:0 pose:blue_grid_cube_high name:b6_limits: the search's P best on Charged Up's cube nodes
+CX poses list:stow,blue_grid_cube_mid,blue_grid_cube_high shown:blue_grid_cube_high
+CX limits height_max_in:78 extension_max_in:48 start_height_max_in:54 bumper_gap_in:1
+CX arch frame size_in:26x26 perimeter_in:104 deck_in:5 bumper_in:3.25 bumper_z_in:1.5..6 outside_bumpers_in:32.5x32.5 mass_lb:55 bumpers_lb:14
+CX arch arm kind:arm parent:frame.mount pivot_in:10,0,40 length_in:34 effector_in:6x6.5x5 range:-26..240 stops:-31..245 free_deg_s:606.5 mass_lb:5.2
+CX motor arch:arm role:pivot kind:X60 count:1 reduction:60 out_free_rpm:101.08
+CX joint name:arm.pivot kind:revolute parent:frame.mount parent_joint:robot axis:0,-1,0 origin_in:10,0,40 range:-26..240 stops:-31..245 value:stow=235,blue_grid_cube_mid=-21,blue_grid_cube_high=0
+CX link name:frame.drive joint:robot box_in:-13,-13,1.75,13,13,5 lb:55
+CX link name:frame.bumper_front joint:robot box_in:13,-16.25,1.5,16.25,16.25,6 lb:14
+CX link name:frame.bumper_back joint:robot box_in:-16.25,-16.25,1.5,-13,16.25,6
+CX link name:frame.bumper_left joint:robot box_in:-13,13,1.5,13,16.25,6
+CX link name:frame.bumper_right joint:robot box_in:-13,-16.25,1.5,13,-13,6
+CX link name:arm.beam joint:arm.pivot box_in:-1,-2.5,-1.5,34,2.5,1.5 lb:4
+CX link name:arm.effector joint:arm.pivot box_in:28,-3.25,-2.5,34,3.25,2.5
+CX link name:arm.motor joint:robot box_in:6.6521,-5.35,36.6521,9.3479,-2.75,39.3479 lb:1.2
+CX check arm pose:stow angle_deg:235 range:-26..240 stops:-31..245 OK
+CX check arm pose:stow tip_in:-9.5016,0,12.1488 top_in:41.6795 front_past_frame_in:-1.1977 back_past_frame_in:-1.4505 side_past_frame_in:-9.75 clear_frame_in:5.7149 clear_bumper_in:7.0932 clear_floor_in:10.7149 OK
+CX check arm pose:blue_grid_cube_mid angle_deg:-21 range:-26..240 stops:-31..245 OK
+CX check arm pose:blue_grid_cube_mid tip_in:41.7417,0,27.8155 top_in:41.7587 front_past_frame_in:29.6377 back_past_frame_in:-21.5289 side_past_frame_in:-9.75 clear_frame_in:30.1105 clear_bumper_in:28.0052 clear_floor_in:25.4815 OK
+CX check arm pose:blue_grid_cube_high angle_deg:0 range:-26..240 stops:-31..245 OK
+CX check arm pose:blue_grid_cube_high tip_in:44,0,40 top_in:42.5 front_past_frame_in:31 back_past_frame_in:-22 side_past_frame_in:-9.75 clear_frame_in:33.5 clear_bumper_in:32.5 clear_floor_in:37.5 OK
+CX check arm torque gravity_nm:7.68 at_deg:0 level_share:1 hold_nm:91.76 margin:11.94 OK
+CX envelope pose:stow height_in:41.6795 front_past_frame_in:0 back_past_frame_in:0 side_past_frame_in:0 start_height OK start_overhang OK height OK
+CX envelope pose:blue_grid_cube_mid height_in:41.7587 front_past_frame_in:29.6377 back_past_frame_in:0 side_past_frame_in:0 extension OK height OK
+CX envelope pose:blue_grid_cube_high height_in:42.5 front_past_frame_in:31 back_past_frame_in:0 side_past_frame_in:0 extension OK height OK
+CX sweep from:stow to:blue_grid_cube_mid steps:24 joints:OK link_clear_in:none link_at:-1 pair:none frame_clear_in:5.7149 frame_at:0 bumper_clear_in:7.0932 bumper_at:0 floor_clear_in:10.7149 floor_at:0 height_in:74.0917 height_at:14 extension_in:31.014 extension_at:22 OK
+CX sweep from:blue_grid_cube_mid to:blue_grid_cube_high steps:9 joints:OK link_clear_in:none link_at:-1 pair:none frame_clear_in:30.1105 frame_at:0 bumper_clear_in:28.0052 bumper_at:0 floor_clear_in:25.4815 floor_at:0 height_in:42.5 height_at:9 extension_in:31.0907 extension_at:7 OK
+CX sweep from:blue_grid_cube_high to:stow steps:24 joints:OK link_clear_in:none link_at:-1 pair:none frame_clear_in:5.7149 frame_at:24 bumper_clear_in:7.0932 bumper_at:24 floor_clear_in:10.7149 floor_at:24 height_in:74.0636 height_at:9 extension_in:31 extension_at:0 OK
+CX move from:stow to:blue_grid_cube_mid t_s:0.488 slowest:arm.pivot arm.pivot:0.488 (no controller, 80 A stator: ESTIMATED)
+CX move from:blue_grid_cube_mid to:blue_grid_cube_high t_s:0.088 slowest:arm.pivot arm.pivot:0.088 (no controller, 80 A stator: ESTIMATED)
+CX move from:blue_grid_cube_high to:stow t_s:0.452 slowest:arm.pivot arm.pivot:0.452 (no controller, 80 A stator: ESTIMATED)
+CX mass pose:stow total_lb:60.2 with_bumpers_lb:74.2 cg_in:0.1583,-0.0655,5.2515
+CX mass pose:blue_grid_cube_mid total_lb:60.2 with_bumpers_lb:74.2 cg_in:1.4989,-0.0655,5.6614
+CX mass pose:blue_grid_cube_high total_lb:60.2 with_bumpers_lb:74.2 cg_in:1.558,-0.0655,5.9801
+CX check mass r103_lb:47.19 limit_lb:115 margin_lb:67.81 r408_lb:61.19 r408_limit_lb:135 r408_margin_lb:73.81 battery_lb:13.01 (left out, R103 B) OK
+CX check place pose:blue_grid_cube_mid tip_in:41.7417,0,27.8155 target_in:41.74,0,25.34 off_in:2.4755 piece_below_level_deg:69 OK
+CX check place pose:blue_grid_cube_high tip_in:44,0,40 target_in:44,0,37.28 off_in:2.72 piece_below_level_deg:90 OK
+CX hold arch:arm joint:arm.pivot at_in:44,0,40 dir:0,0,-1 ends:front speed:1 poses:stow,blue_grid_cube_mid,blue_grid_cube_high
+CX conn frame.front p_in:13,0,5 d:0,0,1 pose:blue_grid_cube_high
+CX conn frame.mount p_in:0,0,5 d:0,0,1 pose:blue_grid_cube_high
+CX conn arm.pivot p_in:10,0,40 d:0,-1,0 pose:blue_grid_cube_high
+CX conn arm.tip p_in:44,0,40 d:1,0,0 pose:blue_grid_cube_high
+CX mate joint:arm.pivot kind:revolute parent:named child:named pose:blue_grid_cube_high
+CX footprint box_in:-16.25,-16.25,1.5,44,16.25,42.5 pose:blue_grid_cube_high
+CX look frame:dark_grey wheels:black bumpers:red battery:black electronics:green elevator:aluminium arm:orange wrist:orange motors:black
+CX exit lane:1 p:7.42,1.26,0.7065 d:-0.3584,0,-0.9336 speed:1 setting:arm_blue_grid_cube_mid axis:-0.3584,0,-0.9336
+CX exit lane:1 p:7.4774,1.26,1.016 d:0,0,-1 speed:1 setting:arm_blue_grid_cube_high axis:0,0,-1
+Regeneration complete

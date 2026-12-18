@@ -149,9 +149,15 @@ def check_result(res, gs, fam):
     assert min(m["stow_in"], m["stow_overhang_in"], m["field_in"], m["bumper_in"], m["extension_in"]) >= 0
 
 
-def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places):
+@pytest.fixture(scope="module")
+def elevator_arm(places):
     gs, prof = places
-    outcomes, frame, rl = search.search(GAME, gs, prof, ["elevator_arm"], frame=search.Frame())
+    return search.search(GAME, gs, prof, ["elevator_arm"], frame=search.Frame())
+
+
+def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places, elevator_arm):
+    gs, prof = places
+    outcomes, frame, rl = elevator_arm
     (out,) = outcomes
     assert out.results, out.why
     assert out.seconds < 15                                                  # seconds, not minutes
@@ -164,7 +170,7 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places):
     assert list(best.sizes.values()) == [3, 5.5, 7, 18, 30] and best.score == pytest.approx(1.8, abs=0.05)
     assert [r.score for r in out.results] == sorted((r.score for r in out.results), reverse=True)
     # what /concept builds from: the keys a concept file sets over cxRigDefaults()
-    keys = search.keys(out.results[0], frame)
+    keys = search.keys(out.results[0], frame, rl)
     for k in ('d.poses = ["stow", "reef_l2", "reef_l3", "reef_l4"];', "e.values = {", "e.tubeLen = 37 * inch;",
               "cxElevatorConn(e).carriage.p + w(", "arm.values = {", "arm.pieceDeg = ",
               'arm.exitPoses = ["reef_l2", "reef_l3", "reef_l4"];', "d.targets = {", "d.targetDeg = {",
@@ -173,6 +179,21 @@ def test_an_elevator_with_an_arm_places_on_l2_l3_and_l4(places):
     text = "\n".join(search.lines(outcomes, gs, frame, rl))
     assert "S-P (an elevator with an arm): 6480 sizes" in text
     assert "concept keys for the best (S-P, an elevator with an arm)" in text
+
+
+def test_the_keys_set_the_games_limits_not_the_librarys(elevator_arm):
+    # B6: FeatureScript cannot read the rules, so the keys carry them; cxRigDefaults() has REEFSCAPE's 18 / 42 in
+    (out,), frame, rl = elevator_arm
+    reef = search.keys(out.results[0], frame, rl)
+    assert "d.startMax = 42 * inch;" in reef and "d.extMax = 18 * inch;" in reef and "d.heightMax" not in reef
+    rebuilt = search.rules("rebuilt_2026")                                   # 30 in start, 12 in out, 30 in roof
+    assert (rebuilt.start, rebuilt.ext) != (42, 18)
+    keys = search.keys(out.results[0], frame, rebuilt)
+    for k in ("d.startMax = 30 * inch;", "d.extMax = 12 * inch;", "d.heightMax = 30 * inch;"):
+        assert k in keys, k
+    assert "42 * inch" not in keys and "d.extMax = 18" not in keys
+    # the elevator's tubes follow the game's start height too (they were sized from the library's 42 in)
+    assert f"e.tubeLen = {search._n(30 - search.BASE_Z - 1)} * inch;" in keys
 
 
 def test_a_fixed_effector_cannot_meet_two_ways_in_and_says_a_wrist_would(places):
@@ -204,7 +225,7 @@ def test_an_arm_with_a_wrist_reaches_what_the_four_bar_did_and_says_when_a_paral
     assert out.results[0].score >= 5.0
     for res in out.results:
         check_result(res, two, search.Chain("P-P", frame, rl))
-    keys = search.keys(out.results[0], frame)
+    keys = search.keys(out.results[0], frame, rl)
     assert 'cxArmSpec("arm", "frame.mount", "robot"' in keys and "d.arms = [arm, wrist];" in keys
     assert 'cxArmSpec("wrist", "arm.tip", "arm.pivot", arm.pivot + vector(arm.length' in keys
     assert "wrist.pieceDeg = " in keys and 'wrist.exitPoses = ["reef_l2", "reef_l3"];' in keys
@@ -221,7 +242,7 @@ def test_an_elevator_on_a_pivot_is_found_with_no_class_of_its_own(places):
     for res in out.results:
         check_result(res, gs, fam)
         assert max(v["telescope"] for v in res.poses.values()) <= fam.travel(fam.parts[1], res.sizes)
-    keys = search.keys(out.results[0], frame)
+    keys = search.keys(out.results[0], frame, rl)
     for k in ('var telescope = cxElevatorSpec(', 'telescope.parentJoint = "arm.pivot";',
               "telescope.tilt = 90 * degree;",
               'cxArmSpec("wrist", "telescope.carriage", "telescope.lift", cxElevatorConn(telescope).carriage.p',

@@ -83,8 +83,9 @@ them) starts at step 6.
    with the robot standing as close as the field lets its bumpers come. It keeps the geometries that reach every target with the piece's way in, stow under
    the starting height inside the perimeter, clear the bumpers by `bumperGap` and stay inside the extension limit,
    ranked by the smallest margin (inches); about a minute with the field mesh, all shapes. For the best it prints
-   the keys to set over `cxRigDefaults()` (poses, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, a
-   telescope as an elevator spec in `arms`, `pieceDeg`, `exitPoses`): copy them into the concept file below, then add
+   the keys to set over `cxRigDefaults()` (poses, the game's limits `startMax`, `extMax` and `heightMax` from its
+   pack's `rules.yaml`, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, a telescope as an elevator
+   spec in `arms`, `pieceDeg`, `exitPoses`): copy them into the concept file below, then add
    the plates, rollers and hand-offs. A shape with no result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
    effector against two ways in says a wrist would): write that into the brief, it is the answer to "why not a
    single arm". The search is geometry only: whether the piece settles is still `capability`'s, after the build.
@@ -120,6 +121,7 @@ them) starts at step 6.
    |---|---|
    | `poses`, `shown` | the pose names the concept uses (pickups, places, stow); the one drawn, or `"all"` for every pose at once. Name the pickup pose `intake`: `capability` times moves from it (else from the first pose) |
    | `view` | `!definition.checks`: the feature's "Run the checks" box, **default true** (off: drawn only, no sweeps) |
+   | `startMax`, `extMax`, `heightMax` | the game's limits, from its pack's `rules.yaml` (`starting_height_max`, `extension_max`, `height_max`, or `undefined` when it has none); the search's keys print them. **Set them**: FeatureScript can't read the rules, `cxRigDefaults()` has the library's 42 / 18 in (REEFSCAPE's), and `verdict` refuses a concept whose start height is not the game's |
    | `standX`, `standY`, `heading` | where it stands to place, field frame (the target marker's stand) |
    | `targets`, `targetDeg` | per place pose: where the piece should be (robot frame) and its angle (0 level, 90 straight down) |
    | `targetTol`, `targetDegTol` | how far off counts as there (3 in, `PIECE_DEG_TOL`) |

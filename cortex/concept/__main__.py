@@ -313,7 +313,7 @@ def _search(args) -> int:
         print(f"no chain {', '.join(bad)} (have: {', '.join(search.SHAPES)}; aliases {', '.join(search.ALIASES)})")
         return 1
     outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top)
-    print(search.as_json(outcomes, frame) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
+    print(search.as_json(outcomes, frame, rl) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
     return 0 if any(o.results for o in outcomes) else 1
 
 

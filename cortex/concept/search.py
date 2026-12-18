@@ -1163,11 +1163,21 @@ def _range(vals: dict) -> tuple[float, float]:
     return float(np.floor(min(vals.values()) - 5)), float(np.ceil(max(vals.values()) + 5))
 
 
-def _common(res: Result, frame: Frame) -> list[str]:
+def _limits(rl: Rules) -> list[str]:
+    """The game's limits (its pack's rules.yaml), which FeatureScript cannot read: cxRigDefaults() has the library's
+    18 in extension and 42 in start height, and verdict refuses a concept whose start height differs."""
+    out = [f"d.startMax = {_n(rl.start)} * inch;   // the game's rules: starting_height_max",
+           f"d.extMax = {_n(rl.ext)} * inch;   // extension_max"]
+    if rl.height is not None:
+        out.append(f"d.heightMax = {_n(rl.height)} * inch;   // height_max")
+    return out
+
+
+def _common(res: Result, frame: Frame, rl: Rules) -> list[str]:
     places = [p for p, v in res.poses.items() if p != "stow" and "goal" in v]
     first = res.poses[places[0]] if places else None
     out = [f'd.poses = [{", ".join(chr(34) + p + chr(34) for p in res.poses)}];',
-           'd.startPose = "stow";']
+           'd.startPose = "stow";'] + _limits(rl)
     if frame.length != 26.0 or frame.width != 26.0:
         out.append(f"d.length = {_n(frame.length)} * inch;\nd.width = {_n(frame.width)} * inch;")
     targets = {p: res.poses[p] for p in places if not p.startswith("intake")}
@@ -1184,16 +1194,16 @@ def _common(res: Result, frame: Frame) -> list[str]:
     return out
 
 
-def keys(res: Result, frame: Frame, family: Chain | None = None) -> str:
-    """The lines a concept file sets over `cxRigDefaults()` for a result (docs/kickoff.md, step 3): a slide on the
-    frame is `d.elevator`; pivots, telescopes (an elevator spec on an arm) and a fixed effector are `d.arms` in chain
-    order; the last arm holds the piece (pieceDeg, exitPoses)."""
-    ch = family or Chain(res.family, frame, Rules())
+def keys(res: Result, frame: Frame, rl: Rules, family: Chain | None = None) -> str:
+    """The lines a concept file sets over `cxRigDefaults()` for a result (docs/kickoff.md, step 3): the game's limits
+    (`rl`, from `rules(game)`); a slide on the frame is `d.elevator`; pivots, telescopes (an elevator spec on an arm)
+    and a fixed effector are `d.arms` in chain order; the last arm holds the piece (pieceDeg, exitPoses)."""
+    ch = family or Chain(res.family, frame, rl)
     s = res.sizes
     places = [p for p, v in res.poses.items() if p != "stow" and "intake" not in p]
     head = [f"// geometry search: {res.family} ({res.name}), margin {res.score:.1f} in ("
             + ", ".join(f"{k} {v:.1f}" for k, v in res.margins.items() if v < FAR) + ")"]
-    out = head + _common(res, frame)
+    out = head + _common(res, frame, rl)
     exits = "[" + ", ".join(f'"{p}"' for p in places) + "]"
     first = ch.parts[0]
     if first.kind == "slide":
@@ -1309,11 +1319,11 @@ def lines(outcomes: list[Outcome], gs: list[Goal], frame: Frame, rl: Rules) -> l
     best = max((r for o in outcomes for r in o.results), key=lambda r: (r.score, -r.motion), default=None)
     if best:
         out.append(f"concept keys for the best ({best.family}, {best.name}), over cxRigDefaults():")
-        out += ["  " + ln for ln in keys(best, frame).splitlines()]
+        out += ["  " + ln for ln in keys(best, frame, rl).splitlines()]
     return out
 
 
-def as_json(outcomes: list[Outcome], frame: Frame) -> str:
+def as_json(outcomes: list[Outcome], frame: Frame, rl: Rules) -> str:
     def clean(v):
         if isinstance(v, dict):
             return {k: clean(x) for k, x in v.items()}
@@ -1325,6 +1335,7 @@ def as_json(outcomes: list[Outcome], frame: Frame) -> str:
     data = [{"family": o.family, "name": o.name, "sizes_tried": o.combos, "seconds": round(o.seconds, 2),
              "why": o.why,
              "results": [clean({"sizes": r.sizes, "poses": r.poses, "margins": r.margins, "score": r.score,
-                                "motion": r.motion, "warnings": r.warnings, "notes": r.notes, "keys": keys(r, frame)})
+                                "motion": r.motion, "warnings": r.warnings, "notes": r.notes,
+                                "keys": keys(r, frame, rl)})
                          for r in o.results]} for o in outcomes]
     return json.dumps(data, indent=1)

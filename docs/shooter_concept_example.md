@@ -77,7 +77,12 @@ against `b3_rig_cx.txt`). Use this form when the shooter rides something (an ele
 template has no key for:
 
 ```
-var d = cxRigDefaults();          // then d.poses = ["stow", "intake", "score"], the limits, the stand, as above
+var d = cxRigDefaults();          // then d.poses = ["stow", "intake", "score"], the stand, as above
+// the game's limits: its pack's rules.yaml (starting_height_max, extension_max, height_max; `search.rules(game)`),
+// not cxRigDefaults()' 42 / 18 in. REBUILT starts at 30 in; heightMax here is the lowest roof (the 22 in trench)
+d.startMax = 30 * inch;
+d.extMax = k.extMax;
+d.heightMax = k.heightMax;
 d.elevator = undefined;
 d.arms = [];
 const fs = cxFrameKeys(k);        // k: the map of keys above
@@ -92,5 +97,5 @@ d.hopper.meet = mergeMaps(shooter.entry, { "pose" : "intake" });
 cxRigConceptBuild(context, id, d, "S as rig pieces");
 ```
 
-Set `d.startMax` to the game's starting height and `d.heightMax` to the lowest roof: `verdict` refuses lines whose
-starting height is not the game's.
+Set `d.startMax` to the game's starting height (`starting_height_max`), `d.extMax` to its `extension_max` and
+`d.heightMax` to the lowest roof: `verdict` refuses lines whose starting height is not the game's.

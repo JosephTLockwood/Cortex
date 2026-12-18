@@ -2,7 +2,9 @@
 
 A game-neutral starting point for an elevator or arm concept (`docs/kickoff.md`, step 3). Copy it to
 `featurescript/concepts/<name>.fs`, rename the enum and the feature, set the import to the current library version
-(`docs/pins.md`), then replace every number with the game's. Robot frame, inches: x forward, y left, z up.
+(`docs/pins.md`), then replace every number with the game's, the limits first (`d.startMax`, `d.extMax`,
+`d.heightMax`: a concept left on `cxRigDefaults()`' 42 / 18 in is checked against the wrong game, and `verdict`
+refuses it when the start height differs). Robot frame, inches: x forward, y left, z up.
 
 ```
 FeatureScript 3132;
@@ -39,6 +41,11 @@ export const aElevator = defineFeature(function(context is Context, id is Id, de
     }
     {
         var d = cxRigDefaults();
+        // the game's limits: its pack's rules.yaml (starting_height_max, extension_max, height_max; the geometry
+        // search prints them). FeatureScript can't read the rules, and cxRigDefaults() has the library's 42 / 18 in
+        d.startMax = 42 * inch;
+        d.extMax = 18 * inch;
+        d.heightMax = undefined;            // the game has no in-match height; else set it
         d.poses = ["pickup", "low", "high"];
         d.shown = definition.pose == APose.ALL ? "all" : (definition.pose == APose.PICKUP ? "pickup"
                 : (definition.pose == APose.LOW ? "low" : "high"));
