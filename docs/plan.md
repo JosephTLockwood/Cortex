@@ -25,7 +25,7 @@ flowchart LR
   A1[A1 Merge branches] --> B1[B1 Release + held points on any joint]
   A1 --> B6[B6 Game limits in rig concepts]
   A1 --> B7[B7 Search chains of pieces]
-  B7 --> C1
+  B7 --> B8[B8 Simplest shape first + elevator tilt] --> C1
   A3[A3 Library L1.7] --> C1
   B1 --> B2[B2 Intake + hopper as pieces] --> B3[B3 Shooter from pieces]
   B3 --> C1[C1 Dry run]
@@ -45,7 +45,8 @@ flowchart LR
 | B3 | The shooter from pieces, the hood a real pivot (step 3) | B2 | the shooter example built from pieces prints the template's exit lines; as a check of the pieces (not a new block), Claude composes a shooter on an elevator and it builds | [x] 2026-12-17: `cxHoodShooter` (hood a real revolute `<name>.hood`), `cxRollerBox`, `cxTurretOn`, `d.recipes`; the shooter example as a rig (`b3_rig_cx.txt`) prints the template's (`b3_template_cx.txt`) 40 exits, 0 in and 1e-6 deg apart, and the same verdict; a roller box on an elevator's carriage (`b3_elevator_cx.txt`) builds and verdict reads it; archetype bench 34/34 (4 `recipe_*` cases), joint bench 40/40; exit lanes now turn with their link (a turret); then a roller's link box fixed (it was padded along its axle by its radius since 2026-12-12, so the example's flywheel read 1.88 in past the frame's sides): joint bench 41/41 (`rig_roller_box`), `b3_rig_rollerfix_cx.txt` |
 | B6 | A bug, not a mechanism: rig concepts start with the game's extension and start height, not the library's 18 and 42 in | A1 | a new rig concept prints the pack's limits | [ ] |
 | B7 | The geometry search (`cortex/concept/search.py`) searches chains of pivots and slides (up to three joints) instead of four families written in code (arm, elevator, elevator + arm, four-bar); results named by what they are ("an elevator with a wrist"). Runs alongside B1 to B3 in its own session (different files). If not ready by the dry run, kickoff keeps the current search | A1 | `search` finds an elevator on a pivot with no family for it; it matches the current search's results on its tests; a search takes a few minutes; then the four family classes are deleted | [x] 2026-12-17: `Chain` (shapes P, S-F, S-P, P-P, P-S-F, P-S-P, S-P-P, P-P-P; design below); P-S-P (a pivot with a telescope and a wrist) places on L2-L4 at margin 2.4 in; S-P, S-F and P give the old families' results number for number (S-P's best 1.8 in, the same sizes, motion and joint values; P's failure message differs, see below); the four-bar dropped (lead), P-P covers its L2/L3 case at 6.0 in. The reef search takes 61 s, against 16 s before (the mesh slices 11 s of both); `Arm`, `Elevator`, `FixedElevator`, `FourBar`, `FAMILIES` deleted; kickoff and `/concept` use it |
-| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
+| B8 | The geometry search ranks by the simplest shape that clears a minimum margin (fewest joints first, then margin; the minimum about 1 in, a constant), and still lists the richer shapes with what their extra joint buys ("a wrist adds 3.3 in of margin"); and it sweeps a frame slide's tilt (`elevator.tilt`, a few degrees back and forward), so an elevator with a fixed effector gets a fair try. Python only (`search.py`). Why (lead, 2026-12-17): extra joints always buy margin, so ranking by margin alone favours the most complex robot; the search should offer the simplest one that works, and the brief's goals decide when it needs more (a fixed shooter only wins if it meets them) | B7 | on the reef test, the best is the fewest-joint shape that clears the minimum (S-P today, or S-F if tilt lets it pass), with S-P-P listed with its extra margin; tilt changes no result of the old shapes' tests at tilt 0; a plain search still takes a few minutes | [ ] |
+| C1 | Dry run: a Sonnet session designs a past game's robot from a pitch, unaided | B3, B6, B7, B8, A3 | it reaches a verdict with no help; what it hit is fixed or parked | [ ] |
 | C3 | Release L1.8; pin the whole-concept example | C1 | students open the example on L1.8 | [ ] |
 | D1 | After kickoff: pieces plan steps 4 to 6 (one shooter search, verdict by exits, the fixed robot and both shooter blocks deleted, about 700 lines) | kickoff | `cxRobot` and the shooter blocks are gone; tests pass | [ ] |
 
@@ -88,7 +89,7 @@ re-run wait for a game or a reason. Ids are not reused.
   carriage through the pivot below it); the old families never needed it.
 - Found in B7: a pivot on a pivot stows from a 15 deg grid (the first pivot 5 deg). P-P reaches L2-L4 with 12 sizes,
   but none of them stows; a finer stow might find one.
-- Found in B7: a slide on the frame can tilt (`elevator.tilt`, drawn and printed as `e.tilt`), but no grid sweeps it.
+- Found in B7: a slide on the frame can tilt (`elevator.tilt`, drawn and printed as `e.tilt`), but no grid sweeps it. On the roadmap as B8.
 
 ### B7 design: the search over chains of pieces (2026-12-17, before building)
 
