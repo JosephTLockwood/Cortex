@@ -78,10 +78,12 @@ re-run wait for a game or a reason. Ids are not reused.
 - Adjustable-hood shooter results print no keys of their own; the shooter search is slow at tall roofs.
 - `--approach` is one value for every goal; target labels need the `grid_` prefix; the keys give one stand for
   targets found from different stands.
-- Found in B7: the new shapes' keys (a telescope as an elevator spec in `d.arms`, a wrist on `arm.tip` or a
-  telescope's carriage, a 2 in arm stub under a telescope) have not been built in Onshape yet; the first concept that
-  uses one is the check. The best result on the reef is now S-P-P (an elevator with an arm and a wrist, 5.1 in), so
-  `search`'s "concept keys for the best" names a shape never built.
+- Found in B7: the new shapes' keys (a telescope as an elevator spec in `d.arms`, a wrist on a telescope's carriage,
+  a 2 in arm stub under a telescope) have not been built in Onshape yet; the first concept that uses one is the check.
+  S-P-P, the reef's best (an elevator with an arm and a wrist, 5.1 in), was built from the search's keys as printed
+  (2026-12-17, `b7_spp_check_cx.txt`): 0 warnings, the wrist folded at L3 clears its arm (least link clearance
+  1.8 in), places within 0.012 in, verdict 4 of 4. Its pieces arrive about 10 deg flatter than the pegs want (within
+  the tolerance): the search's 15 deg `pd` steps.
 - Found in B7: links are not checked against each other (a wrist can fold through its own arm, a telescope's
   carriage through the pivot below it); the old families never needed it.
 - Found in B7: a pivot on a pivot stows from a 15 deg grid (the first pivot 5 deg). P-P reaches L2-L4 with 12 sizes,
