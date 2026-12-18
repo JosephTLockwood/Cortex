@@ -608,9 +608,15 @@ class Chain:
     def size(P: dict, j: Joint, key: str, default: float = 0.0):
         return P.get(f"{j.name}.{key}", default)
 
+    def base_z(self, P: dict, j: Joint):
+        """A slide on the frame's base height: BASE_Z, raised when it leans by what its mast's corner dips (it leans
+        about its base, as the FeatureScript draws it: a 1 in tube's corner drops sin t + 1 - cos t)."""
+        t = np.radians(self.size(P, j, "tilt"))
+        return BASE_Z + np.abs(np.sin(t)) + 1.0 - np.cos(t)
+
     def tube(self, j: Joint, P: dict):
         """A slide's tube: an elevator's as tall as the starting height allows, a telescope's a size."""
-        return self.rules.start - BASE_Z - 1.0 if j.on == "frame" else P[f"{j.name}.tube"]
+        return self.rules.start - self.base_z(P, j) - 1.0 if j.on == "frame" else P[f"{j.name}.tube"]
 
     def travel(self, j: Joint, P: dict):
         """The most travel the tubes take (the block's carriage_room_in and stage overlap both >= 0)."""
@@ -621,7 +627,7 @@ class Chain:
         """(base x, base z, the most any point of the chain is from its base) per combination: a bound for pruning."""
         first = self.parts[0]
         bx = P[f"{first.name}.x"]
-        bz = P[f"{first.name}.z"] if first.kind == "pivot" else np.full_like(bx, BASE_Z)
+        bz = P[f"{first.name}.z"] if first.kind == "pivot" else np.zeros_like(bx) + self.base_z(P, first)
         total = np.zeros_like(bx)
         for i, j in enumerate(self.parts):
             if j.kind == "slide":
@@ -664,7 +670,7 @@ class Chain:
             last = i == len(self.parts) - 1
             if j.kind == "slide":
                 if j.on == "frame":
-                    bx, bz = P[f"{j.name}.x"], BASE_Z
+                    bx, bz = P[f"{j.name}.x"], self.base_z(P, j)
                     beta = 90.0 - self.size(P, j, "tilt")
                 else:
                     c, s = _cs(R)
@@ -1224,7 +1230,7 @@ def keys(res: Result, frame: Frame, rl: Rules, family: Chain | None = None) -> s
     if first.kind == "slide":
         h = {p: v[first.name] for p, v in res.poses.items()}
         out += ["var e = d.elevator;",
-                f"e.base = w({_n(s['elevator.x'])}, 0, {_n(BASE_Z)});"]
+                f"e.base = w({_n(s['elevator.x'])}, 0, {_n(ch.base_z(s, first))});"]
         if s.get("elevator.tilt", 0.0):
             out.append(f"e.tilt = {_n(s['elevator.tilt'])} * degree;")
         out += [f"e.tubeLen = {_n(ch.tube(first, s))} * inch;",
@@ -1255,9 +1261,12 @@ def keys(res: Result, frame: Frame, rl: Rules, family: Chain | None = None) -> s
             continue
         if j.on == "frame":
             where = f'"frame.mount", "robot", w({_n(s[f"{j.name}.x"])}, 0, {_n(s[f"{j.name}.z"])})'
-        elif j.on == "slide" and parent.on == "frame":
+        elif j.on == "slide" and parent.on == "frame":       # its offset leans with the carriage (as `_walk`)
+            t = np.radians(s.get(f"{parent.name}.tilt", 0.0))
+            dx, dz = ch.size(s, j, "dx"), ch.size(s, j, "dz")
+            ox, oz = dx * np.cos(t) + dz * np.sin(t), -dx * np.sin(t) + dz * np.cos(t)
             where = (f'"{parent.name}.carriage", "{parent.name}.lift", cxElevatorConn(e).carriage.p + '
-                     f'w({_n(ch.size(s, j, "dx"))}, 0, {_n(ch.size(s, j, "dz"))})')
+                     f'w({_n(ox)}, 0, {_n(oz)})')
         elif j.on == "slide":                                 # on a telescope: its offset turned along the arm
             where = (f'"{parent.name}.carriage", "{parent.name}.lift", cxElevatorConn({parent.name}).carriage.p + '
                      f'w({_n(ch.size(s, j, "dz"))}, 0, {_n(-ch.size(s, j, "dx"))})')

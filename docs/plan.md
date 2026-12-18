@@ -96,8 +96,11 @@ re-run wait for a game or a reason. Ids are not reused.
 - Found in B7: a pivot on a pivot stows from a 15 deg grid (the first pivot 5 deg). P-P reaches L2-L4 with 12 sizes,
   but none of them stows; a finer stow might find one.
 - Found in B7: a slide on the frame can tilt (`elevator.tilt`, drawn and printed as `e.tilt`), but no grid sweeps it. Done in B8.
-- Found in B8: a tilted elevator's keys (`e.tilt` 5 deg forward on the reef's S-P) have not been built in Onshape yet;
-  the search draws the mast and carriage leaning about the base, as `elevator_detail.fs` turns the spec (about +y).
+- Found in B8: a tilted elevator's keys were built in Onshape (2026-12-18, `b8_sp_tilt_cx.txt`): it leans forward as
+  the search means. Two fixes in `keys`: the arm's offset on the carriage is turned with the tilt (unturned, every
+  place was 0.66 in off), and a leaning mast's base is raised by what its corner dips (sin t + 1 - cos t, 0.09 in at
+  5 deg; the search uses the same base). Rebuilt: 0 warnings, places within 0.01 in, verdict 4 of 4. The reef's S-P
+  best is now 2.9 in.
 - Found in B8: the best S-P and S-P-P both lean as far forward as the grid goes or near it (5 and 10 deg); the
   margin they gain is mostly the stow overhang and extension, and a steeper lean is untested. A finer or wider tilt
   grid (and whether the mast lean suits the team's elevator kit) is a detail choice; the grid stops at 10 deg.
