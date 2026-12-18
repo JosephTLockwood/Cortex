@@ -64,6 +64,19 @@ CX link name:<arch>.<body> joint:<arch>.<joint>|robot box_in:<xmin>,<ymin>,<zmin
   intake.handoff_out->hopper.handoff_in ...`, `CX handoff hopper.handoff_out-><meet name> ...` when
   `d.hopper.meet = { name, joint, p, z, pose }` is given (the feeder's top placed there), and `CX check hopper
   holds:<n> preload:<n>` when `d.preload` is.
+- **Shooter recipes** (`d.recipes`: `cxHoodShooter` or `cxRollerBox`, each from the template's shooter spec
+  `cxShooterKeys(fs, d)`; pieces plan step 3): a recipe is joints, links, rollers, plates and an exit like any other,
+  so it prints their usual lines (`CX joint`, `CX link name:custom.<name>_motor...` and `roller.`/`plate.` links,
+  `CX plate`, `CX arch exit`, `CX hold ... kind:shot`, `CX exit`), plus one `CX recipe name:<name>
+  kind:hood|rollers on_joint:<parent joint> aim:<aim joint> lanes:<n> width_in ...` line (hood: `axle_in
+  wheel_d_in hood_range_deg settings entry_in mass_lb`; rollers: `pivot_in roller_d_in reach_in angle_range_deg
+  settings mass_lb`) and its `CX motor arch:<name> role:flywheel|rollers ...` line. The hood shooter's hood is a real
+  revolute joint `<name>.hood` about the axle (values per pose, `cxHoodValues`: the score hood, stowed at the lowest
+  top); the roller box turns on `<name>.pivot`. Its exits are the template's for the same keys, one per hood value:
+  `setting:<name>_<pose>@<deg>` where the template prints `setting:hood_<deg>` (aim values, never poses). A turret is
+  `cxTurretOn` (a joint about z flagged `aim:"yaw"`) under either: the rig prints the template's `CX arch turret
+  axis_in yaw_deg travel_deg joint:<joint> pose:<pose>` at the yaw its exits are printed at, and the lanes turn with
+  it. `recipe.entry` (`{ name, joint, p, z }`) goes in `d.hopper.meet` (with a `pose`) or a `d.handoffs`.
 
 - **`CX sweep`** (the lead, 2026-12-07): one line per move, from the joint helper (`cxSweepMove` in
   `archetypes.fs`), the worst value of each check over the move's steps and the step where it happens (0 is the

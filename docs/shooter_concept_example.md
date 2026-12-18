@@ -68,3 +68,29 @@ Then build it (`cx.push`, ctrl+s, `cx.run`), add the Pose configuration (`docs/p
 `fly`: it reads the `CX` lines the build posts. Watch the lines for: `setting hood_<deg> ... WARNING
 taller than` (that hood setting is dropped: lower `axleZ` or narrow the hood range), `start_overhang` (the shooter's
 side plates past the frame's back: move `axleX` forward), and the hopper's `holds` count against `preload`.
+
+## The same shooter as rig pieces (pieces plan step 3, not yet the students' feature)
+
+The template above is still the feature students use (the "Cortex concept" keys, until pieces plan step 6). The same
+keys also build as a rig concept from pieces, with the same exit lines (`tests/concept/data/b3_template_cx.txt`
+against `b3_rig_cx.txt`). Use this form when the shooter rides something (an elevator, a pivot) or needs a joint the
+template has no key for:
+
+```
+var d = cxRigDefaults();          // then d.poses = ["stow", "intake", "score"], the limits, the stand, as above
+d.elevator = undefined;
+d.arms = [];
+const fs = cxFrameKeys(k);        // k: the map of keys above
+d.intake = cxIntakeKeys(fs, k);
+const ss = cxShooterKeys(fs, k);
+// a hood shooter on the robot (or "elevator.lift", or a cxTurretOn joint), its hood a real joint, shooting at score;
+// cxRollerBox(name, parentJoint, ss, values, speed, poses) for a roller box (ss.kind "rollers")
+const shooter = cxHoodShooter("shooter", "robot", ss, cxHoodValues(ss, d.poses), k.speed, ["score"]);
+d.recipes = [shooter];
+d.hopper = cxHopperKeys(fs, k, shooter.entry.p);
+d.hopper.meet = mergeMaps(shooter.entry, { "pose" : "intake" });
+cxRigConceptBuild(context, id, d, "S as rig pieces");
+```
+
+Set `d.startMax` to the game's starting height and `d.heightMax` to the lowest roof: `verdict` refuses lines whose
+starting height is not the game's.

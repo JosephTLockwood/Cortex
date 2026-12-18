@@ -2857,8 +2857,10 @@ export function cxExitSettings(rig is map, e is map) returns array
             const Tp = placeOn(rig, v, e.joint);
             const p = Tp * e.at;
             const d = normalize(Tp.linear * e.dir);
-            // lanes across the robot: its y made square to the way out (y itself for a shot along x)
-            var side = vector(0, 1, 0) - dot(vector(0, 1, 0), d) * d;
+            // lanes across the link: its y (the robot's, turned with the link: a turret turns its lanes) made square to
+            // the way out (y itself for a shot along x)
+            const ly = Tp.linear * vector(0, 1, 0);
+            var side = ly - dot(ly, d) * d;
             side = norm(side) < 1e-6 ? vector(1, 0, 0) : normalize(side);
             var ps = [];
             for (var k = 0; k < e.lanes; k += 1)
@@ -3376,6 +3378,239 @@ export function cxRollerStack(name is string, joint is string, origin is Vector,
     return { "plates" : plates, "rollers" : rs };
 }
 
+// =============================================================================================
+// SHOOTER RECIPES (pieces plan step 3): a shooter put together from rig pieces, not a block. Each returns
+// { name, joints, links, rollers, plates, exits, entry, lines } for d.recipes (cxRigRecipes adds them to d.joints,
+// d.extras, d.rollers, d.plates and d.exits; `entry` is where the piece comes in, for d.hopper.meet or a d.handoffs).
+// Both take the template's shooter spec (cxShooterSpec or cxShooterKeys: axle, wheelR, piece, thick, lanes, reach,
+// hood, hoodMin, hoodMax, hoodStep, motors, reduction, lb, deck) and print the template's exits for the same keys:
+// one setting per hood value (cxHoodSettings), `<name>_<pose>@<deg>` at each of `poses`, aimed by a real joint. The
+// hood values are aim values, never poses: no sweeps run between them (the rebuild stays as fast).
+// - cxHoodShooter: a flywheel roller on `parentJoint` ("robot", a carriage, a turret: fixed or on a joint), a hood
+//   plate on "<name>.hood", a revolute joint about the axle (deg above level, + lifts the shot); the exit 3 in out
+//   along the hood and 0.4 piece + wheelR - 2 in above it; the entry behind and below the wheel (fixed with it).
+// - cxRollerBox: a top and a bottom roller (cxRollerStack) on "<name>.pivot", a revolute joint at the axle (the box's
+//   angle above level; past 90 deg it shoots out the back); the exit reach + 3 in out along the box; the entry at the
+//   pivot, moving along the shot (it turns with the box).
+// - A turret is cxTurretOn (a joint about z with aim "yaw") under either: the shooter's parentJoint is the turret's
+//   joint. The rig prints the template's `arch turret` line for it, which the reach search reads.
+// `values`: pose -> deg of the aim joint (cxHoodValues gives the template's: the score hood, stowed at the lowest top).
+// Mass: the template's estimate (ss.lb, or 5 + 2 a lane for rollers) with its X60s as their own links. ESTIMATED.
+// =============================================================================================
+// a motor as a box link (d.extras): its face at `face`, its body along `axis` (one of the axes), on `joint`
+function recipeMotor(name is string, joint is string, face is Vector, axis is Vector, kind is string) returns map
+{
+    const r = KRAKEN[kind].r * inch;
+    const back = face + axis * KRAKEN[kind].len * inch;
+    var c1 = [];
+    var c2 = [];
+    for (var i = 0; i < 3; i += 1)
+    {
+        const pad = abs(axis[i]) > 0.5 ? 0 * inch : r;
+        c1 = append(c1, min(face[i], back[i]) - pad);
+        c2 = append(c2, max(face[i], back[i]) + pad);
+    }
+    return { "name" : name, "joint" : joint, "c1" : vector(c1), "c2" : vector(c2), "lb" : KRAKEN[kind].lb };
+}
+
+// the hood settings as aim values (plain degrees)
+function hoodAim(ss is map) returns array
+{
+    var out = [];
+    for (var a in cxHoodSettings(ss))
+        out = append(out, a / degree);
+    return out;
+}
+
+// the template's hood per pose: the score hood (ss.hood), and at "stow" the setting with the lowest top (cxShooterAtPose)
+export function cxHoodValues(ss is map, poses is array) returns map
+{
+    var low = ss.hood;
+    for (var a in cxHoodSettings(ss))
+        if (hoodTop(ss, a) < hoodTop(ss, low))
+            low = a;
+    var v = {};
+    for (var p in poses)
+        v[p] = (p == "stow" ? low : ss.hood) / degree;
+    return v;
+}
+
+// a turret: a revolute joint about z at `axis` (its x, y; z the deck it turns on) on `parentJoint`, `travel` [lo, hi]
+// deg, a value per pose (deg, 0 along the robot's +x); hard stops 5 deg outside the travel
+export function cxTurretOn(name is string, parentJoint is string, axis is Vector, travel is array, values is map) returns map
+{
+    var j = cxJoint(name, "turret", "revolute", parentJoint == "robot" ? "frame.mount" : parentJoint, parentJoint, vector(0, 0, 1), axis,
+        travel, [travel[0] - 5, travel[1] + 5], values);
+    j.aim = "yaw";
+    return j;
+}
+
+export function cxHoodShooter(name is string, parentJoint is string, ss is map, values is map, speed is number, poses is array) returns map
+{
+    const A = ss.axle;
+    const R = ss.wheelR;
+    const across = ss.lanes * ss.piece;
+    const settings = hoodAim(ss);
+    var lo = inf;
+    var hi = -inf;
+    for (var a in settings)
+    {
+        lo = min(lo, a);
+        hi = max(hi, a);
+    }
+    const hoodJ = cxJoint(name, "hood", "revolute", name ~ ".wheel", parentJoint, vector(0, -1, 0), A, [lo, hi], [lo - 2, hi + 2], values);
+    // the side plates (fixed with the wheel), the template's: from the deck (on the robot) or a piece under the wheel,
+    // to 1 in over it; from a piece behind the wheel to 2 in ahead of it; just outside the lanes
+    const base = parentJoint == "robot" ? ss.deck : A[2] - R - ss.piece;
+    const x0 = (A[0] - R - ss.piece - 0.5 * inch) / inch;
+    const x1 = (A[0] + R + 2 * inch) / inch;
+    const z0 = base / inch;
+    const z1 = (A[2] + R + inch) / inch;
+    const sideOutline = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    var motors = [];
+    for (var i = 0; i < ss.motors; i += 1)
+    {
+        const y = (i - (ss.motors - 1) / 2) * across / max(ss.motors, 1);
+        const ax = y < 0 * inch ? vector(0, -1, 0) : vector(0, 1, 0);
+        motors = append(motors, recipeMotor(name ~ "_motor" ~ (i + 1), parentJoint, A + vector(R + 1.5 * inch, y, -(R + 1.5 * inch)), ax, "X60"));
+    }
+    const rest = ss.lb - ss.motors * KRAKEN.X60.lb;
+    // plates in the x-z plane: normal -y puts the outline's second number up; thickness 1/4 in toward -y
+    const plates = [{ "name" : name ~ "_side_left", "joint" : parentJoint, "origin" : vector(0 * inch, across / 2 + 0.25 * inch, 0 * inch),
+                "xDir" : vector(1, 0, 0), "normal" : vector(0, -1, 0), "outline" : sideOutline, "thick" : 0.25, "material" : "aluminum", "lb" : 0.2 * rest },
+            { "name" : name ~ "_side_right", "joint" : parentJoint, "origin" : vector(0 * inch, -across / 2, 0 * inch),
+                "xDir" : vector(1, 0, 0), "normal" : vector(0, -1, 0), "outline" : sideOutline, "thick" : 0.25, "material" : "aluminum", "lb" : 0.2 * rest },
+            // the hood plate (the template's envelope plate): 1.5 in behind to 5.5 in ahead of the axle, cxHoodR above it
+            { "name" : name ~ "_hood", "joint" : hoodJ.name, "origin" : A + vector(0 * inch, 0 * inch, cxHoodR(ss) - 0.125 * inch),
+                "xDir" : vector(1, 0, 0), "normal" : vector(0, 0, 1),
+                "outline" : [[-1.5, -across / 2 / inch], [5.5, -across / 2 / inch], [5.5, across / 2 / inch], [-1.5, across / 2 / inch]],
+                "thick" : 0.25, "material" : "polycarb", "lb" : 0.1 * rest }];
+    const wheel = { "name" : name ~ "_flywheel", "joint" : parentJoint, "a" : A - vector(0 * inch, across / 2, 0 * inch),
+            "b" : A + vector(0 * inch, across / 2, 0 * inch), "dia" : 2 * R / inch, "lb" : 0.5 * rest };
+    const up = 0.4 * ss.piece + R - 2 * inch;
+    const ex = cxExit(name, hoodJ.name, A + vector(3 * inch, 0 * inch, up), vector(1, 0, 0), speed, ss.lanes, ss.piece, poses,
+        { "joint" : hoodJ.name, "values" : settings });
+    // the entry: the template's handoff_in, behind and below the wheel, the piece moving up and back round it
+    const r = R + ss.piece / 2;
+    const entry = { "name" : name ~ ".handoff_in", "joint" : parentJoint, "p" : A + vector(-r * sqrt(0.5), 0 * inch, -r * sqrt(0.5)),
+            "z" : normalize(vector(-1, 0, 1)) };
+    var lines = ["recipe name:" ~ name ~ " kind:hood on_joint:" ~ parentJoint ~ " aim:" ~ hoodJ.name ~ " lanes:" ~ ss.lanes
+                ~ " width_in:" ~ r4((across + 0.5 * inch) / inch) ~ " axle_in:" ~ inV(A) ~ " wheel_d_in:" ~ r4(2 * R / inch)
+                ~ " hood_range_deg:" ~ r2(lo) ~ ".." ~ r2(hi) ~ " settings:" ~ size(settings) ~ " entry_in:" ~ inV(entry.p) ~ " mass_lb:" ~ r2(ss.lb),
+            motorLine(name, "flywheel", "X60", ss.motors, ss.reduction, 2 * R / inch)];
+    return { "name" : name, "kind" : "hood", "joints" : [hoodJ], "links" : motors, "rollers" : [wheel], "plates" : plates, "exits" : [ex],
+            "entry" : entry, "lines" : lines, "settings" : settings };
+}
+
+export function cxRollerBox(name is string, parentJoint is string, ss is map, values is map, speed is number, poses is array) returns map
+{
+    const A = ss.axle;
+    const R = ss.wheelR;
+    const across = ss.lanes * ss.piece;
+    const settings = hoodAim(ss);
+    var lo = inf;
+    var hi = -inf;
+    for (var a in settings)
+    {
+        lo = min(lo, a);
+        hi = max(hi, a);
+    }
+    const pivot = cxJoint(name, "pivot", "revolute", parentJoint == "robot" ? "frame.mount" : parentJoint, parentJoint, vector(0, -1, 0), A,
+        [lo, hi], [lo - 2, hi + 2], values);
+    const gap = rollerGap(ss) / inch;
+    const half = rollerHalf(ss) / inch;
+    const reach = ss.reach / inch;
+    var st = cxRollerStack(name, pivot.name, A, vector(1, 0, 0), vector(0, 0, 1), across / inch,
+        [[reach, gap, 2 * R / inch], [reach, -gap, 2 * R / inch]], 1, 0.25, "aluminum");
+    // the side plates run back to 1 in behind the pivot, where the piece comes in (the template's box)
+    const lb = 5 + 2 * ss.lanes;
+    const rest = lb - 2 * KRAKEN.X60.lb;
+    var plates = [];
+    for (var pl in st.plates)
+    {
+        var p2 = pl;
+        p2.outline = [[-1, -half], [reach + R / inch + 1, -half], [reach + R / inch + 1, half], [-1, half]];
+        p2.lb = 0.25 * rest;
+        plates = append(plates, p2);
+    }
+    var rollers = [];
+    for (var ro in st.rollers)
+    {
+        var r2m = ro;
+        r2m.lb = 0.25 * rest;
+        rollers = append(rollers, r2m);
+    }
+    // an X60 on each roller, outside the side plates
+    var motors = [];
+    for (var side in [-1, 1])
+        motors = append(motors, recipeMotor(name ~ (side > 0 ? "_motor_top" : "_motor_bottom"), pivot.name,
+                    A + vector(ss.reach, side * (across / 2 + 0.25 * inch), side * rollerGap(ss)), vector(0, side, 0), "X60"));
+    const ex = cxExit(name, pivot.name, A + vector(ss.reach + 3 * inch, 0 * inch, 0 * inch), vector(1, 0, 0), speed, ss.lanes, ss.piece, poses,
+        { "joint" : pivot.name, "values" : settings });
+    const entry = { "name" : name ~ ".handoff_in", "joint" : pivot.name, "p" : A, "z" : vector(1, 0, 0) };
+    var lines = ["recipe name:" ~ name ~ " kind:rollers on_joint:" ~ parentJoint ~ " aim:" ~ pivot.name ~ " lanes:" ~ ss.lanes
+                ~ " width_in:" ~ r4((across + 0.5 * inch) / inch) ~ " pivot_in:" ~ inV(A) ~ " roller_d_in:" ~ r4(2 * R / inch)
+                ~ " reach_in:" ~ r4(reach) ~ " angle_range_deg:" ~ r2(lo) ~ ".." ~ r2(hi) ~ " settings:" ~ size(settings) ~ " mass_lb:" ~ r2(lb),
+            motorLine(name, "rollers", "X60", 2, 1, 2 * R / inch)];
+    return { "name" : name, "kind" : "rollers", "joints" : [pivot], "links" : motors, "rollers" : rollers, "plates" : plates, "exits" : [ex],
+            "entry" : entry, "lines" : lines, "settings" : settings };
+}
+
+// a concept's recipes (d.recipes) added to its own joints, extras, rollers, plates and exits; their lines in d.recipeLines
+export function cxRigRecipes(d is map) returns map
+{
+    if (d.recipes == undefined)
+        return d;
+    var out = d;
+    var lines = [];
+    for (var rc in d.recipes)
+    {
+        for (var k in [["joints", "joints"], ["links", "extras"], ["rollers", "rollers"], ["plates", "plates"], ["exits", "exits"]])
+            if (rc[k[0]] != undefined)
+                out[k[1]] = concatenateArrays([out[k[1]] == undefined ? [] : out[k[1]], rc[k[0]]]);
+        if (rc.lines != undefined)
+            lines = concatenateArrays([lines, rc.lines]);
+    }
+    out.recipeLines = lines;
+    return out;
+}
+
+// is joint `jn` on the chain from `from` down to the robot?
+function onChain(rig is map, from is string, jn is string) returns boolean
+{
+    var at = from;
+    while (at != "robot" && rig.j[at] != undefined)
+    {
+        if (at == jn)
+            return true;
+        at = rig.j[at].parentJoint;
+    }
+    return false;
+}
+
+// the template's `arch turret` line for each turret joint (aim "yaw"), at the yaw of the first pose an exit riding it
+// releases at (the yaw its exits are printed at), else the shown pose: the reach search turns the exits about it
+export function cxTurretLines(rig is map, exits is array, shownPose is string) returns array
+{
+    var out = [];
+    for (var n in rig.order)
+    {
+        const j = rig.j[n];
+        if (j.aim != "yaw")
+            continue;
+        var pose = shownPose;
+        for (var e in exits)
+            if (onChain(rig, e.joint, n) && size(e.poses) > 0)
+            {
+                pose = e.poses[0];
+                break;
+            }
+        out = append(out, "arch turret axis_in:" ~ inV(j.origin) ~ " yaw_deg:" ~ r2(cxRigAt(rig, pose)[n]) ~ " travel_deg:" ~ r2(j.range[0]) ~ ".."
+                    ~ r2(j.range[1]) ~ " joint:" ~ n ~ " pose:" ~ pose);
+    }
+    return out;
+}
+
 // the most a placed piece may arrive off the target's angle at a pose: the concept's drop tolerance there (a piece let
 // go above a peg that gravity settles onto it, ESTIMATED: to prototype), else targetDegTol
 function degTol(d is map, pose is string) returns number
@@ -3406,8 +3641,10 @@ function ownerOn(parts is array, jn is string, frameOwner) returns Query
     return qNothing();
 }
 
-export function cxRigRobot(context is Context, id is Id, d is map, T is Transform) returns map
+export function cxRigRobot(context is Context, id is Id, d0 is map, T is Transform) returns map
 {
+    // shooter recipes (d.recipes: cxHoodShooter, cxRollerBox) are joints, links, rollers, plates and exits like any other
+    const d = cxRigRecipes(d0);
     var fs = cxFrameSpec(d.length, d.width);
     if (d.alliance != undefined)
         fs.alliance = d.alliance;
@@ -3636,6 +3873,8 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
     lines = concatenateArrays([lines, frame.lines]);
     for (var b in blocks)
         lines = concatenateArrays([lines, b.lines]);
+    if (d.recipeLines != undefined)
+        lines = concatenateArrays([lines, d.recipeLines]);
     for (var n in rig.order)
         lines = append(lines, cxJointLine(rig.j[n], d.poses));
     for (var l in links)
@@ -3845,6 +4084,7 @@ export function cxRigRobot(context is Context, id is Id, d is map, T is Transfor
             lines = concatenateArrays([lines, cxExitLines(e)]);
             exits = append(exits, { "e" : e, "settings" : cxExitSettings(rig, e) });
         }
+    lines = concatenateArrays([lines, cxTurretLines(rig, d.exits == undefined ? [] : d.exits, shownPose)]);
     // the intake's mouth hold, and the piece path through the bought parts, printed as the shooter template prints it
     // (cxRobot): intake -> hopper with the intake at its intake angle, hopper -> the next piece, then the hopper's count
     var pcHand = [];
@@ -4034,6 +4274,29 @@ function benchLine(name is string, got is string, ok is boolean, expect is strin
     return "bench " ~ name ~ " got:" ~ got ~ " expect:" ~ expect ~ (ok ? " PASS" : " FAIL");
 }
 
+// a recipe's exits (through its rig) against the template's (cxShooterExits) at every hood setting: the worst point gap
+// and turn, and whether the settings are named <name>_<pose>@<deg> in the template's order
+function recipeVsTemplate(rig is map, rc is map, ss is map) returns map
+{
+    const st = cxExitSettings(rig, rc.exits[0]);
+    const want = cxHoodSettings(ss);
+    var worst = 0 * inch;
+    var turn = 0;
+    var named = size(st) == size(want);
+    for (var i = 0; i < min(size(st), size(want)); i += 1)
+    {
+        const ex = cxShooterExits(ss, want[i]);
+        named = named && st[i].setting == (rc.name ~ "_" ~ rc.exits[0].poses[0] ~ "@" ~ r2(want[i] / degree)) && size(st[i].ps) == size(ex);
+        for (var k = 0; k < min(size(ex), size(st[i].ps)); k += 1)
+        {
+            worst = max(worst, norm(st[i].ps[k] - ex[k].p));
+            turn = max(turn, acos(cl(dot(st[i].d, ex[k].d), -1, 1)) / degree);
+        }
+    }
+    return { "ok" : named && worst < 1e-6 * inch && turn < 1e-6, "n" : size(st),
+            "text" : "settings:" ~ size(st) ~ " named:" ~ named ~ " worst_in:" ~ r4(worst / inch) ~ " worst_deg:" ~ r4(turn) ~ (size(st) > 0 ? " first:" ~ st[0].setting : "") };
+}
+
 annotation { "Feature Type Name" : "Cortex archetype bench" }
 export const cxArchetypeBench = defineFeature(function(context is Context, id is Id, definition is map)
     precondition
@@ -4180,6 +4443,51 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
         const pbWant = cxIntakeConn(r.ins, r.ins.intakeDeg).mouth.p;
         cases = append(cases, ["pieces_mouth_hold", "at_intake_in:" ~ inV(pbMouth) ~ " poses:" ~ pbHold.poses[0] ~ " links:" ~ size(pbR.links),
                     norm(pbMouth - pbWant) < 1e-6 * inch && size(pbHold.poses) == 1 && pbHold.poses[0] == "intake", "the template's mouth at intake, " ~ inV(pbWant)]);
+        // 15 the shooter recipes (pieces plan step 3), from the bench robot's own shooter keys (3 lanes, axle -8,0,18.8,
+        // hood 77, 50..86 every 5): the hood shooter's exits through its real hood joint, and a roller box's through its
+        // pivot (20..120 every 20, past 90 out the back), equal the template's at every setting, named <exit>_<pose>@<deg>
+        const rcSs = r.ss;
+        const rcHood = cxHoodShooter("shooter", "robot", rcSs, cxHoodValues(rcSs, ["stow", "score"]), 8, ["score"]);
+        const rcCmp = recipeVsTemplate(cxRigAdd(cxRig(), rcHood.joints[0]), rcHood, rcSs);
+        cases = append(cases, ["recipe_hood_exits", rcCmp.text, rcCmp.ok && rcCmp.n == size(cxHoodSettings(rcSs)), "10 settings, the template's within 1e-6 in and 1e-6 deg"]);
+        const rcEntry = cxShooterConn(rcSs).handoff_in;
+        cases = append(cases, ["recipe_hood_entry_stow", "entry_in:" ~ inV(rcHood.entry.p) ~ " stow_hood_deg:" ~ r2(rcHood.joints[0].values.stow)
+                    ~ " joint:" ~ rcHood.joints[0].name ~ " links:" ~ size(rcHood.links) ~ " plates:" ~ size(rcHood.plates),
+                    norm(rcHood.entry.p - rcEntry.p) < 1e-6 * inch && norm(rcHood.entry.z - rcEntry.z) < 1e-9 && abs(rcHood.joints[0].values.stow - r.stowHood / degree) < 1e-9
+                    && rcHood.joints[0].kind == "revolute" && norm(rcHood.joints[0].origin - rcSs.axle) < 1e-9 * inch && size(rcHood.links) == rcSs.motors,
+                    "the template's handoff_in; stowed at the template's stow hood (86); the hood a revolute about the axle"]);
+        var rbSs = r.ss;
+        rbSs.kind = "rollers";
+        rbSs.hood = 60 * degree;
+        rbSs.hoodMin = 20 * degree;
+        rbSs.hoodMax = 120 * degree;
+        rbSs.hoodStep = 20 * degree;
+        const rbBox = cxRollerBox("box", "robot", rbSs, { "stow" : 20, "score" : 60 }, 8, ["score"]);
+        const rbRig = cxRigAdd(cxRig(), rbBox.joints[0]);
+        const rbCmp = recipeVsTemplate(rbRig, rbBox, rbSs);
+        const rbIn = cxShooterConn(rbSs).handoff_in;
+        const rbAt = cxRigPlace(rbRig, cxRigAt(rbRig, "score"), rbBox.entry.joint);
+        cases = append(cases, ["recipe_rollers_exits", rbCmp.text ~ " entry_at_score_in:" ~ inV(rbAt * rbBox.entry.p),
+                    rbCmp.ok && rbCmp.n == 6 && norm(rbAt * rbBox.entry.p - rbIn.p) < 1e-6 * inch && norm(rbAt.linear * rbBox.entry.z - rbIn.z) < 1e-9,
+                    "6 settings (20..120), the roller template's; the entry the template's handoff_in at 60"]);
+        // a turret under the hood shooter, 30 deg left at score: every exit turned 30 about the turret's axis, and the
+        // template's `arch turret` line printed for the reach search
+        const tuJ = cxTurretOn("shooter", "robot", vector(-8 * inch, 0 * inch, rcSs.deck), [-200, 200], { "stow" : 0, "score" : 30 });
+        const tuHood = cxHoodShooter("shooter", tuJ.name, rcSs, cxHoodValues(rcSs, ["stow", "score"]), 8, ["score"]);
+        const tuRig = cxRigAdd(cxRigAdd(cxRig(), tuJ), tuHood.joints[0]);
+        const tuSt = cxExitSettings(tuRig, tuHood.exits[0]);
+        const tuRot = rotationAround(line(tuJ.origin, vector(0, 0, 1)), 30 * degree);
+        var tuWorst = 0 * inch;
+        for (var i = 0; i < size(tuSt); i += 1)
+        {
+            const ex = cxShooterExits(rcSs, cxHoodSettings(rcSs)[i]);
+            for (var k = 0; k < size(ex); k += 1)
+                tuWorst = max(tuWorst, norm(tuSt[i].ps[k] - tuRot * ex[k].p) + norm(tuSt[i].d - tuRot.linear * ex[k].d) * inch);
+        }
+        const tuL = cxTurretLines(tuRig, tuHood.exits, "stow");
+        cases = append(cases, ["recipe_turret", "worst_in:" ~ r4(tuWorst / inch) ~ " " ~ (size(tuL) == 1 ? tuL[0] : "lines:" ~ size(tuL)),
+                    tuWorst < 1e-6 * inch && size(tuL) == 1 && tuL[0] == "arch turret axis_in:-8,0,5 yaw_deg:30 travel_deg:-200..200 joint:shooter.turret pose:score",
+                    "the exits turned 30 deg; arch turret axis_in:-8,0,5 yaw_deg:30 travel_deg:-200..200"]);
         for (var c in cases)
         {
             out = append(out, benchLine(c[0], c[1], c[2], c[3]));
