@@ -67,8 +67,9 @@ uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<n
   joint helper and sweeps, `cxConceptDefaults()` + `cxConceptBuild()` for a shooter robot, `cxRigDefaults()` +
   `cxRigConceptBuild()` for an elevator or arm robot, the two benches); worked examples of detail `intake_otb.fs`,
   `shooter_detail.fs`, `elevator_detail.fs` and `arm_detail.fs` (a claw on the elevator's carriage); `frame_detail.fs`
-  (the frame: rails, belly pan, bumpers; its four MK5n are placed in the library's "Frame Assembly"); `test_bench.fs`;
-  `concepts/` (a game's concept files).
+  (the frame: rails, belly pan, bumpers; its four MK5n are placed in the library's "Frame Assembly"); a worked whole
+  concept `example_lift_claw.fs` (REEFSCAPE, 7 of 7 goals; brief `games/reefscape_2025/example_lift_claw.md`);
+  `test_bench.fs`; `heavy_studio.fs` (600 cubes: tests `cx.run` on a heavy studio); `concepts/` (a game's concept files).
 - **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`, 5712's; yours is `[onshape] library_document`): the shared
   Feature Studios, current version L1.8 (`docs/pins.md`); its workspace matches `featurescript/`. Game documents
   import it at a version.

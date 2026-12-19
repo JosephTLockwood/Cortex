@@ -4,7 +4,8 @@ A game-neutral starting point for an elevator or arm concept (`docs/kickoff.md`,
 `featurescript/concepts/<name>.fs`, rename the enum and the feature, set the import to the current library version
 (`docs/pins.md`), then replace every number with the game's, the limits first (`d.startMax`, `d.extMax`,
 `d.heightMax`: a concept left on `cxRigDefaults()`' 42 / 18 in is checked against the wrong game, and `verdict`
-refuses it when the start height differs). Robot frame, inches: x forward, y left, z up.
+refuses it when the start height differs). Robot frame, inches: x forward, y left, z up. A whole concept built this
+way, with every number's source in its comments, is `featurescript/example_lift_claw.fs` (REEFSCAPE, 7 of 7 goals).
 
 ```
 FeatureScript 3132;

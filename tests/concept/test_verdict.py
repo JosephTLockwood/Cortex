@@ -166,3 +166,30 @@ def test_c1r_judged_again_loses_the_goals_its_collisions_touch(name):
         assert all("whose build warns" in ln.text for ln in lines)
     if name == "a_lift_claw":
         assert got["pickup reef_algae_low"].state == verdict.MISS and got["score processor"].state == verdict.MET
+
+
+def test_c3_whole_concept_example_meets_all_seven_goals_on_l18():
+    # C3: C1R's concept A with the algae held against the claw's front (7.75 in ahead of the tip, not centred
+    # on it), built in the work document's "C3 example" from featurescript/example_lift_claw.fs at L1.8
+    import re
+    from pathlib import Path
+
+    from cortex.concept import field
+    root = Path(__file__).parents[2]
+    game = "reefscape_2025"
+    src = (root / "featurescript" / "example_lift_claw.fs").read_text(encoding="utf-8")
+    # the library at L1.8 (docs/pins.md), never by workspace
+    assert '"37cb9ebabbd2a1ca1883ba26/5da385b4c4fa3cffbfd6b978/261b42bd0af409b257a5db40"' in src
+    assert 'version : "a22ee62cb64cb2ac2b2b10f2"' in src
+    text = (root / "tests" / "concept" / "data" / "c3_example_cx.txt").read_text(encoding="utf-8")
+    assert "name:Example: leaning lift, tilting claw, coral and algae" in text
+    assert "WARNING" not in text and "FAIL" not in text
+    # the recording is the source as it stands: the algae poses and the hold
+    assert "algae_low=16.43,algae_high=16.78" in src.replace('"', "").replace(" : ", "=").replace(", ", ",")
+    assert "algae_low=16.43,algae_high=16.78,processor=0" in text
+    hold = re.search(r"^CX hold .* piece:algae at_in:([\d.]+),", text, re.M)
+    assert hold and abs(float(hold.group(1)) - (8.3578 + 16 + 7.75)) < 1e-3
+    want = verdict.goals((root / "games" / game / "example_lift_claw.md").read_text(encoding="utf-8"))
+    assert sum(len(v) for v in want.values()) == 7
+    lines = verdict.judge(text, game, want, field.load(game)[0])
+    assert [ln.state for ln in lines] == [verdict.MET] * 7, "\n".join(map(str, lines))
