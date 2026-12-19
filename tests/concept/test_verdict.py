@@ -189,7 +189,7 @@ def test_c3_whole_concept_example_meets_all_seven_goals_on_l18():
     assert "algae_low=16.43,algae_high=16.78,processor=0" in text
     hold = re.search(r"^CX hold .* piece:algae at_in:([\d.]+),", text, re.M)
     assert hold and abs(float(hold.group(1)) - (8.3578 + 16 + 7.75)) < 1e-3
-    want = verdict.goals((root / "games" / game / "example_lift_claw.md").read_text(encoding="utf-8"))
+    want = verdict.goals((root / "featurescript" / "example_lift_claw.md").read_text(encoding="utf-8"))
     assert sum(len(v) for v in want.values()) == 7
     lines = verdict.judge(text, game, want, field.load(game)[0])
     assert [ln.state for ln in lines] == [verdict.MET] * 7, "\n".join(map(str, lines))

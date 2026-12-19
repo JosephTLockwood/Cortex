@@ -3,12 +3,15 @@ import(path : "onshape/std/common.fs", version : "3132.0");
 // The Cortex Library's Archetypes at L1.8 (docs/pins.md): cxRigDefaults, cxArmSpec, cxHoldOn, cxRigConceptBuild...
 export import(path : "37cb9ebabbd2a1ca1883ba26/5da385b4c4fa3cffbfd6b978/261b42bd0af409b257a5db40", version : "a22ee62cb64cb2ac2b2b10f2");
 
+// REEFSCAPE ANSWER KEY. Don't open this file or its brief while designing REEFSCAPE (a dry run, a test of the flow,
+// a mentor trying it on 2025): it is a finished REEFSCAPE robot, and copying it tests nothing. Test on another game.
+//
 // WORKED EXAMPLE: a whole concept, REEFSCAPE (2025). Open it to see how a concept is laid out, then copy it to
 // featurescript/concepts/<name>.fs for your own game (docs/rig_concept_example.md says what to change first).
 //
 // The robot: a 2-stage elevator leaning 5 deg forward, with a tilting claw on its carriage. Coral from the coral
 // station onto L2, L3 and L4; algae off the reef (high and low) into the processor, in the same claw.
-// Brief: games/reefscape_2025/example_lift_claw.md (its goals are what the verdict checks: all 7 met).
+// Brief: featurescript/example_lift_claw.md (its goals are what the verdict checks: all 7 met).
 // It started as the C1R dry run's concept A (2026-12-18), which met 6 of 7: see "The algae" below for the fix.
 //
 // Where the numbers come from, in short:

@@ -1,8 +1,12 @@
 # Brief: Example lift + claw (elevator, tilting claw, coral and algae)
 
+**REEFSCAPE answer key: don't open this while designing REEFSCAPE (a dry run, a test of the flow, a mentor trying it
+on 2025). Copying a finished robot tests nothing; test on another game.** It sits here, not in `games/reefscape_2025/`,
+so a copied game pack doesn't carry it.
+
 The brief of Cortex's worked whole-concept example (C3, 2026-12-18). Concept file: `featurescript/example_lift_claw.fs`
 (it imports the Cortex Library at L1.8). Built in the work document's Part Studio "C3 example"; its `CX` lines are
-`tests/concept/data/c3_example_cx.txt`. It is C1R's concept A (`briefs/c1r_a_lift_claw.md`, the team's defaults
+`tests/concept/data/c3_example_cx.txt`. It is C1R's concept A (`games/reefscape_2025/briefs/c1r_a_lift_claw.md`, the team's defaults
 taken for every question) with the algae held where a claw really holds a ball.
 
 ## Pitch
