@@ -12,10 +12,12 @@ Feature Studios and their benches, no game. It is **public** (2026-12-13: all On
 and export), so any team's documents can import it; anything put in it is public too. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.7** `aa67a59afe101b7633efe022` (2026-12-18): pieces (B1-B3: exits and held points on any joint, the intake and hopper as rig pieces, a shooter from roller boxes and a turret), the game's limits in rig concepts (B6), a roller's link box its cylinder. Only Archetypes changed; the detail studios are L1.6's with their imports moved. Benches at L1.7: Bench C1 34/34, Joint Bench 41/41, Belt Bench 6/6; Intake Detail, Elevator Bench and Arm Bench no warnings; Shooter Bench its one squeeze warning, as at L1.6; Test Bench and Frame Bench output identical to L1.6. A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/aa67a59afe101b7633efe022/261b42bd0af409b257a5db40", version : "a663812a72b32f4dd208831d")`.
+**Current version: L1.8** `5da385b4c4fa3cffbfd6b978` (2026-12-18): a hopper holds 0 of a piece longer or wider than its bin (C1F). Only Archetypes changed; the detail studios are L1.7's with their imports moved. Benches at L1.8: Bench C1 35/35, Joint Bench 41/41, Belt Bench 6/6; Intake Detail, Elevator Bench and Arm Bench no warnings; Shooter Bench its one squeeze warning, as at L1.7; Test Bench and Frame Bench output identical to L1.7. Every bench studio's features and parts as at L1.7 (two archetype benches, two joint benches, two intake details, two elevator details, two shooter details). A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/5da385b4c4fa3cffbfd6b978/261b42bd0af409b257a5db40", version : "a22ee62cb64cb2ac2b2b10f2")`.
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
-Still pinned by older concept files: L1.6 `34712db16a77b7d6f67b43f5`, Archetypes
+Still pinned by older concept files: L1.7 `aa67a59afe101b7633efe022`, Archetypes
+`37cb9ebabbd2a1ca1883ba26/aa67a59afe101b7633efe022/261b42bd0af409b257a5db40` @ `a663812a72b32f4dd208831d` (works; a hopper
+counts a piece bigger than its bin by volume); L1.6 `34712db16a77b7d6f67b43f5`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/34712db16a77b7d6f67b43f5/261b42bd0af409b257a5db40` @ `e3dbe3d126ef095a11895ee6` (works; no pieces
 or exits); L1.5 `1ff18c0150810dc20035d23b`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/1ff18c0150810dc20035d23b/261b42bd0af409b257a5db40` @ `572d183a32988cceb3a5d463` (works; the
@@ -54,15 +56,15 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace at L1.7, 2026-12-18; `intake_otb.fs`, `shooter_detail.fs`,
-`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `a663812a72b32f4dd208831d`,
+Imports inside the library (read from its workspace at L1.8, 2026-12-18; `intake_otb.fs`, `shooter_detail.fs`,
+`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `a22ee62cb64cb2ac2b2b10f2`,
 Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
 `b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `96864d34c48f2fb3381dbebe`, Intake OTB
-`f9d04336228ebb1f2a4869ae` @ `28c103500e4bcb04b88ac4e9`, Elevator Detail `b2bd5ffc709fa70065aad798` @
-`0593912b041281b4388aa6a8`.
+`f9d04336228ebb1f2a4869ae` @ `5992c7bb5ade5b0f2f6806c2`, Elevator Detail `b2bd5ffc709fa70065aad798` @
+`818c8493dd997eb975fc7618`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
-(`cx.run`), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
+(read each bench studio's notices after its "Features (n)" shows; don't `cx.run` in the library, see plan.md "Found in C3"), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
 `cx.microversions()`: that menu lists only studios with features (Fasteners has none). Its button is the left bar's
 "Create version…" (second icon); the version id is in the URL after clicking its row in Versions and history.
 

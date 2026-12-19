@@ -1,9 +1,9 @@
 FeatureScript 3132;
 import(path : "onshape/std/common.fs", version : "3132.0");
 // the archetypes (Feature Studio "Archetypes" of "Cortex Library", same document): cxFrameSpec, cxName
-export import(path : "261b42bd0af409b257a5db40", version : "a663812a72b32f4dd208831d");
+export import(path : "261b42bd0af409b257a5db40", version : "a22ee62cb64cb2ac2b2b10f2");
 // the intake detail's helpers: named, lbOf, hard (Feature Studio "Intake OTB", same document)
-Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "28c103500e4bcb04b88ac4e9");
+Intake::import(path : "f9d04336228ebb1f2a4869ae", version : "5992c7bb5ade5b0f2f6806c2");
 Fasteners::import(path : "bb56c3afff2a453e9074d140", version : "b83ed1401c571c29413dbaae");
 
 // DETAILED FRAME (2026-12-12): the 26 x 26 in MK5n drive base, from the build guide's frame rules

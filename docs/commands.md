@@ -70,7 +70,7 @@ uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<n
   (the frame: rails, belly pan, bumpers; its four MK5n are placed in the library's "Frame Assembly"); `test_bench.fs`;
   `concepts/` (a game's concept files).
 - **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`, 5712's; yours is `[onshape] library_document`): the shared
-  Feature Studios, current version L1.7 (`docs/pins.md`); its workspace matches `featurescript/`. Game documents
+  Feature Studios, current version L1.8 (`docs/pins.md`); its workspace matches `featurescript/`. Game documents
   import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`).
