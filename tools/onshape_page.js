@@ -294,7 +294,11 @@ window.cx = {
     return clean(`${made} | ${src.length} chars | errors ${errs.length}${errs.length ? ': ' + errs.slice(0, 3).join('; ') : ''} | now ctrl+s (or Commit @${this.commitAt()}), then cx.pushed('${studio}')`);
   },
   // every row of the shown feature list: it is virtual (only rows on screen exist), so it is scrolled through.
-  // { loaded, rows, parts }: loaded once the "Parts (n)" row shows (it comes after the features)
+  // { loaded, rows, parts, features, featureRows }. A heavy studio draws "Parts (768)" while its header still
+  // reads "Features (0)" and no feature row exists yet (C3), so the Parts row alone doesn't mean loaded: loaded
+  // is the header's "Features (n)" with n > 0 (it counts Origin and the three planes, so a new studio has 4)
+  // and at least n feature rows (the rows above "Parts (n)", without the "Default geometry" folder) drawn.
+  // A collapsed folder hides its rows: then featureRows stays below n and cx.run waits for the count to settle.
   async featureRows() {
     const vis = () => [...document.querySelectorAll('.os-list-item-name')].filter(visible);
     const seen = new Set(vis().map((e) => e.textContent.trim()));
@@ -306,12 +310,18 @@ window.cx = {
         sc.scrollTop = top;
         await this.sleep(150);
         vis().forEach((e) => seen.add(e.textContent.trim()));
+        // the features are all above "Parts (n)": a 768-part list isn't scrolled through
+        if ([...seen].some((r) => /^Parts \(\d+\)/.test(r))) break;
       }
       sc.scrollTop = was;
     }
     const rows = [...seen];
-    const p = rows.map((r) => /^Parts \((\d+)\)/.exec(r)).find(Boolean);
-    return { loaded: !!p, rows, parts: p ? +p[1] : null };
+    const pi = rows.findIndex((r) => /^Parts \(\d+\)/.test(r));
+    const parts = pi >= 0 ? +/\((\d+)\)/.exec(rows[pi])[1] : null;
+    const h = [...document.querySelectorAll('.features-title')].filter(visible).map((e) => /^Features \((\d+)\)/.exec(e.textContent.trim())).find(Boolean);
+    const features = h ? +h[1] : null;
+    const featureRows = pi >= 0 ? rows.slice(0, pi).filter((r) => r !== 'Default geometry').length : 0;
+    return { loaded: pi >= 0 && features > 0 && featureRows >= features, rows, parts, features, featureRows };
   },
   // run a custom feature of this workspace in Part Studio `studio` (made or reused by name): the custom
   // features menu, its OK, the rebuild, the notices; posts the CX lines to fs_serve and returns a summary.
@@ -324,13 +334,22 @@ window.cx = {
     const fresh = /^created /.test(made);
     await this.sleep(1000);
     // other studios' feature lists stay in the page, hidden: only this one's rows are visible. A studio just
-    // switched to draws its tree late (a 145-part studio after 11 s): wait for its "Parts (n)" row
+    // switched to draws its tree late (a 145-part studio after 11 s), and a heavy one draws "Parts (n)" before
+    // "Features (n)" and its rows (C3): wait for featureRows' loaded (Features (n), n > 0, n rows drawn) and
+    // the same rows on two reads in a row. A list whose header has n > 0 but whose rows stop short of n (a
+    // collapsed folder) is taken once it reads the same for 5 s.
     let t = { loaded: false, rows: [] };
-    for (const t0 = Date.now(); Date.now() - t0 < 20000; await this.sleep(500)) {
+    let last = null;
+    let same = 0;
+    for (const t0 = Date.now(); Date.now() - t0 < 25000; await this.sleep(500)) {
       t = await this.featureRows();
-      if (t.loaded) break;
+      const key = `${t.features}|${t.parts}|${t.rows.slice(0, t.featureRows + 1).join('|')}`;
+      same = key === last ? same + 1 : 0;
+      last = key;
+      if (t.loaded && same >= 1) break;
+      if (t.features > 0 && t.parts !== null && same >= 8) { t.loaded = true; break; }
     }
-    if (!t.loaded) return clean(`${made} | the feature list hasn't loaded after 20 s (no Parts row): nothing added; cx.run again once it shows`);
+    if (!t.loaded) return clean(`${made} | the feature list hasn't loaded after 25 s (Features (${t.features ?? '-'}), ${t.featureRows ?? 0} feature rows, Parts (${t.parts ?? '-'})): nothing added; cx.run again once it shows`);
     const mine = () => t.rows.filter((r) => r.startsWith(feature));
     if (mine().length > 1) return clean(`${made} | ${mine().length} copies of ${feature} (${mine().join(', ')}): nothing added; delete the newer one, then cx.run again`);
     if (!mine().length && !fresh && t.parts > 0) return clean(`${made} | Parts (${t.parts}) and no ${feature} row: nothing added (unsure it isn't there); use a new Part Studio, or delete what is there`);

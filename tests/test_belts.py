@@ -82,7 +82,7 @@ def test_the_page_helper_never_adds_a_second_copy():
     the Onshape re-run is recorded in tests/concept/data/c1f_page_helper_cx.txt."""
     run = PAGE[PAGE.index("\n  async run("):PAGE.index("\n  featureErrors(")]
     before = run[:run.index("Custom features in this workspace")]   # before the menu opens
-    for refusal in ("hasn't loaded after 20 s", "copies of ${feature}",
+    for refusal in ("hasn't loaded after 25 s", "copies of ${feature}",
                     "and no ${feature} row: nothing added", "await this.featureRows()"):
         assert refusal in before, refusal
     assert "WARNING ${mine().length} copies" in run
@@ -92,3 +92,29 @@ def test_the_page_helper_never_adds_a_second_copy():
     assert all("copies" not in ln for ln in lines[:2])
     assert lines[0].split(" | ")[1] == lines[1].split(" | ")[1]      # same parts: no second copy
     assert any("nothing added" in ln for ln in lines[2:]), lines
+
+
+def test_the_page_helper_waits_for_the_features_in_a_heavy_studio():
+    """C3: a heavy studio draws "Parts (n)" (even "Parts (0)") before "Features (n)" and
+    its rows, so the Parts row alone let cx.run insert a third copy into the library's
+    benches. featureRows is loaded only once the header reads Features (n), n > 0, and n
+    feature rows are drawn; cx.run also wants the same rows on two reads. The Onshape runs
+    on a 600-part studio are in tests/concept/data/c3_page_helper_cx.txt."""
+    rows = PAGE[PAGE.index("\n  async featureRows("):PAGE.index("\n  async run(")]
+    for want in (".features-title", "features > 0", "featureRows >= features"):
+        assert want in rows, want
+    run = PAGE[PAGE.index("\n  async run("):PAGE.index("\n  featureErrors(")]
+    before = run[:run.index("Custom features in this workspace")]
+    assert "t.loaded && same >= 1" in before
+    data = ROOT / "tests" / "concept" / "data" / "c3_page_helper_cx.txt"
+    text = data.read_text(encoding="utf-8")
+    runs = [ln for ln in text.splitlines() if ln.startswith("run ")]
+    assert len(runs) >= 3 and "created " in runs[0], runs
+    assert all("reused " in ln for ln in runs[1:]), runs
+    # several hundred parts, and never more: no second copy
+    assert {ln.split(" | ")[1] for ln in runs} == {"Parts (600)"}
+    assert all("copies" not in ln and "nothing added" not in ln for ln in runs)
+    after = next(ln for ln in text.splitlines() if ln.startswith("after "))
+    assert after.count("Cortex heavy studio") == 1
+    # the race was there, and waited out
+    assert "Features (0)/Parts (600)" in text

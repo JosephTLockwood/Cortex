@@ -1,0 +1,14 @@
+# C3 (2026-12-18): tools/onshape_page.js cx.run on a heavy studio, in the work document (cortex.local.toml), tabs
+# "C3 heavy code" (featurescript/heavy_studio.fs pushed, committed, 0 errors) and "C3 heavy" (600 parts). cx.run now
+# waits for the header's "Features (n)" with n > 0, n feature rows drawn, and the same rows on two reads.
+# 1: a new studio gets the feature; 2: switched to C1F bench and back; 3: the page reloaded on C3 heavy; 4: the page
+# reloaded on C1F bench, then the first switch to C3 heavy (cold). Run 4's list, read every 0.3 s while cx.run waited:
+# "Features (0)/Parts (0)" -> "Features (0)/Parts (600)" -> "Features (5)/Parts (600)": the old check took the first
+# "Parts (0)" as a loaded, empty studio and inserted (the L1.8 release's third copies); the new one waited.
+# The feature list after run 4: Default geometry | Origin | Top | Front | Right | Cortex heavy studio 1 | Parts (600).
+run 1 cx.run('Cortex heavy studio', 'C3 heavy'): created C3 heavy b5dc24a0faeb76affec7e9df | Parts (600) | CX 1: OK 1 PASS 0 FAIL 0 WARNING 0 | Regeneration complete | posted 2 200
+run 2 cx.run('Cortex heavy studio', 'C3 heavy'): reused C3 heavy | Parts (600) | CX 1: OK 1 PASS 0 FAIL 0 WARNING 0 | Regeneration complete | posted 2 200
+run 3 cx.run('Cortex heavy studio', 'C3 heavy'): reused C3 heavy | Parts (600) | CX 1: OK 1 PASS 0 FAIL 0 WARNING 0 | Regeneration complete | posted 2 200
+run 4 cx.run('Cortex heavy studio', 'C3 heavy'): reused C3 heavy | Parts (600) | CX 1: OK 1 PASS 0 FAIL 0 WARNING 0 | Regeneration complete | posted 2 200
+list Features (0)/Parts (0) -> Features (0)/Parts (600) -> Features (5)/Parts (600)
+after Default geometry | Origin | Top | Front | Right | Cortex heavy studio 1 | Parts (600)

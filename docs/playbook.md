@@ -17,7 +17,8 @@ becomes a case in `featurescript/test_bench.fs`.
 - Close the FeatureScript notices panel (and the Versions panel) before a screenshot **or a click by coordinate**:
   they stay open after `cx.run` and shift the layout.
 - `cx.run` can answer "Failed to fetch" once with `fs_serve` up: run it again. It never adds a second copy of a
-  feature (C1F): it waits for the studio's whole feature list (its `Parts (n)` row), reads a feature already there,
+  feature (C1F, C3): it waits for the studio's whole feature list (the header's `Features (n)` with n > 0 and n rows
+  drawn, read the same twice: a heavy studio shows `Parts (n)` first), reads a feature already there,
   and adds nothing, saying why, when the list hasn't loaded, when it holds two copies, or when a studio it didn't just
   make has parts but no row of the feature (then use a new Part Studio).
 - Turn off connectors the session won't use: they cost tokens on every call.
