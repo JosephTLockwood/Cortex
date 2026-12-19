@@ -1,6 +1,6 @@
 ---
 name: master
-description: (Planned) Draw the chosen robot's master sketch in Onshape: frame, bumpers, limits, pivots and swing circles, travel, motor and bearing points. Use after the team picks a concept and prototypes are measured.
+description: "(Planned) Draw the chosen robot's master sketch in Onshape: frame, bumpers, limits, pivots and swing circles, travel, motor and bearing points. Use after the team picks a concept and prototypes are measured."
 model: sonnet
 disable-model-invocation: true
 ---
