@@ -11,7 +11,7 @@ what the robot must do before ideas are tried.
 2. `cortex.local.toml` exists with your team number and work document (copy `cortex.example.toml`), and your team
    has a pack in `teams/<number>/` (`docs/team_pack.md`). Chrome is signed in to Onshape (the pack's `workspace`) and the Claude in Chrome extension is on. `uv run python
    tools/fs_serve.py` runs in its own terminal.
-3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`, public; the pack's `library_version`) is at the version in `docs/pins.md` (L1.8). Make a new version
+3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`, public; the pack's `library_version`) is at the version in `docs/pins.md` (L1.9). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
 4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
    for read-only questions.
@@ -209,7 +209,7 @@ them) starts at step 6.
 
 ## Ground rules that bite at kickoff
 
-- No Onshape API calls; the browser only.
+- The browser only: REST only through the page's sign-in (free), never API keys or OAuth.
 - Downloads need the lead's OK (name, source, size).
 - Chrome in front while Claude drives it, or screenshots time out.
 - Never give Claude a password; sign back in yourself.

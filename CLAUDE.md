@@ -17,7 +17,10 @@ The pack's `team.toml`, `standards.md`, `inventory.yaml` and `examples.yaml` win
 
 ## Rules that always hold
 
-- **No Onshape API calls**, and never call REST with the page's sign-in. Never ask for or type a password.
+- **Onshape REST only through the page's own sign-in** (2026-12-20): `fetch('/api/v17/...')` from an Onshape tab
+  costs no API allowance (tested: 5 calls, the counter didn't move). Never API keys, OAuth apps or the API Explorer's
+  Authorize (those count). Read anything of ours; write only in `work_document`; never sweep public documents.
+  Never ask for or type a password.
 - **Ask, don't guess.** Write the brief (`docs/brief_template.md`) and ask its open questions before a concept or a
   detail; ask anything ambiguous found mid-build too, with the default you'd take.
 - **Downloads need the user's OK**: name, source URL and size first.

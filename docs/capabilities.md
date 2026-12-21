@@ -38,7 +38,7 @@ docs only; **part** = some of it tested. FRCShaper's full catalogue: `docs/resea
 
 ## FRCShaper (Chrome extension, FRC 7415)
 
-- Runs only in the user's Chrome, through the page (no API calls): drive it with Claude in Chrome, not the app's
+- Runs only in the user's Chrome, through the page: drive it with Claude in Chrome, not the app's
   built-in browser.
 - **Settings to check once per browser:** Units **Imperial** (the default; metric swaps the COTS it inserts and is
   "still in development"; don't press "mm" in the popup). The master sketch is picked in the toolbar popup, which

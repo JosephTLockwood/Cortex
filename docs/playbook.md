@@ -1,6 +1,6 @@
 # Playbook: driving Onshape through the browser
 
-No Onshape API calls: Claude reads and types in the page. FeatureScript is source: keep each feature in
+Claude reads and types in the page, and may call Onshape's REST API from it with the page's sign-in (free; Rules). FeatureScript is source: keep each feature in
 `featurescript/*.fs` and push it from there. Read `docs/capabilities.md` first (which tool does each job; don't
 hand-mate a job it gives a tool for) and `docs/kickoff.md` for where the work sits in the season. Every surprise
 becomes a case in `featurescript/test_bench.fs`.
@@ -36,7 +36,30 @@ becomes a case in `featurescript/test_bench.fs`.
    `(0, eval)` it (Onshape's CSP blocks `import()` from localhost), set `cx.k = <screenshot frame width> /
    innerWidth`.
 
-## One round (about 12 s, one `browser_batch`)
+## One round over REST (R1, 2026-12-21: the default)
+
+Load `tools/onshape_rest.js` after the page helper, the same way, and set `cx.work = '<document id>'` from
+`work_document` (every write outside it is refused). Two calls, no clicks, no real ctrl+s:
+
+1. `await cx.pushRest('<file>.fs', '<Feature Studio name>')`: makes the studio if missing, writes the file and
+   commits it (one POST), and lists the features it exports: `... | 3 features: Cortex concept, ...`; `0 features`
+   is a compile error (open the studio to read it). Like a page commit, it moves the same-document imports of it.
+2. `await cx.runRest('<function name>', '<Part Studio name>', { from: '<feature studio id>', params: { width: '24 in',
+   pose: 'STOW' } })`: makes the Part Studio if missing, adds the feature with every input at its default except
+   `params` (a feature already there is read, never a second copy), and returns `Parts (n) | CX n: OK .. | OK` from
+   the `cxLines` variable (`cxSay`, library L1.9 on), posted to `fs_serve`. Note the **function name**
+   (`cxJointBench`), not the menu label.
+
+Then `await cx.setParams(studio, feature, { id: value })` changes inputs and rebuilds (a wrong id is refused with the
+list), `cx.cxLines(studio)` gives every line, `cx.evalFs('function(context is Context, queries) { ... }', studio)`
+runs a FeatureScript lambda at the end of the studio (`{ console, result, errors }`; std only, not our library), and
+`cx.features`, `cx.parts`, `cx.box` (in), `cx.mass` (lb) read the studio. Measured 2026-12-21 on the joint bench: the
+REST round was 2 calls (push 3.2 s for 285k chars, run 30 s), the page round 6 (`cx.push`, ctrl+s, `cx.pushed`, and
+`cx.run` three times: "no dialog", "dialog still open", then the lines, 45 s); the same 197 lines; the personal API
+counter unchanged after about 60 REST calls. A studio on a library before L1.9 keeps no `cxLines`: read its lines
+from the notices panel (the page round below).
+
+## One round through the page (about 12 s, one `browser_batch`)
 
 0. Lint first: `uv run python tools/fs_lint.py featurescript/<file>.fs` (the traps below, FRCDesign inputs, import pins); fix
    its errors before the push.
@@ -215,7 +238,7 @@ distances, clashes, hole positions. The format is `docs/cx_format.md`. Everythin
 - **Done** means: the `CX` lines, `shift+L` text with no problems, interference with only nominal contacts, and
   **nothing deleted or suppressed to pass**: a clash is fixed in the FeatureScript or by moving the part.
 
-## Page helper (`tools/onshape_page.js`)
+## Page helper (`tools/onshape_page.js`; REST: `tools/onshape_rest.js`, above)
 
 `cx.tree()` rows with click points, `await cx.row(name)` (the list is virtual: it scrolls until the row exists),
 `cx.mates()`, `cx.shaper()` / `cx.card()` / `cx.shaperButtons(re)` (FRCShaper's shadow roots), `cx.dialog()` (an open
@@ -224,5 +247,8 @@ mate's connectors and offsets), `cx.measure()` (selection readout), `cx.notices(
 
 ## Rules
 
-- Read and type in the page; never call Onshape's REST endpoints with the page's sign-in.
-- If the API is ever needed, use the team allocation (unused), not the personal one.
+- REST from the page is allowed (2026-12-20): `fetch('/api/v17/...', {credentials: 'same-origin'})` in an Onshape
+  tab. Session calls don't count toward the yearly API limit (Onshape's limits page; tested 2026-12-20: five GETs
+  on the work document, personal counter stayed at 1,256 / 2,500, and it updates at once).
+- Never API keys, OAuth apps or the API Explorer's Authorize button: those count. Read our documents freely; write
+  only in `work_document`; never sweep public documents (Onshape's API terms forbid it).

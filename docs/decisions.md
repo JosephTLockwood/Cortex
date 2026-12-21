@@ -117,6 +117,13 @@ that imports the library at a version (`docs/pins.md`).
   Onshape's interference check with all four modules: nothing touches the rails or pan.
 - Kraken X44 next to an MK5n: check interference.
 
+## Onshape REST through the page's sign-in (2026-12-20)
+
+- **Allowed; API keys and OAuth are not.** The ban (2026-12-13) was for the quota: API-key calls used 1,256 of the
+  personal 2,500 a year, and running out would stop design. Onshape counts only key, private-OAuth and Authorize'd
+  Explorer calls; the browser session's don't. Tested: five GETs from an Onshape tab, the counter didn't move. So
+  REST runs from the page (reads, FeatureScript evaluation, feature edits), writes only in the work document.
+
 ## Onshape document "AI Design" (5712's old test document)
 
 Sent to Onshape's trash on 2026-12-14 (restorable for 30 days from the Trash list). Nothing used it: the

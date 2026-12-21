@@ -53,6 +53,17 @@ export enum CxPose
 }
 
 // --- small helpers ----------------------------------------------------------------------------
+// a CX line: printed (the notices panel) and kept in the studio's `cxLines` variable, so one REST call reads
+// every line back (tools/onshape_rest.js, cx.cxLines). Later features append to what earlier ones kept.
+export function cxSay(context is Context, s is string)
+{
+    var prev = try silent(getVariable(context, "cxLines"));
+    if (prev == undefined)
+        prev = [];
+    println("CX " ~ s);
+    setVariable(context, "cxLines", append(prev, "CX " ~ s));
+}
+
 function w(x is number, y is number, z is number) returns Vector
 {
     return vector(x, y, z) * inch;
@@ -1620,12 +1631,12 @@ export function cxConceptBuild(context is Context, id is Id, def is map, name is
     }
     const r = cxRobot(context, id + "robot", ins, T);
     const TS = T * r.turretT;
-    println("CX concept stand:" ~ r4(definition.standX / meter) ~ "," ~ r4(definition.standY / meter) ~ " heading_deg:" ~ r4(definition.heading / degree)
+    cxSay(context, "concept stand:" ~ r4(definition.standX / meter) ~ "," ~ r4(definition.standY / meter) ~ " heading_deg:" ~ r4(definition.heading / degree)
             ~ " pose:" ~ toString(definition.pose) ~ " hood_deg:" ~ r4(definition.hood / degree) ~ " speed:" ~ r4(definition.speed) ~ " lanes:" ~ definition.lanes
             ~ " name:" ~ name);
     for (var l in r.lines)
-        println("CX " ~ l);
-    println("CX " ~ cxLookLine(r.fs.alliance));
+        cxSay(context, l);
+    cxSay(context, cxLookLine(r.fs.alliance));
     // every line is printed: the envelope bodies the looks replace go
     cxDropGhosts(context, id + "ghosts", r.archs);
     // the exits at every hood setting, field frame (m): what the reach search tries
@@ -1633,7 +1644,7 @@ export function cxConceptBuild(context is Context, id is Id, def is map, name is
     {
         const ex = cxShooterExits(r.ss, a);
         for (var k = 0; k < size(ex); k += 1)
-            println("CX exit lane:" ~ (k + 1) ~ " p:" ~ mV(TS * ex[k].p) ~ " d:" ~ dV(TS.linear * ex[k].d) ~ " speed:" ~ r4(definition.speed) ~ " setting:hood_" ~ r2(a / degree));
+            cxSay(context, "exit lane:" ~ (k + 1) ~ " p:" ~ mV(TS * ex[k].p) ~ " d:" ~ dV(TS.linear * ex[k].d) ~ " speed:" ~ r4(definition.speed) ~ " setting:hood_" ~ r2(a / degree));
     }
     // the shot as set (score hood, this speed) drawn as 3D curves
     const shot = cxShooterExits(r.ss, definition.hood);
@@ -1643,7 +1654,7 @@ export function cxConceptBuild(context is Context, id is Id, def is map, name is
         const dd = TS.linear * shot[k].d;
         const f = fly(p, dd * definition.speed, definition);
         opFitSpline(context, id + ("arc" ~ k), { "points" : f.pts });
-        println("CX arc lane:" ~ (k + 1) ~ " closest_m:" ~ r4(f.closest) ~ " apex_m:" ~ r4(f.apex) ~ " t_s:" ~ r4(f.t) ~ " points:" ~ size(f.pts) ~ " setting:hood_" ~ r2(definition.hood / degree));
+        cxSay(context, "arc lane:" ~ (k + 1) ~ " closest_m:" ~ r4(f.closest) ~ " apex_m:" ~ r4(f.apex) ~ " t_s:" ~ r4(f.t) ~ " points:" ~ size(f.pts) ~ " setting:hood_" ~ r2(definition.hood / degree));
     }
 }
 
@@ -2663,7 +2674,7 @@ export function cxElevator(context is Context, id is Id, s is map) returns map
         }
         catch (e)
         {
-            println("CX drawn look_error " ~ bodies[pi].label ~ " (its box stays)");
+            cxSay(context, "drawn look_error " ~ bodies[pi].label ~ " (its box stays)");
             opDeleteBodies(context, id + ("lookX" ~ pi), { "entities" : qCreatedBy(id + ("look" ~ pi), EntityType.BODY) });
             look = [];
         }
@@ -3066,7 +3077,7 @@ export function cxArm(context is Context, id is Id, s is map) returns map
         }
         catch (e)
         {
-            println("CX drawn look_error " ~ l.name ~ " (its box stays)");
+            cxSay(context, "drawn look_error " ~ l.name ~ " (its box stays)");
             opDeleteBodies(context, bid + "lookX", { "entities" : qCreatedBy(bid + "look", EntityType.BODY) });
             look = [];
         }
@@ -3097,7 +3108,7 @@ export function cxArm(context is Context, id is Id, s is map) returns map
     }
     catch (e)
     {
-        println("CX drawn look_error " ~ s.name ~ " pivot mount (left out)");
+        cxSay(context, "drawn look_error " ~ s.name ~ " pivot mount (left out)");
         opDeleteBodies(context, id + "mountX", { "entities" : qCreatedBy(id + "mount", EntityType.BODY) });
     }
     const lines = ["arch " ~ s.name ~ " kind:arm parent:" ~ s.parent ~ " pivot_in:" ~ inV(s.pivot) ~ " length_in:" ~ r4(s.length / inch)
@@ -3831,7 +3842,7 @@ export function cxRigRobot(context is Context, id is Id, d0 is map, T is Transfo
                 }
                 catch (e)
                 {
-                    println("CX drawn mount_bar error " ~ toString(e));
+                    cxSay(context, "drawn mount_bar error " ~ toString(e));
                 }
             }
     // move everything to the shown pose ("all": the first, the others as see-through copies, cxDrawExtras)
@@ -4227,27 +4238,27 @@ export function cxRigConceptBuild(context is Context, id is Id, d is map, name i
     const fwd = vector(cos(d.heading), sin(d.heading), 0);
     const T = toWorld(coordSystem(at, fwd, vector(0, 0, 1)));
     const r = cxRigRobot(context, id + "robot", d, T);
-    println("CX concept stand:" ~ r4(d.standX / meter) ~ "," ~ r4(d.standY / meter) ~ " heading_deg:" ~ r4(d.heading / degree)
+    cxSay(context, "concept stand:" ~ r4(d.standX / meter) ~ "," ~ r4(d.standY / meter) ~ " heading_deg:" ~ r4(d.heading / degree)
             ~ " pose:" ~ d.shown ~ " name:" ~ name);
     if (d.view == true)
-        println("CX view only: the moves are not swept or timed (tick \"Run the checks\" for every line)");
+        cxSay(context, "view only: the moves are not swept or timed (tick \"Run the checks\" for every line)");
     for (var l in r.lines)
-        println("CX " ~ l);
-    println("CX " ~ cxRigLookLine(r.fs.alliance));
+        cxSay(context, l);
+    cxSay(context, cxRigLookLine(r.fs.alliance));
     if (size(r.arms) > 0)
     {
         const s = r.arms[size(r.arms) - 1].spec;
         for (var pose in s.exitPoses)
         {
             const t = r.tips[pose];
-            println("CX exit lane:1 p:" ~ mV(T * t.p) ~ " d:" ~ dV(T.linear * t.d) ~ " speed:" ~ r4(s.placeSpeed) ~ " setting:" ~ s.name ~ "_" ~ pose
+            cxSay(context, "exit lane:1 p:" ~ mV(T * t.p) ~ " d:" ~ dV(T.linear * t.d) ~ " speed:" ~ r4(s.placeSpeed) ~ " setting:" ~ s.name ~ "_" ~ pose
                     ~ (t.a == undefined ? "" : " axis:" ~ dV(T.linear * t.a)));
         }
     }
     for (var x in r.exits)
         for (var st in x.settings)
             for (var k = 0; k < size(st.ps); k += 1)
-                println("CX exit lane:" ~ (k + 1) ~ " p:" ~ mV(T * st.ps[k]) ~ " d:" ~ dV(T.linear * st.d) ~ " speed:" ~ r4(x.e.speed)
+                cxSay(context, "exit lane:" ~ (k + 1) ~ " p:" ~ mV(T * st.ps[k]) ~ " d:" ~ dV(T.linear * st.d) ~ " speed:" ~ r4(x.e.speed)
                         ~ " setting:" ~ st.setting);
     return r;
 }
@@ -4507,13 +4518,13 @@ export const cxArchetypeBench = defineFeature(function(context is Context, id is
             if (c[2])
                 pass += 1;
         }
-        println("CX bench archetypes cases_pass:" ~ pass ~ "/" ~ size(cases));
+        cxSay(context, "bench archetypes cases_pass:" ~ pass ~ "/" ~ size(cases));
         for (var l in out)
-            println("CX " ~ l);
+            cxSay(context, l);
         for (var l in r.lines)
-            println("CX bench robot " ~ l);
+            cxSay(context, "bench robot " ~ l);
         for (var l in pbR.lines)
-            println("CX bench pieces " ~ l);
+            cxSay(context, "bench pieces " ~ l);
     });
 
 // =============================================================================================
@@ -5047,14 +5058,14 @@ export const cxJointBench = defineFeature(function(context is Context, id is Id,
             if (c[2])
                 pass += 1;
         }
-        println("CX bench joints cases_pass:" ~ pass ~ "/" ~ size(cases));
+        cxSay(context, "bench joints cases_pass:" ~ pass ~ "/" ~ size(cases));
         for (var l in out)
-            println("CX " ~ l);
+            cxSay(context, l);
         for (var l in rr.lines)
-            println("CX bench rig " ~ l);
+            cxSay(context, "bench rig " ~ l);
         for (var l in tr.lines)
             if (match(l, "(arch turret|check turret|joint|link|poses).*").hasMatch)
-                println("CX bench turret " ~ l);
+                cxSay(context, "bench turret " ~ l);
         for (var l in trr.lines)
-            println("CX bench tele " ~ l);
+            cxSay(context, "bench tele " ~ l);
     });

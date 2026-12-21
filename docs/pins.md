@@ -12,8 +12,10 @@ Feature Studios and their benches, no game. It is **public** (2026-12-13: all On
 and export), so any team's documents can import it; anything put in it is public too. Game and robot documents import it **at a version**: import dialog,
 Other documents, paste `https://cad.onshape.com/documents/37cb9ebabbd2a1ca1883ba26/v/<version>`, Feature Studios.
 
-**Current version: L1.8** `5da385b4c4fa3cffbfd6b978` (2026-12-18): a hopper holds 0 of a piece longer or wider than its bin (C1F). Only Archetypes changed; the detail studios are L1.7's with their imports moved. Benches at L1.8: Bench C1 35/35, Joint Bench 41/41, Belt Bench 6/6; Intake Detail, Elevator Bench and Arm Bench no warnings; Shooter Bench its one squeeze warning, as at L1.7; Test Bench and Frame Bench output identical to L1.7. Every bench studio's features and parts as at L1.7 (two archetype benches, two joint benches, two intake details, two elevator details, two shooter details). A concept imports Archetypes as
-`export import(path : "37cb9ebabbd2a1ca1883ba26/5da385b4c4fa3cffbfd6b978/261b42bd0af409b257a5db40", version : "a22ee62cb64cb2ac2b2b10f2")`.
+**Current version: L1.9** `ad8e081cb40b4c1a80ce5f7f` (2026-12-21): `cxSay` (R1): every concept and bench `CX` line is also kept in the studio's `cxLines` variable, so `cx.runRest` / `cx.cxLines` read them back in one REST call. Geometry unchanged: Archetypes pushed from main (the library's matched main's L1.8 file exactly before), Onshape moved the in-library imports of Archetypes, Intake OTB and Elevator Detail (read back into the files); every studio's part count as at L1.8 (read over REST from both versions), every bench feature OK; Bench C1 35/35 twice (244 lines, 22 warnings: twice `c1f_archetype_bench_cx.txt`'s 122 and 11), Joint Bench 41/41 twice (394 lines, 18 warnings: twice the recorded 197 and 9); Shooter Bench its squeeze warning per copy. A concept imports Archetypes as
+`export import(path : "37cb9ebabbd2a1ca1883ba26/ad8e081cb40b4c1a80ce5f7f/261b42bd0af409b257a5db40", version : "31166fca1338c9daf8329efa")`.
+
+L1.8 `5da385b4c4fa3cffbfd6b978` (2026-12-18): a hopper holds 0 of a piece longer or wider than its bin (C1F). Only Archetypes changed; the detail studios are L1.7's with their imports moved. Benches at L1.8: Bench C1 35/35, Joint Bench 41/41, Belt Bench 6/6; Intake Detail, Elevator Bench and Arm Bench no warnings; Shooter Bench its one squeeze warning, as at L1.7; Test Bench and Frame Bench output identical to L1.7. Every bench studio's features and parts as at L1.7 (two archetype benches, two joint benches, two intake details, two elevator details, two shooter details). Archetypes at L1.8: `37cb9ebabbd2a1ca1883ba26/5da385b4c4fa3cffbfd6b978/261b42bd0af409b257a5db40` @ `a22ee62cb64cb2ac2b2b10f2` (works; no `cxLines`, so REST reads no lines: the notices panel).
 Make a new version at a milestone only (before kickoff, at the start of detail), named L1.1, L1.2...
 Still pinned by older concept files: L1.7 `aa67a59afe101b7633efe022`, Archetypes
 `37cb9ebabbd2a1ca1883ba26/aa67a59afe101b7633efe022/261b42bd0af409b257a5db40` @ `a663812a72b32f4dd208831d` (works; a hopper
@@ -56,12 +58,12 @@ Inside the library the studios import each other **by workspace**: an element-on
 Onshape rewrites itself when the imported studio is committed (a version string can't be left out: it doesn't parse).
 After a commit, read the moved lines back into the files (`cx.microversions()` from a Part Studio).
 
-Imports inside the library (read from its workspace at L1.8, 2026-12-18; `intake_otb.fs`, `shooter_detail.fs`,
-`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `a22ee62cb64cb2ac2b2b10f2`,
+Imports inside the library (read from its workspace at L1.9, 2026-12-21; `intake_otb.fs`, `shooter_detail.fs`,
+`elevator_detail.fs`, `arm_detail.fs` and `frame_detail.fs` hold them): Archetypes `261b42bd0af409b257a5db40` @ `31166fca1338c9daf8329efa`,
 Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c3afff2a453e9074d140` @
 `b83ed1401c571c29413dbaae`, Belts `381dbcb0cff9222e5973c2dc` @ `96864d34c48f2fb3381dbebe`, Intake OTB
-`f9d04336228ebb1f2a4869ae` @ `5992c7bb5ade5b0f2f6806c2`, Elevator Detail `b2bd5ffc709fa70065aad798` @
-`818c8493dd997eb975fc7618`.
+`f9d04336228ebb1f2a4869ae` @ `94b7d6078cd95528310dcd58`, Elevator Detail `b2bd5ffc709fa70065aad798` @
+`6c47247ef55d7cebba8aa89a`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
 (read each bench studio's notices after its "Features (n)" shows; don't `cx.run` in the library, see plan.md "Found in C3"), "Create version", and update this section. Read the moved lines from each studio's editor text, not only

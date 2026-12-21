@@ -1,6 +1,6 @@
 // Cortex's Onshape page helper ("code mode"): load once per page, then each step is one
 // javascript_exec that reads or acts and returns a short line of text instead of a screenshot.
-// It only reads and clicks the page's own DOM (no REST calls, no API usage).
+// It only reads and clicks the page's own DOM; REST calls are in tools/onshape_rest.js.
 //
 //   (0,eval)((await (await fetch('http://127.0.0.1:8765/onshape_page.js')).text())
 //       .replace(/^export default.*$/m, ''))   // tools/fs_serve.py must be running; Onshape's CSP

@@ -29,7 +29,10 @@ SystemCore, 26 x 26 in, SDS MK5n, laser and 3D print first.
 ## Rules for FeatureScript work
 
 - FeatureScript is source: keep each feature in `featurescript/*.fs`; push with `tools/fs_serve.py` +
-  `cx.push(file, studio)`, commit with a real `ctrl+s` (a script can't commit), check with `cx.pushed(studio)`.
+  `cx.pushRest(file, studio)` (REST, committed in one call), or `cx.push(file, studio)`, a real `ctrl+s` and
+  `cx.pushed(studio)` through the page.
+- Print `CX` lines with `cxSay(context, line)` (archetypes.fs), not `println`: it also keeps them in the studio's
+  `cxLines` variable, which `cx.runRest` and `cx.cxLines` read back in one REST call.
 - Pin every library import to a version and list it in `docs/pins.md` (a test checks).
 - **Every surprise becomes a case** in `featurescript/test_bench.fs` with its expected `CX` line.
 - Read results as text (`cx.notices()`, the Parts list); screenshots only for 3D picks, at scale 0.5. Chrome must be
@@ -72,10 +75,11 @@ uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<n
   not opened while designing REEFSCAPE);
   `test_bench.fs`; `heavy_studio.fs` (600 cubes: tests `cx.run` on a heavy studio); `concepts/` (a game's concept files).
 - **"Cortex Library"** (Onshape `37cb9ebabbd2a1ca1883ba26`, 5712's; yours is `[onshape] library_document`): the shared
-  Feature Studios, current version L1.8 (`docs/pins.md`); its workspace matches `featurescript/`. Game documents
+  Feature Studios, current version L1.9 (`docs/pins.md`); its workspace matches `featurescript/`. Game documents
   import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in
-  `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`).
+  `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`), `onshape_rest.js` (its REST layer: Onshape's API
+  through the page's sign-in, writes only in `cx.work`).
 - `games/<id>/`: the packs (manuals and field STEPs are git-ignored). `tests/concept/data/`: recorded `CX` lines.
 - `docs/`: `kickoff.md`, `plan.md`, `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
   `rig_concept_example.md` (an elevator concept to copy), `mechanism_checklist.md` (once per finished mechanism),

@@ -1,7 +1,7 @@
 # Cortex
 
 FRC 5712's robot CAD flow in Onshape. Code does everything that can be computed and everything that
-doesn't move; FRCShaper connects what moves. No Onshape API calls.
+doesn't move; FRCShaper connects what moves. No API keys: Claude works through the Onshape page and its own sign-in.
 
 - **`featurescript/`**: our features. Each makes a subsystem's custom parts, places its COTS
   (shafts and spacers from FRCDesign's generators, bearings and motors from FRCDesignLib by
@@ -53,7 +53,7 @@ someone else's design. Everything you test, you build.
 
 A student gives a one-line pitch; Claude writes a brief, asks what the pitch leaves open, builds a rough concept in
 Onshape with a Pose dropdown (stow, intake, each scoring pose, All), and says what it can and can't do. Claude drives
-the Onshape page in Chrome; there are no Onshape API calls.
+the Onshape page in Chrome; its REST calls go through the page's sign-in, which uses none of the API allowance.
 
 Cortex is a Claude plugin: the tools, FeatureScript, game packs and docs come with it and update with it. Your own
 work (settings, briefs, concept files) goes in a folder of yours. You don't clone this repository.
