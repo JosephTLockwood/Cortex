@@ -11,7 +11,7 @@ you are on, the document you are building in) stays in your `cortex.local.toml`.
 2. **`team.toml`**: team name and part-number prefix, the Onshape workspace you sign in to, the Cortex Library
    version to import (`docs/pins.md`; the library is public), robot facts (motors, controller, frame, modules,
    fabrication) and `[design] mode`: `custom` (bespoke plates and printed parts) or `cots` (tube and COTS mechanisms
-   only; not built yet, `docs/plan.md`).
+   only; not built yet, `docs/plan_onshape.md`).
 3. **`standards.md`**: your rules, each with its reason, so Claude can judge a case it doesn't cover. Start from
    5712's and change what differs: fasteners, bearings and shafts, materials, how you make parts, CAD conventions.
 4. **`inventory.yaml`**: preferred parts by role (`bearings`, `standoffs`, `belts`, `pulleys`, `wheels`, `tube`...),
@@ -30,4 +30,4 @@ you are on, the document you are building in) stays in your `cortex.local.toml`.
 - Parts come from `inventory.yaml` first; gaps are sized to its stock lengths.
 - Before designing a mechanism, it opens the closest example in `examples.yaml`.
 - Custom part numbers use the pack's `part_prefix`. (The FeatureScript worked examples still write `5712-27-...`
-  themselves; reading the pack from FeatureScript is on `docs/plan.md`.)
+  themselves; reading the pack from FeatureScript is on `docs/plan_onshape.md`.)

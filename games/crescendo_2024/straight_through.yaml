@@ -1,0 +1,39 @@
+# Roadmap S8, idea 1 (the lead: "a nice simple robot that might be a good first build before something like a 2 gets
+# built", two without an arm). No joints. Speaker only, from against its base; no amp. Set aside for later, not drawn: a
+# deflector that comes out, for the other scoring place. Sizes shared with the other ideas are in ring_robots.yaml.
+# Built by `python -m cortex.concept.side_view build --game crescendo_2024 --idea straight_through`.
+robot: straight_through
+field: note
+shared: ring_robots.yaml
+dims:
+  frame_width: 28 in
+  shooter_x: 9.5 in
+  shooter_z: 16 in
+  bend: 13 in
+  hold_bend: 34 deg
+  feed_up: 0.7 in
+  ramp: 8 deg
+  lip_x: -5 in
+  lip_z: 0.5 in
+  ride: 0.05 in
+  intake_x: -10.9 in
+  intake_z: 3.2 in
+  bumper_bottom: 2.5 in
+favorites: [shooter_x, shooter_z, bend, ramp, exit_speed]
+notes: &notes
+  frame_width: "wider than the team's 26 in: the 14 in ring has to pass between the back swerve modules"
+  shooter_x: "GUESS: the shooter rollers, inside the frame"
+  shooter_z: "GUESS: about as low as it can be with a stiff ring straight before it meets the rollers (at 12.5 in it hits the top one)"
+  bend: "GUESS: the radius both ends of the ring go round; about the tightest a stiff ring fits"
+  hold_bend: "GUESS: how far round the bend the held ring's front waits, so that its back is inside the frame"
+  feed_up: "GUESS: the feed roller's room above the ring's line, for a stiff ring to turn under it"
+  ramp: "GUESS: the floor's slope"
+  lip_x: "GUESS: where the floor plate starts; the further forward, the flatter the ring stays under the bumper"
+  lip_z: "GUESS: the floor plate's front edge above the carpet; the plate is 1/8 in, so 3/8 in is left under it"
+  ride: "GUESS: room drawn between the ring and what it slides on"
+  intake_x: "GUESS: the intake roller, behind the raised back rail"
+  intake_z: "drawn just above the stiff ring; a real one sits lower and squeezes it (prototype)"
+  bumper_bottom: "as high as a 5 in bumper may sit: its top is then at the bumper zone's 7.5 in (R402, manual p. 85)"
+spots:                        # x, z: the middle of the SPEAKER's opening, bumpers against its base
+  hold: {}
+  base: {x: frame_front + bumper + base_deep - opening_in / 2, z: (opening_low + opening_high) / 2, speed: exit_speed}

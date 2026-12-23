@@ -250,5 +250,7 @@ mate's connectors and offsets), `cx.measure()` (selection readout), `cx.notices(
 - REST from the page is allowed (2026-12-20): `fetch('/api/v17/...', {credentials: 'same-origin'})` in an Onshape
   tab. Session calls don't count toward the yearly API limit (Onshape's limits page; tested 2026-12-20: five GETs
   on the work document, personal counter stayed at 1,256 / 2,500, and it updates at once).
+- **But there is a rate limit** (S6, 2026-12-23): after a few hundred calls that read or change a Part Studio's features,
+  Onshape answered 429 with "retry after" 24 hours. The page itself kept working. Count calls, no test loops, and don't look for a way round.
 - Never API keys, OAuth apps or the API Explorer's Authorize button: those count. Read our documents freely; write
   only in `work_document`; never sweep public documents (Onshape's API terms forbid it).

@@ -15,6 +15,10 @@ docs command `uv run python ...` from the work folder as `./cx python ...` (the 
 fall back to a document named in `docs/`, this file or a team pack, and never build in an example or the library.**
 The pack's `team.toml`, `standards.md`, `inventory.yaml` and `examples.yaml` win over any 5712 number in `docs/`.
 
+**The flow is changing (2026-12-21):** rough concepts are moving to SolidCraft; the real robot stays in Onshape. Work
+follows the steps in `docs/plan.md`. The concept skills and `docs/kickoff.md` still describe the old Onshape flow until
+step S9. Never put a rough Cortex Library block in a real design.
+
 ## Rules that always hold
 
 - **Onshape REST only through the page's own sign-in** (2026-12-20): `fetch('/api/v17/...')` from an Onshape tab

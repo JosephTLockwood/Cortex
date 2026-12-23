@@ -26,5 +26,5 @@ fabrication = ["laser", "3D print", "router", "CNC"]
 
 [design]
 # "custom": our blocks, laser-cut plates and printed parts, bespoke where it helps.
-# "cots": tube construction and COTS mechanisms only (not built yet: docs/plan.md). A concept's brief can override.
+# "cots": tube construction and COTS mechanisms only (not built yet: docs/plan_onshape.md). A concept's brief can override.
 mode = "custom"

@@ -19,8 +19,9 @@ must be in front; load the Claude in Chrome tools in one ToolSearch call.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
 2. **Search first**: the brief fixed the archetype, the search sizes it. An elevator, arm or telescope concept:
-   `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json` (`docs/kickoff.md`,
-   step 3). Its ranking puts the simplest shape that clears 1 in of margin first (`rank` 1 in the JSON; fewer moving
+   `./cx python -m cortex.concept search --game <id> --targets <the brief's targets> --json --draft` (`docs/kickoff.md`,
+   step 3). `draft` in the JSON is each shape's moves checked on this computer: build only a shape whose draft has no
+   WARNING, and show its pictures (`.cache/draft/`) before building. Its ranking puts the simplest shape that clears 1 in of margin first (`rank` 1 in the JSON; fewer moving
    joints beat more margin), and each richer shape says what its extra joints add (`adds`: "a wrist adds 2.6 in of
    margin"). Start from rank 1's keys; offer a richer shape only when the brief's goals need what it adds, and say
    what it adds. When two shapes work, offer both. A shooter: `./cx python -m

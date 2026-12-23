@@ -1,7 +1,7 @@
 ---
 name: detail
 description: Replace one concept block with real parts (custom plates, shafts, bearings, motors, belts, bolts) in Onshape, one mechanism per session. Use after the concept is picked.
-model: sonnet
+model: opus
 argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 ---
 
@@ -12,7 +12,7 @@ argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
 > `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
-Target speed: one mechanism per session on a master sketch, replacing its block (`docs/plan.md`, "Master sketch").
+Target speed: one mechanism per session on a master sketch, replacing its block (`docs/plan_onshape.md`, "Master sketch").
 **The master sketch isn't built yet**, so today: detail from the concept's `CX` numbers, in a new work document
 that imports the library at a version made for detail (`docs/kickoff.md`, "Weeks 2 to 4"). Say so to the user.
 

@@ -13,7 +13,7 @@ what the robot must do before ideas are tried.
    tools/fs_serve.py` runs in its own terminal.
 3. **Cortex Library** (`37cb9ebabbd2a1ca1883ba26`, public; the pack's `library_version`) is at the version in `docs/pins.md` (L1.9). Make a new version
    only at a milestone: before kickoff, and at the start of detail.
-4. Pick the models (`README.md`, "Which model"): Opus to write a concept, Sonnet to push and drive Onshape, Haiku
+4. Pick the models (`README.md`, "Which model"): Opus 5.6 to write a concept and for the real design, Sonnet for routine Onshape work, Haiku
    for read-only questions.
 
 ## Days 1 to 2: the game pack
@@ -97,7 +97,12 @@ them) starts at step 6.
    the keys to set over `cxRigDefaults()` (poses, the game's limits `startMax`, `extMax` and `heightMax` from its
    pack's `rules.yaml`, `targets`, `targetDeg`, stand, `elevator`, `arms` with `values`, a telescope as an elevator
    spec in `arms`, `pieceDeg`, `exitPoses`): copy them into the concept file below, then add
-   the plates, rollers and hand-offs. A shape with no result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
+   the plates, rollers and hand-offs. **Draft it first**: `--draft` (about 3 s a shape) models each shape's best on this computer from the same
+   keys, with no Onshape, and checks its moves link against link by the library's rules, which the search doesn't: a
+   `WARNING` names the two links and the step. Don't build a shape whose draft warns; take the next in the ranking, or
+   order its poses differently. The checks need nothing installed; with SolidCraft (a separate CAD app) each pose also gets a
+   picture and a model in `.cache/draft/`. A draft doesn't check the held piece, the field or anything you add by hand:
+   the Onshape build and `verdict` do. A shape with no result says which check stops it and by how much (`no size gets past the stand ... misses by 18.4 in`; a fixed
    effector against two ways in says a wrist would): write that into the brief, it is the answer to "why not a
    single arm". The search is geometry only: whether the piece settles is still `capability`'s, after the build.
    The search has no four-bar: an arm with a wrist (`P-P`) reaches what one would. When a result's wrist keeps

@@ -2,7 +2,8 @@
 
 Recorded in Onshape ("Cortex Library" workspace, 2026-12-07): the joint bench (`joint_bench_cx.txt`) and the
 REEFSCAPE-style concept at L4 (`elevator_arm_cx.txt`). These tests rebuild the chain from the `CX joint` and
-`CX link` lines alone, as docs/plan.md ("The CX joint / CX link format") says a reader must, and check it against
+`CX link` lines alone, as docs/plan_onshape.md ("The CX joint / CX link format") says a reader must, and check it
+against
 what the CAD printed.
 """
 

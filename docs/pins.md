@@ -66,7 +66,7 @@ Motors `5526c4e36e073c2673ef42ee` @ `6dd45663b895e875daba1285`, Fasteners `bb56c
 `6c47247ef55d7cebba8aa89a`.
 
 Releasing a new version: push the changed files (`cx.push`), read back any import Onshape moved, run the benches
-(read each bench studio's notices after its "Features (n)" shows; don't `cx.run` in the library, see plan.md "Found in C3"), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
+(read each bench studio's notices after its "Features (n)" shows; don't `cx.run` in the library, see plan_onshape.md "Found in C3"), "Create version", and update this section. Read the moved lines from each studio's editor text, not only
 `cx.microversions()`: that menu lists only studios with features (Fasteners has none). Its button is the left bar's
 "Create version…" (second icon); the version id is in the URL after clicking its row in Versions and history.
 

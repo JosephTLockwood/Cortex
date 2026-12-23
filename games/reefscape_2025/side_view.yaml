@@ -1,0 +1,19 @@
+# One simple lift and arm, drawn from the side (roadmap S1): the arm's tip on the top of the L2, L3 and L4 BRANCHES.
+# Built by `python -m cortex.concept.side_view build`. Origin: the middle of the robot, on the floor; x is forward.
+# A dimension is a length, a formula of the others, or a number read from this pack ("file.yaml:key").
+# The tip goes to the BRANCH's highest point: no CORAL is drawn yet and no room is left for one.
+robot: lift_arm
+dims:
+  frame_front: 13 in          # half of team 5712's 26 in frame (teams/5712/team.toml)
+  bumper: estimates.yaml:estimates.bumper_depth
+  l2_inset: field/field.yaml:dimensions.reef_l2_branch_inset
+  l3_inset: field/field.yaml:dimensions.reef_l3_branch_inset
+  l4_inset: field/field.yaml:dimensions.reef_l4_branch_inset
+  arm: 26 in                  # a guess: 4 in more than the 22 in it has to span
+  pivot_x: -4 in              # a guess: the mast a little behind the middle
+  pivot_low: 16 in            # a guess: the arm's pivot with the lift down
+  travel: 44 in               # a guess: how far the lift rises
+spots:                        # x: how far ahead of the robot's middle, bumpers against the REEF; z: up from the floor
+  l2: {x: frame_front + bumper + l2_inset, z: field/field.yaml:dimensions.reef_l2_branch_top_height, arm: up}
+  l3: {x: frame_front + bumper + l3_inset, z: field/field.yaml:dimensions.reef_l3_branch_top_height, arm: up}
+  l4: {x: frame_front + bumper + l4_inset, z: field/field.yaml:dimensions.reef_l4_branch_top_height, arm: up}

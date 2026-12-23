@@ -3,6 +3,19 @@
 What the team decided and still holds, with the reason. Read before designing anything. How a decision was
 reached is in git history.
 
+## Concepts move to SolidCraft (2026-12-21)
+
+These win over anything older in this file that says otherwise. The old Onshape concept flow stays usable until
+`docs/plan.md` step S9.
+
+- **Rough concepts in SolidCraft, the real robot in Onshape.** No rough part or library goes into a real design.
+- **Start in 2D.** A side view people can see and edit drives the rough 3D model.
+- **Physics is back, for mechanisms only**: motor size, move time, loads, tipping. It gives ranges and flags, and never
+  rejects an idea by itself. What to do when it disagrees with geometry or a real test is in `docs/plan.md`.
+- **Still no predicting how a game piece behaves.** Prototype it.
+- **Ideas are compared with pictures and short animations**, not Onshape's Pose dropdown.
+- **Unchanged**: no finished robots kept as starting points, the team's hardware, bought common parts.
+
 ## Design principles
 
 - **The standard chassis is the plain frame**: all four rails at one height, the bumper the same height all round.
@@ -48,7 +61,7 @@ reached is in git history.
   block only when the pieces can't make it. Why: every new game had meant new library code (the exam's gaps: a
   shooter on an elevator, a roller shooter, a V intake), a catalogue that never ends. The shooter template and the
   search's four families became chains of pivots and slides (B7, 2026-12-17); the shooter template moves over
-  after kickoff (`docs/plan.md`, D1).
+  after kickoff (`docs/plan_onshape.md`, D1).
 - **Our own blocks, not KrayonCAD.** KrayonCAD (FRCDesign) is Assemblies only and its Part Studios are in a document
   we can't open, so FeatureScript can't import or measure it; it has no piece entry/exit, mass or motors. Students
   can use it for a quick look; it's never the concept of record.

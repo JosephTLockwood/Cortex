@@ -1,0 +1,45 @@
+# Roadmap S8, idea 2, the lead's own: under the bumper straight into an arm; floor and arm are the magazine; amp over the
+# intake side, speaker over the other; as low as possible. Confirmed 2026-12-22: hinge at the intake side, speaker from
+# its base and from the podium, no climb, no trap, no source. Sizes shared with the other ideas are in ring_robots.yaml.
+# Built by `python -m cortex.concept.side_view build --game crescendo_2024 --idea low_arm`.
+robot: low_arm
+field: note
+shared: ring_robots.yaml
+dims:
+  frame_width: 30 in
+  hinge_x: -8 in
+  ring_off: -2.3 in
+  held_r: 7.3 in
+  feed_r: 11.5 in
+  shooter_r: 16.5 in
+  ramp: 11 deg
+  lip_x: -4 in
+  lip_z: 0.5 in
+  ride: 0.05 in
+  intake_x: -10.9 in
+  intake_z: 3.1 in
+  bumper_bottom: 2.5 in
+favorites: [hinge_x, shooter_r, held_r, ramp, exit_speed]
+notes:
+  frame_width: "wider than the team's 26 in: the hinge posts, 16.2 in over them, have to fit between the swerve modules"
+  hinge_x: "GUESS: the arm's hinge, at the intake side"
+  ring_off: "GUESS: the ring's line, this far under the hinge, so that it slides in below the hinge tube"
+  held_r: "GUESS: the held ring's middle, along the arm from the hinge"
+  feed_r: "GUESS: the rollers that hold the ring, along the arm"
+  shooter_r: "GUESS: the shooter rollers, along the arm; the tip stays inside the frame when it is down"
+  ramp: "GUESS: the floor's slope; flatter, and the arm's lower rollers come too near the carpet"
+  lip_x: "GUESS: where the floor plate starts; the further forward, the flatter the ring stays under the bumper"
+  lip_z: "GUESS: the floor plate's front edge above the carpet; the plate is 1/8 in, so 3/8 in is left under it"
+  ride: "GUESS: room drawn between the ring and what it slides on"
+  intake_x: "GUESS: the intake roller, behind the raised back rail"
+  intake_z: "drawn just above the stiff ring; a real one sits lower and squeezes it (prototype)"
+  bumper_bottom: "as high as a 5 in bumper may sit: its top is then at the bumper zone's 7.5 in (R402, manual p. 85)"
+  amp_z: "GUESS: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
+spots:                        # x, z: the middle of the SPEAKER's opening; for the amp, where the ring crosses its wall
+  hold: {}
+  base: {x: frame_front + bumper + base_deep - opening_in / 2, z: (opening_low + opening_high) / 2, speed: exit_speed}
+  podium:                     # turned to face the opening, its middle where it would be squarely against the podium
+    x: sqrt((podium_away - frame_front - bumper - opening_in / 2) * (podium_away - frame_front - bumper - opening_in / 2) + podium_side * podium_side)
+    z: (opening_low + opening_high) / 2
+    speed: exit_speed
+  amp: {x: -(frame_front + bumper), z: 30 in}

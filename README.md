@@ -105,8 +105,9 @@ right docs. A concept takes about 10 to 15 minutes. If Onshape signs you out, si
 
 | Job | Model |
 |---|---|
-| Building a concept from a pitch, debugging a check that fails | Opus |
-| Pushing FeatureScript, driving Onshape, tidying, docs | Sonnet |
+| The real robot design in Onshape: layout sketches, mechanisms, real parts | Opus 5.6 |
+| Building a concept from a pitch, debugging a check that fails | Opus 5.6 |
+| Routine work with no design choices: pushing FeatureScript, clicking through Onshape, tidying, docs | Sonnet |
 | Read-only questions ("what can this concept score?") | Haiku |
 
 **Rules while testing**: make new tabs, don't edit the existing ones (Archetypes, the benches, other people's concepts); don't

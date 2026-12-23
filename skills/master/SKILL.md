@@ -1,7 +1,7 @@
 ---
 name: master
 description: "(Planned) Draw the chosen robot's master sketch in Onshape: frame, bumpers, limits, pivots and swing circles, travel, motor and bearing points. Use after the team picks a concept and prototypes are measured."
-model: sonnet
+model: opus
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
 > `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
-**Not built yet.** The workstream is "Master sketch" in `docs/plan.md`. When it exists, this skill will run a
+**Not built yet.** The workstream is "Master sketch" in `docs/plan_onshape.md`. When it exists, this skill will run a
 FeatureScript feature that draws the chosen concept's skeleton from its `CX` numbers, with a Variable Studio the
 team signs off together, so each detail feature derives from it and replaces one concept block at a time.
 

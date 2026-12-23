@@ -1,0 +1,44 @@
+# Roadmap S8, idea 3: loads from the source only; a turntable points the tray at the speaker or the amp whichever way the
+# robot faces. The lead, 2026-12-22: "ideally it fits under the stage", so the tray folds down and tilts up to load. No
+# climb, no trap, no floor pickup. Sizes shared with the other ideas are in ring_robots.yaml.
+# Built by `python -m cortex.concept.side_view build --game crescendo_2024 --idea turntable`.
+robot: turntable
+field: note
+shared: ring_robots.yaml
+dims:
+  hinge_x: -4.5 in
+  hinge_z: 10 in
+  ring_off: 1.65 in
+  held_r: 7.5 in
+  feed_r: 11 in
+  shooter_r: 15.75 in
+  folded: 0 deg
+  turned: 0 deg
+  table_z: 7.75 in
+  table_od: 17.5 in
+  ride: 0.05 in
+  bumper_bottom: estimates.yaml:estimates.bumper_bottom_height
+favorites: [hinge_x, hinge_z, shooter_r, turned, exit_speed]
+notes:
+  hinge_x: "GUESS: the tray's hinge, behind the middle of the turntable, so that the tray lines up with the chute"
+  hinge_z: "GUESS: the tray's hinge, just above the turntable"
+  ring_off: "GUESS: the ring's line, this far above the hinge, so that it clears the hinge tube"
+  held_r: "GUESS: the held ring's middle, along the tray from the hinge"
+  feed_r: "GUESS: the rollers that hold the ring, along the tray"
+  shooter_r: "GUESS: the shooter rollers, along the tray; the tip stays inside the frame when it is folded"
+  folded: "GUESS: the tray's angle for driving"
+  turned: "the turntable; the side view holds at 0, so check at 0"
+  table_z: "GUESS: the turntable, just above the bumpers"
+  table_od: "GUESS: the turntable's bearing"
+  ride: "GUESS: room drawn between the ring and what it slides on"
+  source_z: "GUESS: the ring's middle where it leaves the chute, sliding on the chute's floor"
+  amp_z: "GUESS: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
+spots:                        # x, z: the middle of the SPEAKER's opening; source and amp: where the ring crosses the wall
+  hold: {}
+  source: {x: frame_front + bumper, z: slot_low + (note_thick / 2 + 0.2 in) / cos(chute)}
+  base: {x: frame_front + bumper + base_deep - opening_in / 2, z: (opening_low + opening_high) / 2, speed: exit_speed}
+  podium:                     # turned to face the opening, its middle where it would be squarely against the podium
+    x: sqrt((podium_away - frame_front - bumper - opening_in / 2) * (podium_away - frame_front - bumper - opening_in / 2) + podium_side * podium_side)
+    z: (opening_low + opening_high) / 2
+    speed: exit_speed
+  amp: {x: -(frame_front + bumper), z: 32 in}

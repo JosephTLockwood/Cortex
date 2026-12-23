@@ -6,7 +6,7 @@ built until the questions below are answered; the research is `docs/build_guide/
 
 ## Pitch
 
-"Add a deploying four-bar intake to Cortex" (`docs/plan.md`, "Intake blocks"), next to `cxIntake`.
+"Add a deploying four-bar intake to Cortex" (`docs/plan_onshape.md`, "Intake blocks"), next to `cxIntake`.
 
 ## What I understood
 

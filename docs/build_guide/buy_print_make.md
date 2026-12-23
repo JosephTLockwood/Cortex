@@ -1,6 +1,6 @@
 # Buy, print or make, per mechanism
 
-The open question in `docs/plan.md`: for each part of each mechanism, do strong teams **buy a system**, **print a part
+The open question in `docs/plan_onshape.md`: for each part of each mechanism, do strong teams **buy a system**, **print a part
 on bought stock**, run **hex or spline shaft through bearings** with bought wheels and pulleys, or make **their own
 clever part**? And is there a **new product** (2025-26) that changes the answer? Researched 2026-12-14 from public
 CAD (read in Chrome as part names and part numbers, view only), technical binders, Chief Delphi / Open Alliance

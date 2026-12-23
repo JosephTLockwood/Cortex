@@ -1,0 +1,95 @@
+# The lift and arm of roadmap S1 as a full rough robot (S3), on the same frame, elevator and tray as lift_shooter.yaml
+# so the two can be compared. Every number they share must stay the same in both files (a test checks it).
+# Built by `python -m cortex.concept.side_view build --idea lift_arm`. Origin: the middle of the robot, on the
+# floor; x is forward. A dimension is a length, a formula of the others, or a number read from this pack
+# ("file.yaml:key", whose page or assumption becomes its note in SolidCraft). `notes` says where the rest come from.
+robot: lift_arm
+field: reef
+dims:
+  arm: 14.75 in
+  pivot_x: 2 in
+  pivot_low: 12.2 in
+  tilt: field/field.yaml:dimensions.reef_l2_branch_angle
+  travel: 64 in
+  stand_off: 3 in
+  l4_tilt: 80 deg
+  lift_x: -3 in
+  mast_top: 41 in
+  roller_od: 2 in
+  frame_length: 26 in
+  frame_width: 26 in
+  frame_front: frame_length / 2
+  frame_side: frame_width / 2
+  rail_short: 8.5 in
+  module_in: 6.7 in
+  module_low: 1.5 in
+  module_top: 6.17 in
+  wheel_in: 2.625 in
+  pan_corner: 7 in
+  tray_back: 1.5 in - frame_front
+  frame_bottom: 1.75 in
+  bumper: estimates.yaml:estimates.bumper_depth
+  bumper_bottom: estimates.yaml:estimates.bumper_bottom_height
+  bumper_height: estimates.yaml:estimates.bumper_height
+  coral_od: pieces/pieces.yaml:pieces.coral.dimensions.diameter
+  coral_id: pieces/pieces.yaml:pieces.coral.dimensions.inner_diameter
+  coral_len: pieces/pieces.yaml:pieces.coral.dimensions.length
+  branch_angle: field/field.yaml:dimensions.reef_l2_branch_angle
+  pipe_od: 1.66 in
+  pipe_spacing: field/field.yaml:dimensions.reef_pipe_spacing
+  trough_height: field/field.yaml:dimensions.reef_trough_l1_front_edge_height
+  reef_face: 37.8 in
+  branch_len: 10 in
+  l4_upright: 8 in
+  l2_top: field/field.yaml:dimensions.reef_l2_branch_top_height
+  l3_top: field/field.yaml:dimensions.reef_l3_branch_top_height
+  l4_top: field/field.yaml:dimensions.reef_l4_branch_top_height
+  l2_inset: field/field.yaml:dimensions.reef_l2_branch_inset
+  l3_inset: field/field.yaml:dimensions.reef_l3_branch_inset
+  l4_inset: field/field.yaml:dimensions.reef_l4_branch_inset
+favorites: [arm, pivot_x, pivot_low, travel, stand_off, tilt]     # listed first in SolidCraft
+notes:
+  arm: "GUESS: pivot to the middle of the held coral; with pivot_x it gives the coral about 80 deg at L4"
+  pivot_x: "GUESS: the arm's pivot, just ahead of the elevator"
+  pivot_low: "GUESS: the arm's pivot with the lift down"
+  travel: "GUESS: how far the elevator can raise the pivot; 2 in more than lift_shooter, about all this elevator has"
+  stand_off: "GUESS: from the coral's nose to the L2 or L3 tip when let go; nearer than about 2.7 in it hits the branches above on the way up"
+  l4_tilt: "GUESS: the coral's angle below level that the L4 position is worked out for"
+  lift_x: "GUESS: the elevator, a little behind the middle"
+  mast_top: "GUESS: 1 in under the 42 in starting height limit (R104, manual p. 78)"
+  roller_od: "GUESS: the two shooter rollers"
+  tray_back: "GUESS: the tray's back end, inside the frame"
+  frame_length: "team 5712's 26 in frame, front to back (teams/5712/team.toml)"
+  frame_width: "team 5712's 26 in frame (teams/5712/team.toml)"
+  frame_front: "half the frame's length"
+  frame_side: "half the frame's width"
+  rail_short: "each rail is this much shorter than its side, between the swerve modules (SDS's MK5n guide, frame_detail.fs)"
+  module_in: "how far a SDS MK5n reaches in from the frame's edge, measured (docs/decisions.md, The chassis)"
+  module_low: "GUESS: 1/4 in under the rails, where its lower plate sits; how low it really hangs wasn't measured"
+  module_top: "GUESS: 6.17 in overall in a community spreadsheet of swerve modules; not from SDS, measure ours"
+  wheel_in: "from the frame's edge to the middle of the wheel, measured on the MK5n (docs/decisions.md)"
+  pan_corner: "our belly pan's corners are cut this far in for the modules (docs/build_guide/frame.md)"
+  frame_bottom: "rails 1.75 in off the floor, measured on the SDS MK5n (docs/build_guide/frame.md)"
+  pipe_od: "standard outside size of 1 1/4 in Schedule 40 pipe (manual p. 24 gives the pipe); the field CAD measures 1.65"
+  reef_face: "GUESS: one side of the REEF, if its 65.5 in (manual p. 23) is flat to flat; the manual doesn't say"
+  branch_len: "field CAD: 0.255 m (field/markers.yaml, red_reef_f1_a_l2)"
+  l4_upright: "field CAD: 0.205 m (field/markers.yaml, red_reef_f1_a_l4)"
+  l4_over: "GUESS: the coral's nose above the L4 tip when let go"
+spots:                        # x, z: the middle of the held coral, bumpers against the REEF; load: on the tray's line
+  load:                       # as far forward as at L2 and L3, so the arm doesn't turn between them
+    x: frame_front + bumper + l2_inset - pipe_od / 2 * sin(branch_angle) - (coral_len / 2 + stand_off) * cos(tilt)
+    z: 24.5 in
+    arm: up
+  l2:
+    x: frame_front + bumper + l2_inset - pipe_od / 2 * sin(branch_angle) - (coral_len / 2 + stand_off) * cos(tilt)
+    z: l2_top - pipe_od / 2 * cos(branch_angle) + (coral_len / 2 + stand_off) * sin(tilt)
+    arm: up
+  l3:
+    x: frame_front + bumper + l3_inset - pipe_od / 2 * sin(branch_angle) - (coral_len / 2 + stand_off) * cos(tilt)
+    z: l3_top - pipe_od / 2 * cos(branch_angle) + (coral_len / 2 + stand_off) * sin(tilt)
+    arm: up
+  l4:
+    over: 1 in
+    x: frame_front + bumper + l4_inset - coral_len / 2 * cos(l4_tilt)
+    z: l4_top + l4_over + coral_len / 2 * sin(l4_tilt)
+    arm: up

@@ -6,7 +6,8 @@
 | drawn [--game ID] CX_FILE=CONCEPT_FS...
 | verdict [--game ID] --brief BRIEF.md [--file .cache/cx/latest.txt]
 | search [--game ID] [--targets L,...] [--families S-P,P-S-P,...] [--approach DEG] [--tilts DEG,...]
-  [--top N] [--profiles FILE | --record FILE] [--json]
+  [--top N] [--profiles FILE | --record FILE] [--json] [--draft]
+| draft [--file .cache/cx/latest.txt]
 
 `fly` reads the CX lines the concept FeatureScript printed (posted by cx.watch() to tools/fs_serve.py) and prints one
 line each: every lane as it stands, the FeatureScript's own flight against this one, and where else it scores from (the
@@ -15,10 +16,13 @@ per target and pickup the pack names, front and back, with no ranking; `drawn` w
 the targets and pickups its poses reach (robot frame) and the pieces' colours, which its Part Studio draws see-through;
 `search` sweeps chains of pivots and slides (an arm, an elevator with an arm, a pivot with a telescope and a wrist...)
 in the robot's side plane against the pack's targets, rules and the field, and prints the best ones as the concept keys
-a concept file sets (run it before building a concept).
+a concept file sets (run it before building a concept); with `--draft` each shape's best is also modelled on this
+computer and its moves checked link against link, before Onshape; `draft` does that for a concept's CX lines.
 Needs: uv sync --extra concept."""
 import argparse
+import json
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -321,8 +325,49 @@ def _search(args) -> int:
         print(f"--tilts takes degrees, comma separated (got {args.tilts!r})")
         return 1
     outcomes, frame, rl = search.search(game, gs, profiles, fams, top=args.top, tilts=tilts or (0.0,))
-    print(search.as_json(outcomes, frame, rl) if args.json else "\n".join(search.lines(outcomes, gs, frame, rl)))
+    drafts = {}
+    if args.draft:
+        from cortex.concept import draft
+        drafts = {r.family: _drafted(draft.from_result(r, frame, rl), f"{k}_{r.family}")
+                  for k, r in enumerate(search.ranked(outcomes), 1)}
+    if args.json:
+        data = json.loads(search.as_json(outcomes, frame, rl))
+        for shape in data:
+            if shape["family"] in drafts:
+                shape["draft"] = drafts[shape["family"]]
+        print(json.dumps(data, indent=1))
+    else:
+        print("\n".join(search.lines(outcomes, gs, frame, rl)))
+        for k, (family, found) in enumerate(drafts.items(), 1):
+            print("\n".join([f"{k}. {family} ({search.describe(family)}), drafted from its keys:", *found]))
     return 0 if any(o.results for o in outcomes) else 1
+
+
+def _drafted(rig, name: str) -> list[str]:
+    """A rig's moves checked, and its model and pictures where SolidCraft is installed."""
+    from cortex.concept import draft
+    out = draft.lines(rig)
+    cli = draft.solidcraft()
+    if cli is None:
+        return [*out, "  no pictures: SolidCraft is not installed (the checks above don't need it)"]
+    folder = paths.WORK / ".cache" / "draft"
+    try:
+        shots = draft.pictures(rig, folder, name, cli)
+        model = draft.save(rig, folder, name, cli)
+    except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+        return [*out, f"  no pictures: {e}"]
+    return [*out, f"  model {model}, pictures {', '.join(p.name for p in shots)}"]
+
+
+def _draft(args) -> int:
+    from cortex.concept import rig
+    r = rig.parse([ln.strip() for ln in args.file.read_text(encoding="utf-8").splitlines()])
+    if r is None:
+        print(f"{args.file}: no CX joint lines, so nothing moves and there is nothing to check (a fixed shooter)")
+        return 1
+    print(f"{args.file.name}, its moves checked again from its joints and boxes:")
+    print("\n".join(_drafted(r, args.file.stem.removesuffix("_cx"))))
+    return 0
 
 
 # options whose value may start with a minus (argparse reads "-15,0" as an option and stops): glued to them
@@ -418,6 +463,10 @@ def main(argv=None) -> int:
     p.add_argument("--profiles", type=Path, help="read the field slices from this file (no mesh)")
     p.add_argument("--record", type=Path, help="write the field slices to this file")
     p.add_argument("--json", action="store_true", help="the results as JSON (keys included)")
+    p.add_argument("--draft", action="store_true", help="model each shape's best on this computer and check its "
+                                                        "moves for collisions (pictures if SolidCraft is installed)")
+    p = sub.add_parser("draft", help="a concept's CX lines modelled on this computer, its moves checked for collisions")
+    p.add_argument("--file", type=Path, default=LATEST)
     args = ap.parse_args(_glued(sys.argv[1:] if argv is None else list(argv)))
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # manuals print fractions a Windows console cannot
 
@@ -453,6 +502,8 @@ def main(argv=None) -> int:
         return _shooter(args)
     if args.cmd == "search":
         return _search(args)
+    if args.cmd == "draft":
+        return _draft(args)
     if args.cmd == "drawn":
         from cortex.concept import drawn, field
         game = pack.choose(args.game)

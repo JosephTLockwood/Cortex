@@ -50,7 +50,14 @@ uv run pytest             # fast tests (-m slow: real field STEPs)
 uv run ruff check .
 uv run python tools/fs_serve.py   # serve featurescript/ and tools/ to the Onshape page
 uv run python tools/fs_lint.py featurescript/<file>.fs   # FeatureScript traps and pins, before every push
-uv run python -m cortex.concept search --game <id> --targets a,b --json   # geometries that work, before a concept
+uv run python -m cortex.concept search --game <id> --targets a,b --json --draft   # geometries that work, before a concept; --draft models each shape's best here and checks its moves
+uv run python -m cortex.concept draft --file <name>_cx.txt   # a built rig's moves checked again (finds overlaps the library's sweep hides)
+uv run python -m cortex.concept.side_view build --game <id> --idea <name>   # SolidCraft: games/<id>/<name>.yaml as a 2D side view driving a rough 3D robot (reefscape_2025: lift_shooter, lift_arm; side_view = the bare lift and arm of S1; crescendo_2024: straight_through, low_arm, turntable). A robot is one file and a game's field another: side_view.py says what each needs
+uv run python -m cortex.concept.side_view change FILE.sc tilt="30 deg" --show l4   # or type it in SolidCraft (Parameters); both refuse what is out of reach
+uv run python -m cortex.concept.side_view check FILE.sc      # the 3D against the sketch, and what overlaps, in every position
+uv run python -m cortex.concept.side_view pictures FILE.sc
+uv run python -m cortex.concept.moves check FILE.sc [--move "l3 to l4"]   # every move all the way: clear, or what hits what and where; a few minutes on a busy computer
+uv run python -m cortex.concept.moves compare FILE.sc FILE.sc   # pictures, animations and a facts table of robots side by side, in .cache/moves/compare.html (or --out FOLDER). One SolidCraft command at a time: the two-process limit is per command
 uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood (--speed-max ft/s)
 uv run python -m cortex.concept games                     # the game packs (* = active)
 uv run python -m cortex.concept brief --game <id>         # rules, pieces, scoring and markers on one screen
@@ -79,9 +86,10 @@ uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<n
   import it at a version.
 - `tools/`: `fs_serve.py` (localhost, read-only except `POST /cx`, which saves the page's `CX` lines in
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`), `onshape_rest.js` (its REST layer: Onshape's API
-  through the page's sign-in, writes only in `cx.work`).
+  through the page's sign-in, writes only in `cx.work`), `onshape_layout.js` and `low_arm_layout.js` (a real design's variables
+  and layout sketches from a dimension list: `docs/onshape_layout.md`).
 - `games/<id>/`: the packs (manuals and field STEPs are git-ignored). `tests/concept/data/`: recorded `CX` lines.
-- `docs/`: `kickoff.md`, `plan.md`, `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
+- `docs/`: `kickoff.md`, `plan.md` (the roadmap), `plan_onshape.md` (the old plan), `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
   `rig_concept_example.md` (an elevator concept to copy), `mechanism_checklist.md` (once per finished mechanism),
   `build_guide/` (how strong teams build), `research/` (FRCShaper's catalogue).
   `licenses/`: ReCalc, WPILib, Eigen, FRCDesign.
