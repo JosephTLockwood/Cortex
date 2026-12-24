@@ -1,0 +1,48 @@
+# A folding 4-bar intake over the bumper for a NOTE: a steep ramp and one roller over it (docs/plan.md, step 8).
+# `down` is the intake on the floor, `up` folded over the robot; the others are on the way. Without the field.
+robot: over_bumper
+field: null
+shared: ../over_bumper_links.yaml
+favorites: [tilt, ramp_off, r1_x, r1_z, crank_x, crank_z, rocker_x, rocker_z]
+dims:
+  bumper_bottom: 1.5 in
+  bumper_top: bumper_bottom + bumper_height
+  ramp: 1
+  rollers: 1
+  tilt: 52 deg
+  ramp_off: 0.45 in
+  foot_z: 0.35 in
+  foot_x: bumper_out + ramp_off / sin(tilt) + (bumper_top - foot_z) / tan(tilt)
+  ramp_len: (foot_x - bumper_out + 0.9 in) / cos(tilt)
+  r1_x: foot_x + 1.46 in
+  r1_z: 2.5 in
+  roller_way: tilt
+  motor_way: 107 deg
+  piece_lies: 1
+  piece_od: pieces/pieces.yaml:pieces.note.dimensions.outer_diameter
+  piece_long: pieces/pieces.yaml:pieces.note.dimensions.thickness
+  out_limit: 12 in
+  high_limit: 48 in
+notes:
+  bumper_top: "the bumper's top"
+  bumper_bottom: "low, so the ramp is short: the bumper zone is 0 to 7.5 in (R402, manual p. 85)"
+  ramp: "1: there is a ramp in front of the bumper"
+  rollers: "one: a ring is long enough to stay under it until it is over the bumper"
+  tilt: "GUESS: the steepest that stays under the 12 in reach; prototype whether a note climbs it"
+  ramp_off: "room between the ramp and the bumper's corner"
+  foot_z: "GUESS: the ramp's foot over the carpet"
+  foot_x: "worked out: so the ramp clears the bumper's corner"
+  ramp_len: "worked out: to just over the bumper"
+  r1_x: "ahead of the ramp's foot"
+  r1_z: "squeezes the 2 in ring to about 1.5 in (GUESS, the lead's default; it has three hole positions)"
+  roller_way: "the rollers stand along the ramp"
+  motor_way: "from the roller to its motor, up from level"
+  piece_lies: "1: a ring flat on the carpet"
+  out_limit: "R105, manual p. 78, past the frame"
+  high_limit: "G413, manual p. 66"
+spots:
+  down: {turn: 0 deg}
+  rising: {turn: 26 deg}
+  half: {turn: 52 deg}
+  coming: {turn: 78 deg}
+  up: {turn: 104 deg}

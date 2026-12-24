@@ -4,6 +4,7 @@ Lengths are written as SolidCraft expressions ("arm / 2", "3 in"), so a shape fo
 forward, y to the robot's left, z up; y = 0 is the plane the side view is drawn on.
 """
 import json
+import re
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -60,9 +61,14 @@ def inches(listed: dict) -> dict[str, float]:
             if p["value"] is not None}
 
 
+def count(expression: str) -> dict[str, str]:
+    """What `parameters.add` has to be told for a plain number, such as how many rollers: else it is taken as mm."""
+    return {"unit": ""} if re.fullmatch(r"\s*[-+]?[\d.]+\s*", str(expression)) else {}
+
+
 def values(dims: dict[str, str]) -> dict[str, float]:
     """The dimensions worked out by SolidCraft, with nothing drawn yet."""
-    todo = [("parameters.add", {"name": n, "expression": e}) for n, e in dims.items()]
+    todo = [("parameters.add", {"name": n, "expression": e, **count(e)}) for n, e in dims.items()]
     return inches(run(todo + [("parameters.list", {"filter": "user"})])[-1])
 
 
@@ -87,7 +93,7 @@ class Design:
 
     def parameter(self, name: str, expression: str, comment: str = "", unit: str | None = None):
         self.add("parameters.add", name=name, expression=expression, comment=comment,
-                 **({} if unit is None else {"unit": unit}))
+                 **(count(expression) if unit is None else {"unit": unit}))
 
     def keep(self, name: str, least: str, most: str, why: str):
         """SolidCraft refuses any change that takes a parameter outside this range, in its window too, and shows

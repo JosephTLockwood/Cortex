@@ -1,6 +1,6 @@
 ---
 name: compare
-description: Put the quick concepts side by side from their recorded CX lines (fly, capability) and read the numbers aloud so the team can pick. Use after two or more concepts exist.
+description: Put the rough robots side by side on one page (pictures, animations, facts, what to prototype) so the team can choose what to build first. Use after two or more concepts exist.
 model: haiku
 argument-hint: "<game id> [concept names]"
 ---
@@ -9,21 +9,14 @@ argument-hint: "<game id> [concept names]"
 
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
+> open folder: `cortex.local.toml`, `games/`, `robots/`. Run a docs command
 > `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
-Read-only: it works from `tests/concept/data/<name>_cx.txt`, never from Onshape, so nothing here edits a document.
-Commands and flags: `docs/commands.md`; the method is `docs/kickoff.md`, "Compare, all from the CX files" and "By day 7".
-
-1. List the concepts (`$ARGUMENTS`, else every `*_cx.txt`) and the game's markers (`field --game <id>`).
-2. Shooters: `fly --game <id> --target <marker> --file <cx>`. Arms and elevators:
-   `capability --game <id> a_cx.txt "b_cx.txt=Label" ...` (slow: run it in the background). For a shooter every
-   `capability` cell is "-".
-3. One table, inches: per concept, what it reaches (front and back), range (gravity arcs), stow height, what it
-   holds, warnings; no times or weights (kickoff is geometry). **Nothing is ranked or passed**; the team decides.
-4. Point at the Pose dropdown in each Part Studio for the visual comparison. No HTML page.
-5. When the team picks: record it in `docs/decisions.md` with the concept file and Onshape link, and write the
-   prototype list (every ESTIMATED row in the pack's `assumptions.md` it leans on, plus the "to prototype"
-   warnings on its `CX` lines).
-
-Estimated numbers are labelled estimated. Next: prototype, then `/cortex:master`.
+1. The robots are the names in `$ARGUMENTS`, else every `.sc` file in `.cache/side_view/`. Ask if one belongs to another game.
+2. `./cx python -m cortex.concept.moves compare A.sc B.sc ...` (several minutes: in the background). It checks every move again and
+   writes `.cache/moves/compare.html`; open it for the user.
+3. Say in a few lines, in inches: what each reaches, how tall it is, what hits, what it can't do. **Nothing is ranked**; the team
+   decides. Guesses are called guesses.
+4. If two are close, go through `docs/choosing.md` with them ("The way to decide"): differences under about 20 % are a tie.
+5. Read out the prototype lists together: what several robots need comes first.
+6. When the team picks, after prototypes: record it in `docs/decisions.md`, in the person's own folder.

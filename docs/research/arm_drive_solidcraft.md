@@ -39,10 +39,19 @@ screw heads there. A wider lane doesn't fit, the swerve module is 0.05 in away.
 6. The sprockets were 0.011 in too close for 70 links: I had written my own formula instead of using `cortex/calc/chains.py`. **No collision check
    would have found it**; reading the laser file against the spec did.
 
+**Found later (2026-12-23, roadmap step 6): most hardware can follow by itself.** The drive was built again with the building kit
+(`cortex/concept/kit.py`), which gives each bought part its place as an expression of the sizes instead of a number. Move the hinge in
+SolidCraft's window and all 122 bought parts go along, to the same places a refit gives. With arm plates of 3/16 in, 102 of the
+122 are right by themselves; the rest need another length, and that still takes a refit. Same parts list and laser files as below, for the drive
+as it is and after both changes. The drive's own code went from 649 lines to about 210; the kit is about 620, written once.
+
+**Found later (roadmap step 5):** the intake roller around the arm was typed in as 1.25 in across; the rough robot's
+is 1.5. The clearances above were measured with the smaller one. Shared sizes now come from the rough robot.
+
 ## What was slow, and what it can't do
 - **Collision checks are the slow part**, more than all the drawing. The whole swing in one call ran past 3 minutes, so it goes in ranges.
 - The swing check leaves out pairs whose boxes never meet, so it hid the 0.031 in gap until asked for everything closer than 0.05 in.
-- **The hardware doesn't follow by itself.** Plates, holes and the hinge do. After a change the script must run again to refit the bolts.
+- **The hardware didn't follow by itself** in this first build. It does now, but for lengths: see "Found later" above.
 - The chain is a solid band: no links, no check that teeth mesh. Sprocket teeth are a plain disc, the gearbox and motor simple shapes.
 - One pair (the gearbox bearing in its hole, same size) could not be measured; that is its press fit.
 - Strength isn't checked: the loads in the spec are hand sums, on guessed weights.

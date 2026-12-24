@@ -1,12 +1,14 @@
 # Cortex
 
-An FRC robot CAD flow for Hemlock Gray Matter (FRC 5712). **The robot is designed in Onshape**, driven through the
-browser (Claude in Chrome) with FeatureScript from `featurescript/` and Python tools run with `uv`.
-People read `README.md`; this file is for you.
+An FRC robot CAD flow for Hemlock Gray Matter (FRC 5712). **Rough robots are drawn in SolidCraft** by Python
+(`cortex/concept/side_view.py`, run with `uv`). **Real mechanisms** are being built there too; where the 2027 robot is
+built is decision D in `docs/plan.md`. Until then Onshape stays ready as the fallback, driven through the browser
+(Claude in Chrome) with FeatureScript from `featurescript/`. People read `README.md`; this file is for you.
 
 **Code and work are two folders.** This folder (the plugin, or a checkout) holds docs, FeatureScript and tools;
 paths in the docs are inside it. The person's work folder (the session's folder, the one with `cortex.local.toml`)
-holds settings, `games/`, `featurescript/concepts/` and `tests/concept/data/`; `cortex/paths.py` finds it. Run a
+holds settings, `games/`, `robots/` (its rough robots' drawing files), `featurescript/concepts/` and
+`tests/concept/data/`; `cortex/paths.py` finds it. Run a
 docs command `uv run python ...` from the work folder as `./cx python ...` (the startup hook writes `./cx`).
 
 **First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`,
@@ -15,9 +17,8 @@ docs command `uv run python ...` from the work folder as `./cx python ...` (the 
 fall back to a document named in `docs/`, this file or a team pack, and never build in an example or the library.**
 The pack's `team.toml`, `standards.md`, `inventory.yaml` and `examples.yaml` win over any 5712 number in `docs/`.
 
-**The flow is changing (2026-12-21):** rough concepts are moving to SolidCraft; the real robot stays in Onshape. Work
-follows the steps in `docs/plan.md`. The concept skills and `docs/kickoff.md` still describe the old Onshape flow until
-step S9. Never put a rough Cortex Library block in a real design.
+**Work follows the steps in `docs/plan.md`** (new 2026-12-23), in order. Never put a rough shape, from SolidCraft or the
+Cortex Library, in a real design: only its sizes go over. At most two SolidCraft processes at once.
 
 ## Rules that always hold
 
@@ -33,8 +34,9 @@ step S9. Never put a rough Cortex Library block in a real design.
 ## Skills (plugin `cortex`, in `skills/`)
 
 `/cortex:setup` once; then `kickoff` (game to field and ideas), `brief` (understand a pitch, ask questions),
-`concept` (quick 3D block), `compare` (side by side), `master` (skeleton sketch, planned), `detail` (one mechanism),
+`concept` (rough robot in SolidCraft), `compare` (side by side), `master` (skeleton sketch, planned), `detail` (one
+mechanism with real parts: SolidCraft, or Onshape as the fallback),
 `review` (check a student's CAD, planned), `checklist` (finished mechanism). Each loads only the docs it needs.
-Not using the skills: `docs/kickoff.md` is the flow, `docs/playbook.md` drives the page, `docs/capabilities.md` says
+Not using the skills: `docs/kickoff.md` is the flow, `docs/kickoff_onshape.md` the old one, `docs/playbook.md` drives Onshape's page, `docs/capabilities.md` says
 which tool does each job, `docs/commands.md` has the commands, file map and FeatureScript rules, `docs/plan.md` the
 to-do list.

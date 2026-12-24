@@ -19,7 +19,7 @@ team signs off together, so each detail feature derives from it and replaces one
 What exists today, so say it to the user and offer it:
 
 - The chosen concept's numbers are in `tests/concept/data/<name>_cx.txt`; re-run it with the measured prototype
-  numbers first (`docs/kickoff.md`, "Week 1 onward").
+  numbers first (`docs/kickoff_onshape.md`, "Week 1 onward").
 - `featurescript/frame_detail.fs` makes the frame, rails, belly pan and bumpers (its four MK5n are in the library's
   "Frame Assembly").
 - Per-mechanism detail runs without a master sketch: `/cortex:detail`.

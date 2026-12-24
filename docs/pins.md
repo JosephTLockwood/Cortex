@@ -70,7 +70,7 @@ Releasing a new version: push the changed files (`cx.push`), read back any impor
 `cx.microversions()`: that menu lists only studios with features (Fasteners has none). Its button is the left bar's
 "Create version…" (second icon); the version id is in the URL after clicking its row in Versions and history.
 
-Each game gets its own document importing the library at a version (`docs/kickoff.md`). "Move to document" on a concept
+Each game gets its own document importing the library at a version (`docs/kickoff_onshape.md`). "Move to document" on a concept
 that imports Archetypes by workspace drags Archetypes along: pin the concept to a version first. Archetypes' benches and
 defaults still use REEFSCAPE and REBUILT names (`cxConceptDefaults()` hub targets, the reef rig fixture).
 

@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Game announcement to a ready game pack and a numbered list of idea groups. Use on kickoff day, or when a new game needs its manual, field, markers and Onshape document.
+description: Game announcement to a ready game pack and a numbered list of idea groups. Use on kickoff day, or when a new game needs its manual, field and markers.
 model: sonnet
 argument-hint: "<game id or name>"
 ---
@@ -9,7 +9,7 @@ argument-hint: "<game id or name>"
 
 > **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
 > open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
+> open folder: `cortex.local.toml`, `games/`, `robots/`. Run a docs command
 > `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
 Read `cortex.local.toml` and the team pack first (`CLAUDE.md`). Then follow `docs/kickoff.md`, "Days 1 to 2" and
@@ -23,10 +23,9 @@ lists the packs).
    every pickup (`mark`, then `field` to check).
 4. **Show the game** on one screen: `./cx python -m cortex.concept brief --game <id>`, with the team pack's
    standards and examples. Read it out with the students.
-5. **Work document** (kickoff step 7): the user makes it in Onshape; you write its URL into `cortex.local.toml`.
-6. **Ideas.** Students fill the survey. When they paste the ideas, number them in `games/<id>/ideas.md`, group them by
-   mechanism family, one concept per group, and keep one concept outside the library. Show the groups and let the
+5. **Ideas.** Students fill the survey. When they paste the ideas, number them in `games/<id>/ideas.md`, group them by
+   mechanism family, one concept per group, and keep one that is unlike all the others. Show the groups and let the
    user fix them. No requirement lists: geometry first.
-7. **Next.** For each group, `/cortex:brief`, then `/cortex:concept`.
+6. **Next.** For each group, `/cortex:brief`, then `/cortex:concept`.
 
-Geometry only. No finished robot design is kept; nothing here builds in Onshape.
+Geometry only, and nothing here opens Onshape.

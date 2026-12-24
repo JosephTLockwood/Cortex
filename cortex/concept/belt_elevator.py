@@ -1,8 +1,9 @@
 """A two-stage elevator with WCP's belt inside its tubes, in SolidCraft, from docs/research/elevator_spec.md.
 Practice, not a robot to build.
 
-Built like arm_drive: `draw` makes our own tubes and plates from named dimensions, `fit` places the bought parts and the
-belt for the dimensions as they are now. After a change run `fit` again. WCP's blocks are WCP's own STEP files.
+Written before the building kit (`kit`), so it places its parts itself, at plain numbers: `draw` makes our own tubes and
+plates from named dimensions, `fit` places the bought parts and the belt for the dimensions as they are now. After a
+change run `fit` again. WCP's blocks are WCP's own STEP files.
 
 x forward, y left, z up, inches; x = 0 is the middle of the uprights. "Frame" stands still, "Stage" slides on it by
 `stage_up` and "Carriage" on the stage by `carriage_up`. The belt decides which moves first, so both may be anywhere.
@@ -14,9 +15,9 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from cortex.concept import arm_drive as arm
+from cortex.concept import kit as joints
 from cortex.concept import shaper_trial as kit
-from cortex.concept.arm_drive import Drive, Part, cross
+from cortex.concept.kit import Kit, Part
 from cortex.concept.sc_design import MM, inches, run
 
 SEASON = "5712-25-ELV"
@@ -172,7 +173,7 @@ def ends(s: int, a: str, b: str) -> tuple[str, str]:
     return (a, b) if s > 0 else (f"-({b})", f"-({a})")
 
 
-def pipe(d: Drive, name: str, along: int, box: list[tuple[str, str]], wall: str):
+def pipe(d: Kit, name: str, along: int, box: list[tuple[str, str]], wall: str):
     """A rectangular tube along axis `along`."""
     d.box(name, *box, TUBE)
     lo = [f"({a}) - 0.01 in" if k == along else f"({a}) + {wall}" for k, (a, _) in enumerate(box)]
@@ -180,12 +181,12 @@ def pipe(d: Drive, name: str, along: int, box: list[tuple[str, str]], wall: str)
     d.add("solid.box", corner=lo, length=size[0], width=size[1], height=size[2], operation="cut", targets=[name])
 
 
-def cut(d: Drive, name: str, box: list[tuple[str, str]]):
+def cut(d: Kit, name: str, box: list[tuple[str, str]]):
     d.add("solid.box", corner=[a for a, _ in box], operation="cut", targets=[name],
           **{k: f"({b}) - ({a})" for k, (a, b) in zip(("length", "width", "height"), box, strict=True)})
 
 
-def slab(d: Drive, name: str, outline: list[tuple[str, str]], x: tuple[str, str], color: str, flat: bool = False):
+def slab(d: Kit, name: str, outline: list[tuple[str, str]], x: tuple[str, str], color: str, flat: bool = False):
     """A plate drawn from the front as (y, z) corners, between two x; or `flat`, from above as (x, y), between two z."""
     plane = "XY" if flat else {"origin": [0, 0, 0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}
     d.add("sketch.create", plane=plane, name=f"{name} outline", offset=f"(({x[0]}) + ({x[1]})) / 2")
@@ -197,7 +198,7 @@ def slab(d: Drive, name: str, outline: list[tuple[str, str]], x: tuple[str, str]
 
 
 def draw() -> list[tuple[str, dict]]:
-    d = Drive()
+    d = Kit()
     for name, (value, text) in DIMS.items():
         d.parameter(name, value, text)
     for name in ("Room", "Frame", "Stage", "Carriage"):
@@ -360,14 +361,19 @@ def draw() -> list[tuple[str, dict]]:
     return d.todo
 
 
-def slot(d: Drive, body: str, y: str, z: str, x: tuple[str, str]):
+def cross(d: Kit, body: str, axis: str, at: list[str], through: str, dia: str = "0.201 in"):
+    """A hole across a tube, both walls."""
+    d.add("solid.cylinder", base=at, axis=axis, height=through, diameter=dia, operation="cut", targets=[body])
+
+
+def slot(d: Kit, body: str, y: str, z: str, x: tuple[str, str]):
     """An upright slot for a #10 screw, SLIDE each way from z."""
     for k in (-1, 1):
         cross(d, body, "X", [x[0], y, f"{z} + {k * SLIDE} in"], f"({x[1]}) - ({x[0]})")
     cut(d, body, [x, (f"{y} - {TEN} / 2", f"{y} + {TEN} / 2"), (f"{z} - {SLIDE} in", f"{z} + {SLIDE} in")])
 
 
-def clamp(d: Drive, back: str, jaw: str, s: int, up: bool):
+def clamp(d: Kit, back: str, jaw: str, s: int, up: bool):
     """A clamp in the end of a carriage upright; the upper one is the lower one the other way up."""
     end, way = (f"high_end - {CLAMP_IN + SLIDE} in", -1) if up else (f"low_end + {CLAMP_IN} in", 1)
 
@@ -429,7 +435,7 @@ def family(name: str) -> tuple[list, dict[str, float]]:
                 *hexa(0.502, GEAR_W, 0, "cut", "Bore")], {"WCP-0711": 0}
     if name == "#10-32 thin nut":
         return [*hexa(0.375, 0.1875, 0, "new", "Hex"), cyl(0.196, 0.1875, 0, "cut")], {"WCP-0326": 0}
-    return arm.family(name)
+    return joints.family(name)
 
 
 def block_file(lib: Path, number: str) -> Path:
@@ -486,7 +492,7 @@ class Fitting:
 
     def tapped(self, group: str, at: tuple, way: tuple, grip: float, deep: tuple[float, float], where: str):
         """A button head at `at`, pointing out along `way`, through `grip` and into a thread `deep` from and to."""
-        length = arm.longest(grip + deep[1], grip + deep[0])
+        length = joints.longest(grip + deep[1], grip + deep[0])
         if length is None:
             self.problems.append(f"{where}: no stock screw between {grip + deep[0]:.3f} and {grip + deep[1]:.3f} in")
             return
@@ -607,7 +613,7 @@ class Fitting:
                 self.put("Frame", part, row, (0, y, z), (1, 0, 0), where)
                 self.put("Frame", "shaft collar", "WCP-0799", (wide / 2, y, z), (1, 0, 0), where)
                 self._stack(-face, -wide / 2, y, z, where)
-                self._stack(wide / 2 + arm.COLLAR_W, face, y, z, where)
+                self._stack(wide / 2 + joints.COLLAR_W, face, y, z, where)
                 back, front = -flange - 0.05, flange + 0.05
                 if part == "24T pulley":
                     gear = -flange - OUTSIDE - GEAR_W
@@ -615,7 +621,7 @@ class Fitting:
                              where)
                     self.put("Frame", "40T gear", "WCP-0711", (gear, y, z), (1, 0, 0), where)
                     self.put("Frame", "shaft collar", "WCP-0799", (gear, y, z), (-1, 0, 0), where)
-                    back = gear - arm.COLLAR_W - 0.05
+                    back = gear - joints.COLLAR_W - 0.05
                     if s > 0:
                         front = flange + 0.48            # into the gearbox's socket
                 self.put("Frame", "1/2 hex shaft", "WCP-2053, cut", (back, y, z), (1, 0, 0), where, length=front - back)
@@ -633,7 +639,7 @@ def belts(v: dict[str, float]) -> list[tuple[str, dict]]:
     """Both belts. The straight runs beside the tubes get longer and shorter with the elevator, so they stay with the
     frame; the bent parts go along with what they bend round. Drawn at rest, each group inside its own component, so
     that deleting it takes the sketches too."""
-    d = Drive()
+    d = Kit()
     x = (f"{-BELT_W / 2} in", f"{BELT_W / 2} in")
     gap1, gap2 = (f"({a} + pitch / 2)" for a in ("stage_y", "side"))
     low, high = v["low_end"] + CLAMP_IN, v["high_end"] - CLAMP_IN - SLIDE
@@ -690,7 +696,7 @@ def fit(design: Path, out: Path, lib: Path, change: dict[str, str] | None = None
         if p.family == "WCP block":
             how = {"path": str(block_file(lib, p.row))}
         else:
-            how = {"path": str(kit.library(lib, p.family, family, {**kit.COLORS, **arm.COLORS, **COLORS}))}
+            how = {"path": str(kit.library(lib, p.family, family, {**joints.COLORS, **COLORS}))}
             how |= {"parameters": {"length": f"{p.length:.4f} in", "pn": p.row}} if p.length else \
                 {"configuration": p.row}
         key = (p.family, p.row)

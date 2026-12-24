@@ -3,6 +3,7 @@
 What the best robots we can open have in common, measured from their CAD and read from their own
 words, so our FeatureScripts, checks and part choices start from proven practice instead of
 our guesses. One file per checklist area; each season adds to the same files.
+Which kind of mechanism to pick is in [../choosing.md](../choosing.md); these pages say how strong teams build each.
 
 | Area | File |
 |---|---|

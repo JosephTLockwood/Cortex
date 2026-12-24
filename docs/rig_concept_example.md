@@ -1,6 +1,6 @@
 # An elevator concept to copy
 
-A game-neutral starting point for an elevator or arm concept (`docs/kickoff.md`, step 3). Copy it to
+A game-neutral starting point for an elevator or arm concept (`docs/kickoff_onshape.md`, step 3). Copy it to
 `featurescript/concepts/<name>.fs`, rename the enum and the feature, set the import to the current library version
 (`docs/pins.md`), then replace every number with the game's, the limits first (`d.startMax`, `d.extMax`,
 `d.heightMax`: a concept left on `cxRigDefaults()`' 42 / 18 in is checked against the wrong game, and `verdict`

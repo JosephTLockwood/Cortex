@@ -5,7 +5,10 @@ what to take from it for `cxFourBarIntake` (`featurescript/archetypes/archetypes
 Read 2026-12-15 (view-only, as text; no downloads; no Onshape API). Every claim has its source. Numbers are in
 the units the source used; the calc and the block report inches.
 
-**The finding that matters most: no strong team publishes link lengths.** None of the threads, reveal posts or
+**Corrected 2026-12-23: two teams' public CAD does show link lengths.** 955 (2026): 12.11 in driven, 10.98 in passive; 1768 (2026):
+about 10.7 and 8.6 in. Measured, with drives and rollers, in `../research/intake_comparison.md`. What follows was true of text alone.
+
+**No strong team writes down its link lengths.** None of the threads, reveal posts or
 CAD part lists read here give a link length, a link ratio, a pivot position or a roller angle for a 2024 to 2026
 four-bar intake. The public record is *what it is made of, how it is driven and what broke*. The geometry has to
 be worked out per robot, which is what the calc is for ("From the sources to the block" below says what it checks).

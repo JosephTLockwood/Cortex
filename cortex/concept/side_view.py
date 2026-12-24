@@ -8,9 +8,10 @@
 An idea is `games/<id>/<idea>.yaml`: its dimensions, its positions ("spots") and which robot file draws it. The pieces:
 
 - `sc_design.py`: SolidCraft commands, for all of them.
-- a robot file (lift_arm.py, low_arm.py, ...; the idea file names it), with `FOLLOWS`, the 3D body that has to lie on
-  the sketch line named after each spot; `formulas`, where the joints go; `sketch`, the side view; `parts`, the 3D
-  shapes and joints; `FIELD`, its game's field file. For moves.py: `DRIVES`, `CONTACTS`, `close`, `moves`.
+- a robot file (lift_arm.py, low_arm.py, ...; the idea file names it), here or in `robots/` in the work folder, with
+  `FOLLOWS`, the 3D body that has to lie on the sketch line named after each spot; `formulas`, where the joints go;
+  `sketch`, the side view; `parts`, the 3D shapes and joints; `FIELD`, its game's field file. For moves.py: `DRIVES`,
+  `CONTACTS`, `close`, `moves`.
 - a field file per game (reef_shapes.py, note_field.py), which knows the targets and the game piece and no robot:
   `PIECE` and `PIECE_PART`, the piece's body and part; `PARTS`, the field's; `parts` draws it; for compare.py `view`,
   `title`, `facts`, `ask`, `SAME`, `UNCHECKED`. A robot with a longer way round names its animation's moves in `film`,
@@ -36,20 +37,32 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from cortex import paths
+from cortex import concept, paths
 from cortex.concept import draft, pack
-from cortex.concept.sc_design import MM, Design, Failed, run, values
+from cortex.concept.sc_design import MM, Design, Failed, count, inches, run, values
 
 TOL = 0.01                                           # in: the 3D against the sketch
 RULE = re.compile(r"rule `(.+?)` restricts")         # how SolidCraft reports one of our rules
 
 
-def robot_file(name: str):
-    return importlib.import_module(f"cortex.concept.{name}")
-
-
 class Refused(Exception):
     """The change can't be made; the design file is as it was."""
+
+
+def robot_file(name: str):
+    """A robot or field file: one of Cortex's, else one of the person's own in `robots/` in their work folder. Theirs
+    are imported as part of `cortex.concept` too, so a copy of one of Cortex's works as it is under a new name."""
+    own = paths.WORK / "robots"
+    if str(own) not in concept.__path__:
+        concept.__path__.append(str(own))               # after Cortex's own folder, so those names stay Cortex's
+    importlib.invalidate_caches()                        # the file may have been written a moment ago
+    whole = f"cortex.concept.{name}"
+    try:
+        return importlib.import_module(whole)
+    except ModuleNotFoundError as e:
+        if e.name != whole:                              # the file is there; something it imports isn't
+            raise
+        raise Refused(f"There is no robot file {name}.py: not in Cortex, and not in {own}.") from None
 
 
 @dataclass(frozen=True)
@@ -98,6 +111,10 @@ def _entry(found: dict[str, pack.Entry], text: str) -> tuple[pack.Entry, str]:
 
 def load(path: Path, game: str) -> Idea:
     """An idea's file, each pack number replaced by its value and a note of where it came from."""
+    if not path.is_file():
+        there = sorted(p.stem for p in path.parent.glob("*.yaml") if "robot:" in p.read_text(encoding="utf-8"))
+        raise Refused(f"There is no idea {path.name} in {path.parent}. " + (f"Ideas there: {', '.join(there)}." if there
+                                                                            else "No ideas are there yet."))
     data = yaml_file(path)
     if "shared" in data:                                # dimensions all the game's ideas have in common
         common = yaml_file(path.parent / data["shared"])
@@ -131,7 +148,8 @@ def commands(idea: Idea) -> list[tuple[str, dict]]:
     """The design as SolidCraft commands: dimensions, formulas, rules, side view, shapes and joints."""
     robot, d = robot_file(idea.robot), Design(values(idea.dims))
     for n, e in idea.dims.items():
-        d.add("parameters.add", name=n, expression=e, comment=idea.notes.get(n, ""), favorite=n in idea.favorites)
+        d.add("parameters.add", name=n, expression=e, comment=idea.notes.get(n, ""), favorite=n in idea.favorites,
+              **count(e))
     d.text("robot", idea.robot, "which of Cortex's robot files drew this")
     d.positions(list(idea.spots))
     robot.formulas(d, idea.spots)
@@ -144,6 +162,20 @@ def commands(idea: Idea) -> list[tuple[str, dict]]:
     d.add("config.activate", row=next(iter(idea.spots)), reply="short")
     d.add("document.units", units="in")
     return d.todo
+
+
+def sizes(idea: Idea) -> dict[str, float]:
+    """Every dimension of a rough robot worked out, in inches and degrees, with nothing drawn. A real mechanism starts
+    from these, so nobody types them in a second time."""
+    named = [(c, p) for c, p in commands(idea) if c == "parameters.add"]
+    return inches(run([*named, ("parameters.list", {"filter": "user"})])[-1])
+
+
+def differs(design: Path, rough: dict[str, float], names: tuple[str, ...], off: float = 0.0006) -> list[str]:
+    """The sizes a real mechanism took from its rough robot that no longer agree with it."""
+    now = inches(run([("parameters.list", {"filter": "user"})], design)[0])
+    return [f"{n}: {rough[n]:.3f} in the rough robot, {now[n]:.3f} in {design.name}" for n in names
+            if abs(now[n] - rough[n]) > off]
 
 
 def build(path: Path, idea: Idea) -> list[Spot]:
@@ -166,15 +198,17 @@ def _why(e: Failed) -> str:
     return f"{rule[1]}." if rule else f"SolidCraft stopped at {e.command}: {e}."
 
 
-def _state(path: Path) -> tuple[list[str], int, str]:
-    """The spots in the order `show` counts them, the one on show, and the robot."""
+def _state(path: Path, counts: bool = False) -> tuple:
+    """The spots in the order `show` counts them, the one on show, and the robot; if asked, which sizes are plain
+    numbers too."""
     if not path.is_file():
         raise Refused(f"There is no design at {path}.")
     sketch, listed = run([("sketch.inspect", {"sketch": "Side"}), ("parameters.list", {"filter": "user"})], path)
     at = {p["name"]: p for p in listed["parameters"]}
     if "robot" not in at:
         raise Refused(f"{path.name} was made by an older version of this tool: build it again.")
-    return list(_lines(sketch)), round(at["show"]["value"]) - 1, at["robot"]["text"]
+    plain = ({n for n, p in at.items() if not p.get("unit")},) if counts else ()
+    return list(_lines(sketch)), round(at["show"]["value"]) - 1, at["robot"]["text"], *plain
 
 
 def _lines(sketch: dict) -> dict[str, dict]:
@@ -185,9 +219,9 @@ def change(path: Path, dims: dict[str, str] | None = None, show: str | None = No
     """Change a design's dimensions, all at once, and the spot its 3D shows. Returns every spot as measured.
     Raises `Refused`, with the file as it was, when a rule says no or the 3D doesn't lie on the sketch."""
     path, dims = Path(path), dict(dims or {})
-    names, first, robot = _state(path)
+    names, first, robot, counts = _state(path, counts=True)
     for n, e in dims.items():
-        if re.fullmatch(r"\s*[-+]?[\d.]+\s*", str(e)):      # SolidCraft would take it as mm
+        if count(e) and n not in counts:                     # SolidCraft would take it as mm
             raise Refused(f"{n} = {e} has no unit: write {n}=\"{str(e).strip()} in\" (or deg). Nothing was changed.")
     if show and show not in names:
         raise Refused(f"There is no spot {show!r} (have: {', '.join(names)}). Nothing was changed.")

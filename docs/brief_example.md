@@ -1,5 +1,5 @@
 <!-- A filled brief from Sonnet's dry run 4 (REEFSCAPE pack, library L1.6, 2026-12-13), kept as an example of the
-step (`docs/kickoff.md`, step 3). The concept it describes isn't kept; its Part Studio is "A lift + claw" in the
+step (`docs/kickoff.md`, step 3), from when rough robots were built in Onshape: copy how it asks, not its FeatureScript names. The concept it describes isn't kept; its Part Studio is "A lift + claw" in the
 Onshape document "Dry run REEFSCAPE 4". Questions 10 and 11 show a mid-build question raised and answered. -->
 
 # Brief: A lift + claw (2-stage elevator, pivoting coral claw)

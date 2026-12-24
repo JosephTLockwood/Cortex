@@ -33,7 +33,7 @@ def find_work(start: Path | None = None) -> Path:
 WORK = find_work()
 
 # Made in a new work folder: the same relative paths the docs use in the repo.
-WORK_DIRS = ("games", "featurescript/concepts", "tests/concept/data", ".cache/cx")
+WORK_DIRS = ("games", "robots", "featurescript/concepts", "tests/concept/data", ".cache/cx")
 # A work folder's permissions: Cortex's own commands and the browser, nothing destructive.
 PERMISSIONS = {"permissions": {
     "allow": ["Bash(./cx *)", "Bash(uv run *)", "Bash(git status *)", "Bash(git diff *)",
@@ -43,12 +43,13 @@ SKIP = (".step", ".stp", ".pdf")  # downloads: fetched per work folder, with an 
 
 CLAUDE_MD = """# Cortex work folder
 
-This folder holds one person's Cortex work: settings, game packs, concept files, recorded CX
-lines. The Cortex tools and rules live in the Cortex plugin; the session's startup line names its
-folder (`CORTEX=...`). **Read `CLAUDE.md` in that folder before anything else and follow it.**
-Run its tools from this folder as `uv run --project "<CORTEX>" python -m cortex.concept ...`; the
-docs it names are under `<CORTEX>/docs/`. Concept files go in `featurescript/concepts/` here, CX
-lines in `tests/concept/data/`. No startup line: run `/cortex:setup`.
+This folder holds one person's Cortex work: settings, game packs, rough robots (`robots/`), and
+Onshape concept files and recorded CX lines if any. The Cortex tools and rules live in the Cortex
+plugin; the session's startup line names its folder (`CORTEX=...`). **Read `CLAUDE.md` in that
+folder before anything else and follow it.** Run its tools from this folder as
+`uv run --project "<CORTEX>" python -m cortex.concept ...`; the docs it names are under
+`<CORTEX>/docs/`. Rough robots' drawing files go in `robots/` here, their sizes in `games/<id>/`.
+No startup line: run `/cortex:setup`.
 """
 
 

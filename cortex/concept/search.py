@@ -1252,7 +1252,7 @@ def _common(res: Result, frame: Frame, rl: Rules) -> list[str]:
 
 
 def keys(res: Result, frame: Frame, rl: Rules, family: Chain | None = None) -> str:
-    """The lines a concept file sets over `cxRigDefaults()` for a result (docs/kickoff.md, step 3): the game's limits
+    """The lines a concept file sets over `cxRigDefaults()` for a result (docs/kickoff_onshape.md, step 3): the limits
     (`rl`, from `rules(game)`); a slide on the frame is `d.elevator`; pivots, telescopes (an elevator spec on an arm)
     and a fixed effector are `d.arms` in chain order; the last arm holds the piece (pieceDeg, exitPoses)."""
     ch = family or Chain(res.family, frame, rl)

@@ -56,4 +56,17 @@ Each has the default I would take. Numbers in 2 are from the calc, on a 26 in fr
 
 ## Answers
 
-(waiting)
+The lead, 2026-12-23:
+
+- **Three intakes, one per game:** 2024 note, 2025 coral, 2026 fuel. "Almost every year the best teams have an over the
+  bumper intake."
+- **Shape and small choices:** folding (1), my defaults for the rest (2 to 6). Anything new: take the default and list it.
+- **Goal:** cut and prototype. Real bought parts, laser files, several hole positions to try different squeezes.
+- **Built in SolidCraft**, from a rough robot, not as an Onshape block.
+
+What the search for link sizes then changed (2026-12-23; the numbers are in `four_bar_solidcraft.md`):
+
+- **2, link sizes:** option A's crank pivot sat over a swerve module, where a roller as wide as the robot can't fold past
+  it. The new pivots clear the modules, and **the same pivots and links work for all three pieces**; only the head differs.
+- **5, one roller:** the note keeps one roller (a ring is long enough to stay under it). Coral and fuel get a second one,
+  because one lets go before the piece is over the bumper.

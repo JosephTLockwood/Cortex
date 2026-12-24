@@ -27,7 +27,7 @@ PLACE_SPEED_MAX = 2.5             # m/s: an exit printed slower than this places
                                    # is flown no faster than it says, even in a concept with a shooter
 SPEED_MAX = 15.0                   # m/s (49 ft/s): the fastest release tried; the report says what speed a shot needs
 PLANNED_MAX = 15.0                 # m/s (49 ft/s): the planned exit speed cap, air margin in, when the pack has no
-                                   # exit_speed_max (docs/kickoff.md; C1F: no cap gave keys at 59 ft/s)
+                                   # exit_speed_max (docs/kickoff_onshape.md; C1F: no cap gave keys at 59 ft/s)
 BACK_STEP_M = 0.0254               # how far short a blocked robot is: backed off along its approach this much at a time
 BACK_MAX_M = 0.61                  # up to 24 in
 BACK_TRIES = 6                     # the nearest blocked places backed off

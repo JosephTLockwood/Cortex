@@ -5,8 +5,8 @@ import math
 from pathlib import Path
 
 import pytest
-from cortex.concept import arm_drive, draft
 from cortex.concept import belt_elevator as b
+from cortex.concept import draft, kit
 from cortex.concept.sc_design import run
 
 needs_app = pytest.mark.skipif(
@@ -75,7 +75,7 @@ def test_parts_list(built):
 @needs_app
 def test_laser_files(built):
     f, folder = built
-    out = {n: arm_drive.read_dxf(p) for n, p in b.lasers(f, folder / "full.sc", folder / "laser").items()}
+    out = {n: kit.read_dxf(p) for n, p in b.lasers(f, folder / "full.sc", folder / "laser").items()}
     holes, (wide, high), edges = out["Gear plate front"]
     assert holes == [0.201] * 10 + [1.125] * 4 and edges == 10
     assert wide[1] == pytest.approx(5.687 + 0.76) and (high[0], high[1]) == (pytest.approx(1.85), pytest.approx(4.95))

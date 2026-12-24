@@ -55,9 +55,13 @@ uv run python -m cortex.concept draft --file <name>_cx.txt   # a built rig's mov
 uv run python -m cortex.concept.side_view build --game <id> --idea <name>   # SolidCraft: games/<id>/<name>.yaml as a 2D side view driving a rough 3D robot (reefscape_2025: lift_shooter, lift_arm; side_view = the bare lift and arm of S1; crescendo_2024: straight_through, low_arm, turntable). A robot is one file and a game's field another: side_view.py says what each needs
 uv run python -m cortex.concept.side_view change FILE.sc tilt="30 deg" --show l4   # or type it in SolidCraft (Parameters); both refuse what is out of reach
 uv run python -m cortex.concept.side_view check FILE.sc      # the 3D against the sketch, and what overlaps, in every position
-uv run python -m cortex.concept.side_view pictures FILE.sc
+uv run python -m cortex.concept.side_view pictures FILE.sc   # your own robot and field files go in robots/ in the work folder
 uv run python -m cortex.concept.moves check FILE.sc [--move "l3 to l4"]   # every move all the way: clear, or what hits what and where; a few minutes on a busy computer
 uv run python -m cortex.concept.moves compare FILE.sc FILE.sc   # pictures, animations and a facts table of robots side by side, in .cache/moves/compare.html (or --out FOLDER). One SolidCraft command at a time: the two-process limit is per command
+uv run python -m cortex.concept.start new --game <id> --idea <name> --name my_arm [--parts "Arm part"]   # a real mechanism from a rough robot: writes robots/my_arm.py with its sizes, joints and positions
+uv run python -m cortex.concept.start make my_arm   # its design with bought parts, laser files and parts list, in .cache/real/my_arm/
+uv run python -m cortex.concept.bumper_intake build --game <id> [--out FOLDER]   # the real 4-bar intake over the bumper (crescendo_2024, reefscape_2025, rebuilt_2026), in .cache/intake/<id>/
+uv run python -m cortex.concept.real_check arm_drive FILE.sc [--full]   # a real mechanism: holes, bolts, chain, loose shafts, weight, collisions. Quick after each change, --full before cutting
 uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood (--speed-max ft/s)
 uv run python -m cortex.concept games                     # the game packs (* = active)
 uv run python -m cortex.concept brief --game <id>         # rules, pieces, scoring and markers on one screen
@@ -88,8 +92,13 @@ uv run python -m cortex.concept verdict --game <id> --brief games/<id>/briefs/<n
   `.cache/cx/`), `onshape_page.js` (the page helper, `window.cx`), `onshape_rest.js` (its REST layer: Onshape's API
   through the page's sign-in, writes only in `cx.work`), `onshape_layout.js` and `low_arm_layout.js` (a real design's variables
   and layout sketches from a dimension list: `docs/onshape_layout.md`).
+- `cortex/concept/`: the rough robots (`side_view.py`, `moves.py`) and the real mechanisms. `kit.py` is the building kit: joints
+  that bring their own holes and bolts. `start.py` begins a mechanism from any rough robot; `arm_drive.py` and
+  `bumper_intake.py` (a 4-bar; its rough robots are `over_bumper.py`, and `slide_intake.py` to compare with) are the examples to copy; `belt_elevator.py` is older and places its
+  parts itself. `real_check.py` checks a mechanism made with the kit; one that names
+  its `ROLLERS` and `DRIVE` also gets roller speed, pull, swing time and what a push does (`cortex/calc/intake.py`).
 - `games/<id>/`: the packs (manuals and field STEPs are git-ignored). `tests/concept/data/`: recorded `CX` lines.
-- `docs/`: `kickoff.md`, `plan.md` (the roadmap), `plan_onshape.md` (the old plan), `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
+- `docs/`: `kickoff.md`, `kickoff_onshape.md` (the old flow), `plan.md` (the roadmap), `plan_trials.md` and `plan_onshape.md` (old plans), `decisions.md`, `playbook.md`, `capabilities.md`, `pins.md`, `cx_format.md`,
   `rig_concept_example.md` (an elevator concept to copy), `mechanism_checklist.md` (once per finished mechanism),
   `build_guide/` (how strong teams build), `research/` (FRCShaper's catalogue).
   `licenses/`: ReCalc, WPILib, Eigen, FRCDesign.

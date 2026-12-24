@@ -1,6 +1,6 @@
 ---
 name: detail
-description: Replace one concept block with real parts (custom plates, shafts, bearings, motors, belts, bolts) in Onshape, one mechanism per session. Use after the concept is picked.
+description: Turn one mechanism of a rough robot into real parts (custom plates, shafts, bearings, motors, belts, bolts) with laser files and a parts list, in SolidCraft, or in Onshape as the fallback. One mechanism per session, after the concept is picked.
 model: opus
 argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 ---
@@ -12,9 +12,31 @@ argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 > open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
 > `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
 
+## In SolidCraft (first choice)
+
+Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pack, and the top of `cortex/concept/kit.py`,
+`start.py` and the example nearest to yours: `arm_drive.py` (an arm on a chain) or `bumper_intake.py` (a 4-bar with rollers).
+
+1. **Brief first** (`/cortex:brief`): what it must do, the open questions with the default you'd take. Rollers: pick from the
+   game piece (`docs/build_guide/buy_print_make.md`); the squeeze is a number to prototype, so give it several hole positions.
+2. **Start file**: `./cx python -m cortex.concept.start new --game <id> --idea <rough robot> --name <mechanism>` (`--parts` for
+   some of its moving parts). It writes `robots/<mechanism>.py` with the rough robot's sizes, joints and positions. **Never type
+   one of those sizes again**: use its name, so a change in the rough robot arrives at the next `make`.
+   An intake: read `docs/research/slide_or_fold.md` and "Ideas worth trying" in `docs/research/intake_comparison.md` first, and name its `ROLLERS`
+   and `DRIVE` as `bumper_intake.py` does, so the check gives roller speed, pull and swing time.
+3. **Numbers**: `cortex/calc` for ratios and centres; parts from the team's `inventory.yaml` first. A part the kit doesn't have
+   yet: measure the maker's own file (say its name, source and size), never guess a width.
+4. **Plates and joints** at the marked place, through the kit, so that holes, bolts and spacers come along. Drill before `own`.
+5. **Make and check**: `./cx python -m cortex.concept.start make <mechanism>`, then `real_check <mechanism> FILE.sc` after every
+   change and `--full` before anything is cut. Fix the design, not the check. Then look at pictures of it in its end positions.
+6. **Report** in inches: does it pass, weight, the tight spots, which sizes are guesses, what to prototype, and the folder with
+   the `.sc` file, `laser/` and `parts.csv`. A mentor looks at it before metal is cut.
+
+## In Onshape (the fallback)
+
 Target speed: one mechanism per session on a master sketch, replacing its block (`docs/plan_onshape.md`, "Master sketch").
 **The master sketch isn't built yet**, so today: detail from the concept's `CX` numbers, in a new work document
-that imports the library at a version made for detail (`docs/kickoff.md`, "Weeks 2 to 4"). Say so to the user.
+that imports the library at a version made for detail (`docs/kickoff_onshape.md`, "Weeks 2 to 4"). Say so to the user.
 
 Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pack, `docs/playbook.md`,
 `docs/capabilities.md` (which tool does each job; don't hand-mate a job it gives a tool for) and
