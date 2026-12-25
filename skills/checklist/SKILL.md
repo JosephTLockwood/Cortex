@@ -1,26 +1,27 @@
 ---
 name: checklist
-description: Run the mechanism checklist once on a finished mechanism (intent, completeness, assembly, records) and write down what is left open. Use when a mechanism is built, not during the build.
+description: Run the mechanism checklist once on a finished mechanism (intent, completeness, motion, records) and write down what is left open. Use when a mechanism is built, not during the build.
 model: haiku
 argument-hint: "<mechanism name>"
 ---
 
 # Checklist
 
-> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
-> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
+> **Where things are.** Docs and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the open folder when
+> it is a copy of Cortex); paths like `docs/kickoff.md` are inside it. The person's work is in the open folder:
+> `cortex.local.toml`, `games/`, `robots/`. Run a docs command `uv run python ...` as `./cx python ...` (no `./cx`:
+> run `/cortex:setup`; in a copy of Cortex, `uv run` works as is).
 
-Once per finished mechanism, never during the build (the `CX` lines are the check then). The list is
+Once per finished mechanism, never during the build (`real_check` is the check then). The list is
 `docs/mechanism_checklist.md`; read it, don't paraphrase it from memory.
 
-1. Ask which mechanism (`$ARGUMENTS`) and where it lives (document, `.fs` file).
-2. Copy the list into the mechanism's notes or the commit message; read the `CX` lines, the Parts list and the
-   `.fs` file as text. Tick a line only with a number or a quote behind it.
-3. Lines that need eyes (top and front views against the requirements) are for a person: say which, and don't tick
-   them.
-4. Write every open line and why. List the "TBD" part numbers.
-5. A surprise becomes a case in `featurescript/test_bench.fs` with its expected `CX` line.
+1. Ask which mechanism (`$ARGUMENTS`) and where its files are (`robots/<mechanism>.py` and, by default,
+   `.cache/real/<mechanism>/`).
+2. Run `./cx python -m cortex.concept.real_check <mechanism> FILE.sc --full`.
+3. Copy the list into the mechanism's notes or the commit message. Read the check's output, `parts.csv` and the
+   mechanism file. Tick a line only with a number or a quote behind it.
+4. Lines that need eyes (top and front views against the requirements, a mentor's look) are for a person: say which,
+   and don't tick them.
+5. Write every open line and why. List the missing part numbers.
 
-Read-only on Onshape. Report: ticked, open, needs a person.
+Change nothing in the design while doing this. Report: ticked, open, needs a person.

@@ -14,7 +14,7 @@ over 0.75 in), per subsystem:
 | 1690 | frame 14 (3 mm), intake 2 | shooter 4 mm x4, climber 5 mm | intake 8, shooter 4, frame 5 | | belly pan 2 mm (steel) |
 | 3005 | drivetrain 3 mm x3 | intake 5 mm x2, drivetrain 5 mm x8 | pivot 10 | drivetrain 1/2 x8 (MAXSwerve), pivot 1/2 | pivot 2 mm x22, climber 2 mm x10 |
 
-Pocket webs, measured on every pocketed plate (`webs.json`):
+Pocket webs, measured on every pocketed plate:
 
 | Team | Plate | Thickness | Pockets | Web min / median (in) |
 |---|---|---|---|---|

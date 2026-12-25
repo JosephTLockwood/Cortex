@@ -1,15 +1,8 @@
 # Elevators
 
-Ours: `featurescript/elevator_detail.fs` (2026-12-12), a 2-stage cascade at the spec's numbers, built from
-these rules: 2x1x1/16 stages with a 1/4 in gap (EL1), printed roller blocks at the tube ends (EL2), belt
-rigging with one clamp per strand (EL3; stage 2 belt-in-tube inside each upright, so the centre line stays clear
-for an arm that swings through it), printed top stops (EL6); EL5 braces and the EL7 cable chain are gap
-lines. The rig concepts (`cxRigDefaults()` + `cxRigConceptBuild()`) give the travel, stage count and carriage
-height that a detail has to meet; these rules say how the strong robots build it.
-
 ## 2025 numbers
 
-Measured in the browser with Onshape's Measure tool (edge and vertex picks), or read from part
+Measured on the teams' public online CAD (edge and vertex picks), or read from part
 names where a team writes the stock into the name. "Name" means read from the part name, not
 measured.
 

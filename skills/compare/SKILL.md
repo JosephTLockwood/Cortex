@@ -7,10 +7,10 @@ argument-hint: "<game id> [concept names]"
 
 # Compare
 
-> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
-> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `robots/`. Run a docs command
-> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
+> **Where things are.** Docs and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the open folder when
+> it is a copy of Cortex); paths like `docs/kickoff.md` are inside it. The person's work is in the open folder:
+> `cortex.local.toml`, `games/`, `robots/`. Run a docs command `uv run python ...` as `./cx python ...` (no `./cx`:
+> run `/cortex:setup`; in a copy of Cortex, `uv run` works as is).
 
 1. The robots are the names in `$ARGUMENTS`, else every `.sc` file in `.cache/side_view/`. Ask if one belongs to another game.
 2. `./cx python -m cortex.concept.moves compare A.sc B.sc ...` (several minutes: in the background). It checks every move again and

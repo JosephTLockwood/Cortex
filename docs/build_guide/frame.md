@@ -1,6 +1,6 @@
 # Frame, belly pan, bumpers, and the game piece's way in
 
-Our frame for comparison (`featurescript/frame_detail.fs`): 26 x 26 in perimeter, four separate
+Our frame for comparison: 26 x 26 in perimeter, four separate
 2x1x1/8 rails on edge per SDS's MK5n guide, 17.5 in long, not joined at the corners; bottoms
 1.75 in off the floor (measured on the MK5n); a 1/8 in pocketed belly pan riveted under the rails,
 corners cut 7 in for the modules; bumpers on quick-release pins.
