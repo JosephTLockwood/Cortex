@@ -5,7 +5,7 @@ Needs: uv sync --extra concept."""
 import argparse
 import sys
 
-from cortex.concept import pack, quotes
+from cortex.concept import guesses, pack, quotes
 
 
 def _field(args) -> int:
@@ -93,6 +93,7 @@ def main(argv=None) -> int:
             print(f"{g}: {quotes.fetch(g)}")
             continue
         found, problems = pack.entries(g)
+        problems += guesses.check(g)
         note = ""
         if args.quotes:
             if quotes.manual_path(g).exists():

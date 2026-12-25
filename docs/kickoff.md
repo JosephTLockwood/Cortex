@@ -63,7 +63,7 @@ markers (the spots robots score at and pick up from) starts at step 6.
 4. **The field, once per game**: a field file with the game piece, the targets and the camera views, and the sizes all
    ideas share. Took about 16 minutes for 2024.
 5. **Draw the idea** (about 10 minutes each; `/cortex:concept` does steps 5 to 7):
-   - `games/<id>/<name>.yaml`: its sizes, each with where it comes from (game, measured, team, or `GUESS: ...`), and
+   - `games/<id>/<name>.yaml`: its sizes, each with where it comes from (game, measured, team; `CHOOSE`, `TEST` or `MEASURE` if not known yet), and
      its positions: every pickup and every scoring place in the brief.
    - `<name>.py`: the side view, the shapes and the moves. **In a work folder it goes in `robots/`** (so does the field
      file); in a copy of Cortex, in `cortex/concept/`. Copy the nearest example and change it; the start of

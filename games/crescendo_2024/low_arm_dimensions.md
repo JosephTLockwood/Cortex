@@ -1,6 +1,6 @@
 # Low arm: starting dimensions (2024 practice robot)
 
-For roadmap S6, the practice step into Onshape. A practice example, not a chosen robot. On the 26 x 30 in frame that clears the
+Sizes a real arm would be drawn from. A practice example, not a chosen robot. On the 26 x 30 in frame that clears the
 swerve modules. Values are from the SolidCraft design of `low_arm.yaml` (`ring_robots.yaml` has the shared ones);
 `test_note_robots.py` fails if a named one no longer matches. Names are the design's; one without a name is a size in the
 drawing code.

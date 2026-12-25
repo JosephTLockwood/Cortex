@@ -44,7 +44,7 @@ notes:
   frame_width: "team 5712's 26 in frame (teams/5712/team.toml)"
   frame_front: "half the frame's length"
   frame_side: "half the frame's width"
-  rail_short: "each rail is this much shorter than its side, between the swerve modules (SDS's MK5n guide, frame_detail.fs)"
+  rail_short: "each rail is this much shorter than its side, between the swerve modules (SDS's MK5n guide)"
   module_in: "how far a SDS MK5n reaches in from the frame's edge, measured (docs/decisions.md, The chassis)"
   module_low: "MEASURE: 1/4 in under the rails, where its lower plate sits; how low it really hangs wasn't measured"
   module_top: "MEASURE: 6.17 in overall in a community spreadsheet of swerve modules; not from SDS, measure ours"
