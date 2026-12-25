@@ -1,5 +1,9 @@
 """The size table: a size may go as far as the table says and no further, what it says stops it is what stops it, and
-what nobody looked at is never called fine. One test starts SolidCraft."""
+what nobody looked at is never called fine. The search: it finds the known best of textbook problems, allowed always
+beats not allowed, and SolidCraft has the last word. Two tests start SolidCraft."""
+from dataclasses import replace
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from cortex.concept import launch, pack, side_view, tune
@@ -72,3 +76,83 @@ def test_solidcraft_looks_where_the_2d_check_cant(tmp_path):
     blind, seen = (tune.table(case, d, ("feed_up",)).rows[0] for d in (None, design))
     assert not blind.low.why and "meets" in seen.low.why and seen.low.at > blind.low.at
     assert side_view.tried(design, [{"feed_up": case.text("feed_up", seen.low.at)}])[0].clear
+
+
+# --- the search
+def textbook(value, wrong=None, n=10):
+    def key(x):
+        bad = wrong(x) if wrong else np.zeros(len(x))
+        return np.where(bad > 0, tune.NOT_ALLOWED + bad, value(x))
+    return SimpleNamespace(low=np.zeros(n), high=np.full(n, 10.0), key=key)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_it_finds_the_best_of_textbook_problems(seed):
+    """Its first version didn't: points outside the ranges made its step grow without end."""
+    middle, rng = np.linspace(2, 8, 10), np.random.default_rng(seed)
+
+    def away(x):
+        return np.sqrt(((x - middle) ** 2).sum(1))
+
+    x = tune._cma(textbook(lambda x: away(x) ** 2), rng.random(10), 0.3, rng)
+    assert x == pytest.approx(middle, abs=0.3)
+    x = tune._cma(textbook(lambda x: x.sum(1), lambda x: np.maximum(0, away(x) - 1)), rng.random(10), 0.3, rng)
+    assert middle.sum() - 10 ** 0.5 <= x.sum() + 1e-9 < middle.sum() - 10 ** 0.5 + 0.2          # on the ball's edge
+    x = tune._cma(textbook(lambda x: x.sum(1)), rng.random(10), 0.3, rng)
+    assert x == pytest.approx(np.zeros(10), abs=0.01)                                           # in a corner
+
+
+@pytest.fixture(scope="module")
+def intake():
+    case = read("rebuilt_2026", "over_bumper")
+    return case, {n: float(v[0]) for n, v in tune.judge(case, {}, every=True).values.items()}
+
+
+# found by the search, 2026-12-25
+FOUND = {"crank_x": 7.35, "crank_z": 7.95, "rocker_x": 11.63, "a_x": 14.57, "a_z": 13.2, "b_x": 18.48, "b_z": 12.75,
+         "r1_z": 6.33, "roller_way": 40.69, "up_turn": 85.0}
+
+
+def row(q, sizes):
+    return np.array([sizes.get(r.name, q.case.now[r.name]) for r in q.sizes])
+
+
+def test_allowed_beats_not_allowed_and_impossible_is_the_worst(intake):
+    case, drawn = intake
+    q = tune._Question(case, tune.ALL, drawn)
+    now, found, meets, apart = q.key(np.array([row(q, {}), row(q, FOUND), row(q, {"r1_x": 23.0}),
+                                               row(q, {"crank_x": 1.0, "a_x": 23.0, "a_z": 20.0})]))
+    assert found < now < tune.NOT_ALLOWED < meets < apart
+
+
+def test_two_sizes_at_once(intake):
+    """Every limit is kept, and what is told of a set is what it does."""
+    case, drawn = intake
+    two = replace(case, plan=replace(case.plan, ranges={n: r for n, r in case.plan.ranges.items()
+                                                        if n in ("a_x", "up_turn", "module_top")}))
+    q = tune._Question(two, "low_fold", drawn)
+    x = tune._fewer(q, tune._cma(q, np.array([0.5, 0.5]), 0.3, np.random.default_rng(0)))
+    p = tune._pick(q, x)
+    assert p.values["low_fold"] < drawn["low_fold"] - 1 and p.values["swing"] <= 105 * (1 + tune.SLACK)
+    assert all(v >= case.stuck.get(n, 0) - 1e-4 for n, v in p.left.items())
+    assert not p.counts and "not yet checked" in "\n".join(tune.pick_lines(case, [p]))
+
+
+def test_a_pick_says_what_it_leans_on(intake):
+    case, drawn = intake
+    q = tune._Question(case, tune.ALL, drawn)
+    p = tune._pick(q, row(q, FOUND))
+    assert any("up_turn is at the low end" in e for e in p.ends)
+    assert any(f.startswith("module_top at 7") for f in p.facts)
+
+
+@pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
+def test_only_what_solidcraft_passes_counts(tmp_path, intake):
+    case, drawn = intake
+    design = tmp_path / "robot.sc"
+    side_view.build(design, side_view.load(case.path, case.game))
+    before, q = design.read_bytes(), tune._Question(case, tune.ALL, drawn)
+    good, bad = (tune._pick(q, row(q, s)) for s in (FOUND, {"r1_x": 23.0}))
+    tune.prove(case, design, [good, bad])
+    assert good.counts and not bad.counts and "Roller 1" in bad.solid
+    assert design.read_bytes() == before
