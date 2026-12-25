@@ -101,7 +101,8 @@ def test_a_set_never_counts_halfway_or_when_solidcraft_stops(world):
 
 def test_no_time_left_is_said(world):
     d, page, _ = world.run(minutes=-1)
-    assert not d.counting and "there was no time left" in page
+    assert not d.counting and "there was not enough time left" in page
+    assert "Sets of sizes were found, but SolidCraft hasn" in " ".join(dial.verdict(d))
 
 
 def test_a_part_that_stops_is_named_and_the_rest_goes_on(world, monkeypatch):

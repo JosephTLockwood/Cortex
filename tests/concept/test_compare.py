@@ -40,4 +40,5 @@ def test_an_intake_without_a_field_file(tmp_path, monkeypatch):
     page = compare.page([one, one], [[], []], tmp_path / "out").read_text(encoding="utf-8")
     assert "2_slide_intake_down_side.png" in page and "over the bumper (robot)" in page
     assert "Down to up" in page and "1_slide_intake_down_side.png" in page
-    assert "Goal: how much of the robot" in page and "in, met" in page and "Highest point in any position" in page
+    assert "Goal: how much of the robot" in page and "22.3 in, not met" in page
+    assert "Highest point in any position" in page

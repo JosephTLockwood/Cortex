@@ -11,6 +11,7 @@ sizes is only shown as one that counts after SolidCraft has passed all of its po
 import argparse
 import base64
 import html
+import re
 import shutil
 import sys
 import threading
@@ -208,8 +209,8 @@ class Run:
     def prove(self, letter: str):
         d, pick = self.dial, self.dial.sets[letter]
         if time.monotonic() + SLOWER * self.each > self.end:
-            d.unknown.append(f"Set {letter} ({d.called(pick)}): found, but there was no time left for SolidCraft to "
-                             "look at it. Run again with more --minutes")
+            d.unknown.append(f"Set {letter} ({d.called(pick)}): found, but there was not enough time left for "
+                             "SolidCraft to look at it. Run again with more --minutes")
             return
         began = time.monotonic()
         # on a copy: until its moves are looked at too, a set would already look like one that counts
@@ -239,8 +240,9 @@ def verdict(d: Dial) -> list[str]:
     """What is wrong, and the next step by the stop rule (docs/dial_in.md)."""
     bad, judged = wrong(d), d.table.goals if d.table else []
     missed = [g for g in judged if not g.met]
+    short = re.sub(r" \(first at [^()]*\)", "", bad[0]) if bad else ""      # the joints' numbers are in part 1
     looked = d.solid.done and d.table and not d.table.unknown
-    first = (f"{len(bad)} thing{'s' * (len(bad) > 1)} to put right as drawn, the first: {bad[0]}." if bad else
+    first = (f"{len(bad)} thing{'s' * (len(bad) > 1)} to put right as drawn, the first: {short}." if bad else
              "Nothing is wrong as drawn." if looked else "Nothing wrong was found, but not everything was looked at: "
              "see the end of the page.")
     first += (f" {len(judged) - len(missed)} of {len(judged)} goals are met." if judged else
@@ -264,13 +266,15 @@ def verdict(d: Dial) -> list[str]:
                 f"Of the {len(judged)} goals, set {met}. The biggest step in one goal: {g.item.what}, from "
                 f"{_n(g.value)} to {_n(p.values[g.item.name])} {g.item.unit}, set {k}. Put the one you want in the "
                 "robot's file and run this again."]
+    none = ("Sets of sizes were found, but SolidCraft hasn't checked them all the way: the end of the page says why."
+            if any(not p.counts and not p.solid for p in d.sets.values()) else "No better set of sizes was found that "
+            "counts.")
     if bad:
-        return [first, "Next: put that right in the drawing. No set of sizes that counts was found; the size table "
-                "says what stops each size."]
+        return [first, f"Next: put that right in the drawing. {none} The size table says what stops each size."]
     if best:
         return [first, f"Stop changing sizes: the best next step is under {GAIN:.0%} of what is good enough, smaller "
                 f"than our guesses. Next: {then}."]
-    return [first, f"Next: {then}. No better set of sizes was found that counts."]
+    return [first, f"Next: {then}. {none}"]
 
 
 def _met(judged: list[goals.Judged], p: tune.Pick) -> int:

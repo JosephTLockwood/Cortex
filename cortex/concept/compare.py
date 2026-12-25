@@ -10,7 +10,7 @@ Writes `compare.html` and its pictures. It gives no winner and no score, and no 
 import html
 import json
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from cortex.concept import goals, launch, pack, side_view
@@ -101,6 +101,7 @@ class Seen:
     back: float
     bodies: dict[str, tuple[list, list]]            # the robot's: the least and most x, y, z
     pieces: dict[str, dict]                         # `model.faces` of each game piece
+    held: dict[str, tuple[list, list]] = field(default_factory=dict)    # their least and most x, y, z, for the camera
 
     @property
     def piece(self) -> dict:
@@ -132,7 +133,7 @@ def measure(robot) -> tuple[dict[str, Seen], dict[str, float]]:
         seen[s] = Seen(max(b[1][2] for b in reach), max(b[1][0] for b in reach) - d["frame_front"],
                        -d["frame_front"] - min(b[0][0] for b in reach),
                        {n: b for n, b in bodies.items() if n not in held},
-                       dict(zip(robot.pieces, faces, strict=True)))
+                       dict(zip(robot.pieces, faces, strict=True)), {n: bodies[n] for n in held})
     return seen, {n: at[f"ask_{n}"] for n in ask}
 
 
@@ -160,7 +161,7 @@ def _views(robots: list, seen: list[dict[str, Seen]]):
     """A spot's cameras, the same for every robot: the field file's, else around everything there is; mm and radians."""
     if hasattr(robots[0].field, "view"):
         return robots[0].field.view
-    boxes = [b for one in seen for s in one.values() for b in s.bodies.values()]
+    boxes = [b for one in seen for s in one.values() for b in (*s.bodies.values(), *s.held.values())]
     (x0, z0), (x1, z1) = ([f(b[k][i] for b in boxes) for i in (0, 2)] for f, k in ((min, 0), (max, 1)))
     high = 1.25 * max(z1 - z0, (x1 - x0) * SIZE[1] / SIZE[0]) * MM
     at = [(x0 + x1) / 2 * MM, 0, (z0 + z1) / 2 * MM]
