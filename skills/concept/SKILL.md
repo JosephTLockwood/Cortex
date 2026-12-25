@@ -7,24 +7,25 @@ argument-hint: "<game id> <one-line pitch>"
 
 # Concept (quick speed)
 
-> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
-> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `robots/`. Run a docs command
-> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
+> **Where things are.** Docs and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the open folder when
+> it is a copy of Cortex); paths like `docs/kickoff.md` are inside it. The person's work is in the open folder:
+> `cortex.local.toml`, `games/`, `robots/`. Run a docs command `uv run python ...` as `./cx python ...` (no `./cx`:
+> run `/cortex:setup`; in a copy of Cortex, `uv run` works as is).
 
 A rough robot to compare ideas, not to build from. Read `cortex.local.toml`, the team pack, `docs/kickoff.md` ("Days 2 to 5")
-and the start of `cortex/concept/side_view.py`. Nothing here opens Onshape.
+and the start of `cortex/concept/side_view.py`.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
 2. **SolidCraft there?** `solidcraft --version` says 0.69.1. Missing or another version: say so and stop (`/cortex:setup`).
 3. **Field.** If no field file draws this game yet, write it first; every idea shares it.
 4. **Draw.** Copy the nearest example (the table in `docs/kickoff.md`) to `games/<id>/<name>.yaml` and `robots/<name>.py` (in a
-   Cortex checkout, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a guess says `GUESS:`.
+   copy of Cortex, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a guess says `GUESS:`.
    Every pickup and scoring place in the brief is a position. List in `PROTOTYPE` what the drawing can't settle.
 5. **Build**: `./cx python -m cortex.concept.side_view build --game <id> --idea <name>`. The 3D must be within 0.01 in of the
    sketch in every position.
 6. **Check**: `./cx python -m cortex.concept.side_view check FILE.sc`, then `./cx python -m cortex.concept.moves check FILE.sc` (up to a
-   few minutes: in the background). Fix the drawing, not the check. Check the moves again after any change of size.
+   few minutes: in the background). Fix the drawing, not the check. Check the moves again after any change of size. If `moves check`
+   says the robot file doesn't say how it moves, only its positions were checked: say that in the report.
 7. **Look** at `./cx python -m cortex.concept.side_view pictures FILE.sc` yourself before showing it.
 8. **Report** in inches, first line first: does it reach every place in the brief and move without hitting itself or the field?
    Then what it can't do, the tight spots, which sizes are guesses, and what to prototype. Give the `.sc` file to open and say

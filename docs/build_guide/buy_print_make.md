@@ -1,9 +1,9 @@
 # Buy, print or make, per mechanism
 
-The open question in `docs/plan_onshape.md`: for each part of each mechanism, do strong teams **buy a system**, **print a part
+The question: for each part of each mechanism, do strong teams **buy a system**, **print a part
 on bought stock**, run **hex or spline shaft through bearings** with bought wheels and pulleys, or make **their own
 clever part**? And is there a **new product** (2025-26) that changes the answer? Researched 2026-12-14 from public
-CAD (read in Chrome as part names and part numbers, view only), technical binders, Chief Delphi / Open Alliance
+CAD (read as part names and part numbers, view only), technical binders, Chief Delphi / Open Alliance
 threads and vendor pages, 2024 to 2026. Every claim has its source; "seen" means read off a picture or a CAD look,
 not stated. What could not be confirmed is listed at the end.
 
@@ -130,14 +130,13 @@ not lift it ([CD 509762](https://www.chiefdelphi.com/t/frc-2079-alarm-robotics-2
 
 ### What this suggests for 5712
 
-- Keep `intake_otb.fs`'s **hex shaft through flanged bearings with bought wheels** as the default roller: it is what
+- Keep a **hex shaft through flanged bearings with bought wheels** as the default roller: it is what
   1678, 1690, 2910 and 4481 do. Pick the wheel from a short list (2 in flex, 2.25 / 3 / 4 in compliant, 2 / 3 in
   Stealth) instead of modelling a roller.
 - Add one **smooth roller** option: thin-wall tube with silicone on a dead axle, hubs printed in a strong material
   (stub-roller geometry, WCP's hub as the reference shape). Don't plan on WCP's stub kit as sold; if you buy it, buy
   the stub shafts and treat the hubs as a part you may reprint.
-- Deploy mechanisms stay ours: four-bar or pivot of polycarb/SRPP plate, or a rack slide. The plan's four-bar and
-  slide-out blocks are the right blocks to add.
+- Deploy mechanisms stay ours: four-bar or pivot of polycarb/SRPP plate, or a rack slide.
 
 ## Hoppers and indexers
 
@@ -182,7 +181,7 @@ option (HTD belts on printed pulleys over tube, dead axles).
 drums and flywheels for a full-width shooter (4 of 4 in 2026). Hoods: always the team's own; drives split between
 sector gear, leadscrew, chain and printed rack. No strong team was found using a vendor flywheel or hood kit.
 
-**For 5712.** `shooter_detail.fs` should model the hood, side plates and drum as ours, but **insert bought wheels by
+**For 5712.** Model the hood, side plates and drum as ours, but **insert bought wheels by
 part number** for a wheel shooter rather than drawing them. A full-width drum is a made part (tube + hubs +
 flywheel). The hood drive should offer a sector gear (laser-cut fits "laser and print first") and a printed rack,
 with a rigid hood (4481's printed hood flexed).
@@ -204,7 +203,7 @@ blocks are the first "system" close to that, with one season out.
 
 **For 5712.** The plan to buy the WCP in-tube elevator fits what strong teams do (bought tube and blocks, own
 rigging and carriage). Two cautions: no top team has run it in season yet (254's use was off-season, on early prototype blocks), and supply was slow in its first winter. Keep the SDS/TTB block elevator
-(`elevator_detail.fs`) as the fallback, and order early.
+as the fallback, and order early.
 
 ## Arms and wrists
 
@@ -220,7 +219,7 @@ rigging and carriage). Two cautions: no top team has run it in season yet (254's
 **How common.** Arms are always made (6 of 6). What's bought is the drive: gears, sprockets, chain, bearings,
 sometimes a planetary. The wrist's rollers follow the intake pattern (bought wheels on hex).
 
-**For 5712.** `arm_detail.fs` is already the right split: our plates and towers, bought pulleys and belts. Add the
+**For 5712.** The right split: our plates and towers, bought pulleys and belts. Add the
 thin-section bearing on a big dead axle for long arms (AR1) and a sector gear option; printed gears only on light
 joints (2056's gripper).
 
@@ -262,16 +261,15 @@ What `inventory.yaml` would hold (adding to what is there):
 - A `print:` list of parts we print rather than buy (stub hubs, pulleys with integrated collars, hood racks), each
   with its material (Onyx / PA-CF / 72D TPU) and a note when a strong team saw it fail.
 
-How the **concept blocks** should use it: blocks stay envelopes; a roller row in a block names its pattern (wheels on
-hex, or smooth tube on dead axle) and its wheel from the inventory, so mass and the detail's starting parts come
-from the list. Blocks should not grow modelled rollers, hoppers or flywheels.
+How **rough robots** use it: they stay rough shapes. A roller only says its pattern (wheels on hex, or smooth
+tube on dead axle) and its wheel from the inventory, so the real design starts from the list.
 
 How **`/cortex:detail`** should use it: for each roller, shaft, pulley and bearing, pick from the inventory by role
-and insert the vendor's part (Onshape's vendor libraries) by part number; model only what is made: plates, hubs to
+and use the vendor's part, by part number; model only what is made: plates, hubs to
 print, hooks, hoods, drums. When a mechanism needs a part outside the list, or a choice between patterns (smooth
 roller vs wheels; stub vs shaft-through), it asks, with a default it states: picked from the game piece ("Which
-roller for which piece": hard piece, wheels on hex; soft piece, a smooth tube roller). The detail examples'
-hex-through-everything fits hard pieces; they need the dead-axle tube roller for soft ones.
+roller for which piece": hard piece, wheels on hex; soft piece, a smooth tube roller). A hex shaft through everything fits hard
+pieces; soft ones need the dead-axle tube roller.
 
 ## What could not be confirmed
 

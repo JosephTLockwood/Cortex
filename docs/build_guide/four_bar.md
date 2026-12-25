@@ -1,9 +1,9 @@
 # Deploying four-bar intakes, 2024 to 2026
 
 How strong teams build the intake that folds inside the frame and swings out over the bumper on links, and
-what to take from it for `cxFourBarIntake` (`featurescript/archetypes/archetypes.fs`) and `cortex/calc/fourbar.py`.
-Read 2026-12-15 (view-only, as text; no downloads; no Onshape API). Every claim has its source. Numbers are in
-the units the source used; the calc and the block report inches.
+what to take from it for ours (`cortex/concept/over_bumper.py` rough, `cortex/concept/bumper_intake.py` real).
+Read 2026-12-15 (view-only, as text; no downloads). Every claim has its source. Numbers are in
+the units the source used; our reports are in inches.
 
 **Corrected 2026-12-23: two teams' public CAD does show link lengths.** 955 (2026): 12.11 in driven, 10.98 in passive; 1768 (2026):
 about 10.7 and 8.6 in. Measured, with drives and rollers, in `../research/intake_comparison.md`. What follows was true of text alone.
@@ -11,7 +11,7 @@ about 10.7 and 8.6 in. Measured, with drives and rollers, in `../research/intake
 **No strong team writes down its link lengths.** None of the threads, reveal posts or
 CAD part lists read here give a link length, a link ratio, a pivot position or a roller angle for a 2024 to 2026
 four-bar intake. The public record is *what it is made of, how it is driven and what broke*. The geometry has to
-be worked out per robot, which is what the calc is for ("From the sources to the block" below says what it checks).
+be worked out per robot, by drawing it ("What to check on ours" below).
 
 ## What teams built
 
@@ -65,8 +65,8 @@ Not four-bars, though earlier notes in this repo grouped them with them:
   (FRCDesign.org, 1678 2022). 2056's tensioner was a turnbuckle, 1678 2026 uses #35 chain on a 9T WCP sprocket.
 - **Current limits: nothing found for a four-bar.** 2056 kept current limits low on its rack intake so that it
   "collapses instead of loading the teeth" (per `buy_print_make.md`, CD 525183); the idea carries (a four-bar that
-  gets hit should give), the number does not. The calc takes a stator limit as an input and defaults to ReCalc's
-  arm default (80 A), which is not a team's number.
+  gets hit should give), the number does not. A stator limit is ours to choose; the 80 A that
+  the ReCalc calculator fills in for an arm is not a team's number.
 
 ## Plate material, joints, hard stops
 
@@ -91,29 +91,26 @@ Not four-bars, though earlier notes in this repo grouped them with them:
   its dead-axle pulley; and "sporadic issues with raising the intake during matches to agitate fuel in the hopper",
   so they planned a different deploy system. (My reading, not theirs: the four-bar was fine for deploying; the trouble was
   using it as a hopper agitator.)
-- 6328 spent "a significant amount of time ... fiddling with the geometry in Onshape" to get the folded and
+- 6328 spent "a significant amount of time" adjusting the geometry in CAD to get the folded and
   deployed poses to clear the bumper and hopper floor (#382). a commenter on 1156's thread asked how the geometry was
-  developed and for the master sketch (CD 508834 #5): **the geometry is a sketch problem, solved by iterating**.
+  developed and for the layout sketch (CD 508834 #5): **the geometry is a sketch problem, solved by iterating**.
 - 1156: the first ratio (50:1) "felt a little too light", the intake drifted (CD 508834 #4).
 - 1768 (CD 519386 #1): nothing reported broken in the reveal; its design keeps the moving hopper under trench
-  height in both poses, which is a clearance rule the block's sweep check should know about.
+  height in both poses, which is a clearance rule to check through the whole swing.
 
-## From the sources to the block
+## What to check on ours
 
-What `cortex.calc.fourbar` and the block check, and what they leave to the human:
-
-1. **Extension is checked over the whole travel, not at the end poses.** On the example geometries computed for the
-   brief the roller reaches its furthest point *mid-swing* (about 9.0 in past the frame, against 6.4 to 7.7 in
+1. **Extension over the whole travel, not only at the two ends.** On example shapes worked out for the first
+   study the roller reached furthest *mid-swing* (about 9.0 in past the frame, against 6.4 to 7.7 in
    fully deployed): the swing goes out and comes back in. The 2026 limit is 12 in beyond the perimeter
    (R105, `games/rebuilt_2026/rules.yaml`).
-2. **The roller turns as the linkage moves** (the coupler turns about 47 to 59 degrees on those examples; a
-   parallelogram turns 0). The calc reports how far; whether the roller's ramp or kicker needs to stay level is a
-   design choice (6328 added a pin-slot to the kicker plate for exactly this).
-3. **Holding torque is what sizes the gearing** (1156's 90:1). Computed by virtual work on the link, roller and
-   motor masses: an estimate until the CAD has real masses.
-4. **Transmission angle** (how well the coupler pushes the rocker) is reported with a textbook threshold; no team
+2. **The roller turns as the linkage moves** (the coupler, the link that carries the roller, turns about 47 to
+   59 degrees on those examples; a parallelogram turns 0). Whether the roller's ramp or kicker needs to stay
+   level is a design choice (6328 added a pin-slot to the kicker plate for exactly this).
+3. **Holding torque is what sizes the gearing** (1156's 90:1). Before parts are weighed it is an estimate.
+4. **How well the coupler pushes the far link** (the transmission angle) has a textbook threshold; no team
    source gives one. Not a check that blocks a design.
-5. **Not modelled:** hits and side loads, the roller's inertia and what a piece does at the roller (squeeze and
+5. **Not worked out by the drawing:** hits and side loads, what a piece does at the roller (squeeze and
    grip are numbers to prototype, `docs/decisions.md`), friction, chain backlash, flex of polycarbonate.
 
 ## Gaps (to read next, if worth it)
