@@ -58,10 +58,10 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 |---|---|---|---|
 | [x] 0 | **Save everything** | the lead's go-ahead | See the card. Nothing before this step may change a file |
 | [x] 1 | **Split out the shared code** | 0 | Nothing the SolidCraft flow uses imports `draft.py` or `shaper_trial.py`; tests |
-| [ ] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
-| [ ] 3 | **Rewrite the pages** for SolidCraft only | 1 | No page sends anyone to Onshape; every link and every command in them works |
+| [x] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
+| [x] 3 | **Rewrite the pages** for SolidCraft only | 1 | No page sends anyone to Onshape; every link and every command in them works |
 | [ ] 4 | **Fast 2D check** | 1 | Same answers as SolidCraft on the saved results: every position and whole robot, no real hit missed; tests |
-| [ ] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
+| [x] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
 | [ ] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
 | [ ] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
 | [ ] 8 | **Size table, then a small search** | 4, 6, 7 | See the card: it must beat the table, or it is dropped |
