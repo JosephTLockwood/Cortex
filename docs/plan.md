@@ -66,7 +66,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [x] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
 | [x] 8 | **Size table, then a small search** | 4, 6, 7 | See the card. It stays: about 20 % better than one size at a time (15 % counted strictly), all ten winners clear in SolidCraft |
 | [x] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
-| [ ] 10 | **Exam** on robots the tools weren't built with | 9 | See the card |
+| [x] 10 | **Exam** on robots the tools weren't built with | 9 | See the card. Result: [dial_exam.md](research/dial_exam.md); the first of the lead's three ideas is done |
 | [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
 | [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
 | [ ] 13 | **The lead looks** at the arm drive, the elevator, the three intakes and one `dial` page | 9 for the page | The lead has said what is wrong or missing, and would cut one intake or says why not |
@@ -274,4 +274,9 @@ And what was parked there:
 - Everything inside Claude's own sandbox, so it runs on a Chromebook. First question: does SolidCraft's command line run on Linux?
 - The search picks any size, also a wheel nobody sells (2.09 in). Next: steps we can buy. Until then, round it and check again.
 - `low_arm`: the intake roller is 0.09 in from the ring on its way in and the hinge tube 0.15 in; we want 0.25 in.
+- The exam's second and third idea: a coral and an algae together with the deep climb, and amp, speaker and trap. Nothing has climbed yet.
+- `dial` doesn't check how far off the middle a piece may come in. First question: can the 2D check try the piece a little to each side?
+- The coral robot (`hoarder`) has ten known faults, listed in `research/dial_exam.md`. L1 isn't in the 2025 field file.
+- A robot full of game pieces is slow: 25 minutes for its moves, ten to twenty for its size table.
+- Moves with several kinds of piece: what is left at a target, and the field's `facts`, still assume one kind.
 - Tight spots and guesses of the practice robots: `plan_trials.md`.

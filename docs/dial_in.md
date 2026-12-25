@@ -56,7 +56,8 @@ Sizes are read from top to bottom: one may only use sizes written above it. A he
 them: grip drawn in is a hit in the positions, and then no set of sizes can count. Its real grip is for the prototype.
 
 **A forgotten limit is the dangerous one.** The search uses every gap it isn't told about. If a set of sizes looks silly, ask
-which limit is missing and write it down.
+which limit is missing and write it down. The ones people forget are about the game piece: how far off the middle it may come in, what
+stops it, and what holds it when no wheel turns. The page checks a piece that arrives perfectly.
 
 `uv run python -m cortex.concept validate --all` finds spelling mistakes in goals, limits and ranges. A mistake in `weights` is
 named on the page.

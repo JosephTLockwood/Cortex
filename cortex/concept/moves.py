@@ -501,7 +501,8 @@ def say(h: Hit) -> str:
 def lines(found: list[Found]) -> list[str]:
     out = []
     for f in found:
-        piece = " and ".join(sorted(p.lower() for p in f.pieces if not p.endswith(" core")))
+        named = sorted(p.lower() for p in f.pieces if not p.endswith(" core"))
+        piece = " and ".join(named) if len(named) < 3 else "game pieces"
         verdict = "clear" if f.clear else "HITS" + (f" (clear without the {piece})" if f.clear_empty else "")
         out.append(f"{f.name}: {verdict}. Smallest gap {f.gap}" + (f"; without the {piece} {f.empty}"
                    if f.gap.pair and f.pieces & {*f.gap.pair} else ""))

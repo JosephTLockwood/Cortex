@@ -747,6 +747,9 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     game = pack.choose(a.game)
     case = read(pack.GAMES / game / f"{a.idea}.yaml", game)
+    print("Working out the table. A robot with many bodies or game pieces takes ten minutes "
+          "(--size: only these sizes)",
+          flush=True)
     print("\n".join(lines(table(case, a.design, a.size))), flush=True)
     if a.search:
         picks = search(case)
