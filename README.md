@@ -8,7 +8,7 @@ You don't need to be a CAD person to use it.
 
 ## How designing goes
 
-Many quick rough robots first, then one built carefully, a mechanism at a time. The team decides at steps 5 and 7.
+Many quick rough robots first, then one built carefully, a mechanism at a time. The team decides at steps 6 and 8.
 
 | Step | You do | You see |
 |---|---|---|
@@ -16,10 +16,11 @@ Many quick rough robots first, then one built carefully, a mechanism at a time. 
 | 2. Kickoff, day 1 | `/cortex:kickoff` with the game; approve any download | One screen of rules, pieces and scoring, every target and pickup marked on the field |
 | 3. Ideas, days 1 to 3 | Students fill the survey; paste the ideas in; fix Claude's groups | Numbered groups, one rough robot each, plus one unlike the others |
 | 4. Rough robots, about 10 min each | `/cortex:concept` with a one-line pitch; answer its questions or "take the defaults" | A robot in SolidCraft in every pickup and scoring position, checked for collisions |
-| 5. Compare | `/cortex:compare`; choose what to prototype first | One page: pictures, animations, facts, what each one needs prototyped |
-| 6. Prototype, week 1 on | Build what touches the game piece; tell Claude the measured numbers | The robot drawn again with real numbers |
-| 7. Pick, about day 7 | The team picks after prototypes | The choice and its sizes, written down |
-| 8. Real design, weeks 2 to 4 | `/cortex:detail`, one mechanism per session | Real parts, a parts list and laser files |
+| 5. Dial it in, 10 min or more each | Ask Claude to dial it in; choose what to change | One page: which goals it meets, what holds each size back, better sizes, a weight guess, what to test first |
+| 6. Compare | `/cortex:compare`; choose what to prototype first | One page: pictures, animations, facts, what each one needs prototyped |
+| 7. Prototype, week 1 on | Build what touches the game piece; tell Claude the measured numbers | The robot drawn again with real numbers |
+| 8. Pick, about day 7 | The team picks after prototypes | The choice and its sizes, written down |
+| 9. Real design, weeks 2 to 4 | `/cortex:detail`, one mechanism per session | Real parts, a parts list and laser files |
 
 A rough robot compares ideas. It is not for building from. The robots kept here are practice ones from past games, to
 copy the drawing method from. The plan for making the tools better is [docs/plan.md](docs/plan.md).
@@ -80,7 +81,14 @@ the right pages. A rough robot takes about 10 to 15 minutes.
 | Routine work with no design choices: tidying, pages | Sonnet |
 | Questions that change nothing ("what can this robot score?") | Haiku |
 
-**Tell us**: how long a rough robot took, where Claude got stuck, and whether the result matched the pitch.
+### A first trial (about an hour)
+
+1. `/cortex:setup`, and open the practice robot it draws.
+2. `/cortex:concept reefscape_2025 "<your own one-line robot>"`. Answer its questions.
+3. "Dial it in", then read the page it names from the top.
+
+**Tell us**: how long each part took, every place you were stuck or had to guess, and whether the robot matched your pitch. A
+stumble is what we are looking for, so don't work round it silently.
 
 ## For developing Cortex
 

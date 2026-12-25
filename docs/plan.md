@@ -70,6 +70,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
 | [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
 | [ ] 13 | **The lead looks** at the arm drive, the elevator, the three intakes and one `dial` page | 9 for the page | The lead has said what is wrong or missing, and would cut one intake or says why not |
+| [ ] 13b | **Pocket a plate, and change a sprocket's size** (the lead, 2026-12-25). In its own window and branch | 10 | A real plate is pocketed, still passes `real_check` and says what it saves; the kit's chain follows another sprocket, or says no. Not done by 2027-01-04: it waits until after kickoff |
 
 ### 0. Save everything
 
@@ -79,7 +80,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 - Some files aren't in git, so no commit saves them. **Move, don't delete:** the git-ignored files in `featurescript/concepts/`
   (25 on 2026-12-25) and the nine `blind_*` files go to `.cache/old_onshape/`.
 - Copy the trial code to `.cache/rough_trial/`, before Windows clears it. From
-  `C:\Users\joeoj\AppData\Local\Temp\claude\s\032071793034\scratchpad\`: `t2_search`, `t3_geometry`, `t4_physics`, `t6_solidcraft`,
+  the scratch folder of that session: `t2_search`, `t3_geometry`, `t4_physics`, `t6_solidcraft`,
   `truth` and `mine` (about 21 MB). It's an example to learn from, not code to paste in. Already gone? The findings page is enough to start.
 - **Done when:** `git status` is clean, the tag exists, and both `.cache` folders hold what they should.
 
