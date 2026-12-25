@@ -29,18 +29,16 @@ class Unreadable(ValueError):
     """A formula that isn't in the part of SolidCraft's language known here."""
 
 
-def _round(v):
-    return np.sign(v) * np.floor(np.abs(v) + 0.5)                   # halves go away from zero
-
-
 # name: (what it does, how many values it takes). Angles are degrees.
-CALLS = {"sqrt": (np.sqrt, 1), "abs": (np.abs, 1), "floor": (np.floor, 1), "ceil": (np.ceil, 1), "round": (_round, 1),
+CALLS = {"sqrt": (np.sqrt, 1), "abs": (np.abs, 1), "floor": (np.floor, 1), "ceil": (np.ceil, 1),
+         "round": (lambda v: np.sign(v) * np.floor(np.abs(v) + 0.5), 1),                         # halves away from zero
          "sin": (lambda a: np.sin(np.radians(a)), 1), "cos": (lambda a: np.cos(np.radians(a)), 1),
          "tan": (lambda a: np.tan(np.radians(a)), 1), "asin": (lambda v: np.degrees(np.arcsin(v)), 1),
          "acos": (lambda v: np.degrees(np.arccos(v)), 1), "atan": (lambda v: np.degrees(np.arctan(v)), 1),
          "atan2": (lambda y, x: np.degrees(np.arctan2(y, x)), 2), "min": (lambda *v: reduce(np.minimum, v), 0),
          "max": (lambda *v: reduce(np.maximum, v), 0), "eq": (lambda a, b: np.abs(a - b) < 1e-9, 2),
          "if_": (lambda c, a, b: np.where(c, a, b) if np.ndim(c) else a if c else b, 3)}
+FUNCTIONS = {n: f for n, (f, _) in CALLS.items()}
 WHOLE = {"floor", "ceil", "round"}                                    # SolidCraft rounds a length in mm
 
 
@@ -137,14 +135,13 @@ class _Reader:
     def __call__(self, v: Values):
         with np.errstate(all="ignore"):
             try:
-                return self.run(v, _FUNCTIONS)
+                return self.run(v, FUNCTIONS)
             except KeyError as e:
                 raise self.no(f"there is no size {e.args[0]}") from None
             except (ZeroDivisionError, OverflowError):              # plain numbers; arrays give inf or nan
                 return float("nan")
 
 
-_FUNCTIONS = {n: f for n, (f, _) in CALLS.items()}
 _loose = cache(lambda text: _Reader(text, None))
 
 
@@ -155,7 +152,7 @@ def formula(text: str, sizes: Values):
 
 
 class Sizes:
-    """The sizes in a robot's drawing commands: `names` in order, and `kinds`."""
+    """The sizes in a robot's drawing commands, and their `kinds`."""
 
     def __init__(self, commands: list[tuple[str, dict]]):
         self.kinds: dict[str, tuple] = {}
@@ -163,20 +160,14 @@ class Sizes:
         self._more: dict[str, _Reader] = {}
         for c, p in commands:
             if c == "parameters.add" and p.get("unit") != "text":
-                self._add(p["name"], str(p["expression"]), p.get("unit"))
-
-    def _add(self, name: str, text: str, unit: str | None):
-        r = _Reader(text, self.kinds)
-        told = {"": PLAIN, "deg": ANGLE, None: LENGTH if r.kind == PLAIN else r.kind}.get(unit)
-        if told not in (PLAIN, LENGTH, ANGLE) or r.kind not in (told, PLAIN):
-            raise Unreadable(f"{name} = {text}: neither a length, an angle nor a plain number, or not the one it says")
-        if told == LENGTH and r.kind == PLAIN:                      # a bare number is mm
-            r = _Reader(f"({text}) * (1 mm)", self.kinds)
-        self.kinds[name], self._readers[name] = told, r
-
-    @property
-    def names(self) -> list[str]:
-        return list(self._readers)
+                name, text, unit = p["name"], str(p["expression"]), p.get("unit")
+                r = _Reader(text, self.kinds)
+                told = {"": PLAIN, "deg": ANGLE, None: LENGTH if r.kind == PLAIN else r.kind}.get(unit)
+                if told not in (PLAIN, LENGTH, ANGLE) or r.kind not in (told, PLAIN):
+                    raise Unreadable(f"{name} = {text}: not a length, an angle or a plain number, or not what it says")
+                if told == LENGTH and r.kind == PLAIN:              # a bare number is mm
+                    r = _Reader(f"({text}) * (1 mm)", self.kinds)
+                self.kinds[name], self._readers[name] = told, r
 
     def work(self, changed: Values | None = None) -> Values:
         """Every size, with these instead of their own numbers or formulas."""

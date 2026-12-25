@@ -37,6 +37,9 @@ def graded(name, more=()):
 
 
 ROBOTS = {name: graded(name) for name in DRAWN}
+# not read, by name: an outline with a corner that points inwards, and a table that turns out of the side view
+UNREAD = {"crescendo_2024/straight_through", "crescendo_2024/turntable"}
+READ = [c for c in ANSWERS if c["robot"] not in UNREAD]
 
 
 def named(hits, where):
@@ -44,7 +47,7 @@ def named(hits, where):
 
 
 # --- against SolidCraft ---------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("case", ANSWERS, ids=lambda c: f"{c['robot']}, {c['what']}")
+@pytest.mark.parametrize("case", READ, ids=lambda c: f"{c['robot']}, {c['what']}")
 def test_solidcraft_found_nothing_that_is_missed_here(case):
     robot = ROBOTS[case["robot"]]
     found = flat.check(robot, case["sizes"] or None, every=True)
@@ -53,13 +56,8 @@ def test_solidcraft_found_nothing_that_is_missed_here(case):
         assert found.refused, refused
         return
     assert not found.refused
-    extra = 0
     for spot, hits in case["positions"].items():
-        real, ours = {frozenset(h[:2]) for h in hits}, named(found.hits, spot)
-        assert real <= ours, spot
-        extra += len(ours - real)
-    # a round table counts as a little too large next to tilted plates: two in one of the sets
-    assert extra <= (2 if case["robot"].endswith("turntable") else 0)
+        assert named(found.hits, spot) == {frozenset(h[:2]) for h in hits}, spot
     for move, real in case.get("moves", {}).items():
         real, ours = {frozenset(h[:2]) for h in real["hits"]}, named(found.hits, move)
         assert real <= ours or real and ours, move                  # one of them is enough: the move isn't clear
@@ -67,11 +65,18 @@ def test_solidcraft_found_nothing_that_is_missed_here(case):
     assert not (wrong and found.stage[0] == flat.CLEAR)
 
 
+@pytest.mark.parametrize("name", sorted(UNREAD))
+def test_a_robot_not_read_is_never_clear_whatever_its_sizes(name):
+    assert ROBOTS[name].unread
+    for case in (c for c in ANSWERS if c["robot"] == name):
+        assert not flat.check(ROBOTS[name], case["sizes"] or None).clear.any()
+
+
 def test_few_false_alarms():
     """Sets SolidCraft finds clear and this doesn't would be lost to a search. There are none in the saved answers; a
     change that costs one or two is worth a look, more is a fault."""
     alarms = 0
-    for case in ANSWERS:
+    for case in READ:
         if not case.get("refused"):
             wrong = any(case["positions"].values()) or any(m["hits"] for m in case.get("moves", {}).values())
             alarms += not wrong and flat.check(ROBOTS[case["robot"]], case["sizes"] or None).stage[0] != flat.CLEAR
@@ -86,7 +91,7 @@ def test_many_sets_at_once_are_the_same_as_one_by_one(name):
     for k in range(12):
         one = flat.check(robot, {n: v[k] for n, v in sets.items()}, near=0.25)
         assert (one.stage[0], one.gap[0]) == (many.stage[k], pytest.approx(many.gap[k], abs=1e-9))
-        assert one.top[0] == pytest.approx(many.top[k])
+        assert one.top[0] == pytest.approx(many.top[k], abs=0.02)   # a turn is looked at every 4 degrees at most
 
 
 SPREAD = {THREE[0]: ["hinge_x", "ring_off", "held_r"], THREE[1]: ["arm", "pivot_x", "pivot_low"],
@@ -114,10 +119,10 @@ def plate(name, x, z, y, size=0.03):
 def middle(robot, sizes, body, move=None, t=0.0, spot=0):
     """Where the middle of a body is, part of the way along a move or at a position."""
     found = flat.check(robot, sizes)
-    c = flat._Check(robot, {n: np.atleast_1d(v) for n, v in sizes.items()}, found, np.arange(1), 1, 1.0, True)
-    c.rules()
+    c = flat._Check(robot, {n: np.atleast_1d(v) for n, v in sizes.items()}, found, np.arange(1), 1.0, True)
+    c.run()
     if move is None:
-        state = c.states[spot]
+        state = c.rest[spot][0]
     else:
         legs = c.legs[move]
         k, part = divmod(t * (len(legs) - 1), 1)
@@ -229,7 +234,7 @@ def test_the_highest_point_can_be_in_the_middle_of_a_move():
     found = flat.check(robot, {"arm": [18.0, 20.0]})
     assert found.top == pytest.approx([38, 40], abs=0.03)
     assert found.by_spot["low"]["top"][1] == pytest.approx(20 + 20 * math.sin(math.radians(50)) + 0.32, abs=0.01)
-    assert found.by_move["up"]["top"] == pytest.approx(found.top)
+    assert found.by_spot["up"]["top"] == pytest.approx(found.top)
 
 
 def test_a_hit_in_a_position():
@@ -344,7 +349,7 @@ def test_a_hinge_at_a_number_is_named():
     commands = [(c, {**p, "a": {"occurrence": "Robot", "point": [0, 0, 508], "z": [0, -1, 0]},
                      "b": {"occurrence": "Arm part", "point": [0, 0, 508], "z": [0, -1, 0]}})
                 if c == "joint.create" else (c, p) for c, p in robot.commands]
-    says(flat.Robot(commands, robot.spots, robot.moves, own={"arm"}, again=[commands]), "has to follow a circle")
+    says(flat.Robot(commands, robot.spots, robot.moves, own={"arm"}, again=[commands]), "follow a circle on both parts")
 
 
 def test_no_moves_or_a_joint_that_isnt_there():
@@ -380,6 +385,6 @@ IDEAS = [p for p in sorted(side_view.pack.GAMES.glob("*/*.yaml")) if "\nrobot:" 
 def test_todays_robots_are_read(path):
     """All of each body; a hinge that is still a number or a robot without moves is all that may be missing."""
     robot = flat.read(side_view.load(path, path.parent.name))
-    assert robot.spots and [b for b in flat._Shapes(robot, {}, 1).pieces]
-    odd = [u for u in robot.unread if not u.startswith(("the moves", "coral", "Coral left"))]
-    assert not [u for u in odd if "has to follow a circle" not in u and "no joint" not in u], odd
+    assert robot.spots and [b for b in flat._Shapes(robot, {}, 1, [], []).pieces]
+    known = ("the moves", "coral", "Coral left"), ("a joint not known here", "no joint", "points inwards")
+    assert not [u for u in robot.unread if not u.startswith(known[0]) and not any(k in u for k in known[1])]
