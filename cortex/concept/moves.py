@@ -21,6 +21,7 @@ import argparse
 import math
 import sys
 from collections import defaultdict
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -469,8 +470,9 @@ class _Check:
                      self.left_out)
 
 
-def check(path: Path | Robot, only: str = "", moves: list[Move] | None = None) -> list[Found]:
-    """Every move of a design, or the one called `only`, or these `moves`."""
+def check(path: Path | Robot, only: str = "", moves: list[Move] | None = None,
+          tell: Callable[[str], None] = lambda text: None) -> list[Found]:
+    """Every move of a design, or the one called `only`, or these `moves`. `tell` hears how far it is."""
     robot = path if isinstance(path, Robot) else read(path)
     todo = [m for m in (robot.moves if moves is None else moves) if only in ("", m.name)]
     if not todo:
@@ -479,9 +481,12 @@ def check(path: Path | Robot, only: str = "", moves: list[Move] | None = None) -
     for m, path in zip(todo, numbers(robot, todo), strict=True):
         groups[m.left, m.place, frozenset(m.skip)].append((m, path))
     found = {}
+    tell(f"{len(todo)} moves to look at, all the way: minutes, not seconds.")
     for group in groups.values():
         for f in _Check(robot, *map(list, zip(*group, strict=True))).result():
             found[f.name] = f
+        tell(f"{len(found)} of {len(todo)} done: " + ", ".join(f"{m.name} {'clear' if found[m.name].clear else 'HITS'}"
+                                                               for m, _ in group))
     return [found[m.name] for m in todo]
 
 
@@ -525,7 +530,8 @@ def main(argv: list[str] | None = None) -> int:
             robots = [read(f) for f in a.file]
             print(compare.page(robots, [check(r) for r in robots], a.out))
             return 0
-        found = check(a.file, a.move)
+        found = check(a.file, a.move, tell=lambda text: print(text, flush=True))
+        print()
         print("\n".join(lines(found)))
         return 0 if all(f.clear for f in found) else 1
     except side_view.Refused as e:

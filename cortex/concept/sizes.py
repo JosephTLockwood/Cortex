@@ -84,7 +84,7 @@ class _Reader:
             return repr(float(n.value)), PLAIN
         if isinstance(n, ast.Name):
             if self.kinds is not None and n.id not in self.kinds:
-                raise self.no(f"there is no size {n.id}")
+                raise self.no(f"there is no size {n.id} above it (a size can only use the ones written before it)")
             return f"V[{n.id!r}]", self.kinds[n.id] if self.kinds is not None else None
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub | ast.UAdd):
             code, kind = self.read(n.operand)
