@@ -60,10 +60,10 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [x] 1 | **Split out the shared code** | 0 | Nothing the SolidCraft flow uses imports `draft.py` or `shaper_trial.py`; tests |
 | [x] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
 | [x] 3 | **Rewrite the pages** for SolidCraft only | 1 | No page sends anyone to Onshape; every link and every command in them works |
-| [ ] 4 | **Fast 2D check** | 1 | Same answers as SolidCraft on the saved results: every position and whole robot, no real hit missed; tests |
+| [x] 4 | **Fast 2D check** | 1 | Same answers as SolidCraft on the saved results: every position and whole robot, no real hit missed; tests |
 | [x] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
-| [ ] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
-| [ ] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
+| [x] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
+| [x] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
 | [ ] 8 | **Size table, then a small search** | 4, 6, 7 | See the card: it must beat the table, or it is dropped |
 | [ ] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
 | [ ] 10 | **Exam** on robots the tools weren't built with | 9 | See the card |
@@ -258,6 +258,11 @@ And what was parked there:
 
 ## Parked
 
+- **For the team:** the 2026 sliding intake's drive shaft is in the ball's way on the last 4 % of the way in (1.0 cu in). Move it, or use two short shafts.
+- `lift_arm` as drawn has 0.16 in of spare travel (we want 0.5), and `turntable`'s held ring just touches its shooter rollers (we want 0.25 in).
+- Goals' "good enough", rooms and ranges, and how far a soft piece may be squeezed (0.3 of its thickness), are guesses: the lead looks them over.
+- The fast 2D check can't read turntables or outlines with an inward corner (`turntable`, `straight_through`); it says so and leaves them to SolidCraft.
+- The moves check got finer but not faster: up to a few minutes a robot. Looking at positions got about 50 times faster.
 - A front roller that lifts, for a coral that comes end-on.
 - `real_check.py` doesn't look for holes that just touch: they come in faulty.
 - The elevator isn't on the kit, so its bolts don't follow. Only worth it if the team wants that elevator.
