@@ -8,6 +8,7 @@ Everything on the ramp is placed from one line, the coral's middle on its way in
 `x`, `off` square above it. Coral rides on two rails a lane, not on a sheet: a blunt pipe lying on the floor would run
 into a sheet's edge, but the rails pass under its round sides.
 """
+from itertools import combinations
 from types import SimpleNamespace
 
 from cortex.concept import reef_shapes
@@ -79,7 +80,7 @@ def formulas(d: Design, spots: dict[str, dict]):
     p("pitch", "(coral_od + 0.03 in) / cos(tilt)", "worked out: from one place in a lane up to the next")
     p("slot_z", "line_z - mag_x * tan(tilt) - (rows - 1) * pitch", "worked out: the lowest place, lift down")
     p("mag_front", "mag_x + coral_len / 2 * cos(tilt) + coral_od / 2 * sin(tilt) + 0.1 in", "worked out")
-    p("mag_back", "mag_x - coral_len / 2 * cos(tilt) - coral_od / 2 * sin(tilt) - 0.1 in", "worked out")
+    p("mag_back", "mag_x - coral_len / 2 * cos(tilt) - coral_od / 2 * sin(tilt) - 0.16 in", "worked out")
     p("lift_x", "mag_back - 2 in", "worked out: the elevator, right behind the magazine")
     p("exit_x", "mag_x + exit_along * cos(tilt) - exit_grip * sin(tilt)", "worked out: the exit wheels")
     p("exit_z", "slot_z - exit_along * sin(tilt) - exit_grip * cos(tilt)", "worked out: as above")
@@ -167,11 +168,11 @@ def _rails(side: str, y: str) -> tuple[str, str]:
     return a, b
 
 
-def _track(d: Design, group: list, name: str, a: str, b: str, high: str, color: str):
-    """Four rails and the low walls on them, along the coral's line."""
+def _track(d: Design, group: list, name: str, a: str, b: str, high: str, color: str, less: str = "0 in"):
+    """Four rails and the low walls on them, along the coral's line; the walls end `less` before the rails do."""
     for side, y in WALLS:
         d.plate(f"{name} rail {side}", strip(a, b, "-(rail_off + 0.25 in)", "-rail_off"), _rails(side, y), color)
-        d.plate(f"{name} wall {side}", strip(a, b, "-rail_off", high), (f"{y} - 0.125 in", f"{y} + 0.125 in"), color)
+        d.plate(f"{name} wall {side}", strip(a, f"{b} - {less}", "-rail_off", high), (f"{y} - 0.125 in", f"{y} + 0.125 in"), color)
         group += [f"{name} rail {side}", f"{name} wall {side}"]
 
 
@@ -241,7 +242,7 @@ def parts(d: Design, spots: dict[str, dict]):
 
     # the intake: the ramp turns on the pivot roller; the front roller floats on an arm round the back roller
     ramp: list[str] = []
-    _track(d, ramp, "Ramp", "ramp_back", "foot_a", "-1 in", shapes.CARRIAGE)
+    _track(d, ramp, "Ramp", "ramp_back", "foot_a", "-1 in", shapes.CARRIAGE, "1.5 in")
     r2 = "pivot_a + r2_along * cos(tilt)"
     for side, wy in (WALLS[0], WALLS[3]):
         d.plate(f"Roller plate {side}", strip(f"{r2} - 0.6 in", f"{r2} + 0.6 in", "-1 in", "grip + 0.5 in"),
@@ -291,7 +292,12 @@ DRIVES = {"Robot": {}, "Stage": {"Stage height": 1}, "Magazine": _LIFT, "Ramp pa
           "Front arm part": {"Fold angle": _RAMP, "Float angle": "arm_len + roller_od"},
           "Coral part": {**_LIFT, "Coral slide": 1}, "Stored part": {**_LIFT, "Stored seat": 1},
           "Loaded part": {**_LIFT, "Load way:0": 1, "Load way:1": 1, "Load way:2": "top_z + coral_len"}}
-CONTACTS = {("Bumper front", "Reef base"): "the robot is parked with its bumpers against the reef"}
+_SIDES = ("left", "mid left", "mid right", "right")
+_ALL = [*PIECES, *(f"{MIDDLE} {row}{n}" for row in range(2, 9) for n in LANES)]
+CONTACTS = {("Bumper front", "Reef base"): "the robot is parked with its bumpers against the reef",
+            **{(c, f"{g} {what} {s}"): "a coral slides on its lane's rails and along its walls" for c in _ALL
+               for g in ("Magazine", "Bridge", "Ramp") for what in ("rail", "wall") for s in _SIDES},
+            **{(a, b): "coral lie on each other in a lane" for a, b in combinations(_ALL, 2)}}
 WELDED = {(f"Roller plate {s}", f"Ramp wall {s}") for s in ("left", "right")}
 SQUEEZED = {**{(f"{IN}{n}", r): "the rollers grip the coral" for n in LANES
                for r in ("Front roller", "Back roller", "Pivot roller", "Bridge roller", "Feed roller")},
@@ -308,12 +314,10 @@ def core(d: Design, name: str):
 
 
 def close(a: str, b: str) -> bool:
-    """A coral lies in its lane and on the next one with the room drawn in, the same all the way; the elevator's nested
-    pieces too."""
+    """The elevator's nested pieces, the coral beside the plates of the back roller, and its floating arm beside those."""
     if all(x.startswith(("Outer ", "Stage ", "Carriage ", "Belly pan")) for x in (a, b)):
         return True
-    guides = (OUT, IN, MIDDLE, "Magazine ", "Bridge rail", "Bridge wall", "Ramp rail", "Ramp wall", "Roller plate")
-    return any(x.startswith((OUT, IN, MIDDLE)) for x in (a, b)) and all(x.startswith(guides) for x in (a, b))
+    return any(x.startswith("Roller plate") for x in (a, b)) and any(x.startswith((OUT, IN, "Front arm")) for x in (a, b))
 
 
 def gone(spot: str) -> list[str]:

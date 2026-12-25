@@ -8,9 +8,9 @@ dims:
   rows: 4
   lanes: 3
   lane: 5 in
-  mag_x: -2.15 in
+  mag_x: -2.3 in
   mag_low: 2.35 in
-  over_bumper: 1.1 in
+  over_bumper: 0.9 in
   tilt: field/field.yaml:dimensions.reef_l2_branch_angle
   bite: 0.1 in
   soft: 0.25 in
@@ -18,13 +18,13 @@ dims:
   roller_od: 2 in
   roller_half: 7.3 in
   exit_od: 1.5 in
-  exit_along: 4 in
+  exit_along: 3.7 in
   feed_x: 5.5 in
   bridge_back: 5.6 in
   bridge_front: 10 in
   bridge_roller: 8 in
   pivot_x: 11.9 in
-  ramp_back: 10.5 in
+  ramp_back: 10.9 in
   foot_z: 0.84 in
   r2_along: 9.2 in
   r1_x: 28.4 in
@@ -50,7 +50,7 @@ dims:
   coral_od: pieces/pieces.yaml:pieces.coral.dimensions.diameter
   coral_id: pieces/pieces.yaml:pieces.coral.dimensions.inner_diameter
   coral_len: pieces/pieces.yaml:pieces.coral.dimensions.length
-  exit_grip: coral_od / 2 + exit_od / 2 - bite
+  exit_grip: coral_od / 2 + exit_od / 2
   branch_angle: field/field.yaml:dimensions.reef_l2_branch_angle
   pipe_od: 1.66 in
   pipe_spacing: field/field.yaml:dimensions.reef_pipe_spacing
@@ -78,7 +78,7 @@ notes:
   roller_half: "CHOOSE: half the rollers' length, inside the outer walls"
   exit_od: "CHOOSE: small wheels, to stay over the belly pan"
   exit_along: "TEST: the exit wheel ahead of the lowest coral's middle"
-  exit_grip: "worked out: from the coral's middle to the exit wheel's"
+  exit_grip: "worked out: the wheel is drawn just touching; its grip is for a prototype"
   feed_x: "CHOOSE: the last roller, right in front of the magazine"
   bridge_back: "CHOOSE: the fixed rails' back end, on the coral's line"
   bridge_front: "CHOOSE: the fixed rails' front end, on the coral's line"
