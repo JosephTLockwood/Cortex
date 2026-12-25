@@ -213,7 +213,7 @@ def parts(d: Design, spots: dict[str, dict]):
     fixed = shapes.chassis(d)
     tubes, stage, mag = _lift(d)
     fixed += tubes
-    y = ("8.3 in", "8.55 in")
+    y = ("1.5 * lane + 0.94 in", "1.5 * lane + 1.19 in")
     shapes.pair(d, fixed, "Pivot tower", ("pivot_x - 1 in", "pivot_x + 1 in"), y, ("module_top + 0.1 in",
                 "pivot_z + 1 in"), shapes.FRAME)
     shapes.pair(d, fixed, "Feed post", ("feed_x - 0.75 in", "feed_x + 0.75 in"), y, (shapes.CARRIAGE_LOW,
@@ -251,7 +251,7 @@ def parts(d: Design, spots: dict[str, dict]):
     _roller(d, ramp, "Back roller", "r2_x", "r2_z")
     arm: list[str] = []
     for side, sign in (("left", ""), ("right", "-")):
-        d.pipe(f"Front arm {side}", ("r2_x", "r2_z"), ("r1_x", "r1_z"), f"{sign}(1.5 * lane + 0.35 in)", "0.4 in",
+        d.pipe(f"Front arm {side}", ("r2_x", "r2_z"), ("r1_x", "r1_z"), f"{sign}(1.5 * lane + 0.53 in)", "0.3 in",
                shapes.CARRIAGE)
         arm.append(f"Front arm {side}")
     _roller(d, arm, "Front roller", "r1_x", "r1_z")
@@ -332,7 +332,7 @@ def left(spot: str) -> tuple[tuple[str, str], str]:
 def moves(names: list[str], over: set[str]) -> list[Move]:
     first, floors, targets = "start", [s for s in names if s.startswith("floor")], [s for s in names if s in ("l2", "l3")]
     down = "0 deg"
-    out = [Move("intake down and up", [_at(f"{first}_lift", f"{first}_turn"), _at(f"{first}_lift", down)]),
+    out = [Move("intake down and up", [_at(f"{first}_lift", f"{first}_turn"), _at("full_lift", down)]),
            Move("lift from place to place, intake down", [_at(f"{floors[0]}_lift", down), _at(f"{floors[-1]}_lift", down)])]
     last = f"way{RISES}"
     for s in floors:

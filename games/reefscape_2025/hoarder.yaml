@@ -108,6 +108,7 @@ notes:
   branch_len: "field CAD: 0.255 m (field/markers.yaml, red_reef_f1_a_l2)"
   l4_upright: "field CAD: 0.205 m (field/markers.yaml, red_reef_f1_a_l4)"
 spots:                        # row: the place in a lane that is at the ramp; x, z: the middle of the BRANCH's end
+  full: {row: 4, turn: 0 deg}          # first, and just as drawn: the checks start from it
   floor_1: {row: 1, turn: 0 deg}
   floor_2: {row: 2, turn: 0 deg}
   floor_3: {row: 3, turn: 0 deg}
