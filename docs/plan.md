@@ -64,7 +64,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [x] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
 | [x] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
 | [x] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
-| [ ] 8 | **Size table, then a small search** | 4, 6, 7 | See the card: it must beat the table, or it is dropped |
+| [x] 8 | **Size table, then a small search** | 4, 6, 7 | See the card. It stays: about 20 % better than one size at a time (15 % counted strictly), all ten winners clear in SolidCraft |
 | [ ] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
 | [ ] 10 | **Exam** on robots the tools weren't built with | 9 | See the card |
 | [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
@@ -166,6 +166,8 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
   that trade one goal against another, never one score. A size at the end of its range is pointed out.
 - A winner only counts after SolidCraft has passed its positions and moves.
 - **Stop if**, on the three test robots, it isn't at least 10 % better than working down the table by hand, or most of its winners fail in SolidCraft. Then keep the table only.
+- **What happened (2026-12-25):** the first run failed (8.8 %) on a fault in the search itself, repaired on textbook sums, not on robots; the second passed. These three
+  robots showed its faults, so step 10 is the fair test.
 
 ### 9. The dial command and its page
 
@@ -270,5 +272,6 @@ And what was parked there:
 - Laying parts out on a sheet for the laser: by hand.
 - Exact models of chain, gears and motors: simple shapes are enough to check fit.
 - Everything inside Claude's own sandbox, so it runs on a Chromebook. First question: does SolidCraft's command line run on Linux?
-- `lift_arm` with its nose 5 in from the branch clears all its moves and uses 56.3 in of travel instead of 63.8. Not changed: use it to try step 8.
+- The search picks any size, also a wheel nobody sells (2.09 in). Next: steps we can buy. Until then, round it and check again.
+- `low_arm`: the intake roller is 0.09 in from the ring on its way in and the hinge tube 0.15 in; we want 0.25 in.
 - Tight spots and guesses of the practice robots: `plan_trials.md`.
