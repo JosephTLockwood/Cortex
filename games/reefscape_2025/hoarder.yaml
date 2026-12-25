@@ -18,7 +18,8 @@ dims:
   roller_od: 2 in
   roller_half: 7.3 in
   exit_od: 1.5 in
-  exit_along: 3.7 in
+  pan_window: 2.5 in
+  exit_along: 5.15 in
   feed_x: 5.5 in
   bridge_back: 5.6 in
   bridge_front: 10 in
@@ -76,8 +77,9 @@ notes:
   rail_in: "CHOOSE: half the room between a lane's two rails"
   roller_od: "2 in flex wheels (WCP-1296)"
   roller_half: "CHOOSE: half the rollers' length, inside the outer walls"
-  exit_od: "CHOOSE: small wheels, to stay over the belly pan"
+  exit_od: "CHOOSE: small wheels, to stay off the floor"
   exit_along: "TEST: the exit wheel ahead of the lowest coral's middle"
+  pan_window: "CHOOSE: the belly pan's window for the exit wheels, front to back"
   exit_grip: "worked out: the wheel is drawn just touching; its grip is for a prototype"
   feed_x: "CHOOSE: the last roller, right in front of the magazine"
   bridge_back: "CHOOSE: the fixed rails' back end, on the coral's line"
@@ -181,6 +183,12 @@ limits:
     value: coral_len / 2 - exit_along
     least: 0 in
     room: 0.75 in
+  wheel_off_the_floor:
+    what: how high the exit wheels are over the carpet, lift down
+    value: exit_z - exit_od / 2
+    least: 0.75 in
+    room: 0.25 in
+    why: "they reach through the belly pan"
   spare_travel:
     what: lift travel left over at L3
     value: travel - l3_lift
@@ -236,7 +244,8 @@ ranges:
   soft: {low: 0.15 in, high: 0.4 in, why: 2 in flex wheels}
   roller_od: {low: 1.5 in, high: 3 in, why: wheels we can buy}
   exit_od: {low: 1.5 in, high: 2.25 in, why: wheels we can buy}
-  exit_along: {low: 2 in, high: 5.2 in, why: "under the coral's front half, over the belly pan"}
+  exit_along: {low: 2 in, high: 5.2 in, why: "under the coral's front half; its nose has to stick out past the wheel"}
+  pan_window: {low: 2.1 in, high: 3 in, why: "the wheel and room round it; bigger only makes the belly pan weaker"}
   feed_x: {low: 5 in, high: 7 in, why: in front of the magazine}
   bridge_back: {low: 5.3 in, high: 6.5 in, why: in front of the magazine}
   bridge_front: {low: 9 in, high: 10.5 in, why: up to the ramp}

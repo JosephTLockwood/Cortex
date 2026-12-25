@@ -212,6 +212,9 @@ def _lift(d: Design) -> tuple[list[str], list[str], list[str]]:
 def parts(d: Design, spots: dict[str, dict]):
     """Drawn with the lift and the intake down and every place full."""
     fixed = shapes.chassis(d)
+    # a window in the belly pan: with the lift down, the exit wheels reach through it
+    d.add("solid.box", corner=["exit_x - pan_window / 2", "-(1.5 * lane + 0.3 in)", "0 in"], length="pan_window",
+          width="3 * lane + 0.6 in", height="4 in", operation="cut", targets=["Belly pan"], name="Belly pan window")
     tubes, stage, mag = _lift(d)
     fixed += tubes
     y = ("1.5 * lane + 0.94 in", "1.5 * lane + 1.19 in")
