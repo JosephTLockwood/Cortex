@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from cortex.concept import draft, search
+from cortex.concept import draft, launch, search
 from cortex.concept import rig as rigs
 
 DATA = Path(__file__).parent / "data"
@@ -138,7 +138,7 @@ def test_stops_come_after_every_joint():
     assert max(i for i, c in enumerate(ids) if c == "joint.create") < ids.index("joint.limits")
 
 
-@pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+@pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 @pytest.mark.parametrize("name", ["c1r_a_lift_claw", "c1r_c_pivot_arm", "c1_d_tele_arm"])
 def test_solidcraft_poses_the_model_as_the_rig_does(name, tmp_path):
     r = load(name)
@@ -149,7 +149,7 @@ def test_solidcraft_poses_the_model_as_the_rig_does(name, tmp_path):
         at.append(len(todo))
         todo.append({"command": "component.list", "params": {"compact": True}})
     (tmp_path / "in.json").write_text(json.dumps(todo), encoding="utf-8")
-    subprocess.run([draft.solidcraft(), "run", str(tmp_path / "in.json"), "--results", "--json-out",
+    subprocess.run([launch.solidcraft(), "run", str(tmp_path / "in.json"), "--results", "--json-out",
                     str(tmp_path / "out.json")], check=True, capture_output=True, timeout=120)
     found = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
     found = found["results"] if isinstance(found, dict) else found
@@ -167,7 +167,7 @@ def test_solidcraft_poses_the_model_as_the_rig_does(name, tmp_path):
 
 def test_search_drafts_its_best_in_json_too(capsys, monkeypatch):
     from cortex.concept.__main__ import main
-    monkeypatch.setattr(draft, "solidcraft", lambda: None)
+    monkeypatch.setattr(launch, "solidcraft", lambda: None)
     main(["search", "--game", "reefscape_2025", "--profiles", str(DATA / "search_slices.json"), "--targets",
           "reef_l2,reef_l3,reef_l4", "--families", "S-P,P", "--tilts", "5", "--json", "--draft"])
     shapes = {s["family"]: s for s in json.loads(capsys.readouterr().out)}
@@ -176,7 +176,7 @@ def test_search_drafts_its_best_in_json_too(capsys, monkeypatch):
 
 def test_draft_reads_a_concepts_lines(capsys, monkeypatch):
     from cortex.concept.__main__ import main
-    monkeypatch.setattr(draft, "solidcraft", lambda: None)
+    monkeypatch.setattr(launch, "solidcraft", lambda: None)
     assert main(["draft", "--file", str(DATA / "c1r_c_pivot_arm_cx.txt")]) == 0
     assert "arm.beam and wrist.effector pass 0.75 in" in capsys.readouterr().out
     assert main(["draft", "--file", str(DATA / "c1r_d_algae_shooter_cx.txt")]) == 1

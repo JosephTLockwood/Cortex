@@ -3,10 +3,10 @@ import math
 
 import pytest
 from cortex.concept import bumper_intake as b
-from cortex.concept import draft, kit, pack, real_check, start
+from cortex.concept import kit, launch, pack, real_check, start
 from cortex.concept.sc_design import run
 
-pytestmark = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+pytestmark = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 GAMES = sorted(f.parent.name for f in pack.GAMES.glob(f"*/{b.ROUGH}.yaml"))
 
 

@@ -8,7 +8,7 @@ Every place is an expression of the sizes ("hinge_x + 1 in"), and SolidCraft kee
 parts move along by themselves, in its window too. Only their lengths don't: for those, and to check, run `fit` again.
 
 x forward, y left, z up, inches. A place on a face is given by the two coordinates across it: (x, z) on a plate that
-faces y, (y, z) on one that faces x, (x, y) on one that faces z. The part tables are shaper_trial's.
+faces y, (y, z) on one that faces x, (x, y) on one that faces z. The part tables are stock.py's.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from cortex.calc.parts import table
-from cortex.concept import shaper_trial as stock
+from cortex.concept import stock
 from cortex.concept.sc_design import MM, SIDE, Design, inches, run
 
 PLATE, TUBE, CHAIN, ROOM, WIRES = "#3f7fbf", "#9aa0a6", "#3c3c3c", "#6b7280", "#e8590c"

@@ -14,11 +14,6 @@ makes them, its moves swept by the library's rules, and a block model SolidCraft
 It checks boxes against boxes, the frame, bumpers and floor. It doesn't check the held piece, the field, a hand-off,
 loads or anything a concept adds by hand (funnels, intakes): those stay Onshape's and `verdict`'s job.
 """
-import json
-import os
-import shutil
-import subprocess
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from itertools import product
@@ -26,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cortex.concept.launch import script as _run
 from cortex.concept.rig import Joint, Link, Rig
 
 SWEEP_MAX = 24                       # archetypes.fs: the most steps a move is checked in
@@ -414,43 +410,6 @@ def commands(rig: Rig, study: bool = True) -> list[dict]:
 def _drive(rig: Rig, j: Joint, pose: str) -> float:
     v = j.values.get(pose, 0.0)
     return float(v if j.kind == "revolute" else v * MM)
-
-
-def solidcraft() -> str | None:
-    """SolidCraft's command line: SOLIDCRAFT_CLI, the PATH, or its per-user install folder; None without it."""
-    local = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "SolidCraft" / "solidcraft-cli.exe"
-    return (os.environ.get("SOLIDCRAFT_CLI") or shutil.which("solidcraft-cli")
-            or (str(local) if local.is_file() else None))
-
-
-# At most two SolidCraft processes at once, below everything else the computer does. A precaution: it froze once with
-# eight running and many other programs open, so the cause is not known (2026-12-22).
-GATE = threading.BoundedSemaphore(2)
-QUIETLY = {"creationflags": getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)}
-
-
-def launch(args: list[str], timeout: float = 180) -> subprocess.CompletedProcess:
-    """Run SolidCraft's command line and wait for it. If it takes too long, or we are stopped, it goes too: the
-    command line only starts the real program, which would carry on alone if just the command line were killed."""
-    with GATE:
-        p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                             errors="replace", **QUIETLY)
-        try:
-            out, err = p.communicate(timeout=timeout)
-        except BaseException:
-            if os.name == "nt":
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
-            p.kill()
-            p.communicate()
-            raise
-    return subprocess.CompletedProcess(args, p.returncode, out, err)
-
-
-def _run(cli: str, verb: str, todo: list[dict], script: Path, *args: str):
-    script.write_text(json.dumps(todo), encoding="utf-8")
-    r = launch([cli, verb, str(script), *args])
-    if r.returncode:
-        raise RuntimeError(f"SolidCraft {verb} failed: {(r.stderr or r.stdout).strip()[-600:]}")
 
 
 def save(rig: Rig, folder: Path, name: str, cli: str) -> Path:

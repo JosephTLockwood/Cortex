@@ -4,10 +4,10 @@ import math
 
 import pytest
 from cortex.concept import arm_drive as a
-from cortex.concept import draft, kit, side_view
+from cortex.concept import kit, launch, side_view
 from cortex.concept.sc_design import run
 
-needs_app = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+needs_app = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 # Screws by length. 3/8: 4 round each of 10 plugs. 1/2: 3 at the rail end of 4 tubes. 5/8: 3 at the plate end of 4 tubes
 # and at both ends of the arm tube. 3/4: 4 in the gearbox (0.3125 grip). 7/8: the tightener (0.571 grip, 0.234 nut, 2
 # threads: 0.868). 1: 4 sprocket bolts (0.618 grip: 0.915) and 4 stops (0.25 + 0.5 + 0.25).

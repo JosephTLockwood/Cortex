@@ -2,7 +2,7 @@
 import math
 
 import pytest
-from cortex.concept import draft, pack, side_view
+from cortex.concept import launch, pack, side_view
 
 IDEAS = sorted(pack.GAMES.glob("*/slide.yaml"))
 
@@ -20,7 +20,7 @@ def test_the_roller_clears_the_bumper_all_the_way(idea):
     assert nearest - v["roller_od"] / 2 == pytest.approx(v["over"], abs=0.001) and v["over"] > 0.125
 
 
-@pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+@pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 def test_it_is_drawn_and_nothing_overlaps(idea, tmp_path):
     design = tmp_path / "slide.sc"
     assert max(spot.miss for spot in side_view.build(design, idea)) < 0.01

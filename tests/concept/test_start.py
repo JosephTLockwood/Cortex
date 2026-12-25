@@ -3,10 +3,10 @@ import math
 
 import pytest
 from cortex import concept, paths
-from cortex.concept import draft, pack, real_check, side_view, start
+from cortex.concept import launch, pack, real_check, side_view, start
 from cortex.concept.sc_design import run
 
-needs_app = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+needs_app = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 ARM = '''    c = ("pivot_x", "pivot_low")
     for side, y, out in (("left", ("3 in", "3 in + plate_t"), ("3.75 in", "3.75 in + plate_t")),
                          ("right", ("-3 in - plate_t", "-3 in"), ("-3.75 in - plate_t", "-3.75 in"))):

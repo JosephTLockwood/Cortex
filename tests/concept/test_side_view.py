@@ -5,13 +5,13 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from cortex.concept import draft, side_view
+from cortex.concept import launch, side_view
 from cortex.concept.sc_design import MM, Failed, run
 
 GAME = "reefscape_2025"
 FOLDER = side_view.pack.GAMES / GAME
 IDEAS = ("side_view", "lift_shooter")
-pytestmark = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+pytestmark = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 BUMPER = 0.086 / 0.0254
 
 # (dimensions, spot to show, the spot on show, where the arm's tip has to be: worked out by hand)

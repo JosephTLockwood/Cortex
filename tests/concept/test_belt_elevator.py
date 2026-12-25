@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 from cortex.concept import belt_elevator as b
-from cortex.concept import draft, kit
+from cortex.concept import kit, launch
 from cortex.concept.sc_design import run
 
 needs_app = pytest.mark.skipif(
-    draft.solidcraft() is None or not all((b.STEPS / name).exists() for name, *_ in b.BLOCKS.values()),
+    launch.solidcraft() is None or not all((b.STEPS / name).exists() for name, *_ in b.BLOCKS.values()),
     reason="SolidCraft or WCP's STEP files are missing")
 STAGE, CARRIAGE = 28.9, 21.448
 # Screws by length. 3/8: 8 in the stage's top plugs, 6 in its top bar, 16 beside the base tubes' plugs. 5/8: 16 through
@@ -125,8 +125,8 @@ def test_thin_gear_plate_is_refused(built):
 
 
 def slow(monkeypatch):
-    launch = draft.launch
-    monkeypatch.setattr(draft, "launch", lambda args, **k: launch(args, **{**k, "timeout": 580}))
+    real = launch.launch
+    monkeypatch.setattr(launch, "launch", lambda args, **k: real(args, **{**k, "timeout": 580}))
 
 
 def test_wcps_files_are_named_right():

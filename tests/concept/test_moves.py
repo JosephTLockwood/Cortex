@@ -6,12 +6,12 @@ import sys
 import time
 
 import pytest
-from cortex.concept import draft, moves, side_view
+from cortex.concept import launch, moves, side_view
 from cortex.concept.sc_design import run
 
 GAME = "reefscape_2025"
 FOLDER = side_view.pack.GAMES / GAME
-pytestmark = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+pytestmark = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 T = math.radians(35)
 FRONT = 13 + 0.086 / 0.0254                                             # the front of the bumpers
 TIP = FRONT + 1.625 - 0.83 * math.sin(T), 31.875 - 0.83 * math.cos(T)    # the middle of the L2 BRANCH's end
@@ -133,6 +133,6 @@ def test_a_run_that_takes_too_long_leaves_nothing_running(tmp_path):
     child = f"import time, pathlib; time.sleep(4); pathlib.Path(r'{flag}').write_text('still here')"
     parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
     with pytest.raises(subprocess.TimeoutExpired):
-        draft.launch([sys.executable, "-c", parent], timeout=1.5)
+        launch.launch([sys.executable, "-c", parent], timeout=1.5)
     time.sleep(4)
     assert not flag.exists()

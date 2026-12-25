@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from cortex import concept, paths
-from cortex.concept import draft, pack
+from cortex.concept import launch, pack
 from cortex.concept.sc_design import MM, Design, Failed, count, inches, run, values
 
 TOL = 0.01                                           # in: the 3D against the sketch
@@ -318,14 +318,14 @@ def overlaps(path: Path) -> dict[str, list[tuple[str, str, float]]]:
 def pictures(path: Path) -> list[Path]:
     """The design from the side and from a corner in each spot. The design isn't changed."""
     names, *_ = _state(path)
-    cli = draft.solidcraft()
+    cli = launch.solidcraft()
 
     def shot(job: tuple[str, str]) -> Path:
         spot, view = job
         out = path.with_name(f"{path.stem}_{spot}_{'side' if view == 'front' else 'corner'}.png")
         c, p = _turn(spot)
         with tempfile.TemporaryDirectory() as tmp:
-            draft._run(cli, "snapshot", [{"command": c, "params": p}], Path(tmp) / "s.json", "--in", str(path),
+            launch.script(cli, "snapshot", [{"command": c, "params": p}], Path(tmp) / "s.json", "--in", str(path),
                        "--out", str(out), "--view", view, "--width", "900", "--height", "900", "--no-axes")
         return out
 

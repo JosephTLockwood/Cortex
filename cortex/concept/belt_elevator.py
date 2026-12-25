@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from cortex.concept import kit as joints
-from cortex.concept import shaper_trial as kit
+from cortex.concept import stock as kit
 from cortex.concept.kit import Kit, Part
 from cortex.concept.sc_design import MM, inches, run
 

@@ -4,11 +4,11 @@ import dataclasses
 
 import pytest
 from cortex.concept import arm_drive as a
-from cortex.concept import draft, kit
+from cortex.concept import kit, launch
 from cortex.concept import real_check as c
 from cortex.concept.sc_design import run
 
-needs_app = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+needs_app = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 
 
 @pytest.fixture(scope="module")

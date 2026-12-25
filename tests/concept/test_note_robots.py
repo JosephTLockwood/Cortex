@@ -3,13 +3,13 @@ flight worked out here step by step, and a plate planted in a robot's way that t
 import math
 
 import pytest
-from cortex.concept import draft, moves, note_field, side_view
+from cortex.concept import launch, moves, note_field, side_view
 from cortex.concept.sc_design import MM, inches, run
 
 GAME = "crescendo_2024"
 FOLDER = side_view.pack.GAMES / GAME
 IDEAS = ("straight_through", "low_arm", "turntable")
-needs_solidcraft = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+needs_solidcraft = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 BUMPERS = 13 + 0.086 / 0.0254                                   # the front of the bumpers
 WALL = {"base": BUMPERS + 36.125,                               # the ALLIANCE WALL, from the middle of the robot
         # turned to face the opening from against the podium: straight to its middle, then half its depth

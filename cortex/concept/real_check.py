@@ -33,8 +33,7 @@ from pathlib import Path
 from cortex.calc import intake
 from cortex.calc.belts import belt_for
 from cortex.calc.chains import chain_for
-from cortex.concept import kit, side_view
-from cortex.concept import shaper_trial as stock
+from cortex.concept import kit, side_view, stock
 from cortex.concept.kit import Kit, Part, axis_of
 from cortex.concept.sc_design import MM, inches, run
 

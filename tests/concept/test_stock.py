@@ -6,11 +6,11 @@ import math
 from pathlib import Path
 
 import pytest
-from cortex.concept import draft
-from cortex.concept import shaper_trial as s
+from cortex.concept import launch
+from cortex.concept import stock as s
 from cortex.concept.sc_design import MM, run
 
-needs_app = pytest.mark.skipif(draft.solidcraft() is None, reason="SolidCraft is not installed")
+needs_app = pytest.mark.skipif(launch.solidcraft() is None, reason="SolidCraft is not installed")
 BOLTS = [("bx", "0.5 in"), ("7.5 in", "0.5 in"), ("0.5 in", "4 in"), ("7.5 in", "4 in")]
 MOTOR, SHAFTS = (2.25, 2.25), [(4.05, 2.25), (6.25, 2.25)]
 GEARS = (s.GearPair(MOTOR, SHAFTS[0], 12, 60),)

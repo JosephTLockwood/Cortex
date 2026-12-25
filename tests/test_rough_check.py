@@ -2,8 +2,7 @@
 
 from pathlib import Path
 
-from cortex.concept import kit
-from cortex.concept import shaper_trial as stock
+from cortex.concept import kit, stock
 
 PAGE = (Path(__file__).resolve().parents[1] / "docs" / "rough_check.md").read_text(encoding="utf-8")
 

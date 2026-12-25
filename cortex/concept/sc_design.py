@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from cortex.concept import draft
+from cortex.concept import launch
 
 MM = 25.4
 SIDE = {"origin": [0, 0, 0], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}
@@ -36,7 +36,7 @@ class Move:
 
 def run(todo: list[tuple[str, dict]], source: Path | None = None, save: Path | None = None) -> list[dict]:
     """Each command's reply. A command that fails stops the run, and nothing is saved."""
-    cli = draft.solidcraft()
+    cli = launch.solidcraft()
     if not cli:
         raise RuntimeError("SolidCraft is not installed (or set SOLIDCRAFT_CLI)")
     with tempfile.TemporaryDirectory() as tmp:
@@ -45,7 +45,7 @@ def run(todo: list[tuple[str, dict]], source: Path | None = None, save: Path | N
         args = [cli, "run", str(script), "--results", "--json-out", str(out)]
         args += ["--in", str(source)] if source else []
         args += ["--save", str(save)] if save else []
-        r = draft.launch(args)
+        r = launch.launch(args)
         got = json.loads(out.read_text(encoding="utf-8")) if out.exists() else None
     if isinstance(got, dict) and got.get("error"):
         raise Failed(got["error"].get("command", ""), got["error"].get("error", ""))

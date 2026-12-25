@@ -1,6 +1,6 @@
-"""A trial, not the finished tool (docs/research/solidcraft_shaper_plan.md): read a gearbox's holes in SolidCraft,
-choose real FRC hardware for them, place it, check it. Our own rules, written from FRCShaper's public guides, never
-its code.
+"""Stock hardware: the tables of parts teams buy, and choosing, placing and checking them in the holes of a gearbox
+drawn in SolidCraft. Our own rules, written from FRCShaper's public guides, never its code
+(docs/research/solidcraft_shaper_plan.md).
 
 A design holds the student's plates and one part called "Hardware" that is ours: every run deletes it and makes it
 again, so nothing is doubled or left behind. Lengths are inches. Only plates stacked along z, for now.

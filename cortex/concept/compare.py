@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from cortex.concept import draft, side_view
+from cortex.concept import launch, side_view
 from cortex.concept.sc_design import MM, inches, joint_key, run
 
 SIZE = (420, 520)
@@ -27,7 +27,7 @@ def pictures(robot, out: Path) -> dict[tuple[str, str], str]:
         name = f"{robot.name}_{spot}_{view}.png"
         script = [{"command": c, "params": p} for c, p in [*BARE, side_view._turn(spot)]]
         todo = out / f"{name}.json"
-        draft._run(draft.solidcraft(), "snapshot", script, todo, "--in", str(robot.path), "--out", str(out / name),
+        launch.script(launch.solidcraft(), "snapshot", script, todo, "--in", str(robot.path), "--out", str(out / name),
                    "--camera", json.dumps(camera), "--width", str(SIZE[0]), "--height", str(SIZE[1]), "--no-axes",
                    "--no-grid")
         todo.unlink()

@@ -3,8 +3,7 @@ import csv
 import math
 
 import pytest
-from cortex.concept import kit, real_check
-from cortex.concept import shaper_trial as stock
+from cortex.concept import kit, real_check, stock
 from cortex.concept.kit import Kit
 
 SQUARE = [("-2 in", "-2 in"), ("2 in", "-2 in"), ("2 in", "2 in"), ("-2 in", "2 in")]

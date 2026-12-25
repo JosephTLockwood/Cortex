@@ -345,9 +345,9 @@ def _search(args) -> int:
 
 def _drafted(rig, name: str) -> list[str]:
     """A rig's moves checked, and its model and pictures where SolidCraft is installed."""
-    from cortex.concept import draft
+    from cortex.concept import draft, launch
     out = draft.lines(rig)
-    cli = draft.solidcraft()
+    cli = launch.solidcraft()
     if cli is None:
         return [*out, "  no pictures: SolidCraft is not installed (the checks above don't need it)"]
     folder = paths.WORK / ".cache" / "draft"
