@@ -262,7 +262,7 @@ And what was parked there:
 - `lift_arm` as drawn has 0.16 in of spare travel (we want 0.5), and `turntable`'s held ring just touches its shooter rollers (we want 0.25 in).
 - Goals' "good enough", rooms and ranges, and how far a soft piece may be squeezed (0.3 of its thickness), are guesses: the lead looks them over.
 - The fast 2D check can't read turntables or outlines with an inward corner (`turntable`, `straight_through`); it says so and leaves them to SolidCraft.
-- The moves check got finer but not faster: up to a few minutes a robot. Looking at positions got about 50 times faster.
+- The moves check got finer but not faster: up to a few minutes a robot. Checking positions went from 2 to 80 s a robot to 0.3 to 2.6 s.
 - A front roller that lifts, for a coral that comes end-on.
 - `real_check.py` doesn't look for holes that just touch: they come in faulty.
 - The elevator isn't on the kit, so its bolts don't follow. Only worth it if the team wants that elevator.
