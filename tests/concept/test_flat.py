@@ -68,14 +68,14 @@ def test_solidcraft_found_nothing_that_is_missed_here(case):
 
 
 def test_few_false_alarms():
-    """Sets SolidCraft finds clear and this doesn't: they would only be lost to a search. One is known, a ring that
-    rubs 0.03 in deep where that is just the limit."""
+    """Sets SolidCraft finds clear and this doesn't would be lost to a search. There are none in the saved answers; a
+    change that costs one or two is worth a look, more is a fault."""
     alarms = 0
     for case in ANSWERS:
         if not case.get("refused"):
             wrong = any(case["positions"].values()) or any(m["hits"] for m in case.get("moves", {}).values())
             alarms += not wrong and flat.check(ROBOTS[case["robot"]], case["sizes"] or None).stage[0] != flat.CLEAR
-    assert alarms <= max(1, len(ANSWERS) // 20)
+    assert alarms <= 2
 
 
 @pytest.mark.parametrize("name", THREE)

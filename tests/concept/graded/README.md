@@ -13,7 +13,11 @@ answers, not settings: never change one to make a test pass.
 
 These groups are in `answers.json`; `what` says which:
 
-- **as drawn**, and **from a search**: the robots themselves, and sets a trial search picked. The four intakes "piece coming
+- **as drawn**, and **from a search**: the robots themselves, and sets a trial search picked. The three intakes "piece coming
   in" are the same intakes with moves, as step 7 of the plan left them.
 - **changed at random by up to 12 %**: the trial's test sets.
 - **changed at random by up to 30 %**: made for this check. Its answers were written down before SolidCraft was asked.
+
+Two moves were asked twice, with the sizes the same. SolidCraft first looked at parts that are meant to touch only every
+2 in and missed a ring that rubs 0.03 in deep on the floor plate; this check had named it. Looking every 1/4 in, as
+`moves.py` does since step 7, SolidCraft finds it too. The second answer is the one saved here.
