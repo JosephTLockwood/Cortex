@@ -18,8 +18,7 @@ from cortex.concept.sc_design import MM, run
 HARDWARE = "Hardware"
 
 # ---------------------------------------------------------------------------------------------- the parts, as tables
-# Part numbers and lengths: FRCDesignApp's MIT-licensed fasteners.gen.json (2026-12-23), the same lengths as
-# featurescript/fasteners.fs. Head and nut sizes: the same file and docs/pins.md.
+# Part numbers, lengths, head and nut sizes: FRCDesignApp's MIT-licensed fasteners.gen.json (2026-12-23).
 SCREWS = {0.25: "WCP-0251", 0.375: "WCP-0252", 0.5: "WCP-0253", 0.625: "WCP-1631", 0.75: "WCP-0135",
           0.875: "WCP-1463", 1.0: "WCP-0255", 1.125: "WCP-2237", 1.25: "WCP-0256", 1.375: "WCP-2238",
           1.5: "WCP-0257", 1.625: "WCP-2239", 1.75: "WCP-0258", 1.875: "WCP-2240", 2.0: "WCP-0259",
@@ -32,7 +31,7 @@ SPACERS = {0.125: "WCP-0307", 0.25: "WCP-0308", 0.375: "WCP-0309", 0.4375: "WCP-
            1.375: "WCP-0388", 1.5: "WCP-0205", 1.75: "WCP-0206", 1.875: "WCP-0387", 2.0: "WCP-0207",
            2.25: "WCP-0310", 2.5: "WCP-0208", 2.75: "WCP-0311", 3.0: "WCP-0209"}
 HEX_SPACERS = {1 / 32: "WCP-0786", 1 / 16: "WCP-0787", 0.125: "WCP-0788", 0.25: "WCP-0789", 0.5: "WCP-0790",
-               1.0: "WCP-0791", 2.0: "WCP-0792"}         # 1/2 in hex, 3/4 in OD: docs/capabilities.md
+               1.0: "WCP-0791", 2.0: "WCP-0792"}         # 1/2 in hex, 3/4 in OD
 BEARING, BORE_OD, FLANGE_D, BEARING_W, FLANGE_T = "WCP-0783", 1.125, 1.225, 0.3125, 0.0625  # its .step
 # docs.wcproducts.com "Physical Specifications" and "Mounting Kraken X60": 11 #10-32 holes every 30 deg but at the
 # bump, on a 2 in circle, 0.250 in of thread. From WCP-0940.STEP (2024-10-18), read 2026-12-23: the holes are drilled

@@ -19,14 +19,14 @@ says why, so a case it doesn't cover can be judged.
   only what must be. No outside fab.
 - **Material 6061-T6** for plate and tube unless a part says otherwise; 1/4 in plate for bearing and motor plates,
   1/8 in polycarbonate for guides.
-- **Fasteners: #10-32 button heads with Nylocks**, lengths from the grip (`fasteners.fs`).
+- **Fasteners: #10-32 button heads with Nylocks**, lengths from the grip (`cortex/concept/stock.py`).
 - **Bearings and shafts: 1/2 in hex** in WCP-0783 flanged bearings (1.125 in OD) in 1/4 in plates, WCP-0799
   collars. Printed or MAXSpline only where a block already does it.
 - **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length in `inventory.yaml`.
 
 ## CAD conventions (the build mentor's)
 
-- Folders, Part Studio / Assembly structure and part names as the worked examples have them (`intake_otb.fs`).
+- Folders, Part Studio / Assembly structure and part names as the build mentor sets them.
 - **Part numbers `5712-<season>-<subsystem>-<nn>`** (`part_prefix` in `team.toml`); mirror-identical parts share
   one. Description = stock and process ("1/4 in 6061 plate, laser").
 

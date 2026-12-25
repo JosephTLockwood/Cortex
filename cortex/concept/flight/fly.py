@@ -1,8 +1,7 @@
 """A piece released at a point with a velocity, flown as a gravity arc (no air), and judged against one field marker.
-Geometry only: a piece's drag and spin are not known at kickoff, so nothing here guesses them; a shooter's needed exit
-speed carries AIR_MARGIN instead (2026-12-16: a drag guess moved a needed speed by under 20 %). A place is a short toss:
-this is the only way anything scores. The piece keeps the attitude it was released with (no tumble) and is tested
-against the field mesh as a chain of spheres filling its shape.
+Geometry only: a piece's drag and spin are not known at kickoff, so nothing here guesses them (a shooter's real exit
+speed is higher than the arc's). A place is a short toss: this is the only way anything scores. The piece keeps the
+attitude it was released with (no tumble) and is tested against the field mesh as a chain of spheres filling its shape.
 
 Result codes per release: MISS (never got there, or got there wrong), BLOCKED (touched the field first), RIM (went
 into an opening after touching its rim) and CLEAN.
@@ -17,7 +16,6 @@ from cortex.concept import pack
 MISS, BLOCKED, RIM, CLEAN = 0, 1, 2, 3
 WHY = ("", "from the wrong side", "not lined up with the peg", "arriving too fast", "this piece has no bore for a peg")
 G = 9.80665
-AIR_MARGIN = 1.2                  # the exit speed a shooter needs: the gravity arc's plus 20 % for air (a margin)
 STEP_S = 0.02                     # longest time step (the arc is exact; the step is for finding contacts)
 TMAX_S = 4.0                      # a flight still going after this is a miss
 OPENING_ANGLE_MAX_DEG = 85        # a piece crossing an opening's plane flatter than this is skimming it, not entering
@@ -27,10 +25,6 @@ POINT_TOL_M = 0.05                # ESTIMATED: a piece landing this far from a s
 PEG_TILT_MAX_DEG = 25.0           # ESTIMATED: the most a tube may lean off a peg as the tip enters its bore and
                                   # still be carried on by gravity; well inside the angle at which the leaning bore's
                                   # opening closes on the peg (65 deg for CORAL on a BRANCH); no trial
-PEG_CLEAR_M = (0.0127, 0.0635)    # ESTIMATED: where a placing robot holds a tube's leading end, back from the peg's tip
-                                  # along its way in (0.5 to 2.5 in), so it drops onto the peg; the reach flight needs
-                                  # the end to cross the tip's plane, so at or past the tip never lines up. The geometry
-                                  # search aims here (2026-12-16: a search result at the tip, 0.01 in, missed L4)
 TOSS_SPEED_MAX = 2.0              # ESTIMATED m/s: "slowly enough" for a piece to stay where it lands or to go
                                   # onto a peg instead of bouncing off; 2 m/s is a 0.2 m drop; no piece was measured
 

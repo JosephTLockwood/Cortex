@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from cortex.calc import belts, chains, gears, parts, ratio
+from cortex.calc import belts, chains, parts
 from cortex.calc.belts import Pulley
-from cortex.calc.source import RECALC_COMMIT, CalcError, recalc_root
+from cortex.calc.source import RECALC_COMMIT, CalcError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -226,85 +226,6 @@ def test_chain_bad_input(call, message):
         call()
 
 
-# --- gears: app/lib/math/gears.test.ts ---------------------------------------------------------
-
-
-def test_gear_spacing():  # gears.test.ts L6-53
-    assert gears.spacing_in(20, 40, 20) == pytest.approx(1.5, abs=1e-10)
-    assert gears.spacing_in(18, 18, 32) == pytest.approx(0.5625, abs=1e-10)
-    assert gears.spacing_in(12, 60, 12) == pytest.approx(3.0, abs=1e-10)
-    assert gears.spacing_in(24, 48, 16) == pytest.approx(2.25, abs=1e-10)
-    assert (
-        gears.spacing_in(0, 40, 20)
-        == gears.spacing_in(20, 0, 20)
-        == gears.spacing_in(20, 40, 0)
-        == 0
-    )
-    assert gears.spacing_in(40, 20, 20) == gears.spacing_in(20, 40, 20)
-
-
-def test_gear_mesh_api():
-    m = gears.gear_mesh(20, 40, 20)
-    assert m.center_in == pytest.approx(1.5) and m.center_mm == pytest.approx(38.1)
-    assert m.ratio == 2 and m.pitch_diameter_mm(20) == pytest.approx(25.4)
-    assert {g["teeth"] for g in m.wcp_gears} == {20, 40} and all(g["dp"] == 20 for g in m.wcp_gears)
-
-
-@pytest.mark.parametrize(
-    "call, message",
-    [
-        (lambda: gears.gear_mesh(0, 40, 20), "teeth1 must be at least 1"),
-        (lambda: gears.gear_mesh(20, "40", 20), "teeth2 must be a whole number"),
-        (
-            lambda: gears.gear_mesh(20, 40, 0),
-            "dp (diametral pitch, teeth per inch) must be a number more than zero",
-        ),
-        (lambda: gears.gear_mesh(20, 40, "20 DP"), "must be a number more than zero"),
-    ],
-)
-def test_gear_bad_input(call, message):
-    with pytest.raises(CalcError, match=re.escape(message)):
-        call()
-
-
-# --- ratio: app/lib/math/ratio.test.ts ---------------------------------------------------------
-
-
-def test_ratio_net_inverse_label():  # ratio.test.ts L10-125
-    assert ratio.net_ratio([(18, 72)]) == pytest.approx(0.25)
-    assert ratio.net_ratio([(18, 72), (24, 48)]) == pytest.approx(0.125)
-    assert ratio.net_ratio([(72, 18)]) == pytest.approx(4.0)
-    assert ratio.net_ratio([(1, 1)] * 3) == 1
-    assert ratio.net_ratio([]) == 1
-    assert ratio.net_ratio([(18, 0)]) == 0 and ratio.net_ratio([(0, 72)]) == 0
-    assert ratio.net_ratio([(10, 50), (20, 40), (30, 60)]) == pytest.approx(0.05)
-    assert ratio.inverse_ratio(0.125) == pytest.approx(8) and ratio.inverse_ratio(0) == 0
-    assert ratio.inverse_ratio(0.001) == pytest.approx(1000)
-    assert ratio.stage_label(18, 72) == "4.00:1" and ratio.stage_label(72, 18) == "1:4.00"
-    assert ratio.stage_label(18, 0) == ratio.stage_label(18, -72) == "—"
-
-
-def test_ratio_api():
-    r = ratio.gear_ratio([(18, 72), (24, 48)])
-    assert r.reduction == pytest.approx(8) and r.label == "8.00:1"
-    assert ratio.gear_ratio([(72, 18)]).label == "1:4.00"
-
-
-@pytest.mark.parametrize(
-    "stages, message",
-    [
-        ([], "stages is empty"),
-        (5, "stages must be (driving, driven) tooth pairs"),
-        ([(18, 72, 3)], "stage 1 (18, 72, 3) must be a (driving, driven) pair"),
-        ([(18, 72), (0, 48)], "stage 2 driving must be at least 1"),
-        ([(18, 72.5)], "stage 1 driven must be a whole number"),
-    ],
-)
-def test_ratio_bad_input(stages, message):
-    with pytest.raises(CalcError, match=re.escape(message)):
-        ratio.gear_ratio(stages)
-
-
 # --- WCP data -----------------------------------------------------------------------------------
 
 
@@ -330,23 +251,11 @@ def test_no_discontinued_wcp_part_is_offered_or_used():
     assert not {s["sku"] for s in parts.sprockets(chain="#35")} & gone
     used = {
         f"{p.relative_to(ROOT)}: {sku}"
-        for p in [*(ROOT / "featurescript").rglob("*.fs"), *(ROOT / "docs").glob("*.md")]
+        for p in [*(ROOT / "cortex" / "concept").rglob("*.py"), *(ROOT / "docs").glob("*.md")]
         for sku in re.findall(r"\b(?:WCP|217|DIS)-\d{4}\b", p.read_text(encoding="utf-8"))
         if sku in gone
     }
     assert not used, "WCP discontinued these; pick a current part:\n" + "\n".join(sorted(used))
-
-
-def test_wcp_data_matches_recalc_files():
-    root = recalc_root()
-    if root is None:
-        pytest.skip(f"ReCalc {RECALC_COMMIT[:7]} is not in .cache/recalc/src/")
-    from cortex.calc.ingest import build
-
-    built = build(root)
-    for table in ("gears", "pulleys", "sprockets", "belts", "planetaries"):
-        assert built[table] == parts.table(table, current=False)
-    assert built["source"] == parts.source()
 
 
 def test_license_kept():
