@@ -4,7 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 build/
-# reference sources and vendor data (ReCalc, CTRE dyno CSVs, FRCDesign's FeatureScripts): never committed
+# caches, downloads and reference sources: never committed
 .cache/
 # game packs (games/): manuals are fetched at their pinned checksum, field STEPs are copied or fetched
 # at the checksum in field/official/export_record.json; neither is committed
@@ -13,7 +13,6 @@ games/*/field/official/*.step
 
 # your own settings (cortex.example.toml is the template)
 cortex.local.toml
-# a game's concepts and briefs live in its Onshape document while they're worked on: never committed
-featurescript/concepts/*.fs
+# a game's briefs are the person's own: never committed
 games/*/briefs/
 /cx

@@ -2,7 +2,7 @@
 
 Rows are ReCalc's, unchanged: lengths in mm (`width`, `pitch`), `bore` in ReCalc's names
 (`'1/2" Hex'`, `"SplineXS"`, `"Falcon"`, ...). Source and checksums are in the file's `source`.
-Rebuild it with `uv run python -m cortex.calc.ingest`.
+The script that built it (`cortex/calc/ingest.py`) is at the git tag `before-redesign`.
 
 Parts WCP has discontinued (`data/wcp_discontinued.json`, read off WCP's Discontinued Products
 pages) are left out of every table: `table(name, current=False)` gives ReCalc's rows as they are.
@@ -55,14 +55,6 @@ def discontinued() -> frozenset[str]:
 def table(name: str, current: bool = True) -> list[dict]:
     rows = load()[name]
     return [r for r in rows if r["sku"] not in discontinued()] if current else rows
-
-
-def gears(teeth: int | None = None, dp: int | None = None) -> list[dict]:
-    return [
-        g
-        for g in table("gears")
-        if (teeth is None or g["teeth"] == teeth) and (dp is None or g["dp"] == dp)
-    ]
 
 
 def _same(a: float, b: float) -> bool:

@@ -1,13 +1,8 @@
 # Your personal settings for Cortex, in `cortex.local.toml` (git-ignored; `cortex.example.toml` is its template).
-# Claude reads it before any Onshape work. If a value it needs is empty, it asks you and writes the answer here.
-# It never falls back to a document named in `docs/` or a team pack: those are someone else's.
+# Claude reads it first. If a value it needs is empty, it asks you and writes the answer here.
 #
-# Everything your team shares (standards, parts, examples, robot facts) is in teams/<number>/, not here.
+# Everything your team shares (standards, parts, robot facts) is in teams/<number>/, not here.
 
 [team]
 # your team's pack: teams/<number>/ (5712's is the one to copy: docs/team_pack.md)
 number = 5712
-
-[onshape]
-# the document you are building in: its full URL, .../documents/<id>/w/<workspace id>. Empty: Claude asks.
-work_document = ""

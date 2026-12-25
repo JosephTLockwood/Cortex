@@ -8,15 +8,9 @@ current). The constants are those two rows, unrounded. CTRE's table shows the sa
 rounded (e.g. X60 374.4 A, 6065 RPM). Free current is not in CTRE's table; it is the CSV's
 last row.
 
-ReCalc (app/lib/models/Motor.ts L326-423 at its commit) uses the same CSV rows, cut to three
-decimals and its free speeds truncated to whole RPM (`RECALC`); the differences are at most
-0.65 RPM, 0.0003 A and 0.0005 N*m (tests check this). The tests that reproduce ReCalc's outputs
-use ReCalc's constants; everything else uses CTRE's.
-
 Motor model (ReCalc Motor.ts L141-183, MotorRules app/lib/rules.ts): resistance = V / stall
 current, kV = free speed / (V - R * free current), kT = stall torque / (stall current - free
-current). The simulations use WPILib's DCMotor instead (`cortex.calc.wpilib.DCMotor`), where
-kT = stall torque / stall current, as ReCalc's simulations do.
+current).
 """
 
 from __future__ import annotations
@@ -121,70 +115,6 @@ MOTORS = {
         ),
     )
 }
-
-# ReCalc's constants (app/lib/models/Motor.ts: X60 L326-339, X60 FOC L340-353, X44 L396-409,
-# X44 FOC L410-423), for reproducing ReCalc's own outputs.
-RECALC = {
-    "Kraken X60": Motor(
-        "Kraken X60", 6065, 7.157, 374.383, 2.83, source="ReCalc Motor.ts L326-339"
-    ),
-    "Kraken X60 FOC": Motor(
-        "Kraken X60 FOC", 5784, 9.362, 476.098, 3.496, source="ReCalc Motor.ts L340-353"
-    ),
-    "Kraken X44": Motor(
-        "Kraken X44", 7757, 4.113, 279.099, 3.156, source="ReCalc Motor.ts L396-409"
-    ),
-    "Kraken X44 FOC": Motor(
-        "Kraken X44 FOC", 7367, 5.011, 329.188, 3.231, source="ReCalc Motor.ts L410-423"
-    ),
-}
-
-
-def phoenix_gains(
-    kv: float,
-    ka: float,
-    kg: float,
-    per_mechanism_rotation: float,
-    reduction: float,
-    *,
-    kp: float | None = None,
-    kd: float | None = None,
-    kd_name: str = "kD",
-) -> dict:
-    """Gains in Phoenix 6 units (CTRE works in rotations), from SI gains.
-
-    `kv` / `ka` are V per unit/s and V per unit/s^2 of the mechanism (rad for an arm or wheel, m
-    for a carriage); `per_mechanism_rotation` is how many of those units one mechanism rotation
-    is (2 pi rad; pi x drum diameter for a carriage). "mechanism" is per mechanism rotation
-    (Phoenix with SensorToMechanismRatio = `reduction`); "rotor" is per motor rotation (no
-    ratio set). kG is volts in both. Feedback gains, when given, convert the same way: kP from
-    V per unit of error to V per rotation, kD from V per unit/s to V per rot/s.
-    """
-    mech = {"kV": kv * per_mechanism_rotation, "kA": ka * per_mechanism_rotation, "kG": kg}
-    for name, val in (("kP", kp), (kd_name, kd)):
-        if val is not None:
-            mech[name] = val * per_mechanism_rotation
-    rotor = {k: (v if k == "kG" else v / reduction) for k, v in mech.items()}
-    return {"mechanism": mech, "rotor": rotor}
-
-
-def phoenix_lines(gains: dict, reduction: float) -> list[str]:
-    def one(g):
-        parts = [f"kV {g['kV']:.4f} V/(rot/s)", f"kA {g['kA']:.5f} V/(rot/s^2)"]
-        if g["kG"]:
-            parts.append(f"kG {g['kG']:.4f} V")
-        if "kP" in g:  # a position loop's kP is per rotation, a velocity loop's per rot/s
-            unit = "V/rot" if "kD" in g else "V/(rot/s)"
-            parts.append(f"kP {g['kP']:.4g} {unit}")
-        if "kD" in g:
-            parts.append(f"kD {g['kD']:.4g} V/(rot/s)")
-        return ", ".join(parts)
-
-    return [
-        f"  Phoenix 6, per rotor rotation: {one(gains['rotor'])}",
-        f"  Phoenix 6, SensorToMechanismRatio {reduction:g}: {one(gains['mechanism'])}",
-    ]
-
 
 def motor(name: str, quantity: int = 1) -> Motor:
     """A Kraken by name ("Kraken X60", "Kraken X60 FOC", "Kraken X44", "Kraken X44 FOC")."""

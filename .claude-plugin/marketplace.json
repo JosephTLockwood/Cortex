@@ -4,7 +4,7 @@
     "name": "Hemlock Gray Matter (FRC 5712)"
   },
   "metadata": {
-    "description": "Cortex: an FRC robot CAD flow in Onshape, driven from Claude."
+    "description": "Cortex: an FRC robot CAD flow in SolidCraft, driven from Claude."
   },
   "plugins": [
     {
@@ -14,7 +14,7 @@
         "repo": "JosephTLockwood/Cortex",
         "ref": "release"
       },
-      "description": "FRC robot CAD in Onshape: kickoff, briefs, quick 3D concepts, comparison, detail."
+      "description": "FRC robot CAD in SolidCraft: kickoff, briefs, quick 3D concepts, comparison, detail."
     }
   ]
 }

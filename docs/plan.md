@@ -56,9 +56,9 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 
 | Step | What | Needs | Done when |
 |---|---|---|---|
-| [ ] 0 | **Save everything** | the lead's go-ahead | See the card. Nothing before this step may change a file |
-| [ ] 1 | **Split out the shared code** | 0 | Nothing the SolidCraft flow uses imports `draft.py` or `shaper_trial.py`; tests |
-| [ ] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
+| [x] 0 | **Save everything** | the lead's go-ahead | See the card. Nothing before this step may change a file |
+| [x] 1 | **Split out the shared code** | 0 | Nothing the SolidCraft flow uses imports `draft.py` or `shaper_trial.py`; tests |
+| [x] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
 | [ ] 3 | **Rewrite the pages** for SolidCraft only | 1 | No page sends anyone to Onshape; every link and every command in them works |
 | [ ] 4 | **Fast 2D check** | 1 | Same answers as SolidCraft on the saved results: every position and whole robot, no real hit missed; tests |
 | [ ] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
@@ -178,8 +178,13 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 ### 10. Exam
 
 - **Owns:** `docs/research/dial_exam.md`. Faults go back to the owner of the file.
-- Robots the tools weren't built with: `turntable` (2024), `lift_shooter` (2025), `slide` (2026), **and one new idea** from a student or the lead, for a
-  made-up game with a new piece.
+- Robots the tools weren't built with: `turntable` (2024), `lift_shooter` (2025), `slide` (2026), **and new ideas from the lead** (2026-12-25), in
+  this order:
+  1. **Many coral at once.** The 2025 field with its limit of one coral lifted: a robot that holds as many as fit. This comes first because 2027 has one kind of
+     scoring element and a holding limit above one ([FIRST, 2026-06-08](https://www.firstinspires.org/community-blog/2026-pre-orders-for-2027-scoring-elements)).
+  2. **A coral and an algae held together**, 2025's real limit, and the deep climb.
+  3. **Amp, speaker and trap**, 2024: the trap is scored while hanging on the chain.
+- Nothing here has ever climbed or held more than one piece. If only the first idea gets done before 2027-01-05, that is enough.
 - A fresh agent runs only the pages and commands. Another tries to break its best robot (`rough_check.md`).
 - **Done when:** no hit slips past `dial` that SolidCraft finds, each robot meets its goals better than it was drawn or the page says what stops it, and everything
   that went wrong is fixed or written down.
