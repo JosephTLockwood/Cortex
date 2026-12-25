@@ -1,50 +1,49 @@
 # Mechanism checklist (run once, at the end)
 
-Run this once a mechanism is built, before calling it done. Don't run it while building: the
-`CX` lines are the check during the build. Copy the list into the mechanism's notes (or the
-commit message), tick each line, and write down any line that is left open and why.
+Run this once a real mechanism is built, before calling it done and before anything is cut. While building, the
+`real_check` command is the check. Copy the list into the mechanism's notes (or the commit message), tick each line,
+and write down any line left open and why.
 
-It comes from what the intake missed (2026-12-05): roller spacers sized but never placed,
-FRCShaper steps that never ran, a motor 30 deg off its bolts, a roller length nobody chose.
+It comes from things that were missed before: spacers sized but never placed, a step that never ran, a motor 30
+degrees off its bolts, a roller length nobody chose.
+
+```
+uv run python -m cortex.concept.real_check <mechanism> FILE.sc --full
+```
+
+`real_check` works on mechanisms made with the kit (the code that draws plates and joints). For any other design, do
+the lines below by looking and measuring.
 
 ## 1. Intent: is it what we meant?
 
-- [ ] The requirements are written at the top of the `.fs` file: what it does, size (e.g. roller
-      width), where it sits (centred? how far out?), ground clearance, motor (X44/X60), ratio.
-- [ ] Each requirement is checked against the model, with the number: e.g. "roller 12.75 in,
-      wanted >= 12", "centred within 0.05 in".
-- [ ] Top and front views were looked at by a person against those requirements.
+- [ ] The requirements are written down (the brief): what it does, size (such as roller width), where it sits, ground
+      clearance, motors (X44 / X60), ratio.
+- [ ] Each requirement is checked against the model, with the number: "roller 12.75 in, wanted at least 12".
+- [ ] A person looked at pictures from the top and the front against those requirements.
+- [ ] Every line marked "now" in the rough check (`games/<id>/briefs/<name>_check.md`) is fixed.
 
 ## 2. Completeness: is everything there?
 
-- [ ] **Every shaft is full**: bearing to bearing, the parts placed (spacers, pulleys, gears,
-      hubs, tube) plus the end play add up to the span. Nothing that was only sized.
-- [ ] **Every number the code sized has a part**: each gap given to `fillGap` has spacers placed,
-      not just a stock length printed on a `CX` line.
-- [ ] **Every hole has its part**: fastener, bearing, shaft or a reason (`cxFasteners` summary
-      PASS, one fastener per hole).
-- [ ] **Every motor** is placed with `cxMotor` (`OK`, bolts on holes) and its plate is cut for
-      both X44 and X60 unless there's a reason not to.
-- [ ] **Belts and chains** are in, with the centre distance from `cortex/calc`.
-- [ ] **Part numbers**: the Parts list has a part number and vendor for every bought part. List
-      the "TBD"s.
+- [ ] `real_check --full` passes. Fix the design, never the check.
+- [ ] **Every shaft is full**: bearing to bearing, the spacers, pulleys, gears and tube add up to the span.
+- [ ] **Every hole has its part**: bolt, shaft, bearing, or a written reason.
+- [ ] **Every motor** is placed, its face bolts land on its holes, and you know whether the plate fits X44 and X60.
+- [ ] **Belts and chains** are in, at the right centre distance.
+- [ ] **Loads**: each part that carries force is in the load list, at least twice as strong as needed. A person
+      decides every line that says LOOK.
+- [ ] **Wires**: each motor that moves has room for its wire through the whole motion.
+- [ ] **Parts list** (`parts.csv`): a part number and vendor for every bought part. List what is missing.
 
-## 3. Assembly: does it go together?
+## 3. Motion: does it go together and move?
 
-- [ ] The assembly's parts match the Part Studio's Parts list: nothing missing, no FRCShaper
-      duplicates of parts our code placed.
-- [ ] Every FRCShaper step that was planned ran. A step that didn't is listed as open.
-- [ ] Motors are mated to our named connector ("MC ... face"), not one FRCShaper picked, so the
-      code's turn carries through.
-- [ ] No mate errors; `shift+L` has no problems.
-- [ ] Interference: nothing against the frame, swerve modules or other mechanisms. Contacts (heads
-      on plates, threads in nuts, spacer ends) are expected; Part Studio checks tell them apart.
-- [ ] What moves, moves: drag it through its range.
+- [ ] Checked all the way through its motion, not only at the ends.
+- [ ] Nothing hits the frame, swerve modules, bumpers or other mechanisms.
+- [ ] Changing a size in SolidCraft moves the parts with it (then run `make` again for lengths).
 
 ## 4. Records
 
-- [ ] Each surprise is a case in `featurescript/test_bench.fs` with its expected `CX` line.
-- [ ] Each FRCShaper bug is in `docs/capabilities.md` under "FRCShaper" (problems still open).
-- [ ] Plates to cut are nested in a "Cut" Part Studio (derived), not in the feature's studio; each has a real
-      material and thickness.
-- [ ] New library imports are pinned in `docs/pins.md`.
+- [ ] The laser files open, and each plate's material and thickness are written down.
+- [ ] What must be prototyped is listed, with the hole positions that let you try other squeezes.
+- [ ] Measured numbers are written where the guess was.
+- [ ] A surprise (something the check missed) is written down and reported, so the check can learn it.
+- [ ] A mentor has looked at it before metal is cut.

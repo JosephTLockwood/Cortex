@@ -8,7 +8,7 @@ get copies of it, and we practise copying instead of designing for a game nobody
 
 - **Claude offers no past robot while ideas are being made**, and doesn't look one up. Somebody asks for one: fine, but after our
   own ideas are drawn.
-- **Never one from the game being practised**, asked or not: that is the answer sheet (`docs/reference_robots/`).
+- **Never one from the game being practised**, asked or not: that is the answer sheet.
 - An idea nobody has run counts the same as any other. It loses on facts, never on being new.
 
 ## The way to decide
@@ -19,7 +19,7 @@ get copies of it, and we practise copying instead of designing for a game nobody
    at all: rolled, dragged, scooped, dropped, thrown, carried. Then what could move it, and from where. Say for each what has to be
    true for it to work.
 3. **Knock out what doesn't fit**: outside the rules' limits, no room next to the other mechanisms, parts we can't make or buy.
-   Geometry decides this, in a rough robot (`/cortex:concept`).
+   A rough robot (`/cortex:concept`) shows whether it fits.
 4. **Compare what is left on the same job**: same width, same rollers, same motor. Otherwise you compare how well they were drawn.
    Numbers that differ by less than about 20 % are a tie: our weights and frictions are no better than that.
 5. **On a tie, take the one that** (in this order) has fewer moving parts, breaks in a way we can fix between two matches, leaves
@@ -81,7 +81,8 @@ Not a choice each time. The same part in every mechanism means fewer spares and 
 - Rollers: 2 in tube in a sleeve on printed plugs, or 2 in soft wheels, on 1/2 in hex.
 - Front mounts: SDS's corner blocks between the swerve plates, for whatever goes on the front.
 - Gearboxes: bought planetary ones. Motors: Kraken X60 and X44.
-- Joints from the kit (`cortex/concept/kit.py`): they bring their own holes, bolts and checks.
+- Joints from the kit (`cortex/concept/kit.py`, the code that draws real parts): they bring their own holes,
+  bolts and checks.
 - **Belts: 18 teeth or more on the motor, or a 15 mm belt, wherever a jam can stall it.** 12 teeth with a 9 mm belt is outside the belt
   maker's tables° and carries about 6 in-lb; a Kraken X44 gives 4.9 at 40 A and 10 at 80 A. So with 12 teeth: limit it to 40 A.
 

@@ -1,13 +1,6 @@
 # Arms and wrists
 
-Ours: `featurescript/arm_detail.fs` (2026-12-12), a WCP-style pivoting claw on `elevator_detail.fs`'s
-carriage: X60 pivot through a 3-stage belt reduction (12-60, 15-48, 15-48: 51.2:1) on two printed towers that bolt
-to the carriage's six holes, hard stops on the towers (PV3), a 6.5 in wide claw with an X44 roller drive (3:1),
-standoffs tapped at both ends. It sweeps the claw through stow, L2-L4 and intake (4 steps per move) against the
-mast and frame. Its width WARNING (6.5 vs the concept's 9.75 in) is by design: WCP's own claw is about 5 in wide.
-To reach stow and intake the claw swings past the mast's centre line, so the elevator rigs stage 2 belt-in-tube
-(inside each upright, WCP style) instead of on the centre line. See also `pivots_hardstops.md` (PV1 to PV3) for pivots in general and
-`elevators.md` for linear stages.
+See also `pivots_hardstops.md` (PV1 to PV3) for pivots in general and `elevators.md` for linear stages.
 
 ## 2025 numbers (and 2910's 2023 arm for the trend)
 
@@ -107,6 +100,6 @@ mixed control (pitch = both motors together, the other axis = the difference).
   L1 to L4 scoring) and a "Scoring Positions" assembly with REEF, CORAL STATION, BARGE and game pieces;
   6328 puts REEF, BARGE, ALGAE and the cage in the robot assembly; 6995 has configurations, master
   sketches, a "Clearance Zone" part and a "Robot on field" assembly.
-- Agree: 3 of 3 native-Onshape 2025 robots.
-- Basis: inferred. Our Pose configuration (`docs/playbook.md`) is the same practice.
+- Agree: 3 of 3 2025 robots whose CAD could be read this way.
+- Basis: inferred. Our rough robots do the same: every pickup and scoring position is in the drawing.
 - Seasons: 2025.

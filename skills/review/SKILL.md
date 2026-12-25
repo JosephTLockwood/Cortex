@@ -7,20 +7,21 @@ disable-model-invocation: true
 
 # Review (stub)
 
-> **Where things are.** Docs, FeatureScript and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the
-> open folder when it is a Cortex checkout); paths like `docs/kickoff.md` are inside it. The person's work is in the
-> open folder: `cortex.local.toml`, `games/`, `featurescript/concepts/`, `tests/concept/data/`. Run a docs command
-> `uv run python ...` as `./cx python ...` (no `./cx`: run `/cortex:setup`; in a Cortex checkout, `uv run` works as is).
+> **Where things are.** Docs and tools are in the Cortex folder (`${CLAUDE_PLUGIN_ROOT}`, or the open folder when
+> it is a copy of Cortex); paths like `docs/kickoff.md` are inside it. The person's work is in the open folder:
+> `cortex.local.toml`, `games/`, `robots/`. Run a docs command `uv run python ...` as `./cx python ...` (no `./cx`:
+> run `/cortex:setup`; in a copy of Cortex, `uv run` works as is).
 
-**Not built yet.** The aim: read a student's part studio or assembly in Onshape as text, compare it with the chosen
-concept's numbers, the team's `standards.md` and `docs/mechanism_checklist.md`, and list what differs, in inches,
-without changing their document.
+**Not built yet.** The aim: read a student's SolidCraft design, compare it with the chosen rough robot's sizes, the
+team's `standards.md` and `docs/mechanism_checklist.md`, and list what differs, in inches, without changing their file.
 
 What exists today:
 
 - `docs/mechanism_checklist.md` (`/cortex:checklist`) is the review list for a finished mechanism.
-- `docs/playbook.md` says how to read a page as text (Parts list, notices); screenshots only for 3D picks.
-- Onshape's own interference and FRCShaper's assembly check (`shift+L`) are the automatic checks.
+- The automatic check (`cortex.concept.real_check`) only works on mechanisms made with the kit, not on a design a
+  student drew by hand.
+- `docs/rough_check.md` has four questions that fit any design: do real parts fit, does it do the job, what carries the
+  load, what holds each size back.
 
-So today: read only, never edit a student's document, ask which document and which mechanism, run the checklist
-against what you can read as text, and say what you couldn't check. Don't write a review feature.
+So today: never edit the student's file (work on a copy), ask which file and which mechanism, run the checklist against
+what you can measure, and say what you couldn't check. Don't write a review feature.

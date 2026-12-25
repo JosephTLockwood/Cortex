@@ -22,7 +22,7 @@ real size. What we have measured, in inches:
 | Kraken X44 | 1.73 across, 1.87 over its bump, 2.96 long, shaft 1.25 more |
 | Kraken X60 | 2.37 across, 2.50 over its bump, 2.96 long, shaft 1.47 more |
 | PlanetaryX gearbox | 2.5 x 2.0, 1.5 long and 0.75 more for each stage |
-| Any other part | the maker's own drawing, or the tables in `cortex/concept/kit.py` and `shaper_trial.py`. Never from memory |
+| Any other part | the maker's own drawing, or the tables in `cortex/concept/kit.py` and `cortex/concept/stock.py`. Never from memory |
 
 Then: a plate is 1/4 thick, a #10 screw head sticks out 0.1, a nut 0.23, a shaft collar is 1 across and 1/4 thick. What sits on
 both sides of every moving gap? Can a hand and a wrench get there?
