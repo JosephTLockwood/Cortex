@@ -52,7 +52,7 @@ goals:
     why: "the lead: ideally it fits under the stage, which is 27.875 in up; 1 in for bumps in the carpet"
   coast:
     what: how far the ring has to coast on into the amp by itself
-    value: amp_in - shooter_r - chord
+    value: max(0 in, amp_in - shooter_r - chord)
     want: less
     good: 3 in
     why: nothing pushes it any more, so a short way needs less luck

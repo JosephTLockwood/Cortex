@@ -61,7 +61,7 @@ goals:
     why: what is over it is left for the rest of the robot
   room_behind:
     what: how much of the robot's middle it takes when folded, from the front of the frame
-    value: frame_front - min(up_ax - 0.8 in, up_ax + (r2_x - a_x) * cos(up_coupler - coupler_down) - (r2_z - a_z) * sin(up_coupler - coupler_down) - roller_od / 2)
+    value: frame_front - min(crank_x - 4 in, up_ax - 0.8 in, up_ax + (r2_x - a_x) * cos(up_coupler - coupler_down) - (r2_z - a_z) * sin(up_coupler - coupler_down) - roller_od / 2)
     want: less
     good: 14 in
     why: what is behind it is left for the rest of the robot

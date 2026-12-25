@@ -55,7 +55,7 @@ goals:
     why: what is over it is left for the rest of the robot
   room_behind:
     what: how much of the robot's middle it takes when folded, from the front of the frame
-    value: frame_front - (up_ax - 0.8 in)
+    value: frame_front - min(crank_x - 4 in, up_ax - 0.8 in)
     want: less
     good: 14 in
     why: what is behind it is left for the rest of the robot

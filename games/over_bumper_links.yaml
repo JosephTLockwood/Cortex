@@ -57,7 +57,7 @@ limits:
     measure: out
     at: up
     most: rules.yaml:rules.starting_overhang_max
-    room: 0.25 in
+    room: 0 in                # the frame itself already reaches this far
   start_height:
     what: its height at the start
     measure: top
