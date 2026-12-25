@@ -61,6 +61,9 @@ estimates:
     {low: 1.0, nominal: 2.4, high: 3.5, unit: deg, assumption: A-075, basis: "Shot-to-shot heading scatter (1 sigma): taken equal to the measured pitch scatter (A-055); no yaw was measured."}
   shot_exit_efficiency:
     {low: 0.5, nominal: 0.57, high: 0.645, unit: "-", assumption: A-074, basis: "NOTE exit speed / flywheel surface speed. Phase 3 shooter trials (A-054): 20 m/s surface gave 10.0 / 11.4 / 12.9 m/s exit at the low / nominal / high NOTE corners."}
+  # how far it goes in one second: a rough robot's sizes are lengths and angles only, so the unit is in, not in/s
+  note_exit_speed:
+    {low: 394, nominal: 449, high: 508, unit: in, assumption: A-077, basis: "10.0 / 11.4 / 12.9 m/s, what the simulated shooter trials gave (A-074). No NOTE shot yet: prototypes/shooter_speed.md."}
   piece_drag_coefficient:
     {low: 0.8, nominal: 1.0, high: 1.2, unit: "-", assumption: A-076, basis: "Quadratic drag coefficient of a flying NOTE on the area it shows the air (face x |cos| + edge x |sin| of the angle to its flight); blunt-body range, no NOTE measured. No lift."}
 

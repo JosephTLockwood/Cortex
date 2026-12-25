@@ -9,11 +9,61 @@ dims:
   l2_inset: field/field.yaml:dimensions.reef_l2_branch_inset
   l3_inset: field/field.yaml:dimensions.reef_l3_branch_inset
   l4_inset: field/field.yaml:dimensions.reef_l4_branch_inset
-  arm: 26 in                  # a guess: 4 in more than the 22 in it has to span
-  pivot_x: -4 in              # a guess: the mast a little behind the middle
-  pivot_low: 16 in            # a guess: the arm's pivot with the lift down
-  travel: 44 in               # a guess: how far the lift rises
+  arm: 26 in
+  pivot_x: -4 in
+  pivot_low: 16 in
+  travel: 44 in
 spots:                        # x: how far ahead of the robot's middle, bumpers against the REEF; z: up from the floor
   l2: {x: frame_front + bumper + l2_inset, z: field/field.yaml:dimensions.reef_l2_branch_top_height, arm: up}
   l3: {x: frame_front + bumper + l3_inset, z: field/field.yaml:dimensions.reef_l3_branch_top_height, arm: up}
   l4: {x: frame_front + bumper + l4_inset, z: field/field.yaml:dimensions.reef_l4_branch_top_height, arm: up}
+notes:
+  arm: "CHOOSE: 4 in more than the 22 in it has to span"
+  pivot_x: "CHOOSE: the mast, a little behind the middle"
+  pivot_low: "CHOOSE: the arm's pivot with the lift down"
+  travel: "CHOOSE: how far the lift rises"
+goals:
+  travel:
+    what: how far the lift has to go up
+    value: max(l2_lift, l3_lift, l4_lift)
+    want: less
+    good: 40 in
+    why: "a shorter lift is lighter, stiffer and quicker"
+  arm:
+    what: the arm's length
+    value: arm
+    want: less
+    good: 24 in
+    why: a long arm is slow and bends
+limits:
+  arm_reaches:
+    what: how much longer the arm is than what it has to span
+    value: arm - max(l2_reach, l3_reach, l4_reach)
+    least: 0 in
+    room: 1 in
+  spare_travel:
+    what: lift travel left over at the highest position
+    value: travel - max(l2_lift, l3_lift, l4_lift)
+    least: 0 in
+    room: 0.5 in
+  start_height:
+    what: the top of the carriage with the lift down
+    value: pivot_low + 2.5 in
+    most: rules.yaml:rules.starting_height_max
+    room: 0.5 in
+    why: "the mast is drawn as tall as it ever gets; a real one has stages"
+  reach:
+    what: how far it reaches past the frame
+    measure: out
+    most: rules.yaml:rules.extension_max
+    room: 0.25 in
+  mast_inside:
+    what: room between the mast and the back of the frame
+    value: pivot_x - 1 in + frame_front
+    least: 0 in
+    room: 1 in
+ranges:
+  arm: {low: 23 in, high: 32 in, why: from the mast to the branch}
+  pivot_x: {low: -10 in, high: 0 in, why: inside the frame}
+  pivot_low: {low: 8 in, high: 36 in, why: under the starting height}
+  travel: {low: 30 in, high: 60 in, why: what the highest branch asks for}

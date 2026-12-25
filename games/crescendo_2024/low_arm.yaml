@@ -22,19 +22,19 @@ dims:
 favorites: [hinge_x, shooter_r, held_r, ramp, exit_speed]
 notes:
   frame_width: "wider than the team's 26 in: the hinge posts, 16.2 in over them, have to fit between the swerve modules"
-  hinge_x: "GUESS: the arm's hinge, at the intake side"
-  ring_off: "GUESS: the ring's line, this far under the hinge, so that it slides in below the hinge tube"
-  held_r: "GUESS: the held ring's middle, along the arm from the hinge"
-  feed_r: "GUESS: the rollers that hold the ring, along the arm"
-  shooter_r: "GUESS: the shooter rollers, along the arm; the tip stays inside the frame when it is down"
-  ramp: "GUESS: the floor's slope; flatter, and the arm's lower rollers come too near the carpet"
-  lip_x: "GUESS: where the floor plate starts; the further forward, the flatter the ring stays under the bumper"
-  lip_z: "GUESS: the floor plate's front edge above the carpet; the plate is 1/8 in, so 3/8 in is left under it"
-  ride: "GUESS: room drawn between the ring and what it slides on"
-  intake_x: "GUESS: the intake roller, behind the raised back rail"
-  intake_z: "drawn just above the stiff ring; a real one sits lower and squeezes it (prototype)"
+  hinge_x: "CHOOSE: the arm's hinge, at the intake side"
+  ring_off: "CHOOSE: the ring's line, this far under the hinge, so that it slides in below the hinge tube"
+  held_r: "CHOOSE: the held ring's middle, along the arm from the hinge"
+  feed_r: "CHOOSE: the rollers that hold the ring, along the arm"
+  shooter_r: "CHOOSE: the shooter rollers, along the arm; the tip stays inside the frame when it is down"
+  ramp: "CHOOSE: the floor's slope; flatter, and the arm's lower rollers come too near the carpet"
+  lip_x: "CHOOSE: where the floor plate starts; the further forward, the flatter the ring stays under the bumper"
+  lip_z: "TEST: the floor plate's front edge above the carpet; the plate is 1/8 in, so 3/8 in is left under it"
+  ride: "CHOOSE: room drawn between the ring and what it slides on"
+  intake_x: "CHOOSE: the intake roller, behind the raised back rail"
+  intake_z: "TEST: drawn just above the stiff ring; a real one sits lower and squeezes it (prototype)"
   bumper_bottom: "as high as a 5 in bumper may sit: its top is then at the bumper zone's 7.5 in (R402, manual p. 85)"
-  amp_z: "GUESS: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
+  amp_z: "TEST: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
 spots:                        # x, z: the middle of the SPEAKER's opening; for the amp, where the ring crosses its wall
   hold: {}
   base: {x: frame_front + bumper + base_deep - opening_in / 2, z: (opening_low + opening_high) / 2, speed: exit_speed}
@@ -43,3 +43,79 @@ spots:                        # x, z: the middle of the SPEAKER's opening; for t
     z: (opening_low + opening_high) / 2
     speed: exit_speed
   amp: {x: -(frame_front + bumper), z: 30 in}
+goals:
+  coast:
+    what: how far the ring has to coast on into the amp by itself
+    value: amp_in - shooter_r - chord
+    want: less
+    good: 4 in
+    why: nothing pushes it any more, so a short way needs less luck
+  low:
+    what: its height when driving
+    measure: top
+    at: hold
+    want: less
+    good: 8 in
+    why: "the lead: as low as possible; the bumpers end at 7.5 in"
+  swing:
+    what: how far the arm turns from driving to the amp
+    value: amp_angle - hold_angle
+    want: less
+    good: 100 deg
+    why: it takes time
+limits:
+  posts_between_wheels:
+    what: room between a hinge post and a swerve module
+    value: frame_side - module_in - 8.1 in
+    least: 0 in
+    room: 0.1 in
+  hinge_up:
+    what: room between the arm's plates at the hinge and the carpet
+    value: hinge_z - 0.8 in
+    least: 0 in
+    room: 0.5 in
+  tube_over_ring:
+    what: room between the hinge tube and the ring under it
+    value: -ring_off - note_thick / 2 - 0.5 in
+    least: 0 in
+    room: 0.25 in
+  amp_front:
+    what: room between the ring's front and the bottom of the amp's pocket
+    value: amp_z - note_thick / 2 / abs(cos(amp_angle)) - amp_low
+    least: 0 in
+    room: 0.25 in
+  amp_leans_in:
+    what: the ring's angle at the amp, past straight up
+    value: amp_angle
+    least: 95 deg
+    room: 0 deg
+  ring_waits:
+    what: room between the held ring and the shooter rollers
+    value: shooter_r - wheel_od / 2 - (held_r + note_od / 2)
+    least: 0 in
+    room: 0.25 in
+    why: a ring that touches them leaves by itself
+  ring_held:
+    what: how far the held ring is past the rollers that hold it
+    value: held_r + note_od / 2 - feed_r
+    least: 1 in
+    room: 0.25 in
+  rollers_apart:
+    what: room between the two pairs of rollers
+    value: sqrt((shooter_r - feed_r) * (shooter_r - feed_r) + (wheel_od - small_od) * (wheel_od - small_od) / 4) - (wheel_od + small_od) / 2
+    least: 0 in
+    room: 0.25 in
+ranges:
+  frame_width: {low: 29.7 in, high: 34 in, why: "narrower, and the hinge posts hit the modules"}
+  hinge_x: {low: -10.5 in, high: -5 in, why: "behind the ring, inside the back rail"}
+  ring_off: {low: -3.5 in, high: -1.75 in, why: "clear of the hinge tube, and still low"}
+  held_r: {low: 6.5 in, high: 11 in, why: "in front of the hinge, inside the frame"}
+  feed_r: {low: 9 in, high: 15 in, why: between the held ring and the shooter}
+  shooter_r: {low: 13 in, high: 21 in, why: the length of the frame}
+  ramp: {low: 6 deg, high: 18 deg, why: "flatter, and the lower rollers scrape; steeper, and it isn't low"}
+  lip_x: {low: -8 in, high: -1 in, why: under the robot}
+  lip_z: {low: 0.375 in, high: 1.25 in, why: "a 1/8 in plate with 1/4 in under it, up to what a ring may climb"}
+  ride: {why: "a drawing allowance: SolidCraft can't work with an exact touch"}
+  intake_x: {low: -11.5 in, high: -9.5 in, why: "behind the raised back rail, inside the frame"}
+  intake_z: {low: 2.2 in, high: 3.1 in, why: "lower squeezes the ring; higher doesn't touch it"}
+  amp_z: {low: 27.5 in, high: 42 in, why: the pocket is 26 to 44 in up}

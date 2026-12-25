@@ -28,13 +28,13 @@ notes:
   bumper_bottom: "low, so the ramp is short: the bumper zone is 0 to 7.5 in (R402, manual p. 85)"
   ramp: "1: there is a ramp in front of the bumper"
   rollers: "one: a ring is long enough to stay under it until it is over the bumper"
-  tilt: "GUESS: the steepest that stays under the 12 in reach; prototype whether a note climbs it"
+  tilt: "TEST: the steepest that stays under the 12 in reach; prototype whether a note climbs it"
   ramp_off: "room between the ramp and the bumper's corner"
-  foot_z: "GUESS: the ramp's foot over the carpet"
+  foot_z: "TEST: the ramp's foot over the carpet"
   foot_x: "worked out: so the ramp clears the bumper's corner"
   ramp_len: "worked out: to just over the bumper"
   r1_x: "ahead of the ramp's foot"
-  r1_z: "squeezes the 2 in ring to about 1.5 in (GUESS, the lead's default; it has three hole positions)"
+  r1_z: "TEST: squeezes the 2 in ring to about 1.5 in (the lead's default; it has three hole positions)"
   roller_way: "the rollers stand along the ramp"
   motor_way: "from the roller to its motor, up from level"
   piece_lies: "1: a ring flat on the carpet"
@@ -46,3 +46,40 @@ spots:
   half: {turn: 52 deg}
   coming: {turn: 78 deg}
   up: {turn: 104 deg}
+goals:
+  low_fold:
+    what: the highest point while it folds
+    measure: top
+    want: less
+    good: 24 in
+    why: what is over it is left for the rest of the robot
+  room_behind:
+    what: how much of the robot's middle it takes when folded, from the front of the frame
+    value: frame_front - (up_ax - 0.8 in)
+    want: less
+    good: 14 in
+    why: what is behind it is left for the rest of the robot
+  swing:
+    what: how far the crank turns
+    value: up_turn
+    want: less
+    good: 105 deg
+    why: it takes time
+limits:
+  push:
+    what: the angle between the head and the rocker, at its worst
+    value: min(asin(abs(sin(down_coupler - down_rocker))), asin(abs(sin(rising_coupler - rising_rocker))), asin(abs(sin(half_coupler - half_rocker))), asin(abs(sin(coming_coupler - coming_rocker))), asin(abs(sin(up_coupler - up_rocker))))
+    least: 25 deg
+    room: 5 deg
+    why: near 0 the links lock, and a small knock bends them
+  height:
+    what: the highest point it ever gets to
+    measure: top
+    most: rules.yaml:rules.height_max
+    room: 0.5 in
+ranges:
+  tilt: {low: 40 deg, high: 60 deg, why: "flatter reaches too far out; steeper, and a ring may slip"}
+  ramp_off: {low: 0.25 in, high: 1 in, why: room for the bumper to give}
+  foot_z: {low: 0.35 in, high: 0.6 in, why: "clear of the carpet, and under a ring"}
+  r1_z: {low: 2.35 in, high: 2.85 in, why: "squeezes the 2 in ring to between 1.35 and 1.85 in"}
+  up_turn: {low: 85 deg, high: 125 deg, why: folds in one swing}

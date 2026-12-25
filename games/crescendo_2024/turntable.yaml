@@ -20,19 +20,19 @@ dims:
   bumper_bottom: estimates.yaml:estimates.bumper_bottom_height
 favorites: [hinge_x, hinge_z, shooter_r, turned, exit_speed]
 notes:
-  hinge_x: "GUESS: the tray's hinge, behind the middle of the turntable, so that the tray lines up with the chute"
-  hinge_z: "GUESS: the tray's hinge, just above the turntable"
-  ring_off: "GUESS: the ring's line, this far above the hinge, so that it clears the hinge tube"
-  held_r: "GUESS: the held ring's middle, along the tray from the hinge"
-  feed_r: "GUESS: the rollers that hold the ring, along the tray"
-  shooter_r: "GUESS: the shooter rollers, along the tray; the tip stays inside the frame when it is folded"
-  folded: "GUESS: the tray's angle for driving"
+  hinge_x: "CHOOSE: the tray's hinge, behind the middle of the turntable, so that the tray lines up with the chute"
+  hinge_z: "CHOOSE: the tray's hinge, just above the turntable"
+  ring_off: "CHOOSE: the ring's line, this far above the hinge, so that it clears the hinge tube"
+  held_r: "CHOOSE: the held ring's middle, along the tray from the hinge"
+  feed_r: "CHOOSE: the rollers that hold the ring, along the tray"
+  shooter_r: "CHOOSE: the shooter rollers, along the tray; the tip stays inside the frame when it is folded"
+  folded: "CHOOSE: the tray's angle for driving"
   turned: "the turntable; the side view holds at 0, so check at 0"
-  table_z: "GUESS: the turntable, just above the bumpers"
-  table_od: "GUESS: the turntable's bearing"
-  ride: "GUESS: room drawn between the ring and what it slides on"
-  source_z: "GUESS: the ring's middle where it leaves the chute, sliding on the chute's floor"
-  amp_z: "GUESS: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
+  table_z: "CHOOSE: the turntable, just above the bumpers"
+  table_od: "CHOOSE: the turntable's bearing"
+  ride: "CHOOSE: room drawn between the ring and what it slides on"
+  source_z: "TEST: the ring's middle where it leaves the chute, sliding on the chute's floor"
+  amp_z: "TEST: how high the ring's front goes into the amp's pocket, which is 26 to 44 in up"
 spots:                        # x, z: the middle of the SPEAKER's opening; source and amp: where the ring crosses the wall
   hold: {}
   source: {x: frame_front + bumper, z: slot_low + (note_thick / 2 + 0.2 in) / cos(chute)}
@@ -42,3 +42,78 @@ spots:                        # x, z: the middle of the SPEAKER's opening; sourc
     z: (opening_low + opening_high) / 2
     speed: exit_speed
   amp: {x: -(frame_front + bumper), z: 32 in}
+goals:
+  under_the_stage:
+    what: its height when driving
+    measure: top
+    at: hold
+    want: less
+    good: 26.8 in
+    why: "the lead: ideally it fits under the stage, which is 27.875 in up; 1 in for bumps in the carpet"
+  coast:
+    what: how far the ring has to coast on into the amp by itself
+    value: amp_in - shooter_r - chord
+    want: less
+    good: 3 in
+    why: nothing pushes it any more, so a short way needs less luck
+  in_line:
+    what: the tray's angle against the source's chute
+    value: abs(source_off)
+    want: less
+    good: 1 deg
+    why: the ring slides straight in
+limits:
+  ring_between_wheels: null       # it doesn't pick up off the floor
+  tube_under_ring:
+    what: room between the hinge tube and the ring over it
+    value: ring_off - note_thick / 2 - 0.5 in
+    least: 0 in
+    room: 0.1 in
+  table_over_bumpers:
+    what: room between the turntable and the top of the bumpers
+    value: table_z - bumper_bottom - bumper_height
+    least: 0 in
+    room: 0.25 in
+  table_inside:
+    what: room between the turntable and the side of the frame
+    value: min(frame_side, frame_front) - table_od / 2
+    least: 0 in
+    room: 0.5 in
+  amp_front:
+    what: room between the ring's front and the bottom of the amp's pocket
+    value: amp_z - note_thick / 2 / abs(cos(amp_angle)) - amp_low
+    least: 0 in
+    room: 0.25 in
+  amp_leans_in:
+    what: the ring's angle at the amp, past straight up
+    value: amp_angle
+    least: 95 deg
+    room: 0 deg
+  ring_waits:
+    what: room between the held ring and the shooter rollers
+    value: shooter_r - wheel_od / 2 - (held_r + note_od / 2)
+    least: 0 in
+    room: 0.25 in
+    why: a ring that touches them leaves by itself
+  ring_held:
+    what: how far the held ring is past the rollers that hold it
+    value: held_r + note_od / 2 - feed_r
+    least: 1 in
+    room: 0.25 in
+  rollers_apart:
+    what: room between the two pairs of rollers
+    value: sqrt((shooter_r - feed_r) * (shooter_r - feed_r) + (wheel_od - small_od) * (wheel_od - small_od) / 4) - (wheel_od + small_od) / 2
+    least: 0 in
+    room: 0.25 in
+ranges:
+  hinge_x: {low: -8 in, high: 0 in, why: behind the middle of the turntable}
+  hinge_z: {low: 9 in, high: 16 in, why: just over the turntable up to what fits under the stage}
+  ring_off: {low: 1.6 in, high: 3.5 in, why: "clear of the hinge tube, and still low"}
+  held_r: {low: 6.5 in, high: 11 in, why: "in front of the hinge, inside the frame"}
+  feed_r: {low: 9 in, high: 15 in, why: between the held ring and the shooter}
+  shooter_r: {low: 13 in, high: 18 in, why: the tip stays inside the frame when folded}
+  folded: {low: 0 deg, high: 15 deg, why: flat is lowest}
+  table_z: {low: 7.5 in, high: 9.5 in, why: over the bumpers}
+  table_od: {low: 12 in, high: 20 in, why: a bearing we can buy or make}
+  ride: {why: "a drawing allowance: SolidCraft can't work with an exact touch"}
+  amp_z: {low: 27.5 in, high: 42 in, why: the pocket is 26 to 44 in up}
