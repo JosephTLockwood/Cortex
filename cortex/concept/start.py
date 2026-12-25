@@ -147,8 +147,8 @@ def text(game: str, idea: str, parts: list[str] | None = None) -> str:
     sizes, spots = rough((game, idea)), list(one.spots)
     asked = {p["name"]: p for c, p in commands if c == "joint.create"}
     fixed = {p["occurrence"].removesuffix(":1") for c, p in commands if c == "occurrence.ground"}
-    piece = getattr(robot.FIELD, "PIECE_PART", "")
-    moving = [j for j in joints["joints"] if of[j["b"]] != piece]
+    pieces = set(side_view.pieces(robot).values())
+    moving = [j for j in joints["joints"] if of[j["b"]] not in pieces]
     if parts and (odd := [p for p in parts if p not in {of[j["b"]] for j in moving}]):
         there = ", ".join(sorted({of[j["b"]] for j in moving}))
         raise side_view.Refused(f"{idea} has no moving part {', '.join(odd)} (it has: {there}).")

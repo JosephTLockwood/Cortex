@@ -17,9 +17,10 @@
         intake: {what: the intake, motor: Kraken X44, ratio: 2, across: 1.5 in, needs: 15 ft/s}
 
 `x` is forward from the robot's middle, `z` up from the floor. They are formulas of the idea's sizes and of the joints'
-names, so they follow both. Never weigh the drawn blocks: list the real parts and add about 40 % for screws and brackets.
+names, so they follow both. Never weigh the drawn blocks: list the real parts, and add about 40 % for screws and
+brackets.
 
-- Several pieces, two kinds of piece, a second arm: more lumps, more joints. `in_rules: false`: not in the rules' weight.
+- Several pieces, two kinds, a second arm: more lumps, more joints. `in_rules: false`: not in the rules' weight.
 - Links that fold: give the joint `at: <spot>_turn`, where it is at each position of the idea, and the lump
   `along: <the joint>`. Then `<spot>_ax` in its x and z is that size at each position, with a smooth way in between.
 - A climb: a joint with `lifts_robot: true` carries everything up. Leave it out of the poses: a joint that a pose

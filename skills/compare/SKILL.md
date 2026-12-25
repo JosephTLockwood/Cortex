@@ -13,10 +13,13 @@ argument-hint: "<game id> [concept names]"
 > run `/cortex:setup`; in a copy of Cortex, `uv run` works as is).
 
 1. The robots are the names in `$ARGUMENTS`, else every `.sc` file in `.cache/side_view/`. Ask if one belongs to another game.
-2. `./cx python -m cortex.concept.moves compare A.sc B.sc ...` (several minutes: in the background). It checks every move again and
+2. **Dialled in?** Each should have a page `.cache/dial/<game>_<name>/page.html` made after its last change. If not, say so and offer
+   `./cx python -m cortex.concept.dial --game <id> --idea <name>` first (`docs/dial_in.md`): first guesses don't compare fairly. Build
+   the robot again after its sizes changed.
+3. `./cx python -m cortex.concept.moves compare A.sc B.sc ...` (several minutes: in the background). It checks every move again and
    writes `.cache/moves/compare.html`; open it for the user.
-3. Say in a few lines, in inches: what each reaches, how tall it is, what hits, what it can't do. **Nothing is ranked**; the team
+4. Say in a few lines, in inches: which goals each meets, what each reaches, how tall it is, what hits, what it can't do. **Nothing is ranked**; the team
    decides. Guesses are called guesses.
-4. If two are close, go through `docs/choosing.md` with them ("The way to decide"): differences under about 20 % are a tie.
-5. Read out the prototype lists together: what several robots need comes first.
-6. When the team picks, after prototypes: record it in `docs/decisions.md`, in the person's own folder.
+5. If two are close, go through `docs/choosing.md` with them ("The way to decide"): differences under about 20 % are a tie.
+6. Read out part 5 of the `dial` pages together: what several robots need comes first.
+7. When the team picks, after prototypes: record it in `docs/decisions.md`, in the person's own folder.

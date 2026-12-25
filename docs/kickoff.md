@@ -93,13 +93,26 @@ markers (the spots robots score at and pick up from) starts at step 6.
    ```
 
    Fix the drawing until only touches that are meant to happen are left. **Check the moves again after any change of
-   size.** If `moves check` says a robot file doesn't say how it moves, only its positions were checked: say so.
+   size.**
 7. **Look at it.** Open the `.sc` file in SolidCraft. `show` in Parameters picks the position. Sizes can be typed there
    or with the command below; both refuse a target out of reach and say why.
 
    ```
    uv run python -m cortex.concept.side_view change FILE.sc tilt="30 deg" --show <position>
    ```
+
+## Days 4 to 6: dial it in
+
+A robot that fits is not yet a good one. Do this for each idea worth keeping, **before** anyone compares or picks:
+
+```
+uv run python -m cortex.concept.dial --game <id> --idea <name>
+```
+
+About ten minutes for one page: which goals are met, what holds each size back, a few better sets of sizes that SolidCraft
+has checked, weight and motors, and what to prototype first. Change the robot, run it again, and stop by the stop rule.
+How to read it, when to stop, and how to write a new robot's goals, limits, ranges and weights:
+[dial_in.md](dial_in.md). Start building the first prototype on its list now, while the drawing goes on.
 
 ## By day 7: compare and pick
 
@@ -110,8 +123,8 @@ markers (the spots robots score at and pick up from) starts at step 6.
   ```
 
   It writes `.cache/moves/compare.html`.
-- **The prototype list**, the same day: each robot's `PROTOTYPE` list, plus every ESTIMATED row it leans on in the
-  pack's `assumptions.md`. Build those first.
+- **The prototype list**, the same day: part 5 of each robot's `dial` page. What several robots need comes first.
+  `uv run python -m cortex.concept.guesses --game <id>` lists them for all robots together.
 - **How to choose** between two good ones: [choosing.md](choosing.md). A near tie in numbers is a tie.
 - The team picks after prototypes, not from the drawing alone. Record it in `docs/decisions.md`.
 - **Then try to break the picked one**, before any real part is drawn: [rough_check.md](rough_check.md), about an hour,
@@ -121,7 +134,7 @@ markers (the spots robots score at and pick up from) starts at step 6.
 
 - A measured number replaces its guess where it lives: the pack's row turns **measured** (value, date, how) and
   `validate` stays green, or the note in the idea's `.yaml` says so.
-- Build the robot again with it and check every move. If that changes what the robot can do, tell the lead before the
+- Run `dial` again with it. If that changes what the robot can do, tell the lead before the
   real design goes further.
 
 ## After the pick: the real design
