@@ -65,7 +65,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [x] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
 | [x] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
 | [x] 8 | **Size table, then a small search** | 4, 6, 7 | See the card. It stays: about 20 % better than one size at a time (15 % counted strictly), all ten winners clear in SolidCraft |
-| [ ] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
+| [x] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
 | [ ] 10 | **Exam** on robots the tools weren't built with | 9 | See the card |
 | [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
 | [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
