@@ -97,3 +97,16 @@ ranges:                         # null: the shared file's links aren't used here
   block_near: {low: 11 in, high: 16 in, why: a little more than it slides}
   block_far: {low: 16 in, high: 25 in, why: before the rail's back end}
   up_back: {low: 10.5 in, high: 14 in, why: until the front bar is inside the frame}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  lumps:                      # null: the shared file's links aren't used here
+    roller_1: null
+    motor: null
+    sides: null
+    cranks: null
+    head: {what: head and racks, lb: [9, 12, 16], x: r1_x - 3.4 in - back * cos(slope), z: r1_z + 2.8 in + back * sin(slope)}
+  joints:
+    fold: null
+    back: {what: the slide, from: 0 in, to: up_back, radius: 0.5 in, motor: Kraken X44, count: 1, ratio: 9, amps: 40}
+  poses:
+    down: {back: 0 in}
+    up: {back: up_back}

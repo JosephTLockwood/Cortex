@@ -119,3 +119,17 @@ ranges:
   intake_x: {low: -11.5 in, high: -9.5 in, why: "behind the raised back rail, inside the frame"}
   intake_z: {low: 2.2 in, high: 3.1 in, why: "lower squeezes the ring; higher doesn't touch it"}
   amp_z: {low: 27.5 in, high: 42 in, why: the pocket is 26 to 44 in up}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    floor: {what: floor plate and its rollers, lb: [6, 9, 13], x: -6 in, z: 4 in}
+    arm: {what: arm with its shooter, lb: [9, 14, 20], x: hinge_x + (shooter_r - 5 in) * cos(lift), z: hinge_z + (shooter_r - 5 in) * sin(lift)}
+    ring: {lb: [0.45, 0.52, 0.6], x: hinge_x + held_r * cos(lift), z: hinge_z + held_r * sin(lift), in_rules: false}
+  joints:
+    lift: {what: the arm, from: hold_angle, to: amp_angle, motor: Kraken X60, count: 1, ratio: 84.4, amps: 60}
+  poses:
+    hold: {lift: hold_angle}
+    amp: {lift: amp_angle}
+  rollers:
+    intake: {what: the intake, motor: Kraken X44, ratio: 2, across: small_od, needs: 15 ft/s}
+    shooter: {what: the shooter, motor: Kraken X44, ratio: 1, across: wheel_od, needs: exit_speed / 0.8}

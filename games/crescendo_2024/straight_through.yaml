@@ -75,3 +75,13 @@ ranges:
   ride: {why: "a drawing allowance: SolidCraft can't work with an exact touch"}
   intake_x: {low: -11.5 in, high: -9.5 in, why: "behind the raised back rail, inside the frame"}
   intake_z: {low: 2.2 in, high: 3.2 in, why: "lower squeezes the ring; higher doesn't touch it"}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    floor: {what: floor plate and its rollers, lb: [6, 9, 13], x: -6 in, z: 4 in}
+    shooter: {what: bend and shooter, lb: [10, 15, 21], x: shooter_x - 3.5 in, z: shooter_z - 2 in}
+  poses:
+    hold: {}
+  rollers:
+    intake: {what: the intake, motor: Kraken X44, ratio: 2, across: small_od, needs: 15 ft/s}
+    shooter: {what: the shooter, motor: Kraken X44, ratio: 1, across: wheel_od, needs: exit_speed / 0.8}

@@ -117,3 +117,16 @@ ranges:
   table_od: {low: 12 in, high: 20 in, why: a bearing we can buy or make}
   ride: {why: "a drawing allowance: SolidCraft can't work with an exact touch"}
   amp_z: {low: 27.5 in, high: 42 in, why: the pocket is 26 to 44 in up}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    table: {what: turntable, lb: [8, 12, 16], x: 0 in, z: 5 in}
+    tray: {what: tray and shooter, lb: [12, 18, 25], x: hinge_x + (shooter_r - 7.75 in) * cos(tip), z: hinge_z + (shooter_r - 7.75 in) * sin(tip)}
+    ring: {lb: [0.45, 0.52, 0.6], x: hinge_x + held_r * cos(tip), z: hinge_z + held_r * sin(tip), in_rules: false}
+  joints:
+    tip: {what: the tray, from: folded, to: amp_angle, motor: Kraken X60, count: 1, ratio: 84.4, amps: 60}
+  poses:
+    hold: {tip: folded}
+    amp: {tip: amp_angle}
+  rollers:
+    shooter: {what: the shooter, motor: Kraken X44, ratio: 1, across: wheel_od, needs: exit_speed / 0.8}

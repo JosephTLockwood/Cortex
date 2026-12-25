@@ -84,3 +84,11 @@ ranges:
   foot_z: {low: 0.35 in, high: 0.6 in, why: "clear of the carpet, and under a coral"}
   r1_z: {low: 5 in, high: 5.5 in, why: "leaves 4 to 4.5 in for the 4.5 in coral"}
   up_turn: {low: 85 deg, high: 125 deg, why: folds in one swing}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  lumps:
+    roller_2:
+      what: second roller
+      lb: [1.3, 2.2, 3.2]
+      along: fold
+      x: <spot>_ax + (r2_x - a_x) * cos(<spot>_coupler - coupler_down) - (r2_z - a_z) * sin(<spot>_coupler - coupler_down)
+      z: <spot>_az + (r2_x - a_x) * sin(<spot>_coupler - coupler_down) + (r2_z - a_z) * cos(<spot>_coupler - coupler_down)

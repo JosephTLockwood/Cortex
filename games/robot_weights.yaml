@@ -1,0 +1,10 @@
+# What every rough robot weighs besides its own mechanism, for the quick sums (cortex/concept/weights.py says how to write
+# one). An idea's `weights` names this file as `also` and adds its own parts. EVERY number is a GUESS until ours is weighed:
+# light, likely, heavy in pounds. x is forward from the robot's middle, z up from the floor.
+weights:
+  most: rules.yaml:rules.weight_max
+  wheels: frame_front - 2.625 in          # the wheels' middle, forward and back; measured on the SDS MK5n
+  lumps:
+    frame: {what: "frame, 4 swerve modules, electronics", lb: [55, 65, 80], x: 0 in, z: 5 in}
+    battery: {lb: [12.5, 13, 13.5], x: 0 in, z: 5 in, in_rules: false}
+    bumpers: {lb: [11, 13, 15], x: 0 in, z: 5 in, in_rules: false}
