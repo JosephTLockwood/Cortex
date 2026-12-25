@@ -32,13 +32,14 @@ dims:
 notes:
   bumper_top: "the bumper's top"
   bumper_bottom: "our estimate for 2026 (estimates.yaml, A-118)"
-  r1_x: "as in over_bumper.yaml, and so are the next eight"
-  slope: "how steep the rails are: 23 is where the roller clears the bumper by 0.3 in"
-  rail_x: "the rails' front end, intake down: this far out, or they leave their front blocks when it is in"
-  rail_z: "as above: the rail just clears the bumper's top corner"
-  rail_len: "both blocks still hold it with the intake down"
-  block_near: "from the rail's front end to its front block, intake down: a little more than it slides"
-  block_far: "and to its back block"
+  r1_x: "TEST: as in over_bumper.yaml, and so are the next eight"
+  r1_z: "TEST: as in over_bumper.yaml"
+  slope: "CHOOSE: how steep the rails are: 23 is where the roller clears the bumper by 0.3 in"
+  rail_x: "CHOOSE: the rails' front end, intake down: this far out, or they leave their front blocks when it is in"
+  rail_z: "CHOOSE: as above: the rail just clears the bumper's top corner"
+  rail_len: "CHOOSE: both blocks still hold it with the intake down"
+  block_near: "CHOOSE: from the rail's front end to its front block, intake down: a little more than it slides"
+  block_far: "CHOOSE: and to its back block"
   piece_lies: "0: a ball"
   out_limit: "R105, manual p. 79, past the frame"
   high_limit: "R107, manual p. 81: always"
@@ -48,3 +49,51 @@ spots:
   half: {back: 6.6 in}
   most: {back: 9.9 in}
   up: {back: 13.1 in}
+goals:
+  room_behind:
+    what: how much of the robot's middle the rails take when it is in, from the front of the frame
+    value: frame_front - tail_x + up_back * cos(slope)
+    want: less
+    good: 20 in
+    why: what is behind it is left for the rest of the robot
+  low:
+    what: the highest point as it slides
+    measure: top
+    want: less
+    good: 20 in
+    why: the whole robot has to stay under 30 in
+limits:
+  height:
+    what: the highest point it ever gets to
+    measure: top
+    most: rules.yaml:rules.height_max
+    room: 0.5 in
+  over_the_bumper:
+    what: room between the first roller and the bumper's top corner as it passes
+    value: over
+    least: 0 in
+    room: 0.25 in
+  blocks_apart:
+    what: how far apart the two blocks hold a rail
+    value: block_far - block_near
+    least: 6 in
+    room: 0 in
+    why: "closer, and the rails jam when one side is ahead"
+ranges:                         # null: the shared file's links aren't used here
+  crank_x: null
+  crank_z: null
+  rocker_x: null
+  rocker_z: null
+  a_x: null
+  a_z: null
+  b_x: null
+  b_z: null
+  r1_x: {low: 21.9 in, high: 23 in, why: closer squeezes the ball more against the bumper}
+  r1_z: {low: 5.7 in, high: 6.9 in, why: over the ball's middle}
+  slope: {low: 23 deg, high: 35 deg, why: "flatter, and the roller hits the bumper"}
+  rail_x: {low: 22 in, high: 24.5 in, why: behind the front bar}
+  rail_z: {low: 4 in, high: 7 in, why: over the bumper's top corner}
+  rail_len: {low: 18 in, high: 26 in, why: inside the frame when it is in}
+  block_near: {low: 11 in, high: 16 in, why: a little more than it slides}
+  block_far: {low: 16 in, high: 25 in, why: before the rail's back end}
+  up_back: {low: 10.5 in, high: 14 in, why: until the front bar is inside the frame}

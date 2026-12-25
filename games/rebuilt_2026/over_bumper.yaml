@@ -34,9 +34,9 @@ notes:
   ramp: "0: the bumper itself is the back"
   rollers: "two: one lets go before the ball is over the bumper"
   tilt: "no ramp"
-  r1_x: "searched for: squeezes the ball against the bumper by at most about 1 in (GUESS; it has three hole positions)"
-  r1_z: "searched for, as above"
-  roller_way: "from the first roller up to the second one"
+  r1_x: "TEST: searched for: squeezes the ball against the bumper by at most about 1 in; it has three hole positions"
+  r1_z: "TEST: searched for, as above"
+  roller_way: "CHOOSE: from the first roller up to the second one"
   roller_apart: "what a 125T HTD belt sets between two 24T pulleys"
   r2_x: "worked out"
   r2_z: "worked out"
@@ -55,3 +55,39 @@ spots:
   half: {turn: 52 deg}
   coming: {turn: 78 deg}
   up: {turn: 104 deg}
+goals:
+  low_fold:
+    what: the highest point while it folds
+    measure: top
+    want: less
+    good: 22 in
+    why: the whole robot has to stay under 30 in
+  room_behind:
+    what: how much of the robot's middle it takes when folded, from the front of the frame
+    value: frame_front - min(up_ax - 0.8 in, up_ax + (r2_x - a_x) * cos(up_coupler - coupler_down) - (r2_z - a_z) * sin(up_coupler - coupler_down) - roller_od / 2)
+    want: less
+    good: 14 in
+    why: what is behind it is left for the rest of the robot
+  swing:
+    what: how far the crank turns
+    value: up_turn
+    want: less
+    good: 105 deg
+    why: it takes time
+limits:
+  push:
+    what: the angle between the head and the rocker, at its worst
+    value: min(asin(abs(sin(down_coupler - down_rocker))), asin(abs(sin(rising_coupler - rising_rocker))), asin(abs(sin(half_coupler - half_rocker))), asin(abs(sin(coming_coupler - coming_rocker))), asin(abs(sin(up_coupler - up_rocker))))
+    least: 25 deg
+    room: 5 deg
+    why: near 0 the links lock, and a small knock bends them
+  height:
+    what: the highest point it ever gets to
+    measure: top
+    most: rules.yaml:rules.height_max
+    room: 0.5 in
+ranges:
+  r1_x: {low: 21.9 in, high: 23 in, why: closer squeezes the ball more against the bumper}
+  r1_z: {low: 5.7 in, high: 6.9 in, why: over the ball's middle}
+  roller_way: {low: 35 deg, high: 60 deg, why: the ball goes round the bumper's top corner}
+  up_turn: {low: 85 deg, high: 125 deg, why: folds in one swing}
