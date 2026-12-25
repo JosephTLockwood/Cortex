@@ -121,6 +121,36 @@ def test_an_overlap_made_on_purpose_is_found(copy):
     assert any({"Coral", "Outer top bar"} == set(pair) for *pair, _ in side_view.overlaps(design)["l2"])
 
 
+def test_many_sets_in_one_run_and_the_impossible_ones_spoil_none(copy):
+    design = copy("lift_shooter")
+    was = design.read_bytes()
+    sets = [{"tilt": "30 deg"}, {"travel": "50 in"}, {"lift_x": "6 in"}, {"no_such": "1 in"}, {"tilt": "25"},
+            {"shooter_x": "5 in", "lift_low": "24 in"}, {}]
+    got = side_view.tried(design, sets)
+    assert design.read_bytes() == was and [t.dims for t in got] == sets
+    assert [bool(t.why) for t in got] == [False, True, False, True, True, False, False]
+    assert "The elevator can't reach l4" in got[1].why and "no_such" in got[3].why and "no unit" in got[4].why
+    assert got[0].clear and got[6].clear and not got[2].clear
+    for i in (0, 2, 5):                                            # the same as each one by itself, in its own file
+        alone = shutil.copy(design, design.with_name(f"{i}.sc"))
+        assert [s.model for s in side_view.change(alone, sets[i])] == [
+            (pytest.approx(s.model[0]), pytest.approx(s.model[1])) for s in got[i].spots]
+        one = side_view.overlaps(alone)
+        assert {s: sorted(h[:2] for h in hits) for s, hits in one.items()} == {
+            s: sorted(h[:2] for h in hits) for s, hits in got[i].hits.items()}
+
+
+def test_solids_in_each_other_inside_one_part_are_told_at_every_spot(tmp_path):
+    todo = side_view.commands(idea("side_view"))
+    path = tmp_path / "inside.sc"
+    todo += [("solid.box", {"corner": ["-1 in", "-1 in", "4 in"], "length": "2 in", "width": "2 in", "height": "2 in",
+                            "operation": "new", "body_name": "Block", "name": "Block"}),
+             ("component.move_bodies", {"bodies": ["Block"], "component": "Robot"})]
+    run(todo, save=path)
+    for hits in side_view.overlaps(path).values():
+        assert [(set(h[:2]), h[2]) for h in hits] == [({"Base", "Block"}, pytest.approx(4))]
+
+
 def test_a_joint_that_reads_the_sketch_is_left_behind_and_noticed(tmp_path):
     """The S1 trap. If nothing is raised, SolidCraft has fixed it, and the joints could read the sketch."""
     todo = side_view.commands(idea("side_view"))
