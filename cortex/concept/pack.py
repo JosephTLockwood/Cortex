@@ -1,14 +1,19 @@
-"""Game packs: games/<id>/ is YAML and Markdown only. Every number in a pack is one of two things:
+"""Game packs: games/<id>/ is YAML and Markdown only. Every number in a pack is one of four things:
 
 - cited: `value` (optional for a table row), `unit`, `source: {page: N, ...}` and a verbatim `quote` from the manual;
 - estimated: `low` / `nominal` / `high`, `unit`, an `assumption` id (a row in the game's assumptions.md) and a `basis`;
-- measured: `value`, `unit` and `measured_from: {instance: ...}`, the part of the official field CAD it was read off.
+- measured: `value`, `unit` and `measured_from: {instance: ...}`, the part of the official field CAD it was read off;
+- tested: `low` / `likely` / `high`, `unit` and `tested: {date, tries, card}`: what a prototype showed, and its card in
+  the pack's `prototypes/`. It takes the place of the estimate of the same name, so the robots that read it follow.
+
+A rough robot's file (one with `dims`) points at these numbers; goals.py checks it.
 
 This module finds packs, walks every such entry and reports the ones that are none of these.
 """
 import os
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -46,7 +51,7 @@ def choose(game: str | None = None, root: Path = GAMES) -> str:
 class Entry:
     file: str          # path inside the pack, e.g. "rules.yaml"
     key: str           # dotted path inside the file, e.g. "rules.weight_max"
-    kind: str          # "cited", "estimated" or "measured"
+    kind: str          # "cited", "estimated", "measured" or "tested"
     data: dict
 
     @property
@@ -59,6 +64,14 @@ class Entry:
         v = self.data["nominal"] if self.kind == "estimated" else self.data["value"]
         return units.to_si(v, self.data["unit"])
 
+    @property
+    def spread(self) -> tuple:
+        """Low, likely and high, in its unit; the same three times for a number that is known."""
+        v = self.data
+        if self.kind in ("estimated", "tested"):
+            return v["low"], v["nominal" if self.kind == "estimated" else "likely"], v["high"]
+        return (v["value"],) * 3
+
 
 def load(game: str, file: str, root: Path = GAMES) -> dict:
     return yaml.safe_load((root / game / file).read_text(encoding="utf-8"))
@@ -70,6 +83,11 @@ def _walk(node, file, key, out, problems):
             _walk(v, file, f"{key}[{i}]", out, problems)
         return
     if not isinstance(node, dict):
+        return
+    if "tested" in node:
+        problems += [f"{file}:{key}: {p}" for p in _untested(node)]
+        # `value`: for whoever reads a number and doesn't care where it is from
+        out.append(Entry(file, key, "tested", {**node, "value": node.get("likely")}))
         return
     cited, estimated = "quote" in node, "nominal" in node
     measured = "measured_from" in node and not cited and not estimated
@@ -105,15 +123,41 @@ def _walk(node, file, key, out, problems):
         _walk(v, file, f"{key}.{k}" if key else str(k), out, problems)
 
 
+def _untested(node: dict) -> list[str]:
+    """What a prototype's number lacks."""
+    by, lnh = node["tested"], [node.get(k) for k in ("low", "likely", "high")]
+    if not isinstance(by, dict):
+        return ["tested: give date, tries and card"]
+    bad = [f"tested without {k}" for k in ("date", "tries", "card") if not by.get(k)]
+    if by.get("date") and not isinstance(by["date"], date):
+        bad.append(f"tested on {by['date']!r}: write the date as 2027-01-12")
+    if by.get("tries") and not (type(by["tries"]) is int and by["tries"] > 0):
+        bad.append("tested: tries is a whole number")
+    if not all(isinstance(v, (int, float)) for v in lnh):
+        bad.append("a prototype's number needs low, likely and high")
+    elif not lnh[0] <= lnh[1] <= lnh[2]:
+        bad.append("not low <= likely <= high")
+    if not units.known(str(node.get("unit"))):
+        bad.append(f"unknown unit {node.get('unit')!r}")
+    return bad + [f"both tested and {k}: pick one" for k in ("quote", "nominal", "value") if k in node]
+
+
 def entries(game: str, root: Path = GAMES) -> tuple[list[Entry], list[str]]:
-    """Every cited or estimated entry in the pack's YAML, and every problem found on the way."""
+    """Every entry in the pack's YAML, and every problem found on the way."""
     out, problems = [], []
     base = root / game
     for path in sorted(base.rglob("*.yaml")):
         rel = path.relative_to(base).as_posix()
         if rel == "game.yaml":
             continue  # the pack's own header carries no manual numbers
-        _walk(yaml.safe_load(path.read_text(encoding="utf-8")), rel, "", out, problems)
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "dims" in data:
+            continue  # a rough robot
+        _walk(data, rel, "", out, problems)
+    for e in out:
+        card = e.data["tested"].get("card") if e.kind == "tested" and isinstance(e.data["tested"], dict) else None
+        if card and not (base / card).is_file():
+            problems.append(f"{e.where}: there is no card {card}")
     return out, problems
 
 

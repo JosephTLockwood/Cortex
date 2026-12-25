@@ -3,7 +3,7 @@ flight worked out here step by step, and a plate planted in a robot's way that t
 import math
 
 import pytest
-from cortex.concept import launch, moves, note_field, side_view
+from cortex.concept import goals, launch, moves, note_field, side_view
 from cortex.concept.sc_design import MM, inches, run
 
 GAME = "crescendo_2024"
@@ -14,7 +14,7 @@ BUMPERS = 13 + 0.086 / 0.0254                                   # the front of t
 WALL = {"base": BUMPERS + 36.125,                               # the ALLIANCE WALL, from the middle of the robot
         # turned to face the opening from against the podium: straight to its middle, then half its depth
         "podium": math.hypot(126.7 - BUMPERS - 9, 56.8) + 9}
-SPEED = 449.0                                                   # in/s, the guess in ring_robots.yaml
+SPEED = side_view.pack.find(GAME, "estimates.yaml:estimates.note_exit_speed").spread[1]      # in/s
 
 
 def idea(name):
@@ -109,8 +109,9 @@ def test_the_low_arms_dimension_list_matches_its_design():
     got = inches(run([*made, ("parameters.list", {"filter": "user"})])[-1])
     for name, (_, _, value, source, _) in listed.items():
         assert float(value.split()[0]) == pytest.approx(got[name], abs=0.0006), name
-        if name in i.notes and name != "intake_z":              # a guess is called one in both places
-            assert (source == "Guess") == ("GUESS" in i.notes[name]), name
+        if name in i.notes:                                     # a guess is called one in both places
+            unsure = goals.mark(i.notes[name]) or "GUESS" in i.notes[name]      # GUESS: one of the pack's estimates
+            assert (source == "Guess") == bool(unsure), name
     assert {"hinge_x", "hinge_z", "frame_width", *(f"{s}_angle" for s in i.spots)} <= set(listed)
 
 

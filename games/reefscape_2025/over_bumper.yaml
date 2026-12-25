@@ -31,13 +31,13 @@ notes:
   bumper_bottom: "our estimate for 2025 (estimates.yaml, A-040)"
   ramp: "1: there is a ramp in front of the bumper"
   rollers: "two: with one, the coral is let go before it is over the bumper"
-  tilt: "GUESS: prototype whether a coral climbs it"
+  tilt: "TEST: prototype whether a coral climbs it"
   ramp_off: "room between the ramp and the bumper's corner"
-  foot_z: "GUESS: the ramp's foot over the carpet"
+  foot_z: "TEST: the ramp's foot over the carpet"
   foot_x: "worked out: so the ramp clears the bumper's corner"
   ramp_len: "worked out: to just over the bumper"
   r1_x: "ahead of the ramp's foot"
-  r1_z: "leaves 4.25 in over the ramp for the 4.5 in coral (GUESS, the lead's default; it has three hole positions)"
+  r1_z: "TEST: leaves 4.25 in over the ramp for the 4.5 in coral (the lead's default; it has three hole positions)"
   roller_way: "the rollers stand along the ramp"
   roller_apart: "what a 70T HTD belt sets between two 24T pulleys"
   r2_x: "worked out"
@@ -52,3 +52,35 @@ spots:
   half: {turn: 52 deg}
   coming: {turn: 78 deg}
   up: {turn: 104 deg}
+goals:
+  low_fold:
+    what: the highest point while it folds
+    measure: top
+    want: less
+    good: 24 in
+    why: what is over it is left for the rest of the robot
+  room_behind:
+    what: how much of the robot's middle it takes when folded, from the front of the frame
+    value: frame_front - min(up_ax - 0.8 in, up_ax + (r2_x - a_x) * cos(up_coupler - coupler_down) - (r2_z - a_z) * sin(up_coupler - coupler_down) - roller_od / 2)
+    want: less
+    good: 14 in
+    why: what is behind it is left for the rest of the robot
+  swing:
+    what: how far the crank turns
+    value: up_turn
+    want: less
+    good: 105 deg
+    why: it takes time
+limits:
+  push:
+    what: the angle between the head and the rocker, at its worst
+    value: min(asin(abs(sin(down_coupler - down_rocker))), asin(abs(sin(rising_coupler - rising_rocker))), asin(abs(sin(half_coupler - half_rocker))), asin(abs(sin(coming_coupler - coming_rocker))), asin(abs(sin(up_coupler - up_rocker))))
+    least: 25 deg
+    room: 5 deg
+    why: near 0 the links lock, and a small knock bends them
+ranges:
+  tilt: {low: 35 deg, high: 55 deg, why: "flatter reaches too far out; steeper, and a coral may slip"}
+  ramp_off: {low: 0.25 in, high: 1 in, why: room for the bumper to give}
+  foot_z: {low: 0.35 in, high: 0.6 in, why: "clear of the carpet, and under a coral"}
+  r1_z: {low: 5 in, high: 5.5 in, why: "leaves 4 to 4.5 in for the 4.5 in coral"}
+  up_turn: {low: 85 deg, high: 125 deg, why: folds in one swing}

@@ -74,7 +74,7 @@ Zero is the middle of the robot, on the floor. Forward (plus) is towards the spe
 | `podium_angle` | Speaker, from the podium | 38.077 deg | Worked out | changes with the exit speed |
 | `base_angle` | Speaker, from its base | 59.427 deg | Worked out | changes with the exit speed |
 | `amp_angle` | Amp, over the intake side | 112.023 deg | Worked out | past straight up |
-| `exit_speed` | Ring's speed when it leaves | 449 in per second | Guess | game pack estimate A-074; prototype |
+| `exit_speed` | Ring's speed when it leaves | 449 in per second | Guess | game pack estimate A-077; prototype (`prototypes/shooter_speed.md`) |
 
 ## Targets these come from
 

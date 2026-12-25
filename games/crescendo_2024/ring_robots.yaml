@@ -20,7 +20,7 @@ dims:
   note_thick: pieces/pieces.yaml:pieces.note.dimensions.thickness
   small_od: 1.5 in
   wheel_od: 2.5 in
-  exit_speed: 449 in
+  exit_speed: estimates.yaml:estimates.note_exit_speed
   opening_low: field/field.yaml:dimensions.speaker_opening.low_edge_height
   opening_high: field/field.yaml:dimensions.speaker_opening.high_edge_height
   opening_w: field/field.yaml:dimensions.speaker_opening.width
@@ -46,14 +46,62 @@ notes:
   frame_side: "half the frame's width"
   rail_short: "each rail is this much shorter than its side, between the swerve modules (SDS's MK5n guide, frame_detail.fs)"
   module_in: "how far a SDS MK5n reaches in from the frame's edge, measured (docs/decisions.md, The chassis)"
-  module_low: "GUESS: 1/4 in under the rails, where its lower plate sits; how low it really hangs wasn't measured"
-  module_top: "GUESS: 6.17 in overall in a community spreadsheet of swerve modules; not from SDS, measure ours"
+  module_low: "MEASURE: 1/4 in under the rails, where its lower plate sits; how low it really hangs wasn't measured"
+  module_top: "MEASURE: 6.17 in overall in a community spreadsheet of swerve modules; not from SDS, measure ours"
   wheel_in: "from the frame's edge to the middle of the wheel, measured on the MK5n (docs/decisions.md)"
   pan_corner: "our belly pan's corners are cut this far in for the modules (docs/build_guide/frame.md)"
   frame_bottom: "rails 1.75 in off the floor, measured on the SDS MK5n (docs/build_guide/frame.md)"
   bumper_height: "two stacked 2.5 in noodles (R408-C, manual p. 87)"
-  small_od: "GUESS: the intake and feed rollers"
-  wheel_od: "GUESS: the shooter rollers"
-  exit_speed: "GUESS, per second: 11.4 m/s, the middle of what the pack's shooter trials assume (A-074); prototype this"
+  small_od: "CHOOSE: the intake and feed rollers"
+  wheel_od: "CHOOSE: the shooter rollers"
+  exit_speed: "TEST: how far the ring goes in one second as it leaves (prototypes/shooter_speed.md)"
   podium_away: "field CAD: the podium's face from the alliance wall (field/markers.yaml, place_podium_red)"
   podium_side: "field CAD: the podium to the side of the speaker's middle (field/markers.yaml)"
+limits:
+  start_inside:
+    what: how far it sticks out of the frame at the start
+    measure: out
+    at: hold
+    most: rules.yaml:rules.starting_overhang_max
+    room: 0 in
+  start_height:
+    what: its height at the start
+    measure: top
+    at: hold
+    most: rules.yaml:rules.starting_height_max
+    room: 0.5 in
+  reach:
+    what: how far it reaches past the frame
+    measure: out
+    most: rules.yaml:rules.extension_max
+    room: 0.25 in
+  height:
+    what: the highest point it ever gets to
+    measure: top
+    most: rules.yaml:rules.height_max
+    room: 0.5 in
+  gap:
+    what: the least room between two parts, or a part and the field
+    measure: gap
+    least: 0 in
+    room: 0.25 in
+  floor:
+    what: room over the carpet
+    measure: floor
+    least: 0 in
+    room: 0.25 in
+  perimeter:
+    what: once round the frame
+    value: 2 * (frame_length + frame_width)
+    most: rules.yaml:rules.starting_perimeter_length_max
+    room: 0 in
+  ring_between_wheels:
+    what: room between the ring and a swerve module, on each side
+    value: frame_side - module_in - note_od / 2
+    least: 0 in
+    room: 0.25 in
+ranges:
+  module_low: {low: 1.25 in, high: 1.75 in, why: "how low its motors hang isn't known"}
+  module_top: {low: 6 in, high: 7 in, why: not from the maker}
+  small_od: {low: 1 in, high: 2 in, why: rollers we can buy or make}
+  wheel_od: {low: 2 in, high: 4 in, why: "wheels we can buy: 2, 2.5, 3 or 4 in"}
