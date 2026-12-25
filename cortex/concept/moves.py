@@ -85,6 +85,9 @@ class Found:
         return all(self.pieces & {h.a, h.b} for h in self.hits)
 
 
+DRAWN = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]        # a part that hasn't moved
+
+
 # --- what is in the design ------------------------------------------------------------------------------------------
 @dataclass
 class Robot:
@@ -97,6 +100,7 @@ class Robot:
     turns: set[str]                     # the joints that turn
     reach: dict[str, float]             # DRIVES' lengths, inches
     fields: dict[str, dict[str, list[str]]]     # spot: the field's parts and their bodies that stand there
+    stands: dict[str, list[list[float]]]        # part: where it is in the design as saved, from where it was drawn
 
     @property
     def field(self):
@@ -156,7 +160,8 @@ def read(path: Path) -> Robot:
         raise side_view.Refused(f"{path.name}: DRIVES in {name}.py doesn't say what carries {', '.join(odd)}.")
     return Robot(path, name, module, spots, dims, bodies(first, False),
                  {j for js in module.DRIVES.values() for j, r in js.items() if r != 1},
-                 {r: dims[f"reach_{i}"] for i, r in enumerate(long)}, {s: bodies(t, True) for s, t in trees.items()})
+                 {r: dims[f"reach_{i}"] for i, r in enumerate(long)}, {s: bodies(t, True) for s, t in trees.items()},
+                 {n: [list(row) for row in zip(*c["transform"], strict=True)] for n, c in parts.items()})
 
 
 def study(move: Move, name: str = "") -> tuple[str, dict]:
@@ -174,11 +179,15 @@ def _left(robot: Robot, spot: str) -> list[tuple[str, dict]]:
 
 
 def _cores(robot: Robot) -> list[tuple[str, dict]]:
-    """What is left of each squeezed piece, drawn into the piece's own part so that it goes along."""
+    """What is left of each squeezed piece, put into the piece's own part so that it goes along. It is drawn where the
+    piece was drawn, and the part may stand somewhere else by now: then the core goes there first."""
     d = Design(robot.dims)
     for body in robot.squeezed:
+        part = robot.pieces[body]
         robot.module.core(d, f"{body} core")
-        d.add("component.move_bodies", bodies=[f"{body} core"], component=robot.pieces[body])
+        if (there := robot.stands[part]) != DRAWN:
+            d.add("solid.move", bodies=[f"{body} core"], matrix=there, tolerance=1e-6, name=f"{body} core placed")
+        d.add("component.move_bodies", bodies=[f"{body} core"], component=part)
     return d.todo
 
 

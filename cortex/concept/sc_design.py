@@ -184,7 +184,7 @@ class Design:
         middle of `fixed`'s, and degrees, nose up. Both have to be where they were drawn: with several in a row, make
         the outermost part's first."""
         o = {"point": [0, 0, 0], "z": [0, -1, 0], "x": [1, 0, 0]}
-        self.add("joint.create", type="planar", name=name, flip=True, values=values, quiet=True,
+        self.add("joint.create", type="planar", name=name, flip=True, angle=0, values=values, quiet=True,
                  a={"occurrence": fixed, **o}, b={"occurrence": moving, **o})
 
     def part(self, name: str, bodies: list[str], ground: bool = False):

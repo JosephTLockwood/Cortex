@@ -271,6 +271,11 @@ def verdict(d: Dial) -> list[str]:
             "counts.")
     if bad:
         return [first, f"Next: put that right in the drawing. {none} The size table says what stops each size."]
+    now = sum(bool(g.met) for g in judged)
+    if more := [f"set {k} meets {n}" for k, p in d.counting.items() if (n := _met(judged, p)) > now]:
+        return [first, f"Next: small steps, but they meet more goals. Of the {len(judged)} goals {now} "
+                f"{'is' if now == 1 else 'are'} met as drawn; {', '.join(more)}. Talk it over in part 3. If you take "
+                f"none, stop changing sizes and {then}."]
     if best:
         return [first, f"Stop changing sizes: the best next step is under {GAIN:.0%} of what is good enough, smaller "
                 f"than our guesses. Next: {then}."]

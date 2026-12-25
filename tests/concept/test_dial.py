@@ -130,7 +130,8 @@ def goal(value, good=4.0):
 @pytest.mark.parametrize("now, sets, hits, unknown, said", [
     (3.0, [], [], [], "Stop here"), (3.0, [], ["Arm meets Ring"], [], "put that right in the drawing"),
     (3.0, [], [], ["the gap"], "not everything was looked at"), (6.0, [3.0], [], [], "from 6 to 3 in, set A"),
-    (6.0, [5.5], [], [], "Stop changing sizes"), (6.0, [], [], [], "No better set"),
+    (6.0, [5.5], [], [], "Stop changing sizes"), (4.1, [3.9], [], [], "set A meets 1. Talk"),
+    (6.0, [], [], [], "No better set"),
     (3.0, [2.9], ["Arm meets Ring"], [], "talk over the sets"),
     (6.0, [3.0, 5.0], [], [], "set A meets 1, B meets 0")])
 def test_the_next_step_follows_the_stop_rule(now, sets, hits, unknown, said):

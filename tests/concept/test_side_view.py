@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from cortex.concept import launch, side_view
-from cortex.concept.sc_design import MM, Failed, run
+from cortex.concept.kit import Kit
+from cortex.concept.sc_design import MM, Design, Failed, run
 
 GAME = "reefscape_2025"
 FOLDER = side_view.pack.GAMES / GAME
@@ -202,3 +203,15 @@ def test_an_arm_can_point_down_to_its_target(tmp_path):
     side_view.change(path, {"arm": "29 in", "l2_z": "33 in"})
     sketch, model = seen("side_view", run(look("side_view"), path))
     assert sketch[1] == pytest.approx(33) and math.dist(sketch, model) < 0.001
+
+
+def test_a_part_that_starts_folded_is_not_drawn_half_a_turn_off():
+    """Left to itself SolidCraft adds half a turn to a joint made at more than 90 degrees, and still says 125."""
+    d = Design({})
+    for name, x in (("Post", "0 in"), ("Arm", "3 in")):
+        d.box(name, (x, f"{x} + 1 in"), ("0 in", "1 in"), ("0 in", "1 in"), "#888888")
+        d.part(f"{name} part", [name], ground=name == "Post")
+    Kit.hinge(d, "Fold", "Post part", "Arm part", ("3 in", "0 in"), "125 deg")
+    parts = run([*d.todo, ("component.list", {})])[-1]["components"][0]["children"]
+    turned = next(p["transform"][0] for p in parts if p["name"] == "Arm part:1")
+    assert turned[0] == pytest.approx(math.cos(math.radians(125))) and turned[2] > 0        # up, not down

@@ -725,7 +725,8 @@ class Kit(Design):
         self.put(group, "#10-32 Nylock", stock.NUT, put_in(1, c, far), back(way), where)
 
     def hinge(self, name: str, fixed: str, moving: str, c: Across, value: str):
-        """The joint `moving` turns on, about y. It follows a circle in each part, so it follows the sizes."""
+        """The joint `moving` turns on, about y. It follows a circle in each part, so it follows the sizes. `angle`:
+        left out, SolidCraft adds half a turn to a part that starts more than 90 degrees from where it was drawn."""
         for part in (fixed, moving):
             self.add("component.activate", component=part)
             self.add("sketch.create", plane=SIDE, name=f"{name} on {part}")
@@ -733,14 +734,14 @@ class Kit(Design):
             self.add("sketch.finish")
         self.add("component.activate", component="root")
         a, b = ({"occurrence": f"{p}:1", "sketch": f"{name} on {p}", "curve": "axle"} for p in (fixed, moving))
-        self.add("joint.create", type="revolute", name=name, flip=True, value=value, quiet=True, a=a, b=b)
+        self.add("joint.create", type="revolute", name=name, flip=True, angle=0, value=value, quiet=True, a=a, b=b)
 
     def move(self, name: str, kind: str, fixed: str, moving: str, at: list[float], way: list[float], value: str):
         """Any other joint, a "slider" or a "revolute", through a point (inches). Unlike `hinge` it doesn't follow the
         sizes: a slide only needs its direction, but a turn has to be placed again when its middle moves."""
         turn = -1 if kind == "revolute" and abs(way[1]) > 0.5 else 1
         side = {"point": [v * MM for v in at], "z": [turn * v for v in way]}
-        self.add("joint.create", type=kind, name=name, flip=True, value=value, quiet=True,
+        self.add("joint.create", type=kind, name=name, flip=True, angle=0, value=value, quiet=True,
                  a={"occurrence": f"{fixed}:1", **side}, b={"occurrence": f"{moving}:1", **side})
 
     # ------------------------------------------------------------------------------------------- room for the wires

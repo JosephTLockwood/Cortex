@@ -9,7 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 from cortex.concept import launch, moves, side_view
-from cortex.concept.sc_design import run
+from cortex.concept.kit import Kit
+from cortex.concept.sc_design import Design, run
 
 GAME = "reefscape_2025"
 FOLDER = side_view.pack.GAMES / GAME
@@ -149,3 +150,28 @@ def test_a_run_that_takes_too_long_leaves_nothing_running(tmp_path):
         launch.launch([sys.executable, "-c", parent], timeout=1.5)
     time.sleep(4)
     assert not flag.exists()
+
+
+def test_a_squeezed_piece_keeps_its_core_wherever_it_stands():
+    """The first position may be any: here the piece is a quarter turn away from where it was drawn."""
+    d = Design({})
+    for name, x, wide in (("Post", "0 in", 1), ("Ball", "3 in", 2)):
+        d.box(name, (x, f"{x} + {wide} in"), ("0 in", "2 in"), ("0 in", "2 in"), "#888888")
+        d.part(f"{name} part", [name], ground=name == "Post")
+    Kit.hinge(d, "Fold", "Post part", "Ball part", ("3 in", "0 in"), "90 deg")
+
+    def core(d, name):
+        d.box(name, ("3.5 in", "4.5 in"), ("0.5 in", "1.5 in"), ("0.5 in", "1.5 in"), "#888888")
+
+    listed = run([*d.todo, ("component.list", {})])[-1]["components"][0]["children"]
+    there = next(p["transform"] for p in listed if p["name"] == "Ball part:1")
+    robot = SimpleNamespace(dims={}, squeezed=["Ball"], pieces={"Ball": "Ball part"}, module=SimpleNamespace(core=core),
+                            stands={"Ball part": [list(row) for row in zip(*there, strict=True)]})
+    ball, core = run([*d.todo, *moves._cores(robot), ("model.faces", {"body": "Ball"}),
+                      ("model.faces", {"body": "Ball core"})])[-2:]
+
+    def middle(got):
+        at = [f["centroid"] for f in got["faces"]]
+        return [(min(a) + max(a)) / 2 for a in zip(*at, strict=True)]
+
+    assert middle(core) == pytest.approx(middle(ball)) and middle(ball)[0] == pytest.approx(2 * 25.4)

@@ -77,7 +77,7 @@ def parts(d: Design, spots: dict[str, dict]):
     # The turntable's joint first: it is made at 0, and without it the tray's would move the loose table instead. Then
     # the outermost, made while everything is still where it was drawn.
     up = {"point": [0, 0, 0], "z": [0, 0, 1], "x": [1, 0, 0]}
-    d.add("joint.create", type="revolute", name="Turn", flip=True, value="turned", quiet=True,
+    d.add("joint.create", type="revolute", name="Turn", flip=True, angle=0, value="turned", quiet=True,
           a={"occurrence": "Robot", **up}, b={"occurrence": "Table part", **up})
     note_shapes.put_ring(d, "Tray part", ["held_r", "ring_off", "0 deg"])
     d.loose("Tray", "Table part", "Tray part", [*HINGE, pick([f"{s}_angle" for s in spots])])
