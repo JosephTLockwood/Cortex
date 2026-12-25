@@ -19,7 +19,7 @@ and the start of `cortex/concept/side_view.py`.
 2. **SolidCraft there?** `solidcraft --version` says 0.69.1. Missing or another version: say so and stop (`/cortex:setup`).
 3. **Field.** If no field file draws this game yet, write it first; every idea shares it.
 4. **Draw.** Copy the nearest example (the table in `docs/kickoff.md`) to `games/<id>/<name>.yaml` and `robots/<name>.py` (in a
-   copy of Cortex, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a guess says `GUESS:`.
+   copy of Cortex, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a size not known yet starts with who settles it: `CHOOSE:` (us), `TEST:` (a prototype) or `MEASURE:`.
    Every pickup and scoring place in the brief is a position. List in `PROTOTYPE` what the drawing can't settle.
 5. **Build**: `./cx python -m cortex.concept.side_view build --game <id> --idea <name>`. The 3D must be within 0.01 in of the
    sketch in every position.
