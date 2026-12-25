@@ -261,8 +261,9 @@ def verdict(d: Dial) -> list[str]:
         _, k, g, p = best
         met = ", ".join(f"{k} meets {_met(judged, one)}" for k, one in d.counting.items())
         return [first, "Next: talk over the sets of sizes in part 3. "
-                f"Of the {len(judged)} goals, set {met}. The biggest step in one goal: {g.item.what}, from {_n(g.value)} to {_n(p.values[g.item.name])} {g.item.unit}, "
-                f"set {k}. Put the one you want in the robot's file and run this again."]
+                f"Of the {len(judged)} goals, set {met}. The biggest step in one goal: {g.item.what}, from "
+                f"{_n(g.value)} to {_n(p.values[g.item.name])} {g.item.unit}, set {k}. Put the one you want in the "
+                "robot's file and run this again."]
     if bad:
         return [first, "Next: put that right in the drawing. No set of sizes that counts was found; the size table "
                 "says what stops each size."]

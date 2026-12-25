@@ -78,7 +78,8 @@ def test_only_a_set_solidcraft_passed_counts(world):
     world.prove = lambda p: "" if p.name == "coast" else "ring in: Roller goes into Ring"
     d, page, text = world.run()
     assert list(d.counting) == ["A"] and "Set B</th>" not in page and "1.23" not in page and "1.23" not in text
-    assert "Roller goes into Ring" in page and "DOESN'T COUNT: ring in" in text and "-6.5432 in" in page and "worked out for" not in page
+    assert "Roller goes into Ring" in page and "DOESN'T COUNT: ring in" in text and "-6.5432 in" in page
+    assert "worked out for" not in page
 
 
 def test_a_set_never_counts_halfway_or_when_solidcraft_stops(world):

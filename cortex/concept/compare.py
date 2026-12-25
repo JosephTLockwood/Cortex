@@ -25,12 +25,13 @@ UNCHECKED = ["How a game piece behaves: grip, squeeze and flight.",
 BARE = [("browser.visibility", {"folder": f, "visible": False}) for f in ("sketches", "construction", "joints")]
 
 
-def pictures(robot, out: Path, views) -> dict[tuple[str, str], str]:
-    """(spot, view): the picture's file name. `views`: a spot's cameras, by name."""
+def pictures(robot, out: Path, views, tag: str) -> dict[tuple[str, str], str]:
+    """(spot, view): the picture's file name. `views`: a spot's cameras, by name; `tag`: this
+    robot's own, for its files' names."""
     def shot(job: tuple[str, str]) -> tuple[tuple[str, str], str]:
         spot, view = job
         camera = views(spot)[view]
-        name = f"{robot.name}_{spot}_{view}.png"
+        name = f"{tag}_{spot}_{view}.png"
         script = [{"command": c, "params": p} for c, p in [*BARE, side_view._turn(spot)]]
         todo = out / f"{name}.json"
         launch.script(launch.solidcraft(), "snapshot", script, todo, "--in", str(robot.path), "--out", str(out / name),
@@ -59,7 +60,7 @@ def _films(robot) -> dict[str, list[str]]:
     return {m.name: [m.name] for m in robot.moves}
 
 
-def animations(robot, out: Path, views) -> dict[str, str]:
+def animations(robot, out: Path, views, tag: str) -> dict[str, str]:
     """A GIF for each of `_films`."""
     load, known, made_of = robot.spots[0], {m.name: m for m in robot.moves}, _films(robot)
     ins = {f"{p.lower()} in" for p in robot.pieces}
@@ -80,7 +81,7 @@ def animations(robot, out: Path, views) -> dict[str, str]:
         # the part of the field that stands there changes on the way
         study = {"name": "film", "steps": step + LEGS["rest"], "keys": keys}
         study |= {"configs": places} if stations else {}
-        name = f"{robot.name}_{spot.replace(' ', '_')}.gif"
+        name = f"{tag}_{spot.replace(' ', '_')}.gif"
         run([*BARE, ("motion.study", study),
              ("motion.export_animation", {"study": "film", "path": str(out / name), "width": SIZE[0], "height": SIZE[1],
                                           "camera": views(spot)["corner"], "fps": 12, "grid": False,
@@ -199,8 +200,11 @@ def page(robots: list, found: list[list], out: Path) -> Path:
     seen, asked = zip(*map(measure, robots), strict=True)
     views, known = _views(robots, seen), [facts(r, s, a) | _goals(r, s) for r, s, a in zip(robots, seen, asked,
                                                                                          strict=True)]
-    shots, films = ([f(r, out, views) for r in robots] for f in (pictures, animations))
+    shots, films = ([f(r, out, views, f"{i}_{r.name}") for i, r in enumerate(robots, 1)]
+                    for f in (pictures, animations))
     names, field = [r.module.TITLE for r in robots], robots[0].field
+    if len(set(names)) < len(names):                    # one robot at different sizes
+        names = [f"{n} ({r.path.stem})" for n, r in zip(names, robots, strict=True)]
     title = getattr(field, "title", str.capitalize)
     pieces = " and ".join(dict.fromkeys(p.lower() for r in robots for p in r.pieces))
     esc = html.escape
