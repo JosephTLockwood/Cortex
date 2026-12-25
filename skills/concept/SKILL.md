@@ -29,5 +29,7 @@ and the start of `cortex/concept/side_view.py`. Nothing here opens Onshape.
 8. **Report** in inches, first line first: does it reach every place in the brief and move without hitting itself or the field?
    Then what it can't do, the tight spots, which sizes are guesses, and what to prototype. Give the `.sc` file to open and say
    that `show` in Parameters picks the position. Ask any question that came up, with the default you took.
+9. **Once the idea is picked**, before any real part: try to break it by `docs/rough_check.md`. Offer it; it wants a fresh session or
+   helper that didn't draw the robot. Don't compare with other teams' robots, here or in any step above.
 
 Never say an idea works because it is drawn: grip, squeeze and how a piece flies are for a prototype. Next: `/cortex:compare`.

@@ -32,19 +32,19 @@ readings would give different robots, or where the default goes against a team r
 
 ## Decisions
 
-One row for each choice that would give a different robot (fold or slide, elevator or arm, drum or wheels). How to decide, and what
-past robots ran: `docs/choosing.md`. Two or three options each, every one something a strong team ran in a real match, or called new.
+One row for each choice that would give a different robot. How to decide: `docs/choosing.md`. Two or three options each, from the
+game and the students, at least one unlike the others. **No other team's robot in here** unless the user asked for one after the
+ideas were drawn. A new idea counts the same as a familiar one.
 
-| Decision | What strong teams ran | Ours | Why | What would change it |
-|---|---|---|---|---|
-| <fold or slide> | <team, year, link> | <...> | <...> | <...> |
+| Decision | Our options | Riskiest part of each | Picked | Why | What would change it |
+|---|---|---|---|---|---|
+| <how the piece gets over the bumper> | <...; ...> | <...; ...> | <...> | <...> | <...> |
 
 ## Goals
 
 What the concept must do: each goal is a position in the drawing, and the report says whether it is met. Targets and
-pickups by the names `brief --game <id>` lists (e.g. `reef_l4`, `hub`, `speaker`). Set them from the pitch and the game,
-and from the best robots of a past game like it where they say more (how many pieces strong teams held, how tall
-they stayed). Geometry only: where it scores and picks up, what it holds, how tall it gets; times and weights need
+pickups by the names `brief --game <id>` lists (e.g. `reef_l4`, `hub`, `speaker`). Set them from the pitch and the game:
+its rules, what each score is worth, how far apart things are, how many pieces it lets you hold. Geometry only: where it scores and picks up, what it holds, how tall it gets; times and weights need
 measured pieces and real mechanisms, so kickoff doesn't guess them. A drawing where nothing collides can still miss
 every goal: check each one.
 

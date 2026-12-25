@@ -14,8 +14,8 @@ from dataclasses import dataclass
 ENOUGH = 2.0
 # Yield, psi, the low end of what was found (read 2026-12-23). 6061-T6: 35 ksi least for extrusions,
 # aluminum.org table 11.1 (typical is 40). 7075-T6: 63 ksi, the low end on Wikipedia; WCP's hex
-# stock is 7075-T6 by CTRE's shop page. GUESSES: polycarbonate 9 ksi, and 65 ksi for a #10-32 screw of a
-# grade we don't know (alloy steel is about twice that)
+# stock is 7075-T6 by CTRE's shop page. GUESSES: polycarbonate 9 ksi, and 65 ksi for a #10-32 screw
+# of a grade we don't know (alloy steel is about twice that)
 YIELD = {"6061-T6": 35e3, "7075-T6": 63e3, "polycarbonate": 9e3, "screw": 65e3}
 # lb, ANSI's least breaking load, from Tsubaki's RS25 page. For years of running it is rated 140 lb
 CHAIN = {"#25": 780.0}

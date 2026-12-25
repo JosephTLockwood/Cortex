@@ -59,6 +59,42 @@ def test_planted_mistakes_are_named(sizes):
         assert any(words in x for x in real_check.by_hand(b.build({**v, **change}))), change
 
 
+@pytest.mark.parametrize("game", GAMES)
+def test_every_part_the_motor_loads_is_twice_as_strong_as_needed(sizes, game):
+    k = b.build(sizes=sizes[game])
+    loads = b.loads(k)
+    assert [str(x) for x in loads if x.weak and not x.guess] == []
+    r = real_check.Report()
+    real_check.strong(r, k, b)
+    assert r.bad == [] and sum(n.startswith("LOOK, maybe too weak") for n in r.notes) == sum(x.weak for x in loads)
+
+
+def test_the_push_on_the_lower_stop_by_hand(sizes):
+    """What the motor puts in comes out: a small turn of the crank times its torque is the same turn of the rocker times
+    the stop's push and arm, on two sides."""
+    k = b.build(sizes=sizes[GAMES[-1]])
+    push = float(b.loads(k)[0].why.split(", ")[1].split(" lb")[0])
+    torque = b.intake.torque(*b.DRIVE, b.LOAD_AMPS)
+    assert push == pytest.approx(torque / 2 / 1.106 / 0.95, rel=0.01)       # 1.106: worked out apart from this code
+
+
+def test_a_part_too_weak_is_named(sizes, monkeypatch):
+    k, r = b.build(sizes=sizes[GAMES[-1]]), real_check.Report()
+    monkeypatch.setattr(b, "LOAD_AMPS", 200)
+    real_check.strong(r, k, b)
+    assert any(x.startswith("too weak: crank's pivot") for x in r.bad)
+
+
+@pytest.mark.parametrize("game", GAMES)
+def test_the_roller_motors_wires_have_room_all_the_way(sizes, game, monkeypatch):
+    k, r = b.build(sizes=sizes[game]), real_check.Report()
+    real_check.wired(r, k, b)
+    assert r.bad == [] and len(r.notes) == 2
+    monkeypatch.setattr(b, "WIRE_ROOM", 3.0)
+    real_check.wired(r, k, b)
+    assert len(r.bad) == 2
+
+
 @pytest.fixture(scope="module")
 def made(sizes, tmp_path_factory):
     out = tmp_path_factory.mktemp("intake")

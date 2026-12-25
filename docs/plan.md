@@ -1,135 +1,264 @@
-# Roadmap: the robot in SolidCraft, rough to real (2026-12-23)
+# Roadmap: SolidCraft only, and rough robots worth building (2026-12-25)
 
-Written at the lead's request on 2026-12-23, who said to start on it. Later that day the lead put **rough to real in
-SolidCraft first** and moved everything about Onshape to the end. Kickoff is 2027-01-09. The plan before this one, with everything the trials
-found, is `plan_trials.md`.
+The lead asked for a full redesign: **SolidCraft only, everything Onshape goes, old code is replaced and not patched.** The second
+aim is the weak step between "nothing collides" and "we pick this one". What we found out: `research/rough_design.md`. The plan
+before this one, unchanged: `plan_2026-12-24.md`. Kickoff is **2027-01-09**.
 
 ## The goal
 
-One robot goes from idea to parts we can cut, in SolidCraft: rough shapes first, then the real mechanisms at the same
-sizes. Onshape is where the finished robot can go at the end, and the fallback if SolidCraft lets us down.
+```mermaid
+flowchart LR
+  G[Game] --> I[Ideas from the game and the students] --> R[Rough robot] --> D[Dial it in] --> P[Pick and prototype] --> F[Final design in SolidCraft] --> B[Cut and build]
+  P -. a measured number comes back .-> D
+```
+
+**Dial it in** becomes one command on any robot: `python -m cortex.concept.dial --game <id> --idea <name>`. In a few minutes it
+gives one page:
+
+1. each goal, met or not, and by how much;
+2. each size: its range, what stops it, the room left;
+3. three to five better sets of sizes, side by side, every one checked in 3D;
+4. weight, tipping and motors, as ranges with flags;
+5. what to prototype first.
+
+It never picks for the team and never rejects an idea.
+
+## Order
 
 ```mermaid
 flowchart LR
-  G[Game] --> R[Rough robots] --> P[Prototype] --> C[Pick one] --> M[Real mechanisms, one file each] --> W[Whole robot] --> X[Cut and build]
-  W -.-> O[Onshape copy]
-  C -. fallback: sizes only .-> F[Real design in Onshape]
+  S0[0 Save] --> S1[1 Split the shared code]
+  S1 --> S2[2 Remove Onshape code]
+  S1 --> S3[3 Rewrite the pages]
+  S1 --> S4[4 Fast 2D check]
+  S1 --> S5[5 Quick sums]
+  S1 --> S6[6 Goals, limits, guesses]
+  S1 --> S7[7 Faster 3D, intake moves]
+  S4 --> S8[8 Size table and search]
+  S6 --> S8
+  S5 --> S9[9 The dial command and page]
+  S7 --> S8
+  S8 --> S9
+  S2 --> S9
+  S3 --> S9
+  S9 --> S10[10 Exam]
+  S10 --> S12[12 A new person]
 ```
 
-## Where we are
+- **Steps 2 to 7 run at the same time**, one agent each. No two of them edit the same file.
+- **Step 11 (measuring) can start any day.** Nothing waits for it.
+- **From 2027-01-05 on: no new tools**, only fixes and practice. If time gets short, drop in this order: the search half of 8, then 5.
+  Never drop 0, 1, 2, 3, 6 or 12.
 
-| Part of the flow | Works? | What we know |
-|---|---|---|
-| Rough robot from an idea | **Yes** | Five robots in two games, 7 to 16 minutes each, every move checked for collisions |
-| Real mechanism | **Yes, by Claude only** | Arm drive, elevator and three over-the-bumper intakes, with real part numbers and laser files |
-| Rough sizes carry into the real one | **Yes** | `start.py` writes a start file from any rough robot: sizes, joints and positions. Tried on eight |
-| The next mechanism is quicker | **Partly** | The second and third intake only needed another head. The first one also needed new kit joints (belts, gears, short shafts), which are there now |
-| A person changes a real mechanism | **Mostly** (arm drive) | Plates, holes and all 122 bought parts follow a moved hinge by themselves. Only a part that needs another length waits for Claude. The elevator isn't on the kit: there, no bolts follow |
-| Whole robot in one file | **Looks possible** | Both mechanisms in one file, 568 bodies: put together in seconds, checked against each other in about 35 s. Checking everything against everything ran past 3 minutes |
-| Weight and strength | **Weight only** | The arm drive weighs 14 lb, likely 12 to 16. Loads are still hand sums on guesses |
-| Into Onshape | **Shapes yes, editing no** | Both mechanisms arrive complete and in place (145 and 423 bodies). Sizes, joints, materials and the part number field are lost: `research/onshape_step_import.md` |
-| Someone else can use it | **No** | No person has looked at either mechanism in SolidCraft's window, and no mentor has followed the new kickoff pages |
+## Before kickoff
 
-## Steps
+Paths are inside `cortex/concept/` unless they start with a folder. "Tests" means `python -m pytest -q` is green.
 
-One at a time, in this order. A step is done when its "done when" is true; mark it `[x]`. Something new found on the way goes
-under "Parked" unless it blocks the step. Changing the steps is the lead's decision.
+| Step | What | Needs | Done when |
+|---|---|---|---|
+| [ ] 0 | **Save everything** | the lead's go-ahead | See the card. Nothing before this step may change a file |
+| [ ] 1 | **Split out the shared code** | 0 | Nothing the SolidCraft flow uses imports `draft.py` or `shaper_trial.py`; tests |
+| [ ] 2 | **Remove the Onshape code** | 1 | The search in the card finds nothing; all ten rough robots still give the same drawing commands; tests |
+| [ ] 3 | **Rewrite the pages** for SolidCraft only | 1 | No page sends anyone to Onshape; every link and every command in them works |
+| [ ] 4 | **Fast 2D check** | 1 | Same answers as SolidCraft on the saved results: every position and whole robot, no real hit missed; tests |
+| [ ] 5 | **Quick sums** | 1 | Matches the hand sums in its tests within 5 %; one line for each of three robots |
+| [ ] 6 | **Goals, limits and guesses** written in each idea's file | 1 | All ten ideas have them, `validate` is green, and a prototype's number goes in and is used |
+| [ ] 7 | **Faster 3D check, and moves for the intakes** | 1 | Same hits as today, 10 times faster; both kinds of intake have their moves checked |
+| [ ] 8 | **Size table, then a small search** | 4, 6, 7 | See the card: it must beat the table, or it is dropped |
+| [ ] 9 | **The `dial` command and its page** | 2, 3, 5, 8 | One command gives the five things above for three kinds of robot, in under 10 minutes each |
+| [ ] 10 | **Exam** on robots the tools weren't built with | 9 | See the card |
+| [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
+| [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
+| [ ] 13 | **The lead looks** at the arm drive, the elevator, the three intakes and one `dial` page | 9 for the page | The lead has said what is wrong or missing, and would cut one intake or says why not |
 
-### Before kickoff: other people can use it
+### 0. Save everything
+
+- **Owns:** git, and `.cache/`.
+- Commit today's work on `solidcraft-intakes`. **Leave out `tests/concept/data/blind_*`**: results of a blind exam never become tests.
+- Tag that commit `before-redesign`. Start the branch `redesign` from it. No push unless the lead says so.
+- Some files aren't in git, so no commit saves them. **Move, don't delete:** the git-ignored files in `featurescript/concepts/`
+  (25 on 2026-12-25) and the nine `blind_*` files go to `.cache/old_onshape/`.
+- Copy the trial code to `.cache/rough_trial/`, before Windows clears it. From
+  `C:\Users\joeoj\AppData\Local\Temp\claude\s\032071793034\scratchpad\`: `t2_search`, `t3_geometry`, `t4_physics`, `t6_solidcraft`,
+  `truth` and `mine` (about 21 MB). It's an example to learn from, not code to paste in. Already gone? The findings page is enough to start.
+- **Done when:** `git status` is clean, the tag exists, and both `.cache` folders hold what they should.
+
+### 1. Split out the shared code
+
+- **Owns:** `draft.py`, new `launch.py`, `shaper_trial.py` (becomes `stock.py`), `sc_design.py`, `compare.py`; the import lines only in `side_view.py`,
+  `moves.py`, `kit.py`, `real_check.py`, `belt_elevator.py`; `test_shaper_trial.py` (becomes `test_stock.py`), `test_kit.py`, `tests/test_rough_check.py`.
+- `launch.py` gets `solidcraft()`, `GATE`, `QUIETLY` and `launch` from `draft.py`.
+- **The limit of two SolidCraft runs only counts inside one program today.** Make it hold for the whole computer (a lock file), since many
+  agents will run at once. An agent that dies must not hold its place forever.
+- **Done when:** its "done when" above, and two programs started together never run more than two SolidCrafts.
+
+### 2. Remove the Onshape code
+
+- **Owns (delete):**
+  - `featurescript/`, `tools/`
+  - `search.py`, `draft.py`, `rig.py`, `cx.py`, `capability.py`, `verdict.py`, `drawn.py`, `shot.py`, `places.py`, `flight/reach.py`
+  - in `cortex/calc/`: `arm`, `linear`, `flywheel`, `control`, `wpilib`, `quantities`, `fourbar`, `ingest`, `gears`, `ratio`. **Not before step 5
+    has taken its reference numbers from them** (they are in the tag too)
+  - their tests: `tests/test_{pins,fs_lint,onshape_rest,onshape_layout,cx_mismatch,fourbar,calc_physics}.py`,
+    `tests/concept/test_{search,draft,rig,capability,verdict,drawn,shot,exits,recipes,joints,chain_build,geometry_invariants,looks}.py`,
+    `tests/concept/data/`. In `test_game_limits.py` and `test_pieces.py`, keep any check of the packs.
+- **Owns (change):** `__main__.py` (keep `games`, `brief`, `validate`, `fetch`, `field`, `mark`), `cortex/paths.py`, `cortex/team.py`,
+  `cortex/calc/__init__.py`, `tests/test_{calc,belts,config,paths}.py`, `tests/concept/test_flight.py`, `hooks/`, `pyproject.toml`, `.gitignore`, `cortex.example.toml`,
+  `.claude-plugin/`, `teams/5712/`.
+- **Keep** `flight/fly.py`: it flies a piece from plain numbers and says whether it gets into an opening.
+- Before deleting a file, check who imports it. If the list above is wrong, say so and keep the file.
+- **Done when:** nothing in `cortex/`, `tests/`, `hooks/` or `teams/` mentions Onshape, FeatureScript or `CX ` lines (links to a source are fine), and the ten
+  robots' drawing commands are the same as at the tag.
+
+### 3. Rewrite the pages
+
+- **Owns:** `README.md`, `CLAUDE.md`, `SETUP.md`, everything in `skills/`, everything in `docs/` except this file and `docs/research/rough_design.md`.
+- **Delete:** `docs/{playbook,capabilities,plan_onshape,pins,kickoff_onshape,onshape_layout,rig_concept_example,shooter_concept_example,cx_format}.md`,
+  `docs/research/{research-frcshaper,onshape_step_import}.md`, `docs/reference_robots/`, `skills/master`.
+- **Rewrite:** `skills/{setup,detail,review,checklist}`, `docs/{mechanism_checklist,brief_example,commands,decisions,team_pack}.md`. The rest: take Onshape out.
+- Leave history alone: `plan_2026-12-24.md`, `plan_trials.md` and the mechanism reports in `docs/research/` stay as they are.
+- `CLAUDE.md` stays under 60 lines. Write for a student or mentor who isn't a CAD person.
+
+### 4. Fast 2D check
+
+- **Owns (new):** `sizes.py` (works out every size, for thousands of sets at once), `flat.py` (outlines, positions, moves), `tests/concept/test_sizes.py`,
+  `tests/concept/test_flat.py`, `tests/concept/graded/` (SolidCraft's saved answers, a small copy from `.cache/rough_trial/`).
+- Reads the drawing commands from `side_view.commands`. Never a second copy of a formula.
+- **It says what it couldn't read**, by name, and never calls such a robot clear. A hinge given as a plain number that it can't trace is one of those.
+- Positions and moves always run together. Meant touches and hits the team accepted (`lift_arm`'s two) are listed apart.
+- **Test with big changes (30 %)**, not only small ones: the trial's worst fault only showed there.
+- Test robots: `low_arm` (2024), `lift_arm` (2025), `over_bumper` (2026).
+- **Stop if** it misses a real hit in the saved results after two tries at fixing it, or passes about 1,000 lines. Then step 8 filters with SolidCraft itself
+  (0.4 to 1.2 s a set) and searches less.
+
+### 5. Quick sums
+
+- **Owns (new):** `cortex/calc/quick.py`, `tests/test_quick.py`.
+- Weight and balance, holding, move time with the best gearing, tipping, roller speed. Each as light / likely / heavy, with a flag.
+- Input is plain numbers: for each joint its motors, gearing and current; for each moving lump its weight range and where it sits. Never the
+  weight of the drawn blocks.
+- **Stop if** no flag ever changes on the ten robots: then a one-page table does the job.
+
+### 6. Goals, limits and guesses
+
+- **Owns:** everything in `games/`, new `goals.py` and `guesses.py`, `pack.py`, `brief.py`, `note_shapes.py`, `tests/concept/test_{goals,guesses,pack,note_robots}.py`.
+- Each idea's file gets `goals` (a direction and what is good enough), `limits` (each with the room we want left) and `ranges` (low, likely, high).
+- Every GUESS note becomes **CHOOSE**, **TEST** or **MEASURE**. `guesses.py` lists them, the most important first, and which robots share one.
+- A test gets a card, `games/<id>/prototypes/<name>.md`: the question, what to build, how many tries, the result.
+- `pack.py` accepts a prototype's number (date, tries, low / likely / high), and robots read shared numbers from the pack. Today 449 in/s is typed twice.
+- `side_view.load` skips parts of the file it doesn't know, so the new parts need no change there. Need one anyway? Ask step 7's agent.
+- `games/*/tests.yaml` (scoring jobs with a target and a pickup) loses its only reader in step 2: use it for the goals, or delete it.
+
+### 7. Faster 3D check, and moves for the intakes
+
+- **Owns:** `side_view.py`, `moves.py`, `over_bumper.py`, `slide_intake.py`, `lift_arm.py`, `lift_shooter.py`, `note_field.py`, `tests/concept/test_{side_view,moves,slide_intake}.py`, `tests/test_robot_files.py`.
+- `overlaps`: use `skip_within: "occurrence"`, plus one `inspect.clearance` per robot for hits inside one part.
+- Many size sets in one SolidCraft run. One impossible set must not stop the others.
+- `moves()` and a field for the folding and the sliding intake, with the piece coming in.
+- Look at meant touches closer than every 2 in: today a ring goes slightly into a floor plate unseen.
+- Hinges written as plain numbers (`lift_arm.py`, `lift_shooter.py`, `note_field.py`) become sizes that follow. An impossible 4-bar says why, not "math domain error".
+
+### 8. Size table, then a small search
+
+- **Owns (new):** `tune.py`, `tests/concept/test_tune.py`.
+- **First the table:** each size, its range, what stops it going further, the room left. This is worth having alone.
+- **Then the search:** CMA-ES, at least three starts, limits taken from the 2D check and step 6. "Allowed" always beats "not allowed". It gives three to five sets
+  that trade one goal against another, never one score. A size at the end of its range is pointed out.
+- A winner only counts after SolidCraft has passed its positions and moves.
+- **Stop if**, on the three test robots, it isn't at least 10 % better than working down the table by hand, or most of its winners fail in SolidCraft. Then keep the table only.
+
+### 9. The dial command and its page
+
+- **Owns (new):** `dial.py`, `tests/concept/test_dial.py`, `docs/dial_in.md`; and, once step 3 is done, `docs/kickoff.md`, `docs/rough_check.md`, `docs/choosing.md`,
+  `docs/commands.md` and `skills/{concept,compare}`.
+- `docs/dial_in.md` is one page with the stop rule: every goal met with room and 3D clean; or only a prototype can answer; or the next gain is under 20 %; or half a
+  day is used.
+- The question "what holds each number back?" moves from after the pick to before it.
+
+### 10. Exam
+
+- **Owns:** `docs/research/dial_exam.md`. Faults go back to the owner of the file.
+- Robots the tools weren't built with: `turntable` (2024), `lift_shooter` (2025), `slide` (2026), **and one new idea** from a student or the lead, for a
+  made-up game with a new piece.
+- A fresh agent runs only the pages and commands. Another tries to break its best robot (`rough_check.md`).
+- **Done when:** no hit slips past `dial` that SolidCraft finds, each robot meets its goals better than it was drawn or the page says what stops it, and everything
+  that went wrong is fixed or written down.
+
+## After kickoff
+
+Not started before the robot is picked, except 14, which can start when 1 to 3 are done.
 
 | Step | What | Done when |
 |---|---|---|
-| [ ] 1 | **The lead looks.** Open the arm drive and the elevator, change one size in each while Claude refits the bolts | The lead has said what is wrong or missing, and Claude's changes show in the lead's open window |
-| [x] 2 | **The way out.** Both mechanisms into Onshape as STEP files | Part count, names, part numbers and positions are compared, and what gets lost is written down |
-| [x] 3 | **Kickoff instructions.** Rewrite the setup, kickoff, brief, concept and compare pages for SolidCraft | Nothing in them builds a rough robot in Onshape, and the tests pass |
-| [ ] 4 | **A mentor tries it** on their own computer | From the instructions alone, one idea of theirs becomes a rough robot. Runs whenever a mentor is free; later steps don't wait |
+| [ ] 14 | **A whole robot**: frame, swerve, arm drive and intake, each in its own file with one owner. Check mechanisms only against each other (`skip_within: "component"`) | They clear each other through their moves; total weight and balance point are a range |
+| [ ] 15 | **A student changes a real mechanism**, Claude refits the bolts | They do it without the lead, and what confused them is written down |
+| [ ] 16 | **Motors and loads against a prototype**, on the picked robot | The measured value is inside the range, or the wrong input is found |
+| [ ] 17 | **Strength, looked over by a mentor**: load lists for every real mechanism. Start with the arm drive's one-screw stops (about 213 ksi at 40 A) | Each part that carries load has its load, its margin and who checked it |
+| [ ] 18 | **A button that refits the bolts** | Only if step 15 shows students keep waiting for Claude |
 
-### Before the team picks its robot (about 2027-01-16): rough to real
+## What only the lead can decide
 
-| Step | What | Done when |
-|---|---|---|
-| [x] 5 | **One list of sizes** for the rough robot and the real one (arm drive) | Moving the hinge in the list moves it in both, and a size that disagrees is named |
-| [x] 6 | **A building kit.** Ready-made joints that bring their own holes and bolts: tube to plate, gearbox on plate, bearings on a shaft, plate to plate, chain, belt | The arm drive built again from the kit has the same parts list and laser files, from less than half the code |
-| [x] 7 | **One check command.** Quick after each change, full before cutting. Adds what a collision check misses: chain and belt lengths, loose shafts, weight | The 12 mistakes of the two builds, put back in on purpose, are all caught; the quick check takes about a minute |
-| [ ] 8 | **Three 4-bar intakes we could cut and try**, over the bumper: 2024 note, 2025 coral, 2026 fuel. Each starts as a rough robot | Parts list, laser files, several hole positions for the squeeze, and the lead would cut one. **Built and checked 2026-12-23, waits for the lead:** `research/four_bar_solidcraft.md` |
-| [x] 8b | **A start file**: any rough robot in, the real mechanism's sizes out | Claude starts a real mechanism from a rough robot it hasn't seen without anyone typing a size twice |
-| [ ] 8c | **From setup to a rough robot without a hitch**, for a new person | A fresh work folder gets to a checked rough robot from the pages alone; every stumble is written down and fixed |
-| [ ] 9 | **A whole robot**: frame, swerve, arm drive and intake, each in its own file with one owner | Mechanisms are checked against each other through their moves; total weight and balance point are given as a range |
-| [ ] 10 | **A student changes a real mechanism**, with Claude refitting the bolts | They do it without help from the lead, and what confused them is written down |
-| [ ] D | **The lead decides, about 2027-01-16**: real robot in SolidCraft or Onshape | See below |
+| Question | Default if you say nothing |
+|---|---|
+| Start, with a commit, a local tag and a new branch? | Waits for you |
+| Push the tag to GitHub as a safety copy? | No push. The only copy is on this computer |
+| The public Cortex Library on Onshape | Leave it alone: other teams may use it |
+| How fast should the lift and the arm move? | 1.0 s for the lift (often one motor), 0.8 s for the arm. At 0.8 s the lift needs two |
+| Who is the new person (12), the student (15), the mentor for strength (17)? | Ask again on 2027-01-02 |
 
-### Once there is a real robot to design
-
-| Step | What | Done when |
-|---|---|---|
-| [ ] 11 | **Motors and loads as ranges**, on the picked robot, then compared with a prototype | Matches hand sums within 5 %; the measured value is inside the range, or the wrong input is found |
-| [ ] 12 | **Strength**: hand checks for the few parts that carry the load, reviewed by a mentor | Each has its load, its margin and who checked it |
-| [ ] 13 | **A button that refits the bolts** in SolidCraft's window | Only if step 10 shows students keep waiting for Claude |
-| [ ] 14 | **The finished robot into Onshape**, if the team wants it there. Lowest priority (the lead, 2026-12-23) | Every part is there with its name and number |
-
-## Decision D
-
-**SolidCraft if steps 2, 9 and 10 passed. Otherwise the real robot is designed in Onshape** from the size list, which already
-works (`onshape_layout.md`), and the rough robots stay in SolidCraft either way.
-
-**Moving to Onshape is one way.** A STEP file carries shapes, not how they were made: sizes can't be changed there the way
-they can in SolidCraft. So the finished robot moves once, at the end, or the team redraws what it wants to keep editing.
+**Settled:** decision D is SolidCraft, with no fallback (the lead, 2026-12-24).
 
 ## Rules
 
-- **Stay on SolidCraft 0.69.1.** 0.70.0 (2026-12-23) lists problems that can give a wrong part without a warning, and it
-  refuses some large older designs. Move only when a fix is needed and all our tests pass on the new version.
-- **One file per mechanism, one owner per file.** We found no way for two people to edit one design at once.
-- **At most two SolidCraft checks at a time** on one computer.
-- **Geometry says whether it fits, physics whether the motor can do it, a prototype what the game piece does.** A real
-  measurement wins. Physics gives a range and raises a flag; it never rejects an idea by itself. Every number says where it
-  came from: measured, vendor or guessed.
-- **Nothing rough goes into the real design**, only its sizes.
+- **One owner per file.** Need a change in someone else's file? Ask its owner. The lead session merges, one step at a time, and runs all tests after each merge.
+- **Each agent works in its own worktree** from `redesign`. Use the main folder's Python (`.venv\Scripts\python.exe`), run it from the worktree with
+  `-m`, and check once that `cortex.__file__` is in the worktree. Install nothing.
+- **At most two SolidCraft runs on the whole computer.** Until step 1 is merged, only one agent runs it.
+- **Stay on SolidCraft 0.69.1.** 0.70.0 lists faults that can give a wrong part without a warning.
+- **Test every tool on three kinds of robot from three games.** Nothing may name a game, a piece or a robot outside `games/` and the robot files.
+- **Ideas come from the game and the students.** No other team's robot, for ideas or as a yardstick.
+- **Geometry says whether it fits, physics whether the motor can do it, a prototype what the piece does.** A real
+  measurement wins. Physics gives a range and a flag and never rejects.
+- **Every number says where it came from:** measured, vendor or guessed.
+- **Nothing rough goes into the final design**, only its sizes. Covers, wiring, stray holes and side hits wait for the final design.
+- One file per mechanism: we found no way for two people to edit one design at once.
+- Downloads and installs need the lead's OK.
+- Something new found on the way goes under "Parked", unless it blocks the step. Changing the steps is the lead's decision.
 
-## Dropped or changed from the old plan
+## Where the old steps went
+
+Older pages and code name the steps of `plan_2026-12-24.md`:
 
 | Old step | Now |
 |---|---|
-| T2, T3: the same drive drawn in Onshape, side by side | Dropped. Step 2 tests the way out, step 10 tests a student, D decides |
-| T4: a button for students | Step 13, only if needed |
-| S7: kickoff steps, mentor trial | Steps 3 and 4 |
-| S9: clean up, remove the rough Onshape library | The pages are step 3. Removing the public library waits for D and the lead's OK on the exact list: other teams may use it |
-| S4, S5: physics | Step 11, once there is a real robot to run it on |
+| 1 the lead looks; 8 three intakes | 13 |
+| 2, 3, 5, 6, 7, 8b | Were done |
+| 4 a mentor tries it; 8c setup to rough robot | 12 |
+| 9 whole robot | 14 |
+| 10 a student changes one | 15 |
+| D SolidCraft or Onshape | Settled: SolidCraft |
+| 11 motors and loads | 5 for rough robots, 16 against a prototype |
+| 12 strength | 17 |
+| 13 button | 18 |
+| 14 into Onshape | **Dropped**: the lead wants no Onshape |
+
+And what was parked there:
+
+| Parked | Now |
+|---|---|
+| `rough_check.md` never tried on a new idea | 10 |
+| Load lists for the arm drive and elevator | 17 |
+| Swerve module height is a guess | 11 |
+| Kit part numbers in Onshape; removing its public library | Dropped; and see the lead's table |
 
 ## Parked
 
-- (8c) A first pass on this computer, from an empty folder (2026-12-23): setup, an example built and checked, a copied robot, a
-  start file and a real intake all worked by the pages' own commands. Two faults of the new start file were found and fixed. Still to
-  do: someone who doesn't know Cortex, with a new idea of their own.
-- (8b) `start.py` was tried on eight rough robots: every joint within 0.001 in and 0.002 degrees of the rough one in every
-  position. One (a lift's arm) got plates, a tube and an axle, and passed the full check.
-- (8) **Compared with strong teams** (2026-12-23, `research/intake_comparison.md`): links, weight, gearing and roller speed match
-  theirs. **Version 2 is built and passes the full check**: 21.25 in covered (was 17), a strong front bar, tube rollers, on SDS's corner blocks.
-  Still open: the front roller that can lift, for a coral that comes end-on.
-- (8) **Fold or slide** (`research/slide_or_fold.md`): a tie for the motor. Slide when the hopper should grow or the ceiling is low. Drawn
-  rough only; a real one waits for the game.
-- **Choosing between good options** has its own page now, `choosing.md`, and a table in the brief. Ideas from another team's Claude-made
-  robot are in it. From there, still to add: wires (9), load and margin per part (12).
-- (8) Roller speed, pull, swing time and what a hit does are in `real_check` now.
-- (8) `real_check` full: about 2 minutes. New in it: belts, gears, walls too thin to cut, reach, height, and what holding it up takes.
-
-- **Everything inside Claude Desktop, or Claude's own sandbox**, so it runs on a Chromebook (the lead's idea, 2026-12-23,
-  not a high priority). First question: does SolidCraft's command line run on Linux?
-
-- (2) Holes that just touch come in faulty (two stand-in rails, fixed). `real_check.py` could look for them.
-  Part numbers arrive only inside the names: fill the field by hand or with a small script if the team keeps parts there.
-- (6) The elevator still places its own parts, so its bolts don't follow and the new check can't read it. Moving it to the kit is
-  only worth it if the team wants to use that elevator.
-- (7) `real_check.py`: quick about 5 s, full about 3 minutes. The elevator's mistakes were planted in the arm drive, at the joint most
-  like them. It checks chain length; belt length comes with the first belt made by the kit.
-- (1) The arm drive sits tight: the hinge 1/2 in further forward puts the ring into the floor, 1/4 in further back puts a chain nut
-  into a swerve module. The quick check names both. 1/4 in higher is clear.
-- (3) A person's own robot files couldn't be used at all: they were only looked for inside Cortex, which the plugin keeps
-  read-only. Now they go in `robots/` in the work folder. A copied robot was built and checked from a new work folder on this
-  computer; a mentor's own computer is step 4.
-- (5) The arm drive takes 24 sizes from the rough low arm (`arm_drive.SHARED`), and `side_view.differs` names any that no longer
-  agree. The elevator has no rough robot behind it, so it has nothing to share yet.
-- (9) For the whole robot, check mechanisms only against each other (`skip_within: "component"`), each one alone in its own file.
-- Turning the arm drive's chain, gears and motors into exact models: simple shapes are enough to check fit.
-- Laying parts out on a sheet for the laser: done by hand or in Onshape.
-- What the trials found about the practice robots (tight spots, guesses, sizes to measure): `plan_trials.md`.
+- A front roller that lifts, for a coral that comes end-on.
+- `real_check.py` doesn't look for holes that just touch: they come in faulty.
+- The elevator isn't on the kit, so its bolts don't follow. Only worth it if the team wants that elevator.
+- The arm drive sits tight: 1/2 in further forward puts the ring into the floor, 1/4 in further back puts a chain nut into a swerve module.
+- Laying parts out on a sheet for the laser: by hand.
+- Exact models of chain, gears and motors: simple shapes are enough to check fit.
+- Everything inside Claude's own sandbox, so it runs on a Chromebook. First question: does SolidCraft's command line run on Linux?
+- `lift_arm` with its nose 5 in from the branch clears all its moves and uses 56.3 in of travel instead of 63.8. Not changed: use it to try step 8.
+- Tight spots and guesses of the practice robots: `plan_trials.md`.

@@ -5,6 +5,8 @@ Each went from a rough robot to a real mechanism with bought parts, laser files 
 
 ![2024 note, 2025 coral, 2026 fuel: down and folded](over_bumper_intakes.png)
 
+(The picture is from before the new hard stops and the wires.)
+
 ## What they are
 
 One folding 4-bar, three heads. The frame side, the links and the drive are the same parts for all three; only the head
@@ -20,9 +22,9 @@ blocks. One Kraken X44 on a 25:1 PlanetaryX turns a cross shaft through a pair o
 | Highest point on the way (limit) | 23.0 in (48) | 23.0 in (42) | 23.0 in (30) |
 | Folded, against the frame's front | level | level | level |
 | Lowest part, intake down | 0.27 in | 0.26 in | 1.75 in |
-| Weight, likely | 24.4 lb, 21.1 to 27.7 | 27.3 lb, 23.6 to 31.0 | 24.7 lb, 21.4 to 28.0 |
+| Weight, likely | 24.9 lb, 21.5 to 28.2 | 27.8 lb, 24.0 to 31.6 | 25.2 lb, 21.8 to 28.6 |
 | Most it takes to hold it up, at the crank | 124 in-lb | 165 in-lb | 125 in-lb |
-| Bought parts | 254 | 286 | 228 |
+| Bought parts | 262 | 294 | 236 |
 
 The motor gives about 410 in-lb at the crank at 40 A (motor data times 84.4, no friction), so holding is easy. That margin is for speed:
 0.27 to 0.32 s to come down, at best.
@@ -33,7 +35,7 @@ The motor gives about 410 in-lb at the crank at 40 A (motor data times 84.4, no 
 - `real_check --full`: nothing to fix on any of the three. Every hole has its bolt, belts and chains have the right length, nothing
   slides on its shaft, no part goes into another folded, down or in 52 steps between, and reach, height and frame limits hold.
 - The holes for all three squeeze positions are in, and all three positions were put together and checked (quick check).
-- Every laser file (32) was read back: hole sizes and outside size match the design. `make` now does that every time.
+- Every laser file (35) was read back: hole sizes and outside size match the design. `make` now does that every time.
 
 ## Against strong teams
 
@@ -76,22 +78,35 @@ screw heads under the ramp. Each is now something the kit refuses or `real_check
 - Fuel: about 3 in at the bumper's corner where no roller drives the ball. Does it carry over?
 - The squeeze, and which wheel (2 in flex wheels are drawn).
 
-## In progress (2026-12-23, later the same day): the lead said go to three changes, in this order
+## Strength and wires (2026-12-24)
 
-1. **Load list: in.** `cortex/calc/strength.py`, `loads(k)` in `bumper_intake.py`, printed by `real_check`: under 2 times as strong
-   as needed is a FIX, or a LOOK when it rests on a guess. The one-screw hard stops are replaced by three plates bolted flat to
-   the tower, and the rocker's pivot sits in two plates. Hand sums, no mentor has looked. LOOK: the 12T belt, the head sides' hex
-   holes, and on note and coral the front roller's shaft in a hit. No tests written for it yet.
-2. **A check of the rough robot against real parts, the game and physics, never against other teams' robots** (the lead: it must not
-   clone old robots), with ideas from the game and students first in `docs/choosing.md` and `docs/brief_template.md`: not started.
-3. **Room for the roller motor's wires: half done.** `cortex/calc/wires.py`, `Kit.wire*`, `wires(k)`. `real_check` still says FIX: the
-   loose wire at the crank's pivot meets the head's screws when folded (note, coral) and an upper stop bolt (all three).
+Hand sums that read their sizes from the drawing (`loads` in `bumper_intake.py`), printed by every `real_check`. We ask for twice as
+strong as needed. The lifting motor is taken at 80 A, our placeholder. **No mentor has looked at them yet.** Not in them: friction,
+wear, and slamming onto a stop at full speed, so the software has to slow it down first.
 
-`.cache/intake/` still holds the designs from before this: build them again when 3 is done.
+| Part | Times as strong as needed | |
+|---|---|---|
+| Lower stop: bolts, and the plates under it | 3.2, 3.7 | was one #10 screw with spacers, which bent on paper even at 40 A |
+| Upper stop | 12 | the same plates |
+| Rocker's pivot: shaft, and its hole | 4.1, 3.1 | now held by two plates |
+| Crank's pivot, its hole | 2.6 | |
+| Chain; cross shaft | 3.9; 3.3 | the chain feels 199 lb at 80 A, and is rated 140 for years of running |
+| 36T gears | 2.1 | GUESS: that they are 7075 aluminium |
+| Fuel head's front bar, hit with 300 lb | 4.3 | GUESS: the 300 lb, about twice a robot |
+| **Roller motor's belt, at 40 A** | **1.2** | GUESS: its rating of 6 in-lb. Not found in a maker's table yet |
+| **Head sides' pivot holes, hit with 300 lb** | **1.0** | GUESS as above. Polycarbonate; aluminium would be about 4 |
+| **Note and coral: the front roller's shaft, hit with 300 lb** | **0.5** | GUESS as above. It would stay bent: they have no front bar |
+
+**The hard stops** are now three 1/4 in plates a side at each end, bolted flat to the tower; the link's edge lands on them.
+
+**The roller motor's wires** go from its back end across to the left head side, through a 3/4 in hole, along the crank's inner face with
+zip ties at both ends, and to a tie on the tower. Leave 4.4 in of loose wire at the crank's head end and 7.8 in at its pivot. The
+room for the slack is drawn (orange, not in the parts list) and checked through the whole swing. GUESS: the wires lie flat, 0.5 x 0.2 in.
+The first path ran into screw heads on the note and coral heads when folded; the check named them.
 
 ## Not done
 
-Strength, and what a hit does to it. Belt and gear teeth, wiring and the bumper cut. Threads need Loctite.
+Wires past the tower, and the bumper cut. A crash onto the stops. Threads need Loctite.
 
 ## Bought parts measured from the maker's own files
 

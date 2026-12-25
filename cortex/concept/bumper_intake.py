@@ -116,8 +116,9 @@ ROLLERS = ("Kraken X44", 1, ROLLER / MOTOR, "roller_od")
 LOAD_AMPS, ROLLER_AMPS, BELT_TAKES, HIT = 80, 40, 6.0, 300
 # the roller motor's wires: how far from the crank's ends they are tied to it, where on the tower (how far from the
 # crank's pivot, which way), what they go round there, and how far out their slack may swing, across the robot too
-ELBOW_TIE, CRANK_TIE, TOWER_TIE = 1.6, 2.0, (3.4, -100)
-ELBOW_HUB, CRANK_HUB, WIRE_ROOM, WIRE_GAP = 0.65, 1.35, 3.9, ("side_out + 0.02 in", "link_in - 0.02 in")
+ELBOW_TIE, CRANK_TIE, TOWER_TIE = 1.2, 2.0, (3.4, -100)
+ELBOW_HUB, CRANK_HUB, WIRE_ROOM, WIRE_GAP = 0.65, 1.35, 3.9, ("side_out + 0.12 in", "link_in - 0.02 in")
+CRANK_WEDGE = (12, 242)                                  # how far round from the tower's tie; the upper stop is past it
 LIMITS = ("frame_front + out_limit", "high_limit", "frame_front")    # forward from the middle, up, and forward folded
 
 
@@ -459,18 +460,20 @@ def ramp_sheet(k: Kit, tube_x: str):
 
 def wire_way(k: Kit):
     """Room for the roller motor's wires: from the motor's back end across to the left head side, through a hole in it,
-    along the left crank's inner face, and to a tie on the left tower. The lifting motor stands still."""
+    along the left crank's inner face, and to a tie on the left tower. Its slack hangs between the screw heads on the
+    head's side and the crank. The lifting motor stands still."""
     hole, motor = head_hole(), on_line(0, 0, "m")
     rear = f"motor_out - plate_t - {kit.X44['long']} in"
     dx, dz = (f"(({h}) - ({m}))" for h, m in zip(hole, motor, strict=True))
     far = f"sqrt({dx} * {dx} + {dz} * {dz})"
     rim = tuple(f"({m}) + 1.12 in * (({h}) - ({m})) / {far}" for m, h in zip(motor, hole, strict=True))
     k.wire("Head", "motor to head side", [rim, hole], (rear, f"{rear} + {kit.WIRE_THICK} in"))
-    k.wire_through("Head", "across to the head side", hole, (rear, "side_out + 0.02 in"))
+    k.wire_through("Head", "across to the head side", hole, (rear, WIRE_GAP[0]))
     c, tie = ("crank_x", "crank_z"), tower_tie()
     k.wire("Crank", "along the crank", crank_ties(), (f"link_in - {kit.WIRE_THICK} in", "link_in"))
     k.wire_loop("Head", "slack at the crank's end", ("a_u", "a_w"), ELBOW_HUB, WIRE_ROOM, WIRE_GAP)
-    k.wire_loop("Frame", "slack at the crank's pivot", c, CRANK_HUB, WIRE_ROOM, WIRE_GAP)
+    k.wire_loop("Frame", "slack at the crank's pivot", c, CRANK_HUB, WIRE_ROOM, WIRE_GAP,
+                (TOWER_TIE[1] - CRANK_WEDGE[0], TOWER_TIE[1] + CRANK_WEDGE[1]))
     k.wire_through("Frame", "to the tower", tie, (WIRE_GAP[0], "tower_in"))
 
 
@@ -513,7 +516,7 @@ def wires(k: Kit) -> list[Loop]:
     return [Loop("roller motor's, at the crank's end", ELBOW_TIE, math.hypot(*hole), ELBOW_HUB,
                  tuple(180 + way + elbow for elbow, _ in poses), WIRE_ROOM),
             Loop("roller motor's, at the crank's pivot", CRANK_TIE, TOWER_TIE[0], CRANK_HUB,
-                 tuple(crank - TOWER_TIE[1] for _, crank in poses), WIRE_ROOM)]
+                 tuple(crank - TOWER_TIE[1] for _, crank in poses), WIRE_ROOM, CRANK_WEDGE)]
 
 
 def loads(k: Kit) -> list[Load]:

@@ -61,7 +61,7 @@ uv run python -m cortex.concept.moves compare FILE.sc FILE.sc   # pictures, anim
 uv run python -m cortex.concept.start new --game <id> --idea <name> --name my_arm [--parts "Arm part"]   # a real mechanism from a rough robot: writes robots/my_arm.py with its sizes, joints and positions
 uv run python -m cortex.concept.start make my_arm   # its design with bought parts, laser files and parts list, in .cache/real/my_arm/
 uv run python -m cortex.concept.bumper_intake build --game <id> [--out FOLDER]   # the real 4-bar intake over the bumper (crescendo_2024, reefscape_2025, rebuilt_2026), in .cache/intake/<id>/
-uv run python -m cortex.concept.real_check arm_drive FILE.sc [--full]   # a real mechanism: holes, bolts, chain, loose shafts, weight, collisions. Quick after each change, --full before cutting
+uv run python -m cortex.concept.real_check arm_drive FILE.sc [--full]   # a real mechanism: holes, bolts, chain, loose shafts, weight, strength, wires, collisions. Quick after each change, --full before cutting
 uv run python -m cortex.concept shooter --game <id> --target hub --height 22 --lanes 2   # a shooter's axle and hood (--speed-max ft/s)
 uv run python -m cortex.concept games                     # the game packs (* = active)
 uv run python -m cortex.concept brief --game <id>         # rules, pieces, scoring and markers on one screen

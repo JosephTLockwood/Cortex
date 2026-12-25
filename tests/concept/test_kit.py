@@ -226,3 +226,11 @@ def test_a_shaft_without_collars_needs_a_whole_plate_at_each_end():
     assert not real_check.capped(k, 1, (5, 0, 0), 0.25)                                      # beside the plate
     k.hole("A", ("0 in", "0 in"))
     assert not real_check.capped(k, 1, (0, 0, 0), 0.25)
+
+
+def test_the_least_box_round_a_part_doesnt_change_when_it_is_turned():
+    part = [(0, 0), (0.9, 0), (0.9, 0.95), (0.4, 1.2), (0, 0.95)]
+    for turn in (0, 18.3, 132.8, 290):
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        assert kit.least_box([(x * c - y * s, x * s + y * c) for x, y in part]) == pytest.approx([0.9, 1.2], abs=1e-3)
+    assert kit.least_box([(0, 0), (2, 0), (2, 1), (0, 1)]) == pytest.approx([1, 2])

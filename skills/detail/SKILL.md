@@ -17,16 +17,18 @@ argument-hint: "<mechanism: intake | shooter | elevator | arm | frame>"
 Mechanism is `$ARGUMENTS` (ask if empty). Read `cortex.local.toml`, the team pack, and the top of `cortex/concept/kit.py`,
 `start.py` and the example nearest to yours: `arm_drive.py` (an arm on a chain) or `bumper_intake.py` (a 4-bar with rollers).
 
+0. **Rough robot checked?** No `games/<id>/briefs/<name>_check.md`: do `docs/rough_check.md` first and settle its "now" lines.
 1. **Brief first** (`/cortex:brief`): what it must do, the open questions with the default you'd take. Rollers: pick from the
    game piece (`docs/build_guide/buy_print_make.md`); the squeeze is a number to prototype, so give it several hole positions.
 2. **Start file**: `./cx python -m cortex.concept.start new --game <id> --idea <rough robot> --name <mechanism>` (`--parts` for
    some of its moving parts). It writes `robots/<mechanism>.py` with the rough robot's sizes, joints and positions. **Never type
    one of those sizes again**: use its name, so a change in the rough robot arrives at the next `make`.
-   An intake: read `docs/research/slide_or_fold.md` and "Ideas worth trying" in `docs/research/intake_comparison.md` first, and name its `ROLLERS`
-   and `DRIVE` as `bumper_intake.py` does, so the check gives roller speed, pull and swing time.
+   An intake: name its `ROLLERS` and `DRIVE` as `bumper_intake.py` does, so the check gives roller speed, pull and swing time.
 3. **Numbers**: `cortex/calc` for ratios and centres; parts from the team's `inventory.yaml` first. A part the kit doesn't have
    yet: measure the maker's own file (say its name, source and size), never guess a width.
 4. **Plates and joints** at the marked place, through the kit, so that holes, bolts and spacers come along. Drill before `own`.
+   Give the file a `loads(k)`: the 5 to 10 parts that carry force, by `cortex/calc/strength.py`, at least twice as strong as needed. And
+   a `wires(k)` with `k.wire` and `k.wire_loop` for each motor that moves. `bumper_intake.py` has both.
 5. **Make and check**: `./cx python -m cortex.concept.start make <mechanism>`, then `real_check <mechanism> FILE.sc` after every
    change and `--full` before anything is cut. Fix the design, not the check. Then look at pictures of it in its end positions.
 6. **Report** in inches: does it pass, weight, the tight spots, which sizes are guesses, what to prototype, and the folder with

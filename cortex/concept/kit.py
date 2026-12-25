@@ -766,11 +766,18 @@ class Kit(Design):
         self.rod(body, put_in(1, c, span[0]), "Y", f"({span[1]}) - ({span[0]})", f"{WIRE_WIDE} in", WIRES)
         self._wires(group, body)
 
-    def wire_loop(self, group: str, name: str, c: Across, hub: float, room: float, span: tuple[str, str]):
-        """Where the slack at a joint swings: a flat ring round the pivot, out to `room`."""
+    def wire_loop(self, group: str, name: str, c: Across, hub: float, room: float, span: tuple[str, str],
+                  wedge: tuple[float, float] | None = None):
+        """Where the slack at a joint swings: a flat ring round the pivot, out to `room`. `wedge`: only from this angle
+        up to that one, in degrees up from forward."""
         body = f"{WIRE} {name}"
         self.rod(body, put_in(1, c, span[0]), "Y", f"({span[1]}) - ({span[0]})", f"{2 * room} in", WIRES,
                  f"{2 * hub} in")
+        if wedge:
+            a, b = wedge[1], wedge[0] + 360              # what is left out
+            rim = [c, *round_at(c, 2 * room, [a + (b - a) * i / 4 for i in range(5)])]
+            self.plate(f"{body}, not there", rim, (off(span[0], -1, 0.01), off(span[1], 1, 0.01)), WIRES)
+            self.add("solid.combine", target=body, tools=[f"{body}, not there"], operation="cut")
         self._wires(group, body)
 
     def _wires(self, group: str, body: str):
@@ -924,17 +931,18 @@ def lasers(k: Kit, design: Path, folder: Path, rest: dict[str, str]) -> dict[str
 
 
 def misread(k: Kit, files: dict[str, Path]) -> list[str]:
-    """Where a laser file and the design disagree: the holes' sizes, or how big the part is."""
+    """Where a laser file and the design disagree: the holes' sizes, or how big the part is. How far it is turned
+    doesn't count: one part can stand in the design at two angles, and has one file."""
     bad = []
     for body, path in files.items():
         holes, size, _ = read_dxf(path)
         rim = k.flat[body][1]
         want = sorted(round(key[4], 3) for key in k.made.get(body, ()) if key[0] == "hole")
         if size:
-            across = sorted(b - a for a, b in size)
+            across, big = least_box(corners(path)), least_box(rim)
         else:                                            # a disc: its outline is the biggest circle
             across, holes = [holes[-1]] * 2, holes[:-1]
-        big = sorted(max(p[i] for p in rim) - min(p[i] for p in rim) for i in (0, 1))
+            big = sorted(max(p[i] for p in rim) - min(p[i] for p in rim) for i in (0, 1))
         if [round(h, 3) for h in holes] != want:
             bad.append(f"{path.name}: {len(holes)} round holes in the file, {len(want)} in the design, or other sizes")
         if any(abs(a - b) > 0.002 for a, b in zip(across, big, strict=True)):
@@ -971,8 +979,34 @@ def parts_list(k: Kit, path: Path) -> list[dict]:
     return rows
 
 
+def least_box(points: list[tuple[float, float]]) -> list[float]:
+    """The smaller and the bigger side of the narrowest box round these points, however it has to be turned."""
+    found = []
+    for a, b in itertools.combinations(sorted({(round(x, 4), round(y, 4)) for x, y in points}), 2):
+        long = math.dist(a, b)
+        c, s = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+        across = [p[1] * c - p[0] * s for p in points]
+        off_ = a[1] * c - a[0] * s
+        if min(max(across) - off_, off_ - min(across)) < 1e-3:      # the line is an edge: the rest is on one side
+            along = [p[0] * c + p[1] * s for p in points]
+            found.append((max(across) - min(across), max(along) - min(along)))
+    return sorted(min(found, key=lambda f: (round(f[0], 3), f[1])))
+
+
+def corners(path: Path) -> list[tuple[float, float]]:
+    """The ends of every straight line in a laser file. Inches."""
+    return [(d[a], d[b]) for kind, d in _shapes(path) if kind == "LINE" for a, b in ((10, 20), (11, 21))]
+
+
 def read_dxf(path: Path) -> tuple[list[float], list[tuple[float, float]], int]:
     """A file's hole sizes, the overall width and height, and how many lines and arcs it has. Inches."""
+    shapes, ends = _shapes(path), corners(path)
+    holes = sorted(round(2 * d[40], 4) for kind, d in shapes if kind == "CIRCLE")
+    size = [(round(min(e[k] for e in ends), 4), round(max(e[k] for e in ends), 4)) for k in (0, 1)] if ends else []
+    return holes, size, sum(kind in ("LINE", "ARC") for kind, _ in shapes)
+
+
+def _shapes(path: Path) -> list[tuple[str, dict[int, float]]]:
     text = path.read_text(encoding="utf8", errors="replace").splitlines()
     pairs = [(int(a), b.strip()) for a, b in zip(text[::2], text[1::2], strict=False)]
     start = next(k for k, p in enumerate(pairs) if p == (2, "ENTITIES"))
@@ -982,7 +1016,4 @@ def read_dxf(path: Path) -> tuple[list[float], list[tuple[float, float]], int]:
             shapes.append((value, {}))
         elif shapes and code in (10, 20, 11, 21, 40, 50, 51):
             shapes[-1][1][code] = float(value) / (1 if code > 41 else MM)
-    holes = sorted(round(2 * d[40], 4) for kind, d in shapes if kind == "CIRCLE")
-    ends = [(d[a], d[b]) for kind, d in shapes if kind == "LINE" for a, b in ((10, 20), (11, 21))]
-    size = [(round(min(e[k] for e in ends), 4), round(max(e[k] for e in ends), 4)) for k in (0, 1)] if ends else []
-    return holes, size, sum(kind in ("LINE", "ARC") for kind, _ in shapes)
+    return shapes

@@ -41,7 +41,8 @@ them) starts at step 6.
 
 1. Students fill out the survey; about 30 ideas. Write them in `games/<id>/ideas.md`, numbered.
 2. Group them by mechanism (elevator + claw, pivot arm, shooter + hopper...), in the same file: each group, its idea
-   numbers, and the rough robot it becomes. One rough robot per group, and one that is unlike all the others.
+   numbers, and the rough robot it becomes. One rough robot per group, and one that is unlike all the others. Ideas come from
+   the game and the students: Claude brings in no other team's robot (`choosing.md`).
 3. **Brief first** (`/cortex:brief`). Copy `docs/brief_template.md` to `games/<id>/briefs/<name>.md`: what was understood,
    and numbered questions, each with its default. Ask, and wait for answers or "take the defaults". Later questions go back
    into the brief and are asked, never guessed. **Stop and wait** when the answer changes what the robot does; **keep going**
@@ -84,8 +85,9 @@ start, not its Onshape keys.
   animations, a table of facts, and what each robot needs prototyped. Nothing is ranked.
 - **The prototype list**, the same day: each robot's `PROTOTYPE` list, plus every ESTIMATED row it leans on in the pack's
   `assumptions.md`. Build those first.
-- **How to choose** between two good ones, and what past robots say: `choosing.md`. A near tie in numbers is a tie.
+- **How to choose** between two good ones: `choosing.md`. A near tie in numbers is a tie.
 - The team picks after prototypes, not from the drawing alone. Record it in `docs/decisions.md`.
+- **Then try to break the picked one**, before any real part is drawn: `rough_check.md`, about an hour, by someone who didn't draw it.
 
 ## Week 1 onward: prototype numbers come back
 
@@ -97,7 +99,7 @@ start, not its Onshape keys.
 ## After the pick: the real design
 
 Where it is drawn is decision D in `docs/plan.md`, expected about 2027-01-16. In SolidCraft: `/cortex:detail` starts from
-the picked robot's sizes, one mechanism at a time (a whole robot is step 9 there). In Onshape: `docs/onshape_layout.md` carries the sizes over, then `/cortex:detail`.
+the picked robot's sizes, one mechanism at a time (a whole robot is step 14 there). In Onshape: `docs/onshape_layout.md` carries the sizes over, then `/cortex:detail`.
 
 ## Ground rules that bite at kickoff
 
