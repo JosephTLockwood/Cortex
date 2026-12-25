@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from cortex.concept import side_view, sizes
+from cortex.concept.sc_design import Design
 
 GRADED = Path(__file__).parent / "graded"
 DRAWN = json.loads(gzip.decompress((GRADED / "drawings.json.gz").read_bytes()))
@@ -78,3 +79,14 @@ def test_the_robots_there_are_today_can_all_be_worked_out():
         idea = side_view.load(path, path.parent.name)
         known = sizes.values(idea.dims)
         assert known.keys() == idea.dims.keys() and np.all(np.isfinite(list(known.values()))), path.name
+
+
+def test_a_size_made_of_counts_is_a_count():
+    """12 coral were told as 0.47: a plain product was taken as mm."""
+    d = Design({})
+    for name, text in (("rows", "4"), ("lanes", "3"), ("pitch", "5 in"), ("held", "rows * lanes"), ("row", "rows"),
+                       ("up", "(rows - row + 1) * pitch"), ("bare", "rows * 1 mm")):
+        d.parameter(name, text)
+    now = sizes.Sizes(d.todo).work()
+    assert now["held"] == 12 and now["row"] == 4 and now["up"] == pytest.approx(5)
+    assert now["bare"] == pytest.approx(4 / MM)

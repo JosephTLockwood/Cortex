@@ -102,6 +102,16 @@ def test_it_finds_the_best_of_textbook_problems(seed):
     assert x == pytest.approx(np.zeros(10), abs=0.01)                                           # in a corner
 
 
+def test_out_of_time_it_gives_the_best_so_far():
+    rng, turns = np.random.default_rng(0), []
+
+    def value(x):
+        turns.append(len(x))
+        return x.sum(1)
+    x = tune._cma(textbook(value), np.full(10, 0.5), 0.3, rng, until=0)
+    assert len(turns) == 1 and x.sum() < 50
+
+
 @pytest.fixture(scope="module")
 def intake():
     case = read("rebuilt_2026", "over_bumper")

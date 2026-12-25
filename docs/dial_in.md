@@ -6,7 +6,8 @@ A rough robot that fits is not yet a good one. One command looks at it from ever
 uv run python -m cortex.concept.dial --game <id> --idea <name>
 ```
 
-(`./cx python ...` in a work folder.) It takes about ten minutes, so let it run and open the page it names,
+(`./cx python ...` in a work folder.) It takes about ten minutes; a robot with many bodies or game pieces takes up to an hour,
+and wants `--minutes 60`. Let it run and open the page it names,
 `.cache/dial/<id>_<name>/page.html`. The page fills up as it goes. It **never picks and never rejects**: you do.
 
 ## Read the page from the top
@@ -50,6 +51,9 @@ the rest out. All of it goes in the idea's file; copy the nearest robot's and ch
 | `ranges` | how far each size may go, and why | the same |
 | `weights` | what it weighs and what moves it. All guesses, until you weigh something | the top of [weights.py](../cortex/concept/weights.py) |
 | cards in `prototypes/` | one for each size marked `TEST` | copy one from `games/crescendo_2024/prototypes/` |
+
+Sizes are read from top to bottom: one may only use sizes written above it. A held piece that wheels grip is drawn just touching
+them: grip drawn in is a hit in the positions, and then no set of sizes can count. Its real grip is for the prototype.
 
 **A forgotten limit is the dangerous one.** The search uses every gap it isn't told about. If a set of sizes looks silly, ask
 which limit is missing and write it down.

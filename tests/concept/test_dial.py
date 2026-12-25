@@ -1,5 +1,6 @@
 """The dial page: what SolidCraft finds is always on it, only a set that SolidCraft passed completely counts, and a part
 that stops is named instead of hidden. SolidCraft and the search are stand-ins here."""
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -39,9 +40,9 @@ def world(monkeypatch, tmp_path):
 
     judged = [goals.Judged(g, now[g.name], g.left(now[g.name], {})) for g in plan.goals]
     for where, name, new in (
-            (tune, "read", lambda *_: case), (tune, "judge", lambda *_, **k: SimpleNamespace(left={})),
+            (tune, "read", lambda *_, **k: case), (tune, "judge", lambda *_, **k: SimpleNamespace(left={})),
             (tune, "table", lambda *_: tune.Table([], {}, judged, w.wrong, w.unknown)),
-            (tune, "search", lambda *_: w.picks), (tune, "prove", prove), (side_view, "build", draw),
+            (tune, "search", lambda *_, **k: w.picks), (tune, "prove", prove), (side_view, "build", draw),
             (side_view, "overlaps", lambda *_: w.overlaps), (side_view, "pictures", lambda *_: []),
             (side_view, "change", lambda *_: []), (dial.guesses, "find", lambda *_: []),
             (goals, "check", lambda *_: []),
@@ -105,6 +106,22 @@ def test_no_time_left_is_said(world):
     assert "Sets of sizes were found, but SolidCraft hasn" in " ".join(dial.verdict(d))
 
 
+def test_the_search_leaves_time_and_says_when_it_was_cut_off(world, monkeypatch):
+    def search(case, until, tell):
+        assert 5 * 60 < until - time.time() <= 6 * 60               # of the ten minutes
+        tell(tune.CUT_OFF)
+        return []
+    monkeypatch.setattr(tune, "search", search)
+    _, page, _ = world.run()
+    assert "the search ran out of time" in page
+
+
+def test_goals_not_worked_out_yet_are_not_called_missing(world):
+    case = tune.read()
+    said = " ".join(dial.verdict(dial.Dial(PATH, GAME, case=case)))
+    assert "worked out yet" in said and "no goals yet" not in said
+
+
 def test_a_part_that_stops_is_named_and_the_rest_goes_on(world, monkeypatch):
     def stop(*_):
         raise RuntimeError("SolidCraft fell over")
@@ -143,7 +160,7 @@ def test_the_next_step_follows_the_stop_rule(now, sets, hits, unknown, said):
 
 def test_a_new_robot_without_goals_or_weights(world, monkeypatch, tmp_path):
     monkeypatch.setattr(tune, "table", lambda *_: tune.Table([], {}, [], [], []))
-    monkeypatch.setattr(tune, "search", lambda *_: [])
+    monkeypatch.setattr(tune, "search", lambda *_, **k: [])
     monkeypatch.setattr(dial.weights, "sums", lambda *_: None)
     monkeypatch.setattr(goals, "check", lambda *_: ["low_arm.yaml: no goals", "turntable.yaml: no limits"])
     _, page, text = world.run()

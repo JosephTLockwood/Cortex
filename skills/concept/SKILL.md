@@ -20,11 +20,11 @@ and the start of `cortex/concept/side_view.py`.
 3. **Field.** If no field file draws this game yet, write it first; every idea shares it.
 4. **Draw.** Copy the nearest example (the table in `docs/kickoff.md`) to `games/<id>/<name>.yaml` and `robots/<name>.py` (in a
    copy of Cortex, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a size not known yet starts with who settles it: `CHOOSE:` (us), `TEST:` (a prototype) or `MEASURE:`.
-   Every pickup and scoring place in the brief is a position. List in `PROTOTYPE` what the drawing can't settle.
+   Every pickup and scoring place in the brief is a position. Holds more than one piece: start from `hoarder.py`. List in `PROTOTYPE` what the drawing can't settle.
 5. **Build**: `./cx python -m cortex.concept.side_view build --game <id> --idea <name>`. The 3D must be within 0.01 in of the
    sketch in every position.
-6. **Check**: `./cx python -m cortex.concept.side_view check FILE.sc`, then `./cx python -m cortex.concept.moves check FILE.sc` (up to a
-   few minutes: in the background). Fix the drawing, not the check. Check the moves again after any change of size.
+6. **Check**: `./cx python -m cortex.concept.side_view check FILE.sc`, then `./cx python -m cortex.concept.moves check FILE.sc` (a
+   few minutes, 25 with many game pieces: in the background; it says how far it is). Fix the drawing, not the check. Check the moves again after any change of size.
 7. **Look** at `./cx python -m cortex.concept.side_view pictures FILE.sc` yourself before showing it.
 8. **Dial it in** (`docs/dial_in.md`): write its goals, limits, ranges and weights in the `.yaml` (copy the nearest robot's, ask the
    person what is good enough), then `./cx python -m cortex.concept.dial --game <id> --idea <name>` (about 10 minutes: in the

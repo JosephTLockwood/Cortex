@@ -92,8 +92,14 @@ class Design:
         self.add("parameters.add", name=name, expression=text, unit="text", comment=comment)
 
     def parameter(self, name: str, expression: str, comment: str = "", unit: str | None = None):
+        if unit is None and (names := set(re.findall(r"[A-Za-z_]\w*", str(expression)))) and names <= self.counts():
+            unit = ""                                   # made of counts only, so a count: how many rows times lanes
         self.add("parameters.add", name=name, expression=expression, comment=comment,
                  **(count(expression) if unit is None else {"unit": unit}))
+
+    def counts(self) -> set[str]:
+        """The sizes so far that are plain numbers."""
+        return {p["name"] for c, p in self.todo if c == "parameters.add" and p.get("unit") == ""}
 
     def keep(self, name: str, least: str, most: str, why: str):
         """SolidCraft refuses any change that takes a parameter outside this range, in its window too, and shows

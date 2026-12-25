@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from cortex.concept import flat, side_view
+from cortex.concept import flat, goals, pack, side_view
 from cortex.concept.sc_design import SIDE, Design, Move
 
 GRADED = Path(__file__).parent / "graded"
@@ -63,6 +63,19 @@ def test_solidcraft_found_nothing_that_is_missed_here(case):
         assert real <= ours or real and ours, move                  # one of them is enough: the move isn't clear
     wrong = any(case["positions"].values()) or any(m["hits"] for m in case.get("moves", {}).values())
     assert not (wrong and found.stage[0] == flat.CLEAR)
+
+
+TODAY = sorted((p for g in pack.GAMES.iterdir() if g.is_dir() for p in goals.ideas(g.name)), key=str)
+
+
+@pytest.mark.parametrize("path", TODAY, ids=lambda p: f"{p.parent.name}/{p.stem}")
+def test_every_rough_robot_as_it_is_drawn_today_is_read(path):
+    """The answers above are of drawings kept from an earlier day: they don't notice a robot file or a shared shape
+    that is drawn in a new way."""
+    robot = flat.read(side_view.load(path, path.parent.name))
+    # side_view.yaml is the first sketch of a lift and arm, without a coral's size for the one that is left behind
+    known = f"{path.parent.name}/{path.stem}" in {*UNREAD, "reefscape_2025/side_view"}
+    assert bool(flat.check(robot).unread) == known, flat.check(robot).unread[:3]
 
 
 @pytest.mark.parametrize("name", sorted(UNREAD))

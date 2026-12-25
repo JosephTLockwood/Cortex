@@ -17,6 +17,12 @@ An idea is `games/<id>/<idea>.yaml`: its dimensions, its positions ("spots") and
   `PARTS`, the field's; `parts` draws it; for compare.py `view`, `title`, `facts`, `ask`, `SAME`, `UNCHECKED`. A robot
   with a longer way round names its animation's moves in `film`, and lists what the drawing can't settle in
   `PROTOTYPE`: (what to build, what the test should answer).
+- `station` (sc_design.py): a part of the field that stands there only at some positions: see note_field.py and
+  hoarder.py. A field drawn in every position stands in an intake that is down.
+- several pieces (hoarder.py holds twelve): `PIECES` in the robot file; `gone(spot)`, which of them have left the robot
+  after scoring there; `Move.skip`, two parts a move doesn't compare, and why; `Move.place`, the position whose field
+  stands there during a move. A held piece only touches its rollers in a position: `SQUEEZED` counts on moves alone.
+- a size may use only sizes written above it. Made of plain counts only (`rows * lanes`), it is a count too.
 - robot_shapes.py: the frame and other shapes robots share.
 - moves.py checks the moves, compare.py puts robots side by side (roadmap S3).
 - this file: builds, changes, measures and draws any of them.

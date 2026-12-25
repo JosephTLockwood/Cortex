@@ -25,6 +25,7 @@ from cortex.concept import goals, guesses, moves, pack, side_view, tune, weights
 
 GAIN = 0.2                      # the stop rule: a next step smaller than this share of good enough is a tie
 SLOWER = 1.2                    # looking at a set may take this much longer than the robot as drawn did
+SEARCH = 0.6                    # of --minutes, for reading and searching; SolidCraft needs the rest for the sets
 MEANT = "Is that meant?"        # how tune.py ends what no size changes
 NEVER = ["How a game piece behaves: grip, squeeze, bounce and flight. Only a prototype shows that.",
          "Strength: whether a part bends or breaks, in a hit too.",
@@ -112,9 +113,9 @@ class Run:
 
     def all(self, search: bool) -> Dial:
         d = self.dial
-        self.part("Reading the idea", self.read)
         with ThreadPoolExecutor(1) as pool:
-            solid = pool.submit(self.solid)
+            solid = pool.submit(self.solid)                         # at once: reading can take minutes
+            self.part("Reading the idea", self.read)
             if d.case:
                 self.part("Weight, tipping and motors", lambda: self.weigh("", {}))
                 self.part("What to test first", self.ask)
@@ -123,7 +124,7 @@ class Run:
                         time.sleep(0.2)
                 self.part("The size table", self.sizes)
                 if search:
-                    self.part("Looking for better sets of sizes (a few minutes)", self.search)
+                    self.part("Looking for better sets of sizes (up to 0.6 of --minutes)", self.search)
                 else:
                     d.unknown.append("Better sets of sizes: the search was turned off")
             solid.result()
@@ -140,7 +141,7 @@ class Run:
         module = side_view.robot_file(side_view.yaml_file(d.path)["robot"])
         d.title, d.prototype = getattr(module, "TITLE", d.path.stem), list(getattr(module, "PROTOTYPE", []))
         d.unchecked = list(getattr(module.FIELD, "UNCHECKED", []))
-        d.case = tune.read(d.path, d.game)
+        d.case = tune.read(d.path, d.game, self.say)
         d.unknown += d.case.robot.notes
 
     def solid(self):
@@ -203,7 +204,9 @@ class Run:
         d.table = tune.table(d.case, self.design if d.case.robot.unread and self.design.is_file() else None)
 
     def search(self):
-        self.dial.picks = tune.search(self.dial.case)
+        until = max(self.start + SEARCH * (self.end - self.start), time.monotonic() + 60)   # a minute at the least
+        self.dial.picks = tune.search(self.dial.case, until=time.time() + until - time.monotonic(),
+                                      tell=self.dial.unknown.append)
         self.say(f"found {len(self.dial.picks)} to look at in SolidCraft")
 
     def prove(self, letter: str):
@@ -246,6 +249,7 @@ def verdict(d: Dial) -> list[str]:
              "Nothing is wrong as drawn." if looked else "Nothing wrong was found, but not everything was looked at: "
              "see the end of the page.")
     first += (f" {len(judged) - len(missed)} of {len(judged)} goals are met." if judged else
+              " Its goals aren't worked out yet." if not d.table and d.case and d.case.plan.goals else
               " It has no goals yet, so nobody can say how good it is.")
     if not d.finished:
         return ["This page isn't finished: the run is still going, or it was stopped. What is missing is marked.",

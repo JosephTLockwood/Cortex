@@ -28,7 +28,7 @@ def test_every_rough_robot_is_clean(game):
 @pytest.mark.parametrize("game,name", IDEAS)
 def test_every_rough_robot_has_goals_limits_and_ranges(game, name):
     plan, idea = goals.read(path(game, name), game)
-    assert 2 <= len(plan.goals) <= 3 and len(plan.limits) >= 5 and any(r.ours for r in plan.ranges.values())
+    assert 2 <= len(plan.goals) <= 4 and len(plan.limits) >= 5 and any(r.ours for r in plan.ranges.values())
     assert idea.dims == side_view.load(path(game, name), game).dims     # the same sizes as are drawn
     for r in plan.ranges.values():
         assert r.low <= r.likely <= r.high

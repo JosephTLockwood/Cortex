@@ -43,7 +43,7 @@ uv run python -m cortex.concept.moves compare A.sc B.sc       # one page side by
 `dial` writes `.cache/dial/<id>_<name>/page.html` and the sets of sizes that count as `set_A.sc`, ... beside it
 ([dial_in.md](dial_in.md)). `tune` is its size table and search alone.
 
-`build` puts the file in `.cache/side_view/` unless you give `--out`. A move check takes a few minutes on a busy
+`build` puts the file in `.cache/side_view/` unless you give `--out`. A move check takes a few minutes (25 for a robot with twelve game pieces) on a busy
 computer. Cortex runs at most two SolidCrafts at once; another command waits for its turn.
 
 ## Real mechanisms
@@ -84,7 +84,7 @@ uv run python -m cortex.paths --sync           # copy new game pack files from t
   - game data: `pack.py`, `brief.py`, `quotes.py`, `field/`; `flight/fly.py` says whether a thrown piece gets into
     an opening (code only, no command).
 - `cortex/calc/`: belt, chain and motor sums, wire slack, strength, and `quick.py` (weight, tipping, holding, move times).
-- `docs/`: [kickoff.md](kickoff.md), [dial_in.md](dial_in.md), [choosing.md](choosing.md), [rough_check.md](rough_check.md),
+- `docs/`: [kickoff.md](kickoff.md), [dial_in.md](dial_in.md), [choosing.md](choosing.md), [past_robots.md](past_robots.md) (only when asked), [rough_check.md](rough_check.md),
   [mechanism_checklist.md](mechanism_checklist.md), [decisions.md](decisions.md), [plan.md](plan.md) (the to-do list),
   [build_guide/](build_guide/README.md) (how strong teams build), `research/` (reports). `licenses/`: licences of ReCalc and
   FRCDesign, whose work we ported or use.

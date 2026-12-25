@@ -31,6 +31,8 @@ import os
 import shutil
 import sys
 import tempfile
+import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from itertools import combinations
@@ -53,6 +55,8 @@ TRIES = 4000            # at most, for one start
 STALLED, GAIN = 12, 0.01        # it stops when this many turns gave less than this share of what is good enough
 SLACK = 0.01            # "no worse than as drawn" may be this share worse
 NOT_ALLOWED, WORST = 1e6, 50
+LOOKING = 0.7           # of the time there is, for the search itself; the rest is for putting sizes back (`_fewer`)
+CUT_OFF = "better sets of sizes: the search ran out of time, so there may be better ones. --minutes gives it more"
 BLIND = "any collision"
 Sets = dict[str, np.ndarray]
 Two = tuple[str, str]                   # bodies, in alphabetical order
@@ -91,9 +95,10 @@ def _load(path: Path, game: str) -> Case:
     return case
 
 
-def read(path: Path, game: str) -> Case:
+def read(path: Path, game: str, tell: Callable[[str], None] = lambda text: None) -> Case:
+    """`tell`: gets a line before something that can take minutes."""
     case = _load(path, game)
-    _as_drawn(case)
+    _as_drawn(case, tell)
     return case
 
 
@@ -175,7 +180,7 @@ def _nearest(case: Case, sets: Sets, pairs: list[Two], only: str = "") -> list[t
     return [found[i] for i in range(len(found))]
 
 
-def _as_drawn(case: Case):
+def _as_drawn(case: Case, tell: Callable[[str], None] = lambda text: None):
     """Fills in `case.tight`, `case.fixed` and `case.stuck`: what is wrong as drawn, and which of it (almost) no size
     changes. That is how it is drawn, as a plate along its post is; it can't stop a size, but it is told."""
     drawn = judge(case, {}, every=True)
@@ -183,6 +188,8 @@ def _as_drawn(case: Case):
     ours = [r for r in case.plan.ranges.values() if not r.held and case.robot.sizes.kinds[r.name] != PLAIN]
     if not ours or all(left[0] >= -SAME for left in drawn.left.values()):
         return
+    tell("a limit isn't kept as drawn, so first: which sizes change that? With many bodies this takes minutes. "
+         f"Not kept: {'; '.join(_asked(i) for i in case.plan.limits if drawn.left.get(i.name, [0])[0] < -SAME)}")
     others = one_by_one(case, [r.name for r in ours for _ in range(5)],
                         np.concatenate([np.linspace(r.low, r.high, 5) for r in ours]))
     near = {i.name: float(goals.formula(i.least or "0", case.now) + goals.formula(i.room, case.now))
@@ -526,9 +533,10 @@ def _inches(by: np.ndarray, unit: str) -> np.ndarray:
     return np.maximum(0, by - 1e-5) * (0.1 if unit == "deg" else 1)
 
 
-def _cma(q: _Question, mean: np.ndarray, step: float, rng: np.random.Generator) -> np.ndarray:
+def _cma(q: _Question, mean: np.ndarray, step: float, rng: np.random.Generator, until: float = np.inf) -> np.ndarray:
     """CMA-ES (Hansen's tutorial, arxiv.org/abs/1604.00772, with its numbers): tries a cloud of points, moves it to the
-    best half and learns from them which sizes go together. Every size runs from 0 to 1. Returns the best sizes."""
+    best half and learns from them which sizes go together. Every size runs from 0 to 1. Returns the best sizes; the
+    best so far when it is `until` (time.time())."""
     n = len(mean)
     many = 4 * (4 + int(3 * np.log(n)))
     half = many // 2
@@ -564,51 +572,69 @@ def _cma(q: _Question, mean: np.ndarray, step: float, rng: np.random.Generator) 
         step *= math.exp(c_step / damp * (size / usual - 1))
         if step * long.max() < 1e-4 or len(seen) > STALLED and seen[-STALLED - 1] - best < GAIN:
             break
+        if time.time() > until:
+            break
     return q.low + at * (q.high - q.low)
 
 
-def _start(job: tuple) -> tuple[float, np.ndarray]:
-    """One start of one question, in a process of its own: from as drawn, or from anywhere."""
-    path, game, known, name, drawn, k = job
+def _start(job: tuple) -> tuple[float, np.ndarray, bool]:
+    """One start of one question, in a process of its own: from as drawn, or from anywhere.
+    Last in what it returns: was there no more time?"""
+    *asked, k, until = job
+    q, rng = _again(*asked), np.random.default_rng(k)
+    first = (q.now - q.low) / (q.high - q.low) if k == 0 else rng.random(len(q.now))
+    x = _cma(q, np.clip(first, 0, 1), 0.2 if k == 0 else 0.3, rng, until)
+    return float(q.key(x[None])[0]), x, time.time() > until
+
+
+def _again(path: Path, game: str, known: tuple, name: str, drawn: dict[str, float]) -> _Question:
+    """The question, in another process."""
     case = _load(path, game)
     case.fixed, case.stuck = known
-    q, rng = _Question(case, name, drawn), np.random.default_rng(k)
-    first = (q.now - q.low) / (q.high - q.low) if k == 0 else rng.random(len(q.now))
-    x = _cma(q, np.clip(first, 0, 1), 0.2 if k == 0 else 0.3, rng)
-    return float(q.key(x[None])[0]), x
+    return _Question(case, name, drawn)
 
 
-def search(case: Case, starts: int = 3, workers: int | None = None) -> list[Pick]:
+def _finish(job: tuple) -> tuple[Pick, bool]:
+    """The best start of a question made into a set to choose from, in a process of its own too."""
+    *asked, x, until = job
+    q = _again(*asked)
+    return _pick(q, _fewer(q, x, until)), time.time() > until
+
+
+def search(case: Case, starts: int = 3, workers: int | None = None, until: float = np.inf,
+           tell: Callable[[str], None] = lambda text: None) -> list[Pick]:
     """Up to one set of sizes for each goal, with that goal first, and one for ALL. Only sizes that are ours to choose
     move, and every limit and the 2D check hold. A goal left out has no allowed set, or none that gains anything over
-    the others. None of them counts before `prove`."""
+    the others. None of them counts before `prove`. `until` (time.time()): then it stops with the best so far, and
+    `tell` gets a line that says so."""
     drawn = {n: float(v[0]) for n, v in judge(case, {}, every=True).values.items() if np.isfinite(v[0])}
     if not drawn or not _Question(case, ALL, drawn).sizes:
         return []
     names = [ALL, *drawn] if len(drawn) > 1 else list(drawn)
-    jobs = [(case.path, case.game, (case.fixed, case.stuck), n, drawn, k) for n in names for k in range(starts)]
+    asked = {n: (case.path, case.game, (case.fixed, case.stuck), n, drawn) for n in names}
+    looking = until if until == np.inf else time.time() + LOOKING * (until - time.time())
     with ProcessPoolExecutor(workers or max(1, (os.cpu_count() or 2) * 3 // 4)) as pool:
-        ran = list(pool.map(_start, jobs))
+        ran = list(pool.map(_start, [(*asked[n], k, looking) for n in names for k in range(starts)]))
+        best = [min(ran[i:i + starts], key=lambda r: r[0]) for i in range(0, len(ran), starts)]
+        allowed = {n: x for n, (key, x, _) in zip(names, best, strict=True) if key < NOT_ALLOWED}
+        done = list(pool.map(_finish, [(*asked[n], x, until) for n, x in allowed.items()]))
+    if any(late for *_, late in ran) or any(late for _, late in done):
+        tell(CUT_OFF)
     picks = []
-    for i, name in enumerate(names):
-        key, x = min(ran[i * starts:(i + 1) * starts], key=lambda r: r[0])
-        if key >= NOT_ALLOWED:
-            continue
-        q = _Question(case, name, drawn)
-        pick = _pick(q, _fewer(q, x))
+    for name, (pick, _) in zip(allowed, done, strict=True):
         if name != ALL:
-            goal, sign, good = q.goals[name]
+            goal, sign, good = _Question(case, name, drawn).goals[name]
             if any(sign * (p.values[name] - pick.values[name]) < WORTH * abs(good) for p in picks):
                 continue
         picks.append(pick)
     return picks
 
 
-def _fewer(q: _Question, x: np.ndarray) -> np.ndarray:
+def _fewer(q: _Question, x: np.ndarray, until: float = np.inf) -> np.ndarray:
     """Sizes that don't matter go back to as drawn, one by one, as long as it all costs less than `WORTH`. Then
     hundredths are enough, if that is still allowed."""
     most = q.key(x[None])[0] + WORTH
-    while (off := np.flatnonzero(np.abs(x - q.now) > SAME)).size:
+    while time.time() < until and (off := np.flatnonzero(np.abs(x - q.now) > SAME)).size:
         back = np.array([np.where(np.arange(len(x)) == i, q.now, x) for i in off])
         key = q.key(back)
         if key.min() > most:

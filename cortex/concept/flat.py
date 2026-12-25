@@ -209,7 +209,8 @@ def _joints(robot: Robot):
 def _joint(p: dict, planes: dict, circles: dict) -> Joint | None:
     a, b = ({k: v for k, v in p[x].items() if k != "occurrence"} for x in "ab")
     value, flip, kind = {p["name"]: str(p.get("value", 0))}, p.get("flip", False), p["type"]
-    if p.keys() - {"type", "name", "flip", "value", "values", "quiet", "a", "b"}:
+    # `angle` 0: a part that starts folded isn't put on half a turn round (kit.hinge); any other angle turns it
+    if p.keys() - {"type", "name", "flip", "angle", "value", "values", "quiet", "a", "b"} or p.get("angle", 0):
         return None
     if kind == "planar" and flip and a == b == LOOSE and len(p["values"]) == 3:
         return Joint("loose", {f"{p['name']}:{i}": str(v) for i, v in enumerate(p["values"])})

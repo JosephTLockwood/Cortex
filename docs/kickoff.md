@@ -77,6 +77,7 @@ markers (the spots robots score at and pick up from) starts at step 6.
    | `lift_arm.py`, `lift_shooter.py` (2025) | has an elevator, with an arm or fixed rollers |
    | `over_bumper.py`, `over_bumper.yaml` (2024, 2025, 2026) | reaches over its bumper with a folding 4-bar (two links that fold a roller out) |
    | `slide_intake.py`, `slide.yaml` (2026) | reaches over its bumper on sliding rails |
+   | `hoarder.py`, `hoarder.yaml` (2025, practice with one rule lifted) | holds many pieces, stacked on a lift |
    | `note_field.py`, `ring_robots.yaml` (2024) | needs a new field and shared sizes |
 
    Then build it. It prints how far the 3D is from the side view in every position, and where the file is:
@@ -109,7 +110,7 @@ A robot that fits is not yet a good one. Do this for each idea worth keeping, **
 uv run python -m cortex.concept.dial --game <id> --idea <name>
 ```
 
-About ten minutes for one page: which goals are met, what holds each size back, a few better sets of sizes that SolidCraft
+About ten minutes (up to an hour for a robot full of game pieces) for one page: which goals are met, what holds each size back, a few better sets of sizes that SolidCraft
 has checked, weight and motors, and what to prototype first. Change the robot, run it again, and stop by the stop rule.
 How to read it, when to stop, and how to write a new robot's goals, limits, ranges and weights:
 [dial_in.md](dial_in.md). Start building the first prototype on its list now, while the drawing goes on.

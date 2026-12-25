@@ -1,8 +1,8 @@
-"""Robot (2025, one rule changed: any number of coral): a leaning magazine on a lift. Coral comes off the floor end first,
-up a ramp over the front bumper, into one of three lanes. In a lane the coral lie on top of each other, all leaning
-`tilt` nose down to the front: the way the L2 and L3 BRANCHES want them. The lift brings each place of a lane to the
-ramp to fill it, and then the lowest place to a BRANCH; that lane's exit wheels roll one coral out and the next one
-drops. Nothing turns a coral and nothing hands it over. See side_view.py for what a robot file has.
+"""Robot (2025, one rule changed: any number of coral): a leaning magazine on a lift. Coral comes off the floor end
+first, up a ramp over the front bumper, into one of three lanes. In a lane the coral lie on top of each other, all
+leaning `tilt` nose down to the front: the way the L2 and L3 BRANCHES want them. The lift brings each place of a lane
+to the ramp to fill it, and then the lowest place to a BRANCH; that lane's exit wheels roll one coral out and the next
+one drops. Nothing turns a coral and nothing hands it over. See side_view.py for what a robot file has.
 
 Everything on the ramp is placed from one line, the coral's middle on its way in: `on(x, off)` is the point of it at
 `x`, `off` square above it. Coral rides on two rails a lane, not on a sheet: a blunt pipe lying on the floor would run
@@ -73,7 +73,8 @@ RISES = 6                                               # steps while a coral ti
 
 def formulas(d: Design, spots: dict[str, dict]):
     p = d.parameter
-    p("rail_off", "sqrt(coral_od * coral_od / 4 - rail_in * rail_in) + 0.05 in", "worked out: from the coral's middle down to its two rails")
+    p("rail_off", "sqrt(coral_od * coral_od / 4 - rail_in * rail_in) + 0.05 in",
+      "worked out: from the coral's middle down to its two rails")
     p("grip", "coral_od / 2 + roller_od / 2 - bite", "worked out: from the coral's middle to a roller's")
     p("line_z", "bumper_top + (coral_od / 2 + over_bumper) / cos(tilt) + bumper_out * tan(tilt)",
       "worked out: the coral's line on the ramp, at the robot's middle")
@@ -137,7 +138,7 @@ HELD = {"Load way:0": "0 in", "Load way:1": "0 in", "Load way:2": "0 deg"}
 
 
 def _lying(w: str, lift: str) -> dict[str, str]:
-    """The loaded coral's joint for its middle at the way's point `w`. It is carried by the magazine, and turns about the
+    """The loaded coral's joint for its middle at the way's point `w`. The magazine carries it, and it turns about the
     robot's middle on the floor."""
     x, turn = ("mag_x" if w == "top" else f"{w}_x"), f"(tilt - {w}_down)"
     return {"Load way:0": f"{x} - (mag_x * cos({turn}) - top_z * sin({turn}))",
@@ -145,7 +146,7 @@ def _lying(w: str, lift: str) -> dict[str, str]:
 
 
 def sketch(d: Design, spots: dict[str, dict]):
-    """The lowest coral's middle line per spot. At a branch it is drawn back from the branch's tip, not from the lift."""
+    """The lowest coral's middle line per spot. At a branch it is drawn back from the tip, not from the lift."""
     d.add("sketch.create", plane=SIDE, name="Side")
     half = "coral_len / 2 * cos(tilt)"
     for s, spot in spots.items():
@@ -172,7 +173,8 @@ def _track(d: Design, group: list, name: str, a: str, b: str, high: str, color: 
     """Four rails and the low walls on them, along the coral's line; the walls end `less` before the rails do."""
     for side, y in WALLS:
         d.plate(f"{name} rail {side}", strip(a, b, "-(rail_off + 0.25 in)", "-rail_off"), _rails(side, y), color)
-        d.plate(f"{name} wall {side}", strip(a, f"{b} - {less}", "-rail_off", high), (f"{y} - 0.125 in", f"{y} + 0.125 in"), color)
+        d.plate(f"{name} wall {side}", strip(a, f"{b} - {less}", "-rail_off", high),
+                (f"{y} - 0.125 in", f"{y} + 0.125 in"), color)
         group += [f"{name} rail {side}", f"{name} wall {side}"]
 
 
@@ -227,7 +229,7 @@ def parts(d: Design, spots: dict[str, dict]):
     _roller(d, fixed, "Feed roller", "feed_x", "feed_z")
 
     # the magazine: four tall walls, the lowest place's rails, and a wheel for each lane under it
-    x1 = "mag_x + (slot_z - mag_low - rail_off / cos(tilt)) / tan(tilt)"         # where the walls' lower edge turns level
+    x1 = "mag_x + (slot_z - mag_low - rail_off / cos(tilt)) / tan(tilt)"     # where the walls' lower edge turns level
     top = "(rows - 1) * pitch"
     for side, wy in WALLS:
         d.plate(f"Magazine wall {side}", [
@@ -317,10 +319,11 @@ def core(d: Design, name: str):
 
 
 def close(a: str, b: str) -> bool:
-    """The elevator's nested pieces, the coral beside the plates of the back roller, and its floating arm beside those."""
+    """The elevator's nested pieces, the coral beside the back roller's plates, and its floating arm beside those."""
     if all(x.startswith(("Outer ", "Stage ", "Carriage ", "Belly pan")) for x in (a, b)):
         return True
-    return any(x.startswith("Roller plate") for x in (a, b)) and any(x.startswith((OUT, IN, "Front arm")) for x in (a, b))
+    beside = OUT, IN, "Front arm"
+    return any(x.startswith("Roller plate") for x in (a, b)) and any(x.startswith(beside) for x in (a, b))
 
 
 def gone(spot: str) -> list[str]:
@@ -337,10 +340,12 @@ def left(spot: str) -> tuple[tuple[str, str], str]:
 
 
 def moves(names: list[str], over: set[str]) -> list[Move]:
-    first, floors, targets = "start", [s for s in names if s.startswith("floor")], [s for s in names if s in ("l2", "l3")]
+    first, floors = "start", [s for s in names if s.startswith("floor")]
+    targets = [s for s in names if s in ("l2", "l3")]
     down = "0 deg"
     out = [Move("intake down and up", [_at(f"{first}_lift", f"{first}_turn"), _at("full_lift", down)]),
-           Move("lift from place to place, intake down", [_at(f"{floors[0]}_lift", down), _at(f"{floors[-1]}_lift", down)])]
+           Move("lift from place to place, intake down",
+                [_at(f"{floors[0]}_lift", down), _at(f"{floors[-1]}_lift", down)])]
     last = f"way{RISES}"
     for s in floors:
         lift = f"{s}_lift"
@@ -355,5 +360,6 @@ def moves(names: list[str], over: set[str]) -> list[Move]:
         here = _at(f"{s}_lift", f"{s}_turn")
         out += [Move(f"{first} to {s}", [_at(f"{first}_lift", f"{first}_turn"), here], place=s),
                 Move(f"coral out at {s}", [here, _at(f"{s}_lift", f"{s}_turn", coral=f"{s}_shot")], place=s),
-                Move(f"{s} back down, coral left on it", [here, _at(f"{first}_lift", f"{first}_turn")], left=s, place=s)]
+                Move(f"{s} back down, coral left on it", [here, _at(f"{first}_lift", f"{first}_turn")],
+                     left=s, place=s)]
     return out
