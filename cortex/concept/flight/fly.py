@@ -1,6 +1,6 @@
 """A piece released at a point with a velocity, flown as a gravity arc (no air), and judged against one field marker.
-Geometry only: a piece's drag and spin are not known at kickoff, so nothing here guesses them (a shooter's real exit
-speed is higher than the arc's). A place is a short toss: this is the only way anything scores. The piece keeps the
+Geometry only: a piece's drag and spin are not known at kickoff, so nothing here guesses them (give a shooter 20 %
+more exit speed than the arc's, for air). A place is a short toss: this is the only way anything scores. The piece keeps the
 attitude it was released with (no tumble) and is tested against the field mesh as a chain of spheres filling its shape.
 
 Result codes per release: MISS (never got there, or got there wrong), BLOCKED (touched the field first), RIM (went
