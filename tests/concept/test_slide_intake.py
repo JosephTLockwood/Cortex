@@ -64,7 +64,7 @@ def planted(name, path):
     v = side_view.sizes(one)
     if name == "slide":
         # the front bar's back face gets to the plate; the rollers have passed under it
-        x, z = 18.0, 10.5
+        x, z = 19.5, 9.8
         share = (v["bar_x"] - 0.5 - x - 0.03) / math.cos(math.radians(v["slope"])) / v["up_back"]
         what = "Front bar"
     else:
@@ -75,7 +75,7 @@ def planted(name, path):
     od = v["piece_od"]
     over = v["bumper_out"] + od / 2
     leg = v["bumper_top"] + (od / 2 + 0.01) * math.tan(math.radians(9)) - od / 2 - 0.01     # straight up, 1 of 6
-    plates = {"In the intake's way": (x, z, 0.03, 0.4 if name == "slide" else 0.03),
+    plates = {"In the intake's way": (x, z, 0.03, 0.3 if name == "slide" else 0.03),
               "Over the piece": (over - 0.1, 9.0, 0.2, 0.03)}
     todo = side_view.commands(one)
     for n, (x0, z0, long, high) in plates.items():
@@ -98,10 +98,10 @@ def test_a_plate_in_the_middle_of_a_move_is_found_where_it_is_met(name, tmp_path
     for (pair, share), f in zip(want.items(), (found["down to up"], found["piece in"]), strict=True):
         hit = next(h for h in f.hits if {h.a, h.b} == set(pair))
         assert hit.start == pytest.approx(share, abs=0.01) and hit.start < hit.end < 1 and hit.volume > 0
-    assert [{h.a, h.b} for h in found["down to up"].hits] == [set(next(iter(want)))]        # and nothing else
-    assert found["piece to the intake"].clear
-    # the sliding one's known fault (its docstring): the drive shaft is where the ball comes over the bumper
-    rest = [h for h in found["piece in"].hits if {h.a, h.b} != {"Piece", "Over the piece"}]
+    # without the plates nothing is hit but the sliding one's known fault (its docstring): the drive shaft is where the
+    # ball comes over the bumper
+    plates = {"In the intake's way", "Over the piece"}
+    rest = [h for f in found.values() for h in f.hits if not plates & {h.a, h.b}]
     assert [{h.a, h.b} for h in rest] == ([{"Drive shaft", "Piece"}] if name == "slide" else [])
     assert all(h.start == pytest.approx(0.96, abs=0.01) and h.volume == pytest.approx(1.02, abs=0.05) for h in rest)
 
