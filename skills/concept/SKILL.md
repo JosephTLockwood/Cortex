@@ -24,13 +24,15 @@ and the start of `cortex/concept/side_view.py`.
 5. **Build**: `./cx python -m cortex.concept.side_view build --game <id> --idea <name>`. The 3D must be within 0.01 in of the
    sketch in every position.
 6. **Check**: `./cx python -m cortex.concept.side_view check FILE.sc`, then `./cx python -m cortex.concept.moves check FILE.sc` (up to a
-   few minutes: in the background). Fix the drawing, not the check. Check the moves again after any change of size. If `moves check`
-   says the robot file doesn't say how it moves, only its positions were checked: say that in the report.
+   few minutes: in the background). Fix the drawing, not the check. Check the moves again after any change of size.
 7. **Look** at `./cx python -m cortex.concept.side_view pictures FILE.sc` yourself before showing it.
-8. **Report** in inches, first line first: does it reach every place in the brief and move without hitting itself or the field?
+8. **Dial it in** (`docs/dial_in.md`): write its goals, limits, ranges and weights in the `.yaml` (copy the nearest robot's, ask the
+   person what is good enough), then `./cx python -m cortex.concept.dial --game <id> --idea <name>` (about 10 minutes: in the
+   background). Go through the page with them: they choose what to change. Run it again, and stop by the stop rule on that page.
+9. **Report** in inches, first line first: does it reach every place in the brief and move without hitting itself or the field?
    Then what it can't do, the tight spots, which sizes are guesses, and what to prototype. Give the `.sc` file to open and say
    that `show` in Parameters picks the position. Ask any question that came up, with the default you took.
-9. **Once the idea is picked**, before any real part: try to break it by `docs/rough_check.md`. Offer it; it wants a fresh session or
+10. **Once the idea is picked**, before any real part: try to break it by `docs/rough_check.md`. Offer it; it wants a fresh session or
    helper that didn't draw the robot. Don't compare with other teams' robots, here or in any step above.
 
 Never say an idea works because it is drawn: grip, squeeze and how a piece flies are for a prototype. Next: `/cortex:compare`.

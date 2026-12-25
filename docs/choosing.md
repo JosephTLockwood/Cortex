@@ -20,6 +20,7 @@ get copies of it, and we practise copying instead of designing for a game nobody
    true for it to work.
 3. **Knock out what doesn't fit**: outside the rules' limits, no room next to the other mechanisms, parts we can't make or buy.
    A rough robot (`/cortex:concept`) shows whether it fits.
+   **Then dial each one in** ([dial_in.md](dial_in.md)): a good idea with first-guess sizes loses to a worse one that was tuned.
 4. **Compare what is left on the same job**: same width, same rollers, same motor. Otherwise you compare how well they were drawn.
    Numbers that differ by less than about 20 % are a tie: our weights and frictions are no better than that.
 5. **On a tie, take the one that** (in this order) has fewer moving parts, breaks in a way we can fix between two matches, leaves

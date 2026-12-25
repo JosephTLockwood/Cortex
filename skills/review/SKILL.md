@@ -20,8 +20,8 @@ What exists today:
 - `docs/mechanism_checklist.md` (`/cortex:checklist`) is the review list for a finished mechanism.
 - The automatic check (`cortex.concept.real_check`) only works on mechanisms made with the kit, not on a design a
   student drew by hand.
-- `docs/rough_check.md` has four questions that fit any design: do real parts fit, does it do the job, what carries the
-  load, what holds each size back.
+- `docs/rough_check.md` has three questions that fit any design: do real parts fit, does it do the job, what carries the
+  load. What holds each size back is on the `dial` page (`docs/dial_in.md`).
 
 So today: never edit the student's file (work on a copy), ask which file and which mechanism, run the checklist against
 what you can measure, and say what you couldn't check. Don't write a review feature.

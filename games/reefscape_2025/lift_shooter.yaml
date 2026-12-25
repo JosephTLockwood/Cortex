@@ -151,3 +151,15 @@ ranges:
   mast_top: {low: 36 in, high: 41.5 in, why: under the 42 in starting height}
   travel: {low: 54 in, high: 65 in, why: what two stages can do}
   roller_od: {low: 1.5 in, high: 3 in, why: wheels we can buy}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    mast: {lb: [8, 12, 18], x: lift_x, z: mast_top - 20 in}
+    stage: {what: the lift's moving stage, lb: [5, 7.5, 10], x: lift_x, z: mast_top - 20 in + lift / 2}
+    shooter: {what: carriage and shooter, lb: [10, 15, 21], x: shooter_x - 2.5 in, z: lift_low - 9 in + lift}
+    coral: {lb: [1.4, 1.6, 1.8], x: shooter_x - 2.5 in, z: lift_low - 9 in + lift, in_rules: false}
+  joints:
+    lift: {what: the lift, from: 0 in, to: l4_lift, radius: 0.752 in, motor: Kraken X60, count: 1, ratio: 9, amps: 60}
+  poses:
+    load: {lift: 0 in}
+    l4: {lift: l4_lift}

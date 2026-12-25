@@ -33,8 +33,15 @@ uv run python -m cortex.concept.side_view check FILE.sc       # 3D against the s
 uv run python -m cortex.concept.side_view pictures FILE.sc    # a picture of each position
 uv run python -m cortex.concept.moves check FILE.sc           # every move all the way: clear, or what hits what
 uv run python -m cortex.concept.moves check FILE.sc --move "l3 to l4"       # one move
+uv run python -m cortex.concept.dial --game <id> --idea <name>   # one page: how good, what stops it, better sizes (10 min)
+uv run python -m cortex.concept.dial --game <id> --idea <name> --no-search   # the same without looking for better sizes
+uv run python -m cortex.concept.goals --game <id>             # goals, limits and ranges, from the formulas only (seconds)
+uv run python -m cortex.concept.guesses --game <id>           # what to test and measure, for all the game's robots
 uv run python -m cortex.concept.moves compare A.sc B.sc       # one page side by side, in .cache/moves/compare.html
 ```
+
+`dial` writes `.cache/dial/<id>_<name>/page.html` and the sets of sizes that count as `set_A.sc`, ... beside it
+([dial_in.md](dial_in.md)). `tune` is its size table and search alone.
 
 `build` puts the file in `.cache/side_view/` unless you give `--out`. A move check takes a few minutes on a busy
 computer. Cortex runs at most two SolidCrafts at once; another command waits for its turn.
@@ -66,7 +73,9 @@ uv run python -m cortex.paths --sync           # copy new game pack files from t
   field files are not in git.
 - `teams/<number>/`: your team's motors, frame, rules and preferred parts ([team_pack.md](team_pack.md)).
 - `cortex/concept/`:
-  - rough robots: `side_view.py` (builds and checks them), `moves.py` (moves), `compare.py`, one file per robot
+  - rough robots: `side_view.py` (builds and checks them), `moves.py` (moves), `compare.py`, `dial.py` (joins the next
+    ones into one page), `goals.py` (goals, limits, ranges), `sizes.py` and `flat.py` (the fast 2D check), `tune.py` (size table
+    and search), `weights.py` (each idea's weights and motors), `guesses.py` (what to test first), one file per robot
     (`low_arm.py`, `lift_arm.py`, ...) and one per field (`note_field.py`, `reef_shapes.py`), `robot_shapes.py`
     (the frame and other shared shapes);
   - real mechanisms: `kit.py` (joints that bring their own holes and bolts), `stock.py` (part sizes), `start.py`,
@@ -74,8 +83,8 @@ uv run python -m cortex.paths --sync           # copy new game pack files from t
     its parts itself;
   - game data: `pack.py`, `brief.py`, `quotes.py`, `field/`; `flight/fly.py` says whether a thrown piece gets into
     an opening (code only, no command).
-- `cortex/calc/`: belt, chain and motor sums, wire slack and strength.
-- `docs/`: [kickoff.md](kickoff.md), [choosing.md](choosing.md), [rough_check.md](rough_check.md),
+- `cortex/calc/`: belt, chain and motor sums, wire slack, strength, and `quick.py` (weight, tipping, holding, move times).
+- `docs/`: [kickoff.md](kickoff.md), [dial_in.md](dial_in.md), [choosing.md](choosing.md), [rough_check.md](rough_check.md),
   [mechanism_checklist.md](mechanism_checklist.md), [decisions.md](decisions.md), [plan.md](plan.md) (the to-do list),
   [build_guide/](build_guide/README.md) (how strong teams build), `research/` (reports). `licenses/`: licences of ReCalc and
   FRCDesign, whose work we ported or use.

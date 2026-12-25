@@ -680,6 +680,8 @@ def prove(case: Case, design: Path, picks: list[Pick]):
                               if not h.accepted][:3])
 
     clear = [p for p in picks if p.counts]
+    for p in clear:
+        p.solid = None                                  # it only counts once its moves are looked at too
     with ThreadPoolExecutor(2) as pool:
         for p, said in zip(clear, pool.map(moved, clear), strict=True):
             p.solid = said

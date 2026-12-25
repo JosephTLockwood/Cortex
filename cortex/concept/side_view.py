@@ -445,7 +445,7 @@ def tried(path: Path, sets: list[dict[str, str]]) -> list[Tried]:
 
 
 # --- looking -------------------------------------------------------------------------------------------------------
-def pictures(path: Path) -> list[Path]:
+def pictures(path: Path, views: tuple[str, ...] = ("front", "iso")) -> list[Path]:
     """The design from the side and from a corner in each spot. The design isn't changed."""
     names, *_ = _state(path)
     cli = launch.solidcraft()
@@ -459,7 +459,7 @@ def pictures(path: Path) -> list[Path]:
                        "--out", str(out), "--view", view, "--width", "900", "--height", "900", "--no-axes")
         return out
 
-    return _in_spots([(s, v) for s in names for v in ("front", "iso")], shot)
+    return _in_spots([(s, v) for s in names for v in views], shot)
 
 
 def table(found: list[Spot]) -> str:

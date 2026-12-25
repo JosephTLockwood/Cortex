@@ -1,6 +1,6 @@
 # Try to break the rough robot
 
-Between the rough robot and the real mechanism. An hour here is cheaper than a second version: our first over-the-bumper intakes had
+Between the picked rough robot and the real mechanism. It has been dialled in already ([dial_in.md](dial_in.md)). An hour here is cheaper than a second version: our first over-the-bumper intakes had
 rollers that were too narrow, a front that bends in a hit and the wrong roller for a soft ball. All three showed in the rough drawing.
 
 **It never says what the robot should look like.** Everything here is true for any robot, so a strange new idea gets the same
@@ -12,7 +12,7 @@ a past robot. Comparing with them pulls every design toward theirs, and on a pra
 Not whoever drew it. Start a fresh helper or session with only: this page, the brief, the game pack, the rough robot's `.yaml` and
 its pictures. Its job is to find what breaks, not to improve the idea. It may not suggest another mechanism.
 
-## The four questions
+## The three questions
 
 **1. Do real parts fit where it needs them?** Put each motor, gearbox, belt, shaft and bearing in as a plain box or cylinder of its
 real size. What we have measured, in inches:
@@ -36,9 +36,9 @@ and where is it touched by nothing?
 the force goes through. For each: what hits it first, how thin is it, how far does it stick out from what holds it? A rough sum is
 enough (`cortex/calc/strength.py`): under twice as strong as needed is a finding. A thin shaft across the very front is always one.
 
-**4. What holds each number back?** Take the size that matters most for each job (how wide it picks up, how high it reaches, how fast
-it swings) and compare it with **its own limit**: the frame, the rules, the motor. "The rollers cover 17 of 26 inches: what stops them
-being wider?" No reason, or a weak one, is a finding. So is a size that is only there because it was in the example we copied.
+"What holds each number back?" is asked before the pick now, by the size table on the `dial` page. Look at that page for sizes without
+a range: nobody asked it of those. "The rollers cover 17 of 26 inches: what stops them being wider?" No reason, or a weak one, is a
+finding. So is a size that is only there because it was in the example we copied.
 
 And for whatever moves: where does each motor's wire go, and what does it do on the way?
 

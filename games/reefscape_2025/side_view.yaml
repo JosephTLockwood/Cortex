@@ -67,3 +67,18 @@ ranges:
   pivot_x: {low: -10 in, high: 0 in, why: inside the frame}
   pivot_low: {low: 8 in, high: 36 in, why: under the starting height}
   travel: {low: 30 in, high: 60 in, why: what the highest branch asks for}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    mast: {lb: [8, 12, 18], x: pivot_x, z: 21 in}
+    stage: {what: the lift's moving stage, lb: [5, 7.5, 10], x: pivot_x, z: 21 in + lift / 2}
+    carriage: {what: carriage and arm motor, lb: [7, 10, 14], x: pivot_x - 2 in, z: pivot_low + lift}
+    arm: {lb: [2, 3, 4], x: pivot_x + arm / 2 * cos(swing), z: pivot_low + lift + arm / 2 * sin(swing)}
+    claw: {lb: [4, 6, 9], x: pivot_x + arm * cos(swing), z: pivot_low + lift + arm * sin(swing)}
+    coral: {lb: [1.4, 1.6, 1.8], x: pivot_x + arm * cos(swing), z: pivot_low + lift + arm * sin(swing), in_rules: false}
+  joints:
+    lift: {what: the lift, from: 0 in, to: l4_lift, radius: 0.752 in, motor: Kraken X60, count: 1, ratio: 9, amps: 60}
+    swing: {what: the arm, from: 0 deg, to: l4_angle, motor: Kraken X60, count: 1, ratio: 60, amps: 40}
+  poses:
+    driving: {lift: 0 in, swing: l4_angle}
+    l4: {lift: l4_lift, swing: 0 deg}
