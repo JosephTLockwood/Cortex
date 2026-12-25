@@ -5,14 +5,17 @@
 
 FILE.sc is a design made by side_view.py. Its robot file says which moves there are (`moves`), which joints carry each
 part (`DRIVES`), which bodies touch on purpose (`CONTACTS`) and which only run close (`close`); its field file names the
-game piece. The file is only read.
+game pieces, if there are any (`side_view.pieces`). The file is only read. A soft piece that rollers squeeze: `SQUEEZED`
+names the pairs, and `core` draws what is left of the piece at the most it may be squeezed; the rollers have to stay out
+of that. `ACCEPTED` names hits the team has decided to live with, {(move, body, body): why}: still a hit, told apart.
 
 How a gap between two checked positions is known to be safe: SolidCraft measures the distance between two solids at
 both. If the two can't have moved further than those two distances together, they can't have met in between. Where that
 isn't so, the middle is measured too, and so on. So no part is thin enough to be skipped, and the smallest gap printed
 is within `FINE` of the true one. A move back is the same path the other way round, so it is checked once.
 
-Pairs that touch on purpose can't be shown to be apart. They are looked at every `RUB` for one going into the other.
+Pairs that touch on purpose can't be shown to be apart. They are looked at every `RUB` for one going into the other: a
+dip shorter than that can slip through.
 """
 import argparse
 import math
@@ -28,12 +31,12 @@ from cortex.concept import compare, side_view
 from cortex.concept.sc_design import MM, Design, Move, inches, joint_key, run
 
 STEP = 4.0            # in: how far anything moves between the first positions looked at; then closer where needed
-RUB = 2.0             # in: the same for the pairs meant to touch
+RUB = 0.25            # in: the same for the pairs meant to touch
 RANGE = 1.0           # in: gaps are measured up to this; further apart is "over 1 in"
 FAR = RANGE + STEP / 2 + 0.1    # in: measured this far, so nothing within RANGE is missed between two positions
 FINE = 0.1            # in: how close the smallest gap is pinned down, and where a collision starts
 LEAST = 0.01          # in: two solids that can't be shown to stay further apart than this count as touching
-CHUNK = 24            # positions one SolidCraft process looks at
+CHUNK, TOUCHES = 24, 150    # positions one SolidCraft process looks at: for all gaps, for the pairs meant to touch
 ERROR = 0.002         # in: SolidCraft gave 0.0009 in for two cylinders that just touch
 SPECK = 1.0           # mm3: less shared volume than this is touching, not overlapping
 Pair = tuple[str, str]
@@ -48,6 +51,7 @@ class Hit:
     end: float
     where: dict[str, float]     # the joints at `start`: inches, or degrees for a turn
     volume: float               # the most seen, cubic inches; 0: only touching
+    accepted: str = ""          # why the team lives with it, if it does
 
 
 @dataclass
@@ -65,11 +69,11 @@ class Found:
     """One move, checked."""
     name: str
     hits: list[Hit]
-    gap: Gap                    # the smallest between parts that move apart, the game piece carried
-    empty: Gap                  # the same without the piece
+    gap: Gap                    # the smallest between parts that move apart, the game pieces carried
+    empty: Gap                  # the same without them
     inner: Gap                  # between pieces made to run close
     looks: int                  # positions looked at
-    piece: str                  # the game piece's body
+    pieces: frozenset[str]      # the game pieces' bodies
     left_out: dict[str, str] = field(default_factory=dict)       # "a and b": why
 
     @property
@@ -78,7 +82,7 @@ class Found:
 
     @property
     def clear_empty(self) -> bool:
-        return all(self.piece in (h.a, h.b) for h in self.hits)
+        return all(self.pieces & {h.a, h.b} for h in self.hits)
 
 
 # --- what is in the design ------------------------------------------------------------------------------------------
@@ -99,8 +103,20 @@ class Robot:
         return self.module.FIELD
 
     @property
+    def pieces(self) -> dict[str, str]:
+        """The game pieces: body, and the part it is in."""
+        return side_view.pieces(self.module)
+
+    @property
     def piece(self) -> str:
-        return self.field.PIECE
+        """The first of them, for compare.py: it shows one."""
+        return next(iter(self.pieces))
+
+    @property
+    def squeezed(self) -> list[str]:
+        """The pieces that rollers go into on purpose."""
+        named = {b for p in getattr(self.module, "SQUEEZED", {}) for b in p}
+        return [b for b in self.pieces if b in named]
 
     @property
     def over(self) -> set[str]:
@@ -119,8 +135,8 @@ def read(path: Path) -> Robot:
         raise side_view.Refused(f"{name}.py doesn't say how it moves.")
     long = sorted({r for js in module.DRIVES.values() for r in js.values() if r != 1})
     first = run([("component.list", {})], path)[0]
-    if module.FIELD.PIECE_PART not in {c["name"] for c in first["components"]}:
-        raise side_view.Refused(f"{path.name} has no game piece in it, so its moves can't be checked.")
+    if missing := set(side_view.pieces(module).values()) - {c["name"] for c in first["components"]}:
+        raise side_view.Refused(f"{path.name} has no {', '.join(sorted(missing))}, so its moves can't be checked.")
     got = run([
         *(("parameters.add", {"name": f"reach_{i}", "expression": f"({r}) / (1 in)", "unit": ""})
           for i, r in enumerate(long)),
@@ -154,6 +170,15 @@ def _left(robot: Robot, spot: str) -> list[tuple[str, dict]]:
     d = Design(robot.dims)
     robot.field.leave(d, f"{robot.piece} left", *robot.module.left(spot))
     d.part("Left", [f"{robot.piece} left"])
+    return d.todo
+
+
+def _cores(robot: Robot) -> list[tuple[str, dict]]:
+    """What is left of each squeezed piece, drawn into the piece's own part so that it goes along."""
+    d = Design(robot.dims)
+    for body in robot.squeezed:
+        robot.module.core(d, f"{body} core")
+        d.add("component.move_bodies", bodies=[f"{body} core"], component=robot.pieces[body])
     return d.todo
 
 
@@ -215,12 +240,19 @@ class _Check:
         self.stretches, self.made = _split(paths)
         left, skipped = moves[0].left, moves[0].skip
         place = moves[0].place
-        self.extra = ([side_view._turn(place)] if place else []) + (_left(robot, left) if left else [])
+        self.cores = {body: f"{body} core" for body in robot.squeezed}
+        self.pieces = frozenset({*robot.pieces, *self.cores.values()})
+        self.extra = ((_cores(robot) if self.cores else []) + ([side_view._turn(place)] if place else [])
+                      + (_left(robot, left) if left else []))
         parts = {**robot.parts, **robot.fields[place or robot.spots[0]],
                  **({"Left": [f"{robot.piece} left"]} if left else {})}
         self.drives = {p: robot.module.DRIVES.get(p, {}) for p in parts}
         skip = {frozenset(p) for p in skipped}
         contacts = {frozenset(p): why for p, why in robot.module.CONTACTS.items()}
+        squeezed = {frozenset(p): why for p, why in getattr(robot.module, "SQUEEZED", {}).items()}
+        gone = set(getattr(robot.module, "gone", lambda spot: robot.pieces)(left)) if left else set()
+        self.accepted = {(m, frozenset((a, b))): why
+                         for (m, a, b), why in getattr(robot.module, "ACCEPTED", {}).items()}
         self.left_out = {f"{a} and {b}": why for (a, b), why in skipped.items()}
         self.part, self.pairs, self.contacts = {}, [], []
         for a, b in combinations(parts, 2):
@@ -228,16 +260,22 @@ class _Check:
                 continue
             for x in parts[a]:
                 for y in parts[b]:
-                    if frozenset((a, b)) in skip or (left and robot.piece in (x, y)):
+                    if frozenset((a, b)) in skip or gone & {x, y}:
                         continue
                     self.part[x], self.part[y] = a, b
-                    if why := contacts.get(frozenset((x, y))):
+                    if why := squeezed.get(frozenset((x, y))):
+                        self.left_out[f"{x} and {y}"] = f"{why}, but never as deep as its core"
+                        pair = self.cores.get(x, x), self.cores.get(y, y)
+                        self.part[pair[0]], self.part[pair[1]] = a, b
+                        self.pairs.append(pair)
+                    elif why := contacts.get(frozenset((x, y))):
                         self.contacts.append((x, y))
                         self.left_out[f"{x} and {y}"] = why
                     else:
                         self.pairs.append((x, y))
         self.gaps: dict[Pair, dict[float, float]] = defaultdict(dict)      # below 0: they share that many mm3
         self.shared: dict[Pair, dict[float, float]] = defaultdict(dict)    # the pairs meant to touch: mm3
+        self.unsure: dict[float, list[Pair]] = {}                          # of those, to be asked another way
 
     # --- how far things go
     def joints(self, t: float) -> Point:
@@ -262,15 +300,21 @@ class _Check:
         return total
 
     # --- measuring
-    def look(self, at: dict[float, list[Pair]], contacts: dict[float, list[Pair]] | None = None):
-        """Measure these pairs at these positions, and look for these `contacts` going into each other."""
+    def look(self, at: dict[float, list[Pair]], touching: bool = False):
+        """Measure these pairs at these positions; `touching`: they are contacts, look for one going into the other."""
+        self._look(at, "touch" if touching else "gap", TOUCHES if touching else CHUNK)
+        if again := dict(self.unsure):
+            self.unsure.clear()
+            self._look(again, "overlap", TOUCHES)
+
+    def _look(self, at: dict[float, list[Pair]], how: str, size: int):
         ts = sorted(at)
-        jobs = [{t: at[t] for t in ts[i:i + CHUNK]} for i in range(0, len(ts), CHUNK)]
+        jobs = [{t: at[t] for t in ts[i:i + size]} for i in range(0, len(ts), size)]
         with ThreadPoolExecutor(2) as pool:
-            for replies in pool.map(lambda job: self._run(job, contacts or {}), jobs):
+            for replies in pool.map(lambda job: self._run(job, how), jobs):
                 self._keep(at, replies)
 
-    def _run(self, at: dict[float, list[Pair]], contacts: dict[float, list[Pair]]) -> list[tuple[str, float, dict]]:
+    def _run(self, at: dict[float, list[Pair]], how: str) -> list[tuple[str, float, dict]]:
         points = [p for s in self.stretches for p in s]
         size = {j: 1 if j in self.robot.turns else MM for j in points[0]}
         keys = [{**joint_key(j), "points": [[i, p[j] * size[j]] for i, p in enumerate(points)]} for j in points[0]]
@@ -279,16 +323,13 @@ class _Check:
         for t in sorted(at):
             todo.append(("motion.play", {"study": "check", "step": t, "quiet": True}))
             reads.append(("play", t))
-            if at[t]:
-                todo.append(("inspect.clearance", {"pairs": [list(p) for p in at[t]], "clearance": FAR * MM,
-                                                   "min_volume": SPECK}))
-                reads.append(("gap", t))
-            against = defaultdict(list)
-            for a, b in contacts.get(t, []):
-                against[a].append(b)
-            for a, bs in against.items():
-                todo.append(("inspect.interference", {"bodies": [a], "against": bs}))
-                reads.append((a, t))
+            if at[t] and how != "overlap":
+                todo.append(("inspect.clearance", {"pairs": [list(p) for p in at[t]], "min_volume": SPECK,
+                                                   "clearance": (FAR if how == "gap" else 0) * MM}))
+                reads.append((how, t))
+            for a, b in at[t] if how == "overlap" else ():
+                todo.append(("inspect.interference", {"bodies": [a], "against": [b]}))
+                reads.append((how, t))
         got = run(todo, self.robot.path)[len(self.extra):]
         if got[0].get("warnings"):
             raise RuntimeError(f"{self.moves[0].name}: a joint can't go that far: {got[0]['warnings']}")
@@ -298,6 +339,11 @@ class _Check:
         for kind, t, r in replies:
             if kind == "play":
                 self._reached(t, r)
+            elif kind == "touch" and not r["truncated"]:
+                # not `inspect.interference` for all: it can take minutes over a tube 0.01 in off a plate
+                if r["unchecked"]:
+                    self.unsure[t] = [(n["a"], n["b"]) for n in r["unchecked"]]
+                self._share(t, r["overlaps"])
             elif r.get("truncated") or [n for n in r["unchecked"] if kind != "gap" or n.get("distance_mm") is None]:
                 raise RuntimeError(f"{self.moves[0].name}: SolidCraft could not measure {r['unchecked'][:3]}")
             elif kind == "gap":
@@ -308,9 +354,12 @@ class _Check:
                 for n in r["overlaps"]:
                     self.gaps[self._pair(n)][t] = -n["volume_mm3"]
             else:
-                for n in r["interferences"]:
-                    if n["volume_mm3"] > SPECK:
-                        self.shared[tuple(sorted((n["a"], n["b"])))][t] = n["volume_mm3"]
+                self._share(t, r["interferences"])
+
+    def _share(self, t: float, found: list[dict]):
+        for n in found:
+            if n["volume_mm3"] > SPECK:
+                self.shared[tuple(sorted((n["a"], n["b"])))][t] = n["volume_mm3"]
 
     def _pair(self, n: dict) -> Pair:
         return (n["a"], n["b"]) if (n["a"], n["b"]) in self.gaps else (n["b"], n["a"])
@@ -339,7 +388,7 @@ class _Check:
         out = Gap()
         for k in ks:
             for p, seen in self.seen(k).items():
-                if (self.inner(p) != inner or (not piece and self.robot.piece in p)
+                if (self.inner(p) != inner or (not piece and self.pieces & set(p)) or set(p) & {*self.cores.values()}
                         or not self.travel(p, 2 * k, 2 * k + 1)):
                     continue
                 t, g = min(seen, key=lambda s: s[1])
@@ -354,7 +403,8 @@ class _Check:
         for k in range(len(self.stretches)):
             best, bare = self.least([k]).size, self.least([k], piece=False).size
             for p, seen in self.seen(k).items():
-                small = 0.0 if self.inner(p) else (best if self.robot.piece in p else bare) - FINE
+                own = self.inner(p) or set(p) & {*self.cores.values()}      # its gap says nothing of the move
+                small = 0.0 if own else (best if self.pieces & set(p) else bare) - FINE
                 for (t0, g0), (t1, g1) in zip(seen, seen[1:]):
                     far = self.travel(p, t0, t1)
                     if not far:                                     # they stay as they are to each other
@@ -377,7 +427,8 @@ class _Check:
                 for i in range(n + 1):
                     # two that stay as they are to each other along a stretch are looked at once
                     where[2 * k + i / n] = [p for p in pairs if far[p] or i == 0]
-        self.look({t: first.get(t, []) for t in {*first, *(t for t, ps in touching.items() if ps)}}, touching)
+        self.look(first)
+        self.look({t: pairs for t, pairs in touching.items() if pairs}, touching=True)
         while todo := self.open():
             self.look(todo)
         return [self._found(m, made) for m, made in zip(self.moves, self.made, strict=True)]
@@ -400,12 +451,12 @@ class _Check:
                 first = min(seen, key=where)
                 hits.append(Hit(*p, where(first), max(map(where, seen)),
                                 {j: v for j, v in self.joints(first).items() if j not in quiet},
-                                max(seen.values()) / MM ** 3))
+                                max(seen.values()) / MM ** 3, self.accepted.get((move.name, frozenset(p)), "")))
         gaps = [self.least(list(span)), self.least(list(span), piece=False), self.least(list(span), inner=True)]
         for g in gaps:
             g.at = where(g.at) if g.pair else 0.0
         looks = len({t for seen in self.gaps.values() for t in seen if int(t) // 2 in span})
-        return Found(move.name, sorted(hits, key=lambda h: h.start), *gaps, looks, self.robot.piece,
+        return Found(move.name, sorted(hits, key=lambda h: h.start), *gaps, looks, self.pieces,
                      self.left_out)
 
 
@@ -428,16 +479,18 @@ def check(path: Path | Robot, only: str = "", moves: list[Move] | None = None) -
 # --- telling --------------------------------------------------------------------------------------------------------
 def say(h: Hit) -> str:
     at = ", ".join(f"{j.lower()} {v:.1f}" for j, v in h.where.items())
-    how = f"goes into (up to {h.volume:.2f} cu in)" if h.volume else "touches"
-    return f"{h.a} {how} {h.b}, from {h.start:.0%} to {h.end:.0%} of the way (first at {at})"
+    how = f"goes into (up to {h.volume:.{2 if h.volume >= 0.01 else 4}f} cu in)" if h.volume else "touches"
+    return (f"{h.a} {how} {h.b}, from {h.start:.0%} to {h.end:.0%} of the way (first at {at})"
+            + (f". ACCEPTED by the team: {h.accepted}" if h.accepted else ""))
 
 
 def lines(found: list[Found]) -> list[str]:
     out = []
     for f in found:
-        verdict = "clear" if f.clear else "HITS" + (f" (clear without the {f.piece.lower()})" if f.clear_empty else "")
-        out.append(f"{f.name}: {verdict}. Smallest gap {f.gap}" + (f"; without the {f.piece.lower()} {f.empty}"
-                   if f.gap.pair and f.piece in f.gap.pair else ""))
+        piece = " and ".join(sorted(p.lower() for p in f.pieces if not p.endswith(" core")))
+        verdict = "clear" if f.clear else "HITS" + (f" (clear without the {piece})" if f.clear_empty else "")
+        out.append(f"{f.name}: {verdict}. Smallest gap {f.gap}" + (f"; without the {piece} {f.empty}"
+                   if f.gap.pair and f.pieces & {*f.gap.pair} else ""))
         out += [f"    {say(h)}" for h in f.hits]
     inner = min((f.inner for f in found), key=lambda g: g.size)
     out.append(f"Between pieces made to run close to each other: {inner}")

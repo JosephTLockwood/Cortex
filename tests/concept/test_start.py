@@ -51,6 +51,9 @@ def test_every_joint_is_where_the_rough_robot_has_it(work, game, idea, joints):
     file = start.new(game, idea, name)
     assert all(len(line) < 125 for line in file.read_text(encoding="utf-8").splitlines())
     m = side_view.robot_file(name)
+    # the folding intake's three hinges turn together, so none of them is turned alone; every other robot's may be
+    alone = {"low_arm": 1, "straight_through": 0, "turntable": 1, "over_bumper": 0, "lift_arm": 1}
+    assert len(m.MOVES) == alone[idea]
     one = side_view.load(pack.GAMES / game / f"{idea}.yaml", game)
 
     def places(first, poses):

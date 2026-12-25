@@ -4,15 +4,19 @@ each rail, so both sides move together. No game is named here. See side_view.py 
 
 Drawn with the intake down. `<spot>_back` is how far it has slid back up the rails. `slope` is how steep they are: the
 first roller has to pass over the bumper's top corner, and that is what decides it.
+
+KNOWN FAULT, for the team to decide: the drive shaft is in the piece's way. It crosses the whole robot 10.4 in up and
+8.7 in ahead of the middle, just where a 5.9 in ball comes over the bumper: about 1.0 cu in of the ball goes into it on
+the last 4 % of "piece in", after the last roller has let go. The ball can't drop in front of it either: only 4.1 in is
+free between the shaft and the frame's front. It is left as a hit, not hidden.
 """
-from types import SimpleNamespace
 
 from cortex.concept import over_bumper as fold
 from cortex.concept import robot_shapes as shapes
-from cortex.concept.sc_design import SIDE, Design, pick
+from cortex.concept.sc_design import SIDE, Design, Move, pick
 from cortex.concept.side_view import face_ends
 
-FIELD = SimpleNamespace(PARTS=())                    # drawn without its field
+FIELD = fold.FIELD
 TITLE = "sliding intake over the bumper"
 FOLLOWS = "Slide rail left", face_ends(":bottom", ":top")
 WELDED = [(f"Bar arm {s}", other) for s in ("left", "right") for other in (f"Side {s}", "Front bar")]
@@ -33,6 +37,7 @@ def formulas(d: Design, spots: dict[str, dict]):
                 "worked out: between the first roller and the bumper's top corner as it passes")
     d.keep("over", "0.125 in", "20 in", "The first roller hits the bumper on its way in: make the slope steeper")
     d.keep("block_far", "block_near + 2 in", "rail_len - 0.5 in", "The rails leave their back blocks: make them longer")
+    fold.way_in(d)
     for s in spots:
         d.keep(f"{s}_back", "0 in", "block_near - 0.5 in", f"The rails leave their front blocks at {s}: they have to "
                "reach further forward, or slide less")
@@ -72,7 +77,29 @@ def parts(d: Design, spots: dict[str, dict]):
     head += ["Roller 1", "Roller 2", "Motor", "Front bar"]
     waiting = fold.piece(d, "Piece")
     d.part("Robot", fixed, ground=True)
-    d.part("Waiting piece", waiting, ground=True)
+    d.part("Waiting piece", waiting)
     d.part("Head part", head)
     back = pick([f"{s}_back" for s in spots])
     d.loose("Slide", "Robot:1", "Head part:1", [f"-({back}) * cos(slope)", f"({back}) * sin(slope)", "0 deg"])
+    d.loose("Piece way", "Robot", "Waiting piece", ["0 in", "0 in", "0 deg"])
+
+
+# --- moves (moves.py checks them)
+DRIVES = {"Robot": {}, "Head part": {"Slide:0": 1, "Slide:1": 1, "Slide:2": "rail_len"},
+          "Waiting piece": fold.PIECE_DRIVES}
+CONTACTS, SQUEEZED, core = fold.PIECE_CONTACTS, fold.SQUEEZED, fold.core
+
+
+def close(a: str, b: str) -> bool:
+    """The rails run along the towers: that gap is drawn in, the same all the way."""
+    return any(x.startswith("Slide rail ") and y.startswith("Tower ") for x, y in ((a, b), (b, a)))
+
+
+def _at(spot: str) -> dict[str, str]:
+    return {"Slide:0": f"-{spot}_back * cos(slope)", "Slide:1": f"{spot}_back * sin(slope)", "Slide:2": "0 deg"}
+
+
+def moves(names: list[str], over: set[str]) -> list[Move]:
+    """In through every position, and the piece coming in with the intake at its first one."""
+    return [Move(f"{names[0]} to {names[-1]}", [{**_at(s), **fold.WAITING} for s in names]),
+            *fold.piece_moves(_at(names[0]))]

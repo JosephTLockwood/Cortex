@@ -4,6 +4,8 @@ import math
 import subprocess
 import sys
 import time
+from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from cortex.concept import launch, moves, side_view
@@ -73,6 +75,17 @@ def test_thin_plates_met_only_in_the_middle_of_a_move_are_all_found(planted, fou
         assert hits[pair].start == pytest.approx(share, abs=0.15 / RISE), pair
         assert 0 < hits[pair].start < hits[pair].end < 1 and hits[pair].volume > 0
     assert not found.clear_empty                                            # two of them need no coral
+
+
+def test_several_pieces_or_none(planted):
+    """The two plates in the way taken for pieces of another kind: then only the bracket's hit needs none of them."""
+    def with_pieces(**pieces):
+        return replace(planted, module=SimpleNamespace(**{**vars(planted.module), "PIECES": pieces}))
+
+    many = with_pieces(**{"Coral": "Coral part", "In the coral's way": "Planted", "In the shooter's way": "Planted"})
+    got = moves.check(many, moves=[l2_to_l3(many)])[0]
+    assert [{h.a, h.b} for h in got.hits if not got.pieces & {h.a, h.b}] == [{"Shooter bracket left", "On the stage"}]
+    assert set(with_pieces().pieces) == set() and side_view.pieces(planted.module) == {"Coral": "Coral part"}
 
 
 def test_solidcrafts_own_motion_check_says_the_same(planted, found):
