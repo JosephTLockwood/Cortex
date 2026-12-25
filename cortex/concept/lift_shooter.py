@@ -103,10 +103,9 @@ def parts(d: Design, spots: dict[str, dict]):
     d.part("Stage", stage)
     d.part("Shooter", lift)
     d.part("Coral part", ["Coral"])
-    at = [d.at["lift_x"] * MM, 0, d.at["lift_low"] * MM]
     height = pick([f"{s}_lift" for s in spots])
-    d.slide_up("Stage height", "Robot", "Stage", at, f"({height}) / 2", "travel / 2")
-    d.slide_up("Shooter height", "Robot", "Shooter", at, height, "travel")
+    d.slide_up("Stage height", "Robot", "Stage", [0, 0, 0], f"({height}) / 2", "travel / 2")
+    d.slide_up("Shooter height", "Robot", "Shooter", [0, 0, 0], height, "travel")
     d.slide_along("Coral slide", "Shooter", "Coral part", way)
 
 

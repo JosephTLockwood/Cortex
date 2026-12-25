@@ -10,6 +10,7 @@ from itertools import combinations
 
 from cortex.concept import reef_shapes
 from cortex.concept import robot_shapes as shapes
+from cortex.concept.kit import Kit
 from cortex.concept.robot_shapes import CARRIAGE, CLEAR_OF_PLATES, HOLDER, SEAT, on_line
 from cortex.concept.sc_design import MM, SIDE, Design, Move, pick
 from cortex.concept.side_view import face_ends
@@ -68,7 +69,6 @@ def parts(d: Design, spots: dict[str, dict]):
     """The shapes as they sit with the lift down and the arm level, where the joints are 0."""
     if "coral_len" in d.at:
         return _full(d, spots)
-    at = d.at
     d.box("Base", ("-frame_front", "frame_front"), ("-frame_front", "frame_front"), ("2 in", "5 in"), "#5b6470")
     d.box("Mast", ("pivot_x - 1 in", "pivot_x + 1 in"), ("2 in", "4 in"), ("5 in", "pivot_low + travel + 5 in"),
           "#9aa0a6")
@@ -81,12 +81,13 @@ def parts(d: Design, spots: dict[str, dict]):
     d.part("Robot", ["Base", "Mast"], ground=True)
     d.part("Lift", ["Carriage"])
     d.part("Arm part", ["Hub", "Arm"])
-    pivot = [at["pivot_x"] * MM, 0, at["pivot_low"] * MM]
-    d.slide_up("Lift height", "Robot", "Lift", pivot, pick([f"{s}_lift" for s in spots]), "travel")
-    # on the faces where the hub meets the carriage, not at a point, so the joint moves with pivot_x and pivot_low
-    face = {"face": pivot, "x": [1, 0, 0]}
-    d.add("joint.create", type="revolute", name="Arm angle", value=pick([f"{s}_angle" for s in spots]), quiet=True,
-          a={"occurrence": "Lift", **face}, b={"occurrence": "Arm part", **face})
+    _hinge(d, spots)
+    d.slide_up("Lift height", "Robot", "Lift", [0, 0, 0], pick([f"{s}_lift" for s in spots]), "travel")
+
+
+def _hinge(d: Design, spots: dict[str, dict]):
+    """The arm on the lift; made while the lift is still where it was drawn."""
+    Kit.hinge(d, "Arm angle", "Lift", "Arm part", ("pivot_x", "pivot_low"), pick([f"{s}_angle" for s in spots]))
     d.add("joint.limits", joint="Arm angle", min=-90, max=90, quiet=True)
 
 
@@ -119,15 +120,11 @@ def _full(d: Design, spots: dict[str, dict]):
     d.part("Lift", lift)
     d.part("Arm part", arm)
     d.part("Coral part", ["Coral"])
-    at = [d.at["pivot_x"] * MM, 0, d.at["pivot_low"] * MM]
     up = pick([f"{s}_lift" for s in spots])
     d.slide_along("Coral slide", "Arm part", "Coral part", "hold")      # first: made while the arm is still level
-    d.slide_up("Stage height", "Robot", "Stage", at, f"({up}) / 2", "travel / 2")
-    d.slide_up("Lift height", "Robot", "Lift", at, up, "travel")
-    face = {"face": [at[0], 3.65 * MM, at[2]], "x": [1, 0, 0]}   # where the left pin's end meets the hub's
-    d.add("joint.create", type="revolute", name="Arm angle", value=pick([f"{s}_angle" for s in spots]), quiet=True,
-          a={"occurrence": "Lift", **face}, b={"occurrence": "Arm part", **face})
-    d.add("joint.limits", joint="Arm angle", min=-90, max=90, quiet=True)
+    _hinge(d, spots)
+    d.slide_up("Stage height", "Robot", "Stage", [0, 0, 0], f"({up}) / 2", "travel / 2")
+    d.slide_up("Lift height", "Robot", "Lift", [0, 0, 0], up, "travel")
 
 
 # --- moves (moves.py checks them)
@@ -142,6 +139,9 @@ CONTACTS = {**shapes.CONTACTS, **shapes.holder_contacts("Claw"),
                for x, y in (("Hub", "pin"), ("Hub", "bracket"), ("Arm" if side == "left" else "Arm right", "pin"))}}
 
 
+# what the team lives with: (move, body, body): why
+ACCEPTED = {(f"{s} back down, coral left on it", "Top roller", "Coral left"):
+            "the robot backs away, or lifts the arm, before it comes down (docs/plan_trials.md)" for s in ("l2", "l3")}
 close = shapes.close
 QUIET = ("Stage height",)          # joints not worth telling: it follows the other one
 
