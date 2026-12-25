@@ -1,0 +1,283 @@
+# The coral hoarder (one rule changed for practice: any number of coral): three lanes of coral leaning nose down, on a lift.
+# Built by `python -m cortex.concept.side_view build --game reefscape_2025 --idea hoarder`. Origin: the middle of the robot,
+# on the floor; x is forward. Joints are given with the lift and the intake down.
+robot: hoarder
+field: reef
+favorites: [rows, mag_x, over_bumper, fold, exit_along, r1_x]
+dims:
+  rows: 4
+  lanes: 3
+  lane: 5 in
+  mag_x: -2.3 in
+  mag_low: 2.35 in
+  over_bumper: 0.9 in
+  tilt: field/field.yaml:dimensions.reef_l2_branch_angle
+  bite: 0.1 in
+  soft: 0.25 in
+  rail_in: 1.81 in
+  roller_od: 2 in
+  roller_half: 7.3 in
+  exit_od: 1.5 in
+  pan_window: 2.5 in
+  exit_along: 5.15 in
+  feed_x: 5.5 in
+  bridge_back: 5.6 in
+  bridge_front: 10 in
+  bridge_roller: 8 in
+  pivot_x: 11.9 in
+  ramp_back: 10.9 in
+  foot_z: 0.84 in
+  r2_along: 9.2 in
+  r1_x: 28.4 in
+  r1_z: 5.35 in
+  fold: 125 deg
+  travel: 60 in
+  mast_top: 41 in
+  frame_front: 13 in
+  frame_side: 13 in
+  rail_short: 8.5 in
+  module_in: 6.7 in
+  module_low: 1.5 in
+  module_top: 6.17 in
+  wheel_in: 2.625 in
+  pan_corner: 7 in
+  frame_bottom: 1.75 in
+  bumper: estimates.yaml:estimates.bumper_depth
+  bumper_bottom: estimates.yaml:estimates.bumper_bottom_height
+  bumper_height: estimates.yaml:estimates.bumper_height
+  bumper_top: bumper_bottom + bumper_height
+  bumper_out: frame_front + bumper
+  out_limit: rules.yaml:rules.extension_max
+  coral_od: pieces/pieces.yaml:pieces.coral.dimensions.diameter
+  coral_id: pieces/pieces.yaml:pieces.coral.dimensions.inner_diameter
+  coral_len: pieces/pieces.yaml:pieces.coral.dimensions.length
+  exit_grip: coral_od / 2 + exit_od / 2
+  branch_angle: field/field.yaml:dimensions.reef_l2_branch_angle
+  pipe_od: 1.66 in
+  pipe_spacing: field/field.yaml:dimensions.reef_pipe_spacing
+  trough_height: field/field.yaml:dimensions.reef_trough_l1_front_edge_height
+  reef_face: 37.8 in
+  branch_len: 10 in
+  l4_upright: 8 in
+  l2_top: field/field.yaml:dimensions.reef_l2_branch_top_height
+  l3_top: field/field.yaml:dimensions.reef_l3_branch_top_height
+  l4_top: field/field.yaml:dimensions.reef_l4_branch_top_height
+  l2_inset: field/field.yaml:dimensions.reef_l2_branch_inset
+  l3_inset: field/field.yaml:dimensions.reef_l3_branch_inset
+  l4_inset: field/field.yaml:dimensions.reef_l4_branch_inset
+notes:
+  rows: "CHOOSE: coral on top of each other in a lane"
+  lanes: "three side by side: a fourth would stand in the swerve modules (drawn as three)"
+  lane: "CHOOSE: a coral, 1/4 in of wall and 1/8 in of room on each side"
+  mag_x: "CHOOSE: the middle of the stored coral, behind the folded intake"
+  mag_low: "CHOOSE: the magazine walls' lowest edge, over the belly pan"
+  over_bumper: "CHOOSE: room between a coral on the ramp and the bumper; more lifts the whole line, for more coral below it"
+  bite: "TEST: how far the wheels are drawn into the coral"
+  soft: "TEST: how far the soft wheels may give"
+  rail_in: "CHOOSE: half the room between a lane's two rails"
+  roller_od: "2 in flex wheels (WCP-1296)"
+  roller_half: "CHOOSE: half the rollers' length, inside the outer walls"
+  exit_od: "CHOOSE: small wheels, to stay off the floor"
+  exit_along: "TEST: the exit wheel ahead of the lowest coral's middle"
+  pan_window: "CHOOSE: the belly pan's window for the exit wheels, front to back"
+  exit_grip: "worked out: the wheel is drawn just touching; its grip is for a prototype"
+  feed_x: "CHOOSE: the last roller, right in front of the magazine"
+  bridge_back: "CHOOSE: the fixed rails' back end, on the coral's line"
+  bridge_front: "CHOOSE: the fixed rails' front end, on the coral's line"
+  bridge_roller: "CHOOSE: the roller under the fixed rails, on the coral's line"
+  pivot_x: "CHOOSE: the ramp's pivot, just inside the frame"
+  ramp_back: "CHOOSE: the ramp's back end, on the coral's line"
+  foot_z: "TEST: the top of the rails' front end: just passes under a lying coral's round sides"
+  r2_along: "CHOOSE: the back roller, along the ramp from the pivot"
+  r1_x: "TEST: the front roller"
+  r1_z: "TEST: the front roller at rest: 0.15 in into a lying coral"
+  fold: "CHOOSE: how far the intake turns up"
+  travel: "CHOOSE: how far the lift can go"
+  mast_top: "CHOOSE: 1 in under the 42 in starting height limit (R104, manual p. 78)"
+  frame_front: "half of team 5712's 26 in frame (teams/5712/team.toml)"
+  frame_side: "half of team 5712's 26 in frame (teams/5712/team.toml)"
+  rail_short: "each rail is this much shorter than its side, between the swerve modules (SDS's MK5n guide)"
+  module_in: "how far a SDS MK5n reaches in from the frame's edge, measured (docs/decisions.md, The chassis)"
+  module_low: "MEASURE: 1/4 in under the rails, where its lower plate sits; how low it really hangs wasn't measured"
+  module_top: "MEASURE: 6.17 in overall in a community spreadsheet of swerve modules; not from SDS, measure ours"
+  wheel_in: "from the frame's edge to the middle of the wheel, measured on the MK5n (docs/decisions.md)"
+  pan_corner: "our belly pan's corners are cut this far in for the modules (docs/build_guide/frame.md)"
+  frame_bottom: "rails 1.75 in off the floor, measured on the SDS MK5n (docs/build_guide/frame.md)"
+  bumper_top: "the bumper's top"
+  bumper_out: "the bumper's front"
+  pipe_od: "standard outside size of 1 1/4 in Schedule 40 pipe (manual p. 24 gives the pipe)"
+  reef_face: "MEASURE: one side of the REEF, if its 65.5 in (manual p. 23) is flat to flat; the manual doesn't say"
+  branch_len: "field CAD: 0.255 m (field/markers.yaml, red_reef_f1_a_l2)"
+  l4_upright: "field CAD: 0.205 m (field/markers.yaml, red_reef_f1_a_l4)"
+spots:                        # row: the place in a lane that is at the ramp; x, z: the middle of the BRANCH's end
+  full: {row: 4, turn: 0 deg}          # first, and just as drawn: the checks start from it
+  floor_1: {row: 1, turn: 0 deg}
+  floor_2: {row: 2, turn: 0 deg}
+  floor_3: {row: 3, turn: 0 deg}
+  floor_4: {row: 4, turn: 0 deg}
+  start: {row: 4, turn: fold}
+  l2: {turn: fold, x: frame_front + bumper + l2_inset - pipe_od / 2 * sin(branch_angle), z: l2_top - pipe_od / 2 * cos(branch_angle)}
+  l3: {turn: fold, x: frame_front + bumper + l3_inset - pipe_od / 2 * sin(branch_angle), z: l3_top - pipe_od / 2 * cos(branch_angle)}
+goals:
+  holds:
+    what: how many coral it holds
+    value: held
+    want: more
+    good: 4
+    why: the pitch; as many as fit
+  near:
+    what: how far the coral's nose is from the branch when the exit wheel lets go
+    value: exit_gap
+    want: less
+    good: 6 in
+    why: "the nearer, the less can go wrong on the way"
+  travel:
+    what: how far the lift has to go up, for L3
+    value: l3_lift
+    want: less
+    good: 58 in
+    why: "a shorter lift is lighter, stiffer and quicker"
+  coast:
+    what: how far a coral has to coast into its place after the last roller lets go
+    value: (feed_x - grip * sin(tilt) - mag_x) / cos(tilt) - coral_len / 2
+    want: less
+    good: 1.5 in
+    why: "the slower it may come in"
+limits:
+  clear_of_the_feed:
+    what: room between a coral in its place and the last roller, so the lift can move
+    value: (feed_x - grip * sin(tilt) - mag_x) / cos(tilt) - coral_len / 2
+    least: 0 in
+    room: 0.25 in
+  always_held:
+    what: the longest way a coral goes from one roller to the next
+    value: max(r2_along, (pivot_a - bridge_roller) / cos(tilt), (bridge_roller - feed_x + grip * sin(tilt)) / cos(tilt), (r1_x - r2_x) * cos(tilt) + (r2_z - r1_z) * sin(tilt))
+    most: coral_len
+    room: 0.5 in
+    why: "longer, and no roller has it on the way up"
+  grips_on_the_floor:
+    what: how far the front roller, at rest, reaches into a coral lying on the floor
+    value: coral_od - (r1_z - roller_od / 2)
+    least: 0 in
+    most: soft + 0.05 in
+    room: 0.1 in
+  over_the_foot:
+    what: the front roller, ahead of the rails' front end
+    value: r1_x - (foot_a - rail_off * sin(tilt))
+    least: -1 in
+    room: 0 in
+    why: "further back, and the coral has to climb the rails before anything grips it"
+  under_a_coral:
+    what: room between the rails' front end and a lying coral's sides
+    value: coral_od / 2 + 0.01 in - rail_off - foot_z
+    least: 0 in
+    room: 0 in
+  soft_enough:
+    what: how far the wheels are drawn into the coral
+    value: bite
+    most: soft
+    least: 0 in
+    room: 0.05 in
+  wheel_under_it:
+    what: how far the exit wheel is behind the coral's nose
+    value: coral_len / 2 - exit_along
+    least: 0 in
+    room: 0.75 in
+  wheel_off_the_floor:
+    what: how high the exit wheels are over the carpet, lift down
+    value: exit_z - exit_od / 2
+    least: 0.75 in
+    room: 0.25 in
+    why: "they reach through the belly pan"
+  spare_travel:
+    what: lift travel left over at L3
+    value: travel - l3_lift
+    least: 0 in
+    room: 0.5 in
+  travel_there_is:
+    what: how far the elevator can go up
+    value: travel
+    most: 2 * (mast_top - frame_bottom - 8.75 in)
+    room: 0.5 in
+    why: "the carriage's top reaches the stage's top bar, two stages"
+  start_inside:
+    what: how far it sticks out of the frame at the start
+    measure: out
+    at: start
+    most: rules.yaml:rules.starting_overhang_max
+    room: 0 in
+  start_height:
+    what: its height at the start
+    measure: top
+    at: start
+    most: rules.yaml:rules.starting_height_max
+    room: 0.5 in
+  reach:
+    what: how far it reaches past the frame
+    measure: out
+    most: rules.yaml:rules.extension_max
+    room: 0.25 in
+  gap:
+    what: the least room between two parts, or a part and the field
+    measure: gap
+    least: 0 in
+    room: 0.25 in
+  floor:
+    what: room over the carpet
+    measure: floor
+    least: 0 in
+    room: 0.25 in
+  perimeter:
+    what: once round the frame
+    value: 4 * (frame_front + frame_side)
+    most: rules.yaml:rules.starting_perimeter_length_max
+    room: 0 in
+ranges:
+  rows: {why: "a count, tried by hand (3, 4, 5)"}
+  lane: {low: 4.9 in, high: 5.2 in, why: "a coral, its walls and room"}
+  rail_in: {why: "where a coral's round side meets a flat rail"}
+  roller_half: {low: 7 in, high: 7.35 in, why: "inside the outer walls, over three lanes"}
+  mag_x: {low: -4 in, high: 0 in, why: "between the lift at the back and the folded intake"}
+  mag_low: {low: 2 in, high: 3 in, why: over the belly pan}
+  over_bumper: {low: 0.3 in, high: 2.5 in, why: "more, and the ramp reaches too far out"}
+  bite: {low: 0 in, high: 0.2 in, why: soft wheels}
+  soft: {low: 0.15 in, high: 0.4 in, why: 2 in flex wheels}
+  roller_od: {low: 1.5 in, high: 3 in, why: wheels we can buy}
+  exit_od: {low: 1.5 in, high: 2.25 in, why: wheels we can buy}
+  exit_along: {low: 2 in, high: 5.2 in, why: "under the coral's front half; its nose has to stick out past the wheel"}
+  pan_window: {low: 2.1 in, high: 3 in, why: "the wheel and room round it; bigger only makes the belly pan weaker"}
+  feed_x: {low: 5 in, high: 7 in, why: in front of the magazine}
+  bridge_back: {low: 5.3 in, high: 6.5 in, why: in front of the magazine}
+  bridge_front: {low: 9 in, high: 10.5 in, why: up to the ramp}
+  bridge_roller: {low: 7 in, high: 9 in, why: under the fixed rails}
+  pivot_x: {low: 11 in, high: 12 in, why: "inside the frame, its roller too"}
+  ramp_back: {low: 10 in, high: 12 in, why: up to the fixed rails}
+  foot_z: {low: 0.5 in, high: 0.86 in, why: "clear of the carpet, and under a coral's sides"}
+  r2_along: {low: 7 in, high: 11.3 in, why: "between the last roller and the front one, folded in too"}
+  r1_x: {low: 26 in, high: 30 in, why: over the rails' front end}
+  r1_z: {low: 5.2 in, high: 5.4 in, why: "into a 4.5 in coral, not more than the wheel gives"}
+  fold: {low: 115 deg, high: 140 deg, why: folds inside the frame}
+  travel: {low: 45 in, high: 61 in, why: what two stages can do}
+  mast_top: {low: 36 in, high: 41.5 in, why: under the 42 in starting height}
+  module_low: {low: 1.25 in, high: 1.75 in, why: "how low its motors hang isn't known"}
+  module_top: {low: 6 in, high: 7 in, why: not from the maker}
+  reef_face: {low: 32.75 in, high: 37.8 in, why: "smaller if the manual's 65.5 in is corner to corner"}
+weights:                      # GUESSES, light / likely / heavy: weigh or look up what you can (cortex/concept/weights.py)
+  also: ../robot_weights.yaml
+  lumps:
+    mast: {lb: [8, 12, 18], x: lift_x, z: mast_top - 20 in}
+    stage: {what: the lift's moving stage, lb: [5, 7.5, 10], x: lift_x, z: mast_top - 20 in + lift / 2}
+    carriage: {what: carriage, lb: [5, 7, 10], x: lift_x + 1 in, z: 10 in + lift}
+    magazine: {what: "magazine, three exit motors", lb: [11, 16, 23], x: mag_x, z: (slot_z + top_z) / 2 + lift}
+    coral: {what: every coral it holds, lb: [13.2, 17.4, 21.6], x: mag_x, z: (slot_z + top_z) / 2 + lift, in_rules: false}
+    ramp: {what: "ramp, rollers and their motor", lb: [7, 10, 15], x: pivot_x + 10 in * cos(ramp_up - 20 deg), z: pivot_z + 10 in * sin(ramp_up - 20 deg)}
+    feed: {what: "fixed rails, posts and two rollers", lb: [4, 6, 9], x: feed_x, z: 14 in}
+  joints:
+    lift: {what: the lift, from: 0 in, to: l3_lift, radius: 0.752 in, motor: Kraken X60, count: 2, ratio: 9, amps: 60}
+    ramp_up: {what: the intake's fold, from: 0 deg, to: fold, motor: Kraken X44, count: 1, ratio: 84.4, amps: 40}
+  poses:
+    start: {lift: 0 in, ramp_up: fold}
+    floor: {lift: 0 in, ramp_up: 0 deg}
+    l3: {lift: l3_lift, ramp_up: fold}
+  rollers:
+    intake: {what: the intake, motor: Kraken X44, ratio: 2, across: roller_od, needs: 15 ft/s}
