@@ -13,9 +13,10 @@ An idea is `games/<id>/<idea>.yaml`: its dimensions, its positions ("spots") and
   `sketch`, the side view; `parts`, the 3D shapes and joints; `FIELD`, its game's field file. For moves.py: `DRIVES`,
   `CONTACTS`, `close`, `moves`.
 - a field file per game (reef_shapes.py, note_field.py), which knows the targets and the game piece and no robot:
-  `PIECE` and `PIECE_PART`, the piece's body and part; `PARTS`, the field's; `parts` draws it; for compare.py `view`,
-  `title`, `facts`, `ask`, `SAME`, `UNCHECKED`. A robot with a longer way round names its animation's moves in `film`,
-  and lists what the drawing can't settle in `PROTOTYPE`: (what to build, what the test should answer).
+  `PIECE` and `PIECE_PART`, the piece's body and part, or `PIECES` for several, of one or more kinds (see `pieces`);
+  `PARTS`, the field's; `parts` draws it; for compare.py `view`, `title`, `facts`, `ask`, `SAME`, `UNCHECKED`. A robot
+  with a longer way round names its animation's moves in `film`, and lists what the drawing can't settle in
+  `PROTOTYPE`: (what to build, what the test should answer).
 - robot_shapes.py: the frame and other shapes robots share.
 - moves.py checks the moves, compare.py puts robots side by side (roadmap S3).
 - this file: builds, changes, measures and draws any of them.
@@ -94,6 +95,15 @@ class Idea:
     favorites: list[str]
 
 
+def pieces(module) -> dict[str, str]:
+    """The game pieces a robot holds, body: the part it is in. A robot file's or its field's `PIECES`, else the field's
+    one `PIECE`; none is fine too."""
+    for where in (module, module.FIELD):
+        if hasattr(where, "PIECES"):
+            return dict(where.PIECES)
+    return {module.FIELD.PIECE: module.FIELD.PIECE_PART} if hasattr(module.FIELD, "PIECE") else {}
+
+
 def yaml_file(path: Path) -> dict:
     import yaml
     return yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -126,7 +136,7 @@ def load(path: Path, game: str) -> Idea:
     def put(name: str, text: str):
         if ".yaml:" in text:
             e, part = _entry(found, text)
-            v = e.data["nominal" if e.kind == "estimated" else "value"]
+            v = e.data["nominal" if "nominal" in e.data else "value"]
             v = v[part] if part else v
             page = e.data.get("source", {}).get("page")
             source = f", manual p. {page}" if page else f", GUESS {e.data['assumption']}" if e.kind == "estimated" \
@@ -144,9 +154,10 @@ def load(path: Path, game: str) -> Idea:
     return Idea(data["robot"], data.get("field"), dims, data["spots"], notes, data.get("favorites", []))
 
 
-def commands(idea: Idea) -> list[tuple[str, dict]]:
-    """The design as SolidCraft commands: dimensions, formulas, rules, side view, shapes and joints."""
-    robot, d = robot_file(idea.robot), Design(values(idea.dims))
+def commands(idea: Idea, at: dict[str, float] | None = None) -> list[tuple[str, dict]]:
+    """The design as SolidCraft commands: dimensions, formulas, rules, side view, shapes and joints. `at`: the
+    dimensions worked out, in inches and degrees, for who has them already; else SolidCraft is asked."""
+    robot, d = robot_file(idea.robot), Design(values(idea.dims) if at is None else at)
     for n, e in idea.dims.items():
         d.add("parameters.add", name=n, expression=e, comment=idea.notes.get(n, ""), favorite=n in idea.favorites,
               **count(e))
@@ -194,20 +205,25 @@ def build(path: Path, idea: Idea) -> list[Spot]:
 
 # --- changing and measuring ----------------------------------------------------------------------------------------
 def _why(e: Failed) -> str:
-    rule = RULE.search(str(e))
-    return f"{rule[1]}." if rule else f"SolidCraft stopped at {e.command}: {e}."
+    return _reason(str(e), f" at {e.command}")
+
+
+def _reason(text: str, where: str = "") -> str:
+    rule = RULE.search(text)
+    return f"{rule[1]}." if rule else f"SolidCraft stopped{where}: {text}."
 
 
 def _state(path: Path, counts: bool = False) -> tuple:
-    """The spots in the order `show` counts them, the one on show, and the robot; if asked, which sizes are plain
-    numbers too."""
+    """The spots in the order `show` counts them, the one on show, and the robot; if asked, also which sizes are plain
+    numbers, and every size as it is written."""
     if not path.is_file():
         raise Refused(f"There is no design at {path}.")
     sketch, listed = run([("sketch.inspect", {"sketch": "Side"}), ("parameters.list", {"filter": "user"})], path)
     at = {p["name"]: p for p in listed["parameters"]}
     if "robot" not in at:
         raise Refused(f"{path.name} was made by an older version of this tool: build it again.")
-    plain = ({n for n, p in at.items() if not p.get("unit")},) if counts else ()
+    plain = ({n for n, p in at.items() if not p.get("unit")}, {n: p["expression"] for n, p in at.items()}) \
+        if counts else ()
     return list(_lines(sketch)), round(at["show"]["value"]) - 1, at["robot"]["text"], *plain
 
 
@@ -219,7 +235,7 @@ def change(path: Path, dims: dict[str, str] | None = None, show: str | None = No
     """Change a design's dimensions, all at once, and the spot its 3D shows. Returns every spot as measured.
     Raises `Refused`, with the file as it was, when a rule says no or the 3D doesn't lie on the sketch."""
     path, dims = Path(path), dict(dims or {})
-    names, first, robot, counts = _state(path, counts=True)
+    names, first, robot, counts, _ = _state(path, counts=True)
     for n, e in dims.items():
         if count(e) and n not in counts:                     # SolidCraft would take it as mm
             raise Refused(f"{n} = {e} has no unit: write {n}=\"{str(e).strip()} in\" (or deg). Nothing was changed.")
@@ -248,17 +264,27 @@ def _turn(spot: str) -> tuple[str, dict]:
 
 def _measure(path: Path, names: list[str], first: int, robot: str, todo: list, save: Path) -> list[Spot]:
     """Every spot after `todo`, with nothing solved again: what someone typing in the window would see."""
-    body, ends = robot_file(robot).FOLLOWS
-    look = [("sketch.inspect", {"sketch": "Side"}), ("joint.list", {"quiet": True}), ("model.faces", {"body": body})]
-    # the spot on show first, straight after the change: turning to another moves the joints, which would hide one left
-    # behind. It is measured again last, as saved.
-    order = [first, *(i for i in range(len(names)) if i != first), first]
-    steps = [*todo, *look]
-    for i in order[1:]:
-        steps += [_turn(names[i]), *look]
-    got = [r for (c, _), r in zip(steps, run(steps, path, save), strict=True) if c in {n for n, _ in look}]
+    module = robot_file(robot)
+    return _spots(names, first, module, run([*todo, *_looks(names, first, module)], path, save)[len(todo):])
+
+
+def _looks(names: list[str], first: int, module) -> list[tuple[str, dict]]:
+    """What `_spots` reads. The spot on show (`first`) comes first, straight after a change: turning to another moves
+    the joints, which would hide one left behind. It is measured again last, as saved."""
+    look = [("sketch.inspect", {"sketch": "Side"}), ("joint.list", {"quiet": True}),
+            ("model.faces", {"body": module.FOLLOWS[0]})]
+    return look + [c for i in _order(names, first)[1:] for c in (_turn(names[i]), *look)]
+
+
+def _order(names: list[str], first: int) -> list[int]:
+    return [first, *(i for i in range(len(names)) if i != first), first]
+
+
+def _spots(names: list[str], first: int, module, got: list[dict]) -> list[Spot]:
+    body, ends = module.FOLLOWS
     found = []
-    for i, sketch, joints, faces in zip(order, got[::3], got[1::3], got[2::3], strict=True):
+    for n, i in enumerate(_order(names, first)):
+        sketch, joints, faces = got[4 * n:4 * n + 3]                # the fourth is the turn to the next spot
         if sketch["failing"] or sketch["dof"]:
             raise Refused(f"The side view didn't solve (failing: {sketch['failing']}, free: {sketch['dof']}).")
         if joints["errors"] or joints["conflicts"]:
@@ -290,28 +316,118 @@ def face(faces: dict, end: str) -> tuple[float, float]:
     return c[0] / MM, c[2] / MM
 
 
-def _in_spots(names: list[str], job) -> list:
+def _in_spots(names: list, job) -> list:
     with ThreadPoolExecutor(4) as pool:
         return list(pool.map(job, names))
 
 
-def overlaps(path: Path) -> dict[str, list[tuple[str, str, float]]]:
+# --- solids inside each other --------------------------------------------------------------------------------------
+Hits = dict[str, list[tuple[str, str, float]]]
+
+
+def _insides(names: list[str]) -> list[tuple[str, dict]]:
+    """What `_hits` reads: per spot the solids of different parts that are inside each other, then once those of one
+    part, which never move against each other. Asking for all of them at every spot takes 100 times as long."""
+    return [*(c for s in names for c in (_turn(s), ("inspect.interference", {"skip_within": "occurrence"}))),
+            ("inspect.clearance", {}), ("component.list", {})]
+
+
+def _hits(names: list[str], module, got: list[dict]) -> Hits:
+    *spots, within, tree = got
+    of = {b: c["name"] for c in tree["components"] for b in c["bodies"]}
+    welded = {frozenset(w) for w in getattr(module, "WELDED", ())}
+    field = set(module.FIELD.PARTS)
+    unchecked = [*(n for n in within["unchecked"] if of[n["a"]] == of[n["b"]] and of[n["a"]] not in field),
+                 *(n for r in spots[1::2] for n in r["unchecked"])]
+    if unchecked:
+        raise RuntimeError(f"SolidCraft could not check {unchecked[:3]}")
+    if within["truncated"] or any(r["budget_exceeded"] for r in spots[1::2]):
+        raise RuntimeError("SolidCraft did not get through all the solids")
+
+    def told(found: list[dict], same: bool) -> list[tuple[str, str, float]]:
+        return [(i["a"], i["b"], i["volume_mm3"] / MM ** 3) for i in found
+                if (of[i["a"]] == of[i["b"]]) == same and not {of[i["a"]], of[i["b"]]} <= field
+                and frozenset((i["a"], i["b"])) not in welded]
+
+    always = told(within["overlaps"], True)
+    return {s: told(r["interferences"], False) + always for s, r in zip(names, spots[1::2], strict=True)}
+
+
+def overlaps(path: Path) -> Hits:
     """Per spot, the solids that are inside each other (cubic inches): the robot's own, and the robot's with the field.
     The field's own pieces aren't compared. Only these positions: moves.py checks the way between them."""
-    def field(part: dict | None) -> bool:
-        return bool(part) and part["component"] in module.FIELD.PARTS
-
-    def job(spot: str) -> list[tuple[str, str, float]]:
-        r = run([_turn(spot), ("inspect.interference", {})], path)[1]
-        if r["unchecked"]:
-            raise RuntimeError(f"{spot}: SolidCraft could not check {r['unchecked']}")
-        return [(i["a"], i["b"], i["volume_mm3"] / MM ** 3) for i in r["interferences"]
-                if not (field(i["a_part"]) and field(i["b_part"])) and frozenset((i["a"], i["b"])) not in welded]
-
     names, _, robot = _state(path)
-    module = robot_file(robot)
-    welded = {frozenset(w) for w in getattr(module, "WELDED", ())}
-    return dict(zip(names, _in_spots(names, job), strict=True))
+    return _hits(names, robot_file(robot), run(_insides(names), path))
+
+
+# --- many sets of sizes at once ------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Tried:
+    """One set of sizes, drawn in every spot. The design itself stays as it was."""
+    dims: dict[str, str]
+    why: str                    # why it can't be drawn; "": it can
+    spots: list[Spot]
+    hits: Hits                  # as `overlaps` gives them
+
+    @property
+    def clear(self) -> bool:
+        return not self.why and not any(self.hits.values())
+
+
+AT_ONCE = 20                    # sets one SolidCraft process draws
+ASKED, SIZES = 12, 16           # SolidCraft's own limits for `inspect.parameter_variants`: sets, and sizes in each
+
+
+def tried(path: Path, sets: list[dict[str, str]]) -> list[Tried]:
+    """Each set of sizes put into the design by itself, measured as `change` does and looked at as `overlaps` does, many
+    in one SolidCraft run. A set that can't be drawn says why, and leaves the others alone."""
+    path = Path(path)
+    names, first, robot, counts, was = _state(path, counts=True)
+    module, why = robot_file(robot), {}
+    for i, dims in enumerate(sets):
+        if odd := [n for n in dims if n not in was]:
+            why[i] = f"There is no size {', '.join(odd)}."
+        elif bare := [n for n, e in dims.items() if count(e) and n not in counts]:
+            why[i] = f"{bare[0]} = {dims[bare[0]]} has no unit."
+    used = {n: was[n] for dims in sets for n in dims if n in was}   # each set starts from the design's own sizes
+    ask = [i for i in range(len(sets)) if i not in why and 0 < len(sets[i]) <= SIZES]
+    lists = [[{"name": str(i), "set": sets[i]} for i in ask[k:k + ASKED]] for k in range(0, len(ask), ASKED)]
+    asked = run([("inspect.parameter_variants", {"variants": v}) for v in lists], path) if ask else []
+    for r in (r for reply in asked for r in reply["results"]):
+        if not r["ok"]:
+            why[int(r["name"])] = _reason(str(r.get("error") or r.get("diagnostics")))
+
+    def draw(todo: list[int]) -> dict[int, Tried]:
+        looks = [*_looks(names, first, module), *_insides(names), _turn(names[first])]
+        steps = [c for i in todo for c in (("parameters.change", {"changes": {**used, **sets[i]}}), *looks)]
+        done, again = {}, []
+        try:
+            got = run(steps, path)
+        except Failed as e:
+            if len(todo) == 1:
+                return {todo[0]: Tried(sets[todo[0]], _why(e), [], {})}
+            half = len(todo) // 2                                   # one of them stopped the run: find it
+            return draw(todo[:half]) | draw(todo[half:])
+        size, split = len(looks) + 1, len(looks) - 2 * len(names) - 3      # `_insides` and the last turn
+        for k, i in enumerate(todo):
+            mine = got[k * size + 1:(k + 1) * size]
+            try:
+                done[i] = Tried(sets[i], "", _spots(names, first, module, mine[:split]),
+                                _hits(names, module, mine[split:-1]))
+            except Refused as e:
+                if len(todo) == 1:
+                    done[i] = Tried(sets[i], str(e), [], {})
+                else:                               # by itself, so that no other set can have caused it
+                    again.append(i)
+        for i in again:
+            done |= draw([i])
+        return done
+
+    good = [i for i in range(len(sets)) if i not in why]
+    found = {i: Tried(sets[i], text, [], {}) for i, text in why.items()}
+    for some in _in_spots([good[k:k + AT_ONCE] for k in range(0, len(good), AT_ONCE)], draw):
+        found |= some
+    return [found[i] for i in range(len(sets))]
 
 
 # --- looking -------------------------------------------------------------------------------------------------------
