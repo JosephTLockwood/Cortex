@@ -154,6 +154,8 @@ def text(game: str, idea: str, parts: list[str] | None = None) -> str:
         raise side_view.Refused(f"{idea} has no moving part {', '.join(odd)} (it has: {there}).")
     kept = [j for j in moving if not parts or of[j["b"]] in parts]
 
+    # joints that never move alone: the robot file says which, or doesn't say how it moves at all
+    together = getattr(robot, "TOGETHER", ()) if hasattr(robot, "moves") else [j["name"] for j in kept]
     lines, now, poses, moves, notes = [], {}, {s: {} for s in spots}, [], []
     for j in kept:
         on, part, spin = of[j["a"]], of[j["b"]], j["type"] in ("revolute", "planar")
@@ -181,16 +183,17 @@ def text(game: str, idea: str, parts: list[str] | None = None) -> str:
             lines.append(f'    k.move("{j["name"]}", "{"revolute" if spin else "slider"}", "{on}", "{part}", '
                          f'{[round(v, 4) for v in at]}, {[round(v, 4) for v in j["frame_a"]["z"]]}, "{size}")')
         ends = [poses[s][size] for s in spots]
-        if spin and hasattr(robot, "moves") and all(e in sizes for e in ends):
+        if spin and j["name"] not in together and all(e in sizes for e in ends):
             low, high = (f(ends, key=lambda e: sizes[e]["value"]) for f in (min, max))
             if sizes[low]["value"] < sizes[high]["value"]:
                 moves.append((part, j["name"], low, high))
     if not now:                                              # nothing moves: one harmless size to set instead
         now["plate_t"] = ("0.25 in", "every plate")
         poses = {"as drawn": {"plate_t": "0.25 in"}}
-    if not hasattr(robot, "moves") and len(kept) > 1:
-        notes.append("the rough robot doesn't say which joints may turn alone, so MOVES is empty. Joints that only "
-                     "move together: give them one size, and WAY = (that size, from, to), as in bumper_intake.py")
+    if len([j for j in kept if j["name"] in together]) > 1:
+        notes.append(f"nothing says that {', '.join(j['name'] for j in kept if j['name'] in together)} may move alone, "
+                     "so they are not in MOVES. Joints that only move together: give them one size, and WAY = (that "
+                     "size, from, to), as in bumper_intake.py")
     words = _used(commands, robot.FIELD.PARTS)
     names = [n for n in sizes if n != "show" and n in words]
     more = [n for n in sizes if n != "show" and n not in words]

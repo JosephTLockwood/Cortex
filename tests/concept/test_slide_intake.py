@@ -100,6 +100,10 @@ def test_a_plate_in_the_middle_of_a_move_is_found_where_it_is_met(name, tmp_path
         assert hit.start == pytest.approx(share, abs=0.01) and hit.start < hit.end < 1 and hit.volume > 0
     assert [{h.a, h.b} for h in found["down to up"].hits] == [set(next(iter(want)))]        # and nothing else
     assert found["piece to the intake"].clear
+    # the sliding one's known fault (its docstring): the drive shaft is where the ball comes over the bumper
+    rest = [h for h in found["piece in"].hits if {h.a, h.b} != {"Piece", "Over the piece"}]
+    assert [{h.a, h.b} for h in rest] == ([{"Drive shaft", "Piece"}] if name == "slide" else [])
+    assert all(h.start == pytest.approx(0.96, abs=0.01) and h.volume == pytest.approx(1.02, abs=0.05) for h in rest)
 
 
 @needs_solidcraft

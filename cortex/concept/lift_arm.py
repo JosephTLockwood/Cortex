@@ -81,13 +81,17 @@ def parts(d: Design, spots: dict[str, dict]):
     d.part("Robot", ["Base", "Mast"], ground=True)
     d.part("Lift", ["Carriage"])
     d.part("Arm part", ["Hub", "Arm"])
-    _hinge(d, spots)
-    d.slide_up("Lift height", "Robot", "Lift", [0, 0, 0], pick([f"{s}_lift" for s in spots]), "travel")
+    _arm_on_lift(d, spots)
 
 
-def _hinge(d: Design, spots: dict[str, dict]):
-    """The arm on the lift; made while the lift is still where it was drawn."""
+def _arm_on_lift(d: Design, spots: dict[str, dict]):
+    """The lift's slide and the arm's hinge on it. The hinge's circles are drawn while the lift is still where it was
+    drawn, but its joint is made last: with a coral on the arm, SolidCraft lets go of a turn when the lift's joint comes
+    after it."""
     Kit.hinge(d, "Arm angle", "Lift", "Arm part", ("pivot_x", "pivot_low"), pick([f"{s}_angle" for s in spots]))
+    hinge = d.todo.pop()
+    d.slide_up("Lift height", "Robot", "Lift", [0, 0, 0], pick([f"{s}_lift" for s in spots]), "travel")
+    d.todo.append(hinge)
     d.add("joint.limits", joint="Arm angle", min=-90, max=90, quiet=True)
 
 
@@ -122,9 +126,8 @@ def _full(d: Design, spots: dict[str, dict]):
     d.part("Coral part", ["Coral"])
     up = pick([f"{s}_lift" for s in spots])
     d.slide_along("Coral slide", "Arm part", "Coral part", "hold")      # first: made while the arm is still level
-    _hinge(d, spots)
     d.slide_up("Stage height", "Robot", "Stage", [0, 0, 0], f"({up}) / 2", "travel / 2")
-    d.slide_up("Lift height", "Robot", "Lift", [0, 0, 0], up, "travel")
+    _arm_on_lift(d, spots)
 
 
 # --- moves (moves.py checks them)

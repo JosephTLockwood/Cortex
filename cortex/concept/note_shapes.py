@@ -121,7 +121,8 @@ def ring_in(held: tuple[str, str]) -> list[tuple[str, str, str]]:
     lifted = f"asin((lip_z + {RISE} - {low}) / (2 * chord))"
     later = f"asin(({ramp_z(front)} - {low}) / (2 * chord))"
     return [("lip_x - 24 in", low, "0 deg"),
-            ("lip_x - 1.3 in - chord", low, "0 deg"),
+            # 2 in ahead of the plate: from nearer, the straight line up cuts the corner that a real ring rolls round
+            ("lip_x - 2 in - chord", low, "0 deg"),
             (f"lip_x - chord * cos({lifted})", f"{low} + chord * sin({lifted})", lifted),
             (f"{front} - chord * cos({later})", f"{low} + chord * sin({later})", later),
             (f"{SLOPE_START} + chord * cos(ramp)", f"{low} + chord * sin(ramp)", "ramp"),

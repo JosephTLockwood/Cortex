@@ -31,6 +31,7 @@ import importlib
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -325,10 +326,10 @@ def _in_spots(names: list, job) -> list:
 Hits = dict[str, list[tuple[str, str, float]]]
 
 
-def _insides(names: list[str]) -> list[tuple[str, dict]]:
+def _insides(names: list[str], ask: str = "inspect.interference") -> list[tuple[str, dict]]:
     """What `_hits` reads: per spot the solids of different parts that are inside each other, then once those of one
     part, which never move against each other. Asking for all of them at every spot takes 100 times as long."""
-    return [*(c for s in names for c in (_turn(s), ("inspect.interference", {"skip_within": "occurrence"}))),
+    return [*(c for s in names for c in (_turn(s), (ask, {"skip_within": "occurrence"}))),
             ("inspect.clearance", {}), ("component.list", {})]
 
 
@@ -341,7 +342,7 @@ def _hits(names: list[str], module, got: list[dict]) -> Hits:
                  *(n for r in spots[1::2] for n in r["unchecked"])]
     if unchecked:
         raise RuntimeError(f"SolidCraft could not check {unchecked[:3]}")
-    if within["truncated"] or any(r["budget_exceeded"] for r in spots[1::2]):
+    if any(r.get("truncated") or r.get("budget_exceeded") for r in (within, *spots[1::2])):
         raise RuntimeError("SolidCraft did not get through all the solids")
 
     def told(found: list[dict], same: bool) -> list[tuple[str, str, float]]:
@@ -350,14 +351,24 @@ def _hits(names: list[str], module, got: list[dict]) -> Hits:
                 and frozenset((i["a"], i["b"])) not in welded]
 
     always = told(within["overlaps"], True)
-    return {s: told(r["interferences"], False) + always for s, r in zip(names, spots[1::2], strict=True)}
+    return {s: told(r["interferences" if "interferences" in r else "overlaps"], False) + always
+            for s, r in zip(names, spots[1::2], strict=True)}
 
 
 def overlaps(path: Path) -> Hits:
     """Per spot, the solids that are inside each other (cubic inches): the robot's own, and the robot's with the field.
     The field's own pieces aren't compared. Only these positions: moves.py checks the way between them."""
     names, _, robot = _state(path)
-    return _hits(names, robot_file(robot), run(_insides(names), path))
+    return _hits(names, robot_file(robot), _ask(lambda ask: _insides(names, ask), path))
+
+
+def _ask(steps: Callable[[str], list[tuple[str, dict]]], path: Path) -> list[dict]:
+    """The replies to `steps`. The quick question can take minutes over two solids that almost touch; the other one
+    gives the same answer, takes a few times as long and wasn't seen to do that."""
+    try:
+        return run(steps("inspect.interference"), path)
+    except subprocess.TimeoutExpired:
+        return run(steps("inspect.clearance"), path)
 
 
 # --- many sets of sizes at once ------------------------------------------------------------------------------------
@@ -398,17 +409,20 @@ def tried(path: Path, sets: list[dict[str, str]]) -> list[Tried]:
             why[int(r["name"])] = _reason(str(r.get("error") or r.get("diagnostics")))
 
     def draw(todo: list[int]) -> dict[int, Tried]:
-        looks = [*_looks(names, first, module), *_insides(names), _turn(names[first])]
-        steps = [c for i in todo for c in (("parameters.change", {"changes": {**used, **sets[i]}}), *looks)]
+        def steps(ask: str) -> list[tuple[str, dict]]:
+            looks = [*_looks(names, first, module), *_insides(names, ask), _turn(names[first])]
+            return [c for i in todo for c in (("parameters.change", {"changes": {**used, **sets[i]}}), *looks)]
+
         done, again = {}, []
         try:
-            got = run(steps, path)
+            got = _ask(steps, path)
         except Failed as e:
             if len(todo) == 1:
                 return {todo[0]: Tried(sets[todo[0]], _why(e), [], {})}
             half = len(todo) // 2                                   # one of them stopped the run: find it
             return draw(todo[:half]) | draw(todo[half:])
-        size, split = len(looks) + 1, len(looks) - 2 * len(names) - 3      # `_insides` and the last turn
+        size = len(got) // len(todo)
+        split = size - 1 - 2 * len(names) - 3                       # before `_insides` and the last turn
         for k, i in enumerate(todo):
             mine = got[k * size + 1:(k + 1) * size]
             try:

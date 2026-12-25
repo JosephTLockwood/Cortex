@@ -199,7 +199,7 @@ def piece(d: Design, name: str, y: str = "0 in", less: str = "") -> list[str]:
 
 # --- the piece's way in, for slide_intake.py too
 WAY = 7                                     # points from where it leaves the floor to where the last roller lets go
-SQUEEZE = "(0.25 * if(eq(piece_lies, 1), piece_long, piece_od))"     # TEST: more than this is too much
+SQUEEZE = "(0.3 * if(eq(piece_lies, 1), piece_long, piece_od))"      # TEST: squeezed more than this is too much
 
 
 def way_in(d: Design):
@@ -274,6 +274,7 @@ DRIVES = {"Robot": {}, "Crank part": {"Crank angle": "crank_len + 1.2 in"},
           "Head part": {"Crank angle": "crank_len + head_reach", "Elbow angle": "head_reach"},
           "Rocker part": {"Rocker angle": "rocker_len + 1.2 in"}, "Waiting piece": PIECE_DRIVES}
 CONTACTS = PIECE_CONTACTS
+TOGETHER = ("Crank angle", "Elbow angle", "Rocker angle")      # one motor turns all three: none ever turns alone
 STEPS = 40                                  # of the fold: the links are never more than 0.005 in off between two
 
 

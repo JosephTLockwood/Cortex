@@ -275,6 +275,7 @@ class _Check:
                         self.pairs.append((x, y))
         self.gaps: dict[Pair, dict[float, float]] = defaultdict(dict)      # below 0: they share that many mm3
         self.shared: dict[Pair, dict[float, float]] = defaultdict(dict)    # the pairs meant to touch: mm3
+        self.unsure: dict[float, list[Pair]] = {}                          # of those, to be asked another way
 
     # --- how far things go
     def joints(self, t: float) -> Point:
@@ -301,13 +302,19 @@ class _Check:
     # --- measuring
     def look(self, at: dict[float, list[Pair]], touching: bool = False):
         """Measure these pairs at these positions; `touching`: they are contacts, look for one going into the other."""
-        ts, size = sorted(at), TOUCHES if touching else CHUNK
+        self._look(at, "touch" if touching else "gap", TOUCHES if touching else CHUNK)
+        if again := dict(self.unsure):
+            self.unsure.clear()
+            self._look(again, "overlap", TOUCHES)
+
+    def _look(self, at: dict[float, list[Pair]], how: str, size: int):
+        ts = sorted(at)
         jobs = [{t: at[t] for t in ts[i:i + size]} for i in range(0, len(ts), size)]
         with ThreadPoolExecutor(2) as pool:
-            for replies in pool.map(lambda job: self._run(job, touching), jobs):
+            for replies in pool.map(lambda job: self._run(job, how), jobs):
                 self._keep(at, replies)
 
-    def _run(self, at: dict[float, list[Pair]], touching: bool) -> list[tuple[str, float, dict]]:
+    def _run(self, at: dict[float, list[Pair]], how: str) -> list[tuple[str, float, dict]]:
         points = [p for s in self.stretches for p in s]
         size = {j: 1 if j in self.robot.turns else MM for j in points[0]}
         keys = [{**joint_key(j), "points": [[i, p[j] * size[j]] for i, p in enumerate(points)]} for j in points[0]]
@@ -316,16 +323,13 @@ class _Check:
         for t in sorted(at):
             todo.append(("motion.play", {"study": "check", "step": t, "quiet": True}))
             reads.append(("play", t))
-            if at[t] and not touching:
-                todo.append(("inspect.clearance", {"pairs": [list(p) for p in at[t]], "clearance": FAR * MM,
-                                                   "min_volume": SPECK}))
-                reads.append(("gap", t))
-            against = defaultdict(list)
-            for a, b in at[t] if touching else ():
-                against[a].append(b)
-            for a, bs in against.items():
-                todo.append(("inspect.interference", {"bodies": [a], "against": bs}))
-                reads.append((a, t))
+            if at[t] and how != "overlap":
+                todo.append(("inspect.clearance", {"pairs": [list(p) for p in at[t]], "min_volume": SPECK,
+                                                   "clearance": (FAR if how == "gap" else 0) * MM}))
+                reads.append((how, t))
+            for a, b in at[t] if how == "overlap" else ():
+                todo.append(("inspect.interference", {"bodies": [a], "against": [b]}))
+                reads.append((how, t))
         got = run(todo, self.robot.path)[len(self.extra):]
         if got[0].get("warnings"):
             raise RuntimeError(f"{self.moves[0].name}: a joint can't go that far: {got[0]['warnings']}")
@@ -335,6 +339,11 @@ class _Check:
         for kind, t, r in replies:
             if kind == "play":
                 self._reached(t, r)
+            elif kind == "touch" and not r["truncated"]:
+                # not `inspect.interference` for all: it can take minutes over a tube 0.01 in off a plate
+                if r["unchecked"]:
+                    self.unsure[t] = [(n["a"], n["b"]) for n in r["unchecked"]]
+                self._share(t, r["overlaps"])
             elif r.get("truncated") or [n for n in r["unchecked"] if kind != "gap" or n.get("distance_mm") is None]:
                 raise RuntimeError(f"{self.moves[0].name}: SolidCraft could not measure {r['unchecked'][:3]}")
             elif kind == "gap":
@@ -345,9 +354,12 @@ class _Check:
                 for n in r["overlaps"]:
                     self.gaps[self._pair(n)][t] = -n["volume_mm3"]
             else:
-                for n in r["interferences"]:
-                    if n["volume_mm3"] > SPECK:
-                        self.shared[tuple(sorted((n["a"], n["b"])))][t] = n["volume_mm3"]
+                self._share(t, r["interferences"])
+
+    def _share(self, t: float, found: list[dict]):
+        for n in found:
+            if n["volume_mm3"] > SPECK:
+                self.shared[tuple(sorted((n["a"], n["b"])))][t] = n["volume_mm3"]
 
     def _pair(self, n: dict) -> Pair:
         return (n["a"], n["b"]) if (n["a"], n["b"]) in self.gaps else (n["b"], n["a"])
@@ -467,7 +479,7 @@ def check(path: Path | Robot, only: str = "", moves: list[Move] | None = None) -
 # --- telling --------------------------------------------------------------------------------------------------------
 def say(h: Hit) -> str:
     at = ", ".join(f"{j.lower()} {v:.1f}" for j, v in h.where.items())
-    how = f"goes into (up to {h.volume:.2f} cu in)" if h.volume else "touches"
+    how = f"goes into (up to {h.volume:.{2 if h.volume >= 0.01 else 4}f} cu in)" if h.volume else "touches"
     return (f"{h.a} {how} {h.b}, from {h.start:.0%} to {h.end:.0%} of the way (first at {at})"
             + (f". ACCEPTED by the team: {h.accepted}" if h.accepted else ""))
 

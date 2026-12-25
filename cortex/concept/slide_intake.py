@@ -4,6 +4,11 @@ each rail, so both sides move together. No game is named here. See side_view.py 
 
 Drawn with the intake down. `<spot>_back` is how far it has slid back up the rails. `slope` is how steep they are: the
 first roller has to pass over the bumper's top corner, and that is what decides it.
+
+KNOWN FAULT, for the team to decide: the drive shaft is in the piece's way. It crosses the whole robot 10.4 in up and
+8.7 in ahead of the middle, just where a 5.9 in ball comes over the bumper: about 1.0 cu in of the ball goes into it on
+the last 4 % of "piece in", after the last roller has let go. The ball can't drop in front of it either: only 4.1 in is
+free between the shaft and the frame's front. It is left as a hit, not hidden.
 """
 
 from cortex.concept import over_bumper as fold
