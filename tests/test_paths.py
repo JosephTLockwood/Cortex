@@ -17,7 +17,7 @@ def test_init_makes_a_work_folder_with_5712_defaults(tmp_path):
 
 
 def test_init_keeps_what_is_there(tmp_path):
-    paths.init_work(tmp_path, team=1234, document="https://cad.onshape.com/documents/x/w/y")
+    paths.init_work(tmp_path, team=1234)
     toml = tmp_path / "cortex.local.toml"
     assert "number = 1234" in toml.read_text(encoding="utf-8")
     marker = next((tmp_path / "games").rglob("markers.yaml"))
@@ -31,7 +31,7 @@ def test_init_keeps_what_is_there(tmp_path):
 def test_work_folder_found_from_inside(tmp_path, monkeypatch):
     monkeypatch.delenv("CORTEX_WORK", raising=False)
     (tmp_path / "cortex.local.toml").write_text("", encoding="utf-8")
-    inner = tmp_path / "featurescript" / "concepts"
+    inner = tmp_path / "robots" / "ideas"
     inner.mkdir(parents=True)
     assert paths.find_work(inner) == tmp_path.resolve()
     monkeypatch.setenv("CORTEX_WORK", str(inner))

@@ -1,7 +1,7 @@
 [project]
 name = "cortex"
 version = "0.1.0"
-description = "FRC robot CAD in Onshape through the browser: FeatureScripts, the placer, and the ratio and gain calculators."
+description = "FRC robot CAD in SolidCraft: game packs, rough robots, and belt, chain, motor and strength sums."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = []

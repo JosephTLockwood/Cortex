@@ -7,13 +7,6 @@ name = "Hemlock Gray Matter"
 # custom part numbers are <part_prefix>-<season>-<subsystem>-<nn>
 part_prefix = "5712"
 
-[onshape]
-# the Onshape workspace (company or team) members sign in to
-workspace = "FRC Team 5712"
-# the Feature Studios game documents import, and the version to import (docs/pins.md); public
-library_document = "37cb9ebabbd2a1ca1883ba26"
-library_version = "L1.9"
-
 [robot]
 # the only motors concepts and detail may use
 motors = ["Kraken X60", "Kraken X44"]
@@ -26,5 +19,5 @@ fabrication = ["laser", "3D print", "router", "CNC"]
 
 [design]
 # "custom": our blocks, laser-cut plates and printed parts, bespoke where it helps.
-# "cots": tube construction and COTS mechanisms only (not built yet: docs/plan_onshape.md). A concept's brief can override.
+# "cots": tube construction and COTS mechanisms only (not built yet). A concept's brief can override.
 mode = "custom"
