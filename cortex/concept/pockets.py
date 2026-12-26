@@ -3,7 +3,8 @@
 Everything that has to stay is a line or a point with a width: the outer wall along the plate's outline, a ring round
 each hole, a rib between two places. The middle of a round cutter of the corner radius may go wherever it stays clear of
 all of them. Its path round such a room is straight lines and arcs, and so is the pocket it leaves: no wall can come out
-thinner than asked, and no corner sharper. `measure` looks at that again, on the finished shapes.
+thinner than asked, and no corner sharper. `measure` looks at that again, on the finished shapes. No hole hangs on one
+side only (`one_sided`).
 
 It knows nothing of loads: a person has to look a plate over before it is cut. Inches.
 """
@@ -20,6 +21,7 @@ Point = tuple[float, float]
 Shape = tuple                                            # (centre, radius), or a list of corners
 EPS = 1e-6
 SPECK = 0.003                                            # an edge shorter than this is left out: CAD would bend it
+OPEN = 0.6                                               # a hole with more of its way round open hangs on one side
 STEP = 0.25                                              # how far apart the places are that are tried for a rib's end
 
 
@@ -421,10 +423,14 @@ def pockets(rim: list[Point], holes: list[tuple[Point, float]], cuts: list[list[
         mid = tuple(sum(p[i] for p in corners) / len(corners) for i in (0, 1))
         spots.append((mid, min(math.dist(mid, p) for p in corners) + wall))
     room.held = {_tidy(c) for c, _ in spots}
+    openings = [(c, r + s.hole) for c, r in holes]
+    openings += [(c, max(math.dist(c, p) for p in corners) + s.hole)
+                 for (c, _), corners in zip(spots[len(spots) - len(flat) - len(cuts):], cuts, strict=False)]
     room.loop(rim, s.edge + s.corner)
     middles = [c for c in _groups(spots, 2 * s.corner) if inside(c, rim)]
     for a, b in ribs(rim, middles, room, s.apart):
         room.band(a, b, s.rib / 2 + s.corner)
+    tried: list = []
     for _ in range(30):
         found = [_grown(p, s.corner) for p in _sure(room)]
         big, loose = [x for x in found if area(x) > 0], [x for x in found if area(x) < 0]
@@ -433,7 +439,12 @@ def pockets(rim: list[Point], holes: list[tuple[Point, float]], cuts: list[list[
         found = [x for x in big if area(x) >= s.least]
         out += [(gap(a, b), 1) for a, b in _thin(found, s)]
         if not out:
-            return [_clean(x) for x in found]
+            more = [r for r in one_sided(found, openings) if r not in tried]
+            if not more:
+                return [_clean(x) for x in found]
+            tried += more
+            for a, b in more:                            # a hole held from one side only: a rib across its open side
+                room.band(a, b, s.rib / 2 + s.corner)
         for (d, p, q), across in out:
             m, by = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), s.rib + s.corner + (0 if across else d / 2)
             u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d) if d > 1e-3 else (0.0, 0.0)
@@ -475,6 +486,31 @@ def _thin(found: list[Loop], s: Settings) -> list[tuple[Loop, Loop]]:
 
 
 # -------------------------------------------------------------------------------------------------- looking at it again
+def one_sided(found: list[Loop], openings: list[tuple[Point, float]]) -> list[tuple[Point, Point]]:
+    """The holes with nothing on more than OPEN of the way round them, so they hang on one side: each as (its middle,
+    the first solid place across the middle of its open side). `openings`: (middle, radius with its wall)."""
+    shapes = [(box(x), dots(x, 0.05).tolist()) for x in found]
+
+    def cut(p: Point) -> bool:
+        return any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] and inside(p, x) for b, x in shapes)
+    out, n = [], 72
+    for c, r in openings:
+        at = [(c[0] + (r + 0.06) * math.cos(math.tau * i / n), c[1] + (r + 0.06) * math.sin(math.tau * i / n))
+              for i in range(n)]
+        held = [i for i, p in enumerate(at) if not cut(p)]
+        if not held:                                     # `_around` sees to a piece that falls out
+            continue
+        wide, first = max((((b - a - 1) % n + 1, a) for a, b in zip(held, held[1:] + held[:1], strict=True)))
+        if wide <= OPEN * n:
+            continue
+        way = math.tau * (first + wide / 2) / n
+        far = r + 0.06
+        while cut((c[0] + far * math.cos(way), c[1] + far * math.sin(way))):
+            far += 0.05
+        out.append((c, (c[0] + far * math.cos(way), c[1] + far * math.sin(way))))
+    return out
+
+
 def ring(c: Point, r: float) -> Loop:
     return [Arc(c, r, 0.0, math.tau)]
 

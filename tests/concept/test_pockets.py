@@ -60,6 +60,24 @@ def test_a_hole_that_nothing_would_hold_gets_a_rib():
     assert not any(pockets.inside(hole[0], [tuple(p) for p in pockets.dots(x).tolist()]) for x in found)
 
 
+def test_no_hole_hangs_on_one_side(monkeypatch):
+    """A hole just off a solid strip got one short stem down to it; now a rib holds it from the other side too."""
+    strip, hole = [(-5, -5), (5, -5), (5, -3), (-5, -3)], ((0.0, -2.4), 0.1)
+    alone = [pockets.ring((0.0, 0.0), 2.0)]
+    assert pockets.one_sided(alone, [((0.0, 0.0), 1.0)]) == []          # it falls out: another rule sees to that
+    (c, end), = pockets.one_sided(alone, [((1.6, 0.0), 0.5)])           # held on its right only
+    assert c == (1.6, 0.0) and end == pytest.approx((-2.0, 0.0), abs=0.08)
+    assert hung(pockets.pockets(square(5), [hole], [], [strip], S), [hole], S) == []
+    monkeypatch.setattr(pockets, "one_sided", lambda *_: [])
+    found = pockets.pockets(square(5), [hole], [], [strip], S)
+    monkeypatch.undo()
+    assert len(hung(found, [hole], S)) == 1                             # what it was like without the rule
+
+
+def hung(found, holes, s):
+    return pockets.one_sided(found, [(c, r + s.hole) for c, r in holes])
+
+
 def open_by(found):
     """The widest gap in any pocket's edge. One of 0.0001 in, and SolidCraft left the whole pocket out."""
     return max(math.dist(p.b, q.a) for x in found for p, q in zip(x, x[1:] + x[:1], strict=True))
@@ -93,7 +111,7 @@ def test_no_wall_is_thinner_than_asked_on_any_plate(seed):
     for s in (S, dataclasses.replace(S, rib=0.3, edge=0.15, corner=0.0625, apart=1.5, least=0.1)):
         found = pockets.pockets(rim, holes, [], [], s)
         assert found and min(math.dist(p.a, p.b) for x in found for p in x) >= pockets.SPECK
-        assert open_by(found) < 1e-8
+        assert open_by(found) < 1e-8 and hung(found, holes, s) == []
         good(found, rim, holes, s=s)
         rings = [[tuple(p) for p in pockets.dots(x).tolist()] for x in found]
         assert not any(pockets.inside(c, x) for c, _ in holes for x in rings)
@@ -192,6 +210,7 @@ def test_real_plates_of_the_arm_drive(light, body):
     q = light.pocketed[body]
     assert light.problems == []
     good(q.found, q.rim, q.holes, q.solid)
+    assert hung(q.found, q.holes, q.settings) == []
 
 
 @needs_app
@@ -200,6 +219,7 @@ def test_a_real_tower_of_the_intake():
         k = bumper_intake.build(sizes=bumper_intake.rough("crescendo_2024"))
     q = k.pocketed["Tower left"]
     good(q.found, q.rim, q.holes, q.solid)
+    assert hung(q.found, q.holes, q.settings) == []
     assert k.problems == [] and len(q.found) > 10 and open_by(q.found) < 1e-8
 
 
