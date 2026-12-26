@@ -138,6 +138,10 @@ def build(values: dict[str, float] | None = None, sizes: dict[str, float] | None
     k.tightener("Frame", run, (0, -1, 0), "Hinge plate left", 2.42)
     for part in ("Arm plate", "Hinge plate"):
         k.alike(f"{part} left", f"{part} right")
+    # only when it is made with pockets. Whole where the stops push on the arm's edges
+    edges = [(world(f"{LOW_AT} in", "-1.67 in"), 0.6), (world(f"{HIGH_AT} in", "1.25 in"), 0.6)]
+    k.pocket(["Arm plate left", "Arm plate right"], hinge, edges)
+    k.pocket(["Hinge plate left", "Hinge plate right"], hinge)
 
     # --- the parts list
     k.own("Arm", "Arm plates", ["Arm plate left", "Arm plate right"], f"{SEASON}-01", "Arm plate, 1/4 in")

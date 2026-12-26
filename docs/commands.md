@@ -56,6 +56,19 @@ uv run python -m cortex.concept.real_check my_arm FILE.sc --full     # before an
 uv run python -m cortex.concept.bumper_intake build --game <id>      # the 4-bar intake over the bumper
 ```
 
+```
+uv run python -m cortex.concept.start make arm_drive --pockets          # a copy with windows cut in its plates, to save weight
+uv run python -m cortex.concept.start make arm_drive --pockets rib=0.25in apart=2in      # with other settings
+uv run python -m cortex.concept.start make arm_drive --again FILE.sc    # after a changed size: the pockets cut again
+uv run python -m cortex.concept.bumper_intake build --game <id> --pockets                # the intake's towers
+```
+
+Pockets go in the plates whose file calls `k.pocket(...)`, and only in a copy made with `--pockets`. The copy goes in a
+folder of its own (`arm_drive_pockets/`). The settings are sizes in the design (`pocket_rib` and so on; `POCKETS` in
+`kit.py` says what each is). Material stays round every hole and under everything that lies on the plate; name anything
+else in `keep`. The pockets don't follow a changed size by themselves: `real_check` then says to cut them again.
+**It knows nothing of loads: a person looks every pocketed plate over before it is cut.**
+
 `start new --parts "Arm part"` takes only some of the rough robot's moving parts. `real_check` takes the mechanism's
 file name (`arm_drive`, `bumper_intake` or your own in `robots/`). The intake is written to `.cache/intake/<id>/`.
 
@@ -78,7 +91,8 @@ uv run python -m cortex.paths --sync           # copy new game pack files from t
     and search), `weights.py` (each idea's weights and motors), `guesses.py` (what to test first), one file per robot
     (`low_arm.py`, `lift_arm.py`, ...) and one per field (`note_field.py`, `reef_shapes.py`), `robot_shapes.py`
     (the frame and other shared shapes);
-  - real mechanisms: `kit.py` (joints that bring their own holes and bolts), `stock.py` (part sizes), `start.py`,
+  - real mechanisms: `kit.py` (joints that bring their own holes and bolts), `pockets.py` (windows in a
+    plate, plain geometry), `stock.py` (part sizes), `start.py`,
     `real_check.py`, and the examples `arm_drive.py` and `bumper_intake.py`. `belt_elevator.py` is older and places
     its parts itself;
   - game data: `pack.py`, `brief.py`, `quotes.py`, `field/`; `flight/fly.py` says whether a thrown piece gets into

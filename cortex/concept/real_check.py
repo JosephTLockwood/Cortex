@@ -16,6 +16,8 @@ turn, the size that is the roller's diameter). What these say is a note, never a
 
 `loads(k)`: its load list, the 5 to 10 parts that carry force, as `strength.Load`s worked out from the sizes. Less than
 twice as strong as needed is a fault, unless the sum rests on a guess: then it says LOOK and a person decides.
+Pockets (`Kit.pocket`): every rib and wall is measured on the plate as it is in the design, nothing may lie over one,
+and it says when a size has changed since they were cut.
 `wires(k)`: how much slack its wires need at each joint, as `wires.Loop`s. Their room is drawn with `Kit.wire` and
 `Kit.wire_loop`, and checked against every part like any other.
 """
@@ -25,6 +27,7 @@ import argparse
 import itertools
 import math
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -212,6 +215,63 @@ def wired(r: Report, k: Kit, mechanism):
         r.notes.append(f"wires, {loop}")
 
 
+LOADS = ("LOOK at the pockets yourself: nothing here knows what loads a plate carries, and no sum here is for a plate "
+         "with ribs. A person has to look every pocketed plate over before it is cut")
+
+
+def lighter(k: Kit, files: dict[str, Path]) -> list[str]:
+    """What the pockets save, from the laser files, and always what they don't know."""
+    out = []
+    for body, path in files.items():
+        if q := k.pocketed_as(body):
+            _, cut = kit.as_cut(q, path)
+            axis = k.flat[q.bodies[0]][0]
+            thick = abs(k.num(k.face(q.bodies[0], axis, 1)) - k.num(k.face(q.bodies[0], axis, -1)))
+            before, after = (v * thick * DENSITY[k.materials.get(body, "6061-T6")] for v in (cut.before, cut.after))
+            w = cut.walls
+            if not cut.pockets:
+                out.append(f"{body}: too little room for a pocket, left solid ({before:.2f} lb)")
+                continue
+            out.append(f"{body}, {cut.pockets} pockets: {before:.2f} lb before, {after:.2f} after, "
+                       f"{before - after:.2f} less ({1 - after / before:.0%}), times {len(q.bodies)}. "
+                       f"Thinnest rib {w['rib']:.3f} in, outer wall {w['edge']:.3f}, wall round a hole {w['hole']:.3f}")
+    return [*out, LOADS] if out else []
+
+
+def windows(r: Report, k: Kit, mechanism, design: Path):
+    """The pockets as they really are in the design: their walls, measured on the plate's face, and whether anything
+    lies over one. For the second, each pocket gets a block a little thicker than the plate, for this look only."""
+    rest = ("parameters.change", {"changes": mechanism.REST})
+    with tempfile.TemporaryDirectory() as tmp:
+        files, todo = {}, [rest]
+        for body in (b for q in k.pocketed.values() for b in q.bodies):
+            axis, files[body] = k.flat[body][0], Path(tmp) / f"{len(files)}.dxf"
+            at = kit.put_in(axis, k.clear_spot(body), k.num(k.face(body, axis, 1)))
+            todo.append(("file.export_face_dxf", {"body": body, "point": [v * MM for v in at],
+                                                  "path": str(files[body])}))
+        run(todo, design)
+        r.bad += [f"{body}: {b}" for body, f in files.items() for b in kit.as_cut(k.pocketed_as(body), f)[0]]
+        r.notes += lighter(k, {q.bodies[0]: files[q.bodies[0]] for q in k.pocketed.values()})
+    blocks, over = Kit(values=k.v), {}
+    for body in files:
+        q, axis = k.pocketed_as(body), k.flat[body][0]
+        if q.found:
+            lo, hi = k.spans[body][axis]
+            name = f"Over {body}"
+            blocks.windows(name, q.found, tuple(kit.inch(v) for v in q.at), axis,
+                           (kit.off(lo, -1, 2 * kit.TOUCH), kit.off(hi, 1, 2 * kit.TOUCH)), operation="new",
+                           body_name=name)
+            over |= {name if i == 0 else f"{name} ({i + 1})": body for i in range(len(q.found))}
+    if over:
+        got = run([rest, *blocks.todo, ("inspect.interference", {"bodies": sorted(over), "against": "*"})], design)[-1]
+        for h in got["interferences"]:
+            block, other = (h["a"], h["b"]) if h["a"] in over else (h["b"], h["a"])
+            if other not in over and h["volume_mm3"] > SPECK:
+                r.bad.append(f"{over[block]}: {other.split('@')[0].strip(chr(34))} lies over one of its pockets: name "
+                             "that place in the `keep` of its `pocket`")
+        r.bad += [f"{over.get(h['a'], h['a'])}: a pocket could not be checked" for h in got["unchecked"]]
+
+
 # --------------------------------------------------------------------------------------------- what stands in the file
 def standing(tree: dict) -> dict[int, tuple[str, tuple[float, ...]]]:
     """The bought parts really in the design: occurrence: (name, place in inches)."""
@@ -340,6 +400,9 @@ def check(mechanism, design: Path, full: bool = False, say=lambda line: None) ->
     for (name, pose), got in zip(mechanism.POSES.items(), run(todo, design)[1::2], strict=True):
         look(r, k, made, name, pose, got, design)
     say(f"moving parts in {len(mechanism.POSES)} positions: {time.time() - start:.0f} s")
+    if k.pocketed:
+        windows(r, k, mechanism, design)
+        say(f"pockets: {time.time() - start:.0f} s")
     if full:
         where, pose = next(iter(mechanism.POSES.items()))    # not as drawn: that may be a place it can't get to
         looks = [(f"everything, {where}", pose, {"min_volume": SPECK})]

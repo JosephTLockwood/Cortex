@@ -2,6 +2,8 @@
 
     uv run python -m cortex.concept.start new --game <id> --idea <name> --name my_arm [--parts "Arm part"]
     uv run python -m cortex.concept.start make my_arm [--out FOLDER]        # the design, laser files, parts list
+    uv run python -m cortex.concept.start make my_arm --pockets [rib=0.2in] # the same as a copy with lighter plates
+    uv run python -m cortex.concept.start make my_arm --again FILE.sc       # a pocketed one, after a changed size
     uv run python -m cortex.concept.real_check my_arm FOLDER/my_arm.sc
 
 `new` writes `robots/<name>.py` in the work folder: every size of the rough robot with what it is, each moving part, the
@@ -13,6 +15,7 @@ marked place. The sizes are read from the idea file each time, so a change there
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import keyword
 import re
@@ -21,7 +24,7 @@ import textwrap
 from pathlib import Path
 
 from cortex import paths
-from cortex.concept import kit, pack, robot_shapes, side_view
+from cortex.concept import kit, pack, real_check, robot_shapes, side_view
 from cortex.concept.kit import ROOM, Kit
 from cortex.concept.sc_design import MM, inches, run
 
@@ -73,18 +76,47 @@ def chassis(k: Kit, under: bool = False):
     k.add("appearance.assign", bodies=made, color=ROOM, opacity=0.25)
 
 
-def make(mechanism, name: str, out: Path, lib: Path, sizes: dict[str, float] | None = None) -> Kit:
-    """A mechanism's design with its bought parts, the flat parts' files and the parts list, in the folder `out`."""
+def make(mechanism, name: str, out: Path, lib: Path, sizes: dict[str, float] | None = None,
+         like: Path | None = None) -> Kit:
+    """A mechanism's design with its bought parts, the flat parts' files and the parts list, in the folder `out`.
+    `like`: with the sizes that this design has now, typed in SolidCraft or not, and its pockets cut again."""
     out.mkdir(parents=True, exist_ok=True)
     plates, whole = out / f"{name}_plates.sc", out / f"{name}.sc"
-    run((mechanism.build(sizes=sizes) if sizes else mechanism.build()).todo, None, plates)
+    new = {"sizes": sizes} if sizes else {}
+    run(redrawn(mechanism, like) if like else mechanism.build(**new).todo, None, plates)
     k = kit.fit(mechanism.build, plates, whole, lib, mechanism.REST, getattr(mechanism, "SET_UP", None))
     plates.unlink()
     if k.flat:
-        k.problems += kit.misread(k, kit.lasers(k, whole, out / "laser", mechanism.REST))
+        files = kit.lasers(k, whole, out / "laser", mechanism.REST)
+        k.problems += kit.misread(k, files)
+        k.notes += real_check.lighter(k, files)
     if k.bom["rows"]:
         kit.parts_list(k, out / "parts.csv")
     return k
+
+
+def settings(given: list[str] | None):
+    """What `--pockets` was given, such as rib=0.2in: kits made inside this get pockets. None: they don't."""
+    if given is None:
+        return contextlib.nullcontext()
+    pairs = [g.partition("=") for g in given]
+    if odd := [n for n, _, v in pairs if n not in kit.POCKETS or not v]:
+        raise side_view.Refused(f"No such pocket setting: {', '.join(odd)}. There are: {', '.join(kit.POCKETS)}, each "
+                                "written as rib=0.2in.")
+    return kit.lighter(**{n: v for n, _, v in pairs})
+
+
+def redrawn(mechanism, design: Path) -> list[tuple[str, dict]]:
+    """The commands that draw a mechanism again with every size as this design has it."""
+    *_, listed = run([("parameters.change", {"changes": mechanism.REST}), ("parameters.list", {"filter": "user"})],
+                     design)
+    old = {p["name"]: p for p in listed["parameters"] if not p["name"].startswith("pockets_")}
+    k = mechanism.build({n: v for n, v in inches(listed).items() if n in old})
+    named = [(c, p) for c, p in k.todo if c == "parameters.add" and p["name"] not in old]
+    sizes = [("parameters.add", {"name": n, "expression": p["expression"], "comment": p.get("comment") or "",
+                                 **({} if p["unit"] in ("mm", "in", "deg") else {"unit": p["unit"] or ""})})
+             for n, p in old.items()]
+    return [*sizes, *named, *((c, p) for c, p in k.todo if c != "parameters.add")]
 
 
 # --------------------------------------------------------------------------------------------- writing the start file
@@ -276,6 +308,9 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("make", help="the design with its bought parts, laser files and parts list")
     b.add_argument("name")
     b.add_argument("--out", type=Path)
+    b.add_argument("--pockets", nargs="*", metavar="SETTING=SIZE",
+                   help=f"lighter plates, in a folder of its own; settings: {', '.join(kit.POCKETS)}")
+    b.add_argument("--again", type=Path, metavar="FILE.sc", help="with this design's sizes, its pockets cut again")
     a = p.parse_args(argv)
     try:
         if a.what == "new":
@@ -283,12 +318,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{file}\nIts sizes, moving parts, joints and positions are in. Next: its plates, at the marked "
                   "place.")
             return 0
-        out = a.out or paths.WORK / ".cache" / "real" / a.name
-        k = make(side_view.robot_file(a.name), a.name, out, paths.WORK / ".cache" / "real" / "lib")
+        real = paths.WORK / ".cache" / "real"
+        out = a.out or (a.again.parent if a.again else real / (a.name if a.pockets is None else f"{a.name}_pockets"))
+        with settings(a.pockets):
+            k = make(side_view.robot_file(a.name), a.name, out, real / "lib", like=a.again)
     except side_view.Refused as e:
         print(e)
         return 1
-    print("\n".join(f"FIX: {b}" for b in k.problems) or "nothing to fix")
+    print("\n".join([*(n for n in k.notes if "pocket" in n), *(f"FIX: {b}" for b in k.problems)]) or "nothing to fix")
     print(f"{out / f'{a.name}.sc'}: {len(k.flat)} flat parts of ours, {len(k.items)} bought parts")
     return 1 if k.problems else 0
 

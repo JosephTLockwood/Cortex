@@ -12,6 +12,7 @@ faces y, (y, z) on one that faces x, (x, y) on one that faces z. The part tables
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import itertools
 import math
@@ -21,8 +22,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+import numpy as np
+
 from cortex.calc.parts import table
-from cortex.concept import stock
+from cortex.concept import pockets, stock
 from cortex.concept.sc_design import MM, SIDE, Design, inches, run
 
 PLATE, TUBE, CHAIN, ROOM, WIRES = "#3f7fbf", "#9aa0a6", "#3c3c3c", "#6b7280", "#e8590c"
@@ -133,6 +136,35 @@ EXTENT = {"1/2 hex bearing": (stock.FLANGE_T - stock.BEARING_W, stock.FLANGE_T),
           "retaining ring": (0, RING_T), "16T sprocket": (-HUB / 2, HUB / 2), "24T pulley": (0, PULLEY_W),
           "36T gear": (0, 0.5), "flex wheel": (0, FLEX_W), "roller plug": (0, PLUG_W)}
 LONG = {**{n: length for length, n in stock.HEX_SPACERS.items()}, **{n: length for length, n in stock.SPACERS.items()}}
+
+
+def feet(family: str, length: float | None) -> list[tuple[float | list[tuple[float, float]], float, float]]:
+    """What a bought part covers of a plate it lies against: how far out from its middle, or the corners of its box, and
+    from where to where along its own z. A shaft covers nothing: it goes through a hole."""
+    def rect(x: float, y: float) -> list[tuple[float, float]]:
+        return [(-x / 2, -y / 2), (x / 2, -y / 2), (x / 2, y / 2), (-x / 2, y / 2)]
+
+    m = {"Kraken X60": stock.X60, "Kraken X44": X44}.get(family)
+    if m:
+        return [(m["over_bump"] - m["d"] / 2, -m["long"], 0)]
+    if family == "PlanetaryX":
+        return [(rect(*stock.PX["size"]), -length, 0)]
+    if family == "corner block":
+        s = BLOCK["size"]
+        return [([(-s, -s), (0, -s), (0, 0), (-s, 0)], 0, BLOCK["high"])]
+    wide = {"#10-32 button screw": (stock.HEAD_D / 2, stock.HEAD_H),
+            "#10-32 Nylock": (stock.NUT_AF / math.sqrt(3), stock.NUT_H),
+            "1/2 hex bearing": (stock.FLANGE_D / 2, stock.FLANGE_T), "R3 bearing": (IDLER[0] / 2, IDLER[1]),
+            "1/4-20 end screw": (END_SCREW[0] / 2, END_SCREW[1]), "#10 spacer": (0.1875, length or 0),
+            "1/2 hex spacer": (0.375, length or 0), "shaft collar": (0.5, COLLAR_W),
+            "retaining ring": (0.305, RING_T), "24T pulley": (PULLEYS[24][1] / 2, PULLEY_W),
+            "12T pulley": (PULLEYS[12][1] / 2, PULLEY_W), "36T gear": (0.95, GEAR_W),
+            "flex wheel": (FLEX_D / 2, FLEX_W),
+            "roller tube": (TUBE_OD / 2, length or 0), "roller plug": (TUBE_ID / 2, PLUG_W),
+            "54T sprocket": (2.2212, TOOTH)}
+    if family == "16T sprocket":
+        return [(HUB, -HUB / 2, HUB / 2)]
+    return [(wide[family][0], 0, wide[family][1])] if family in wide else []
 
 
 def family(name: str) -> tuple[list, dict[str, float]]:
@@ -247,6 +279,45 @@ class ChainRun:
                 f"({self.big[1]} + ({along}) * sin({way}) + {r} * cos({way}))")
 
 
+# How a plate is pocketed. PROPOSED, the lead has not settled them (2026-12-25). name: (expression, what it is)
+POCKETS = {
+    "rib": ("0.1875 in", "pockets: a rib's width"),
+    "edge": ("0.25 in", "pockets: the wall along the plate's outline"),
+    "hole": ("0.1875 in", "pockets: the wall round every hole"),
+    "corner": ("0.125 in", "pockets: the radius in their corners"),
+    "least": ("0.5", "pockets: the smallest one, square inches"),
+    "apart": ("3 in", "pockets: about how far apart ribs meet"),
+}
+AGAIN = "Make the design again, or have its pockets cut again: they don't follow by themselves"
+TOUCH = 0.01                                             # in: closer than this to a plate lies against it
+LIGHTER: list[dict[str, str]] = []                       # inside `lighter`: the settings it was given
+
+
+@contextlib.contextmanager
+def lighter(**settings: str):
+    """Kits made in here get pockets, wherever their file calls `pocket`: `with kit.lighter(rib="0.2 in"): ...`."""
+    if odd := sorted({*settings} - {*POCKETS}):
+        raise KeyError(f"no such pocket setting: {', '.join(odd)}")
+    LIGHTER.append(settings)
+    try:
+        yield
+    finally:
+        LIGHTER.pop()
+
+
+@dataclass(frozen=True)
+class Pocketed:
+    """A plate's pockets, and what they were worked out from: measured from `at`, which is where they are in inches."""
+    bodies: list[str]
+    at: tuple[float, float]
+    found: list
+    rim: list
+    holes: list
+    cuts: list
+    solid: list
+    settings: pockets.Settings
+
+
 class Kit(Design):
     """Our own parts, and the joints between them with everything they need. `values` are a design's sizes as they are
     now; without them the sizes are worked out from `dims`, name: (expression, what it is)."""
@@ -268,6 +339,12 @@ class Kit(Design):
         self.threads: set[tuple[str, str]] = set()       # (a screw's joint, the body it is screwed into)
         self.extras: list[tuple[str, int, str]] = []     # (part number, how many, what): bought, but not drawn
         self.cuts = 0
+        self.exact: dict[str, dict[tuple, tuple]] = defaultdict(dict)       # body: a hole's middle and size, unrounded
+        self.openings: dict[str, dict[tuple, list]] = defaultdict(dict)     # and a cut's corners
+        self.pocketed: dict[str, Pocketed] = {}          # the first body of each lot that `pocket` was called for
+        if values is None and LIGHTER:
+            mine = {f"pocket_{n}": (LIGHTER[-1].get(n, e), what) for n, (e, what) in POCKETS.items()}
+            dims = {**(dims or {}), **mine}
         for name, (text, what) in (dims or {}).items():
             self.parameter(name, text, what)
             if values is None:
@@ -347,6 +424,7 @@ class Kit(Design):
         if key in self.made[body]:
             return
         self.made[body][key] = lambda other: self.hole(other, c, d, axis)
+        self.exact[body][key[1:]] = (self.num(c[0]), self.num(c[1])), self.num(d)
         lo, hi = self.spans[body][axis]
         self.add("solid.cylinder", base=list(put_in(axis, c, f"({lo}) - 0.01 in")), axis="XYZ"[axis],
                  height=f"({hi}) - ({lo}) + 0.02 in", diameter=d, operation="cut", targets=[body])
@@ -359,6 +437,7 @@ class Kit(Design):
         if key in self.made[body]:
             return
         self.made[body][key] = lambda other: self.cut(other, outline, axis)
+        self.openings[body][key] = outline
         self.cuts += 1
         (plane, sign), (lo, hi) = PLANES[axis], self.spans[body][axis]
         self.add("sketch.create", plane=plane, name=f"{body} cut {self.cuts}", offset=f"{sign}({middle((lo, hi))})")
@@ -389,6 +468,100 @@ class Kit(Design):
                     self.made[other][key] = self.made[other].pop(("hole", *key[1:]))
             if new:
                 self.notes.append(f"{other}: {len(new)} holes and cuts only used in {one} (both are the same part)")
+
+    # ------------------------------------------------------------------------------------ pockets, to save weight
+    def seats(self, body: str) -> list:
+        """Where something lies against a flat part, on either side of it: bolt heads, nuts, bearings, spacers, our own
+        plates and tubes. Each a (middle, radius) or its corners. What only `there` knows of has no size here."""
+        k = self.flat[body][0]
+        low, high = (self.num(e) for e in self.spans[body][k])
+        out: list = []
+        for p in self.items:
+            if axis_of(p.way)[0] != k:
+                continue
+            at = [self.num(e) if isinstance(e, str) else e for e in p.at]
+            m = p.matrix()
+            for shape, *ends in feet(p.family, p.length or LONG.get(p.row)):
+                a, b = sorted(at[k] + p.way[k] * e for e in ends)
+                if a < high + TOUCH and b > low - TOUCH:
+                    if isinstance(shape, list):
+                        out.append([tuple(at[j] + x * m[4 * j] + y * m[4 * j + 1] for j in range(3) if j != k)
+                                    for x, y in shape])
+                    else:
+                        out.append((tuple(v for j, v in enumerate(at) if j != k), shape))
+        for other, span in self.spans.items():
+            if other == body or k not in span:
+                continue
+            a, b = (self.num(e) for e in span[k])
+            if a < high + TOUCH and b > low - TOUCH:
+                if other in self.flat and self.flat[other][0] == k:
+                    out.append(list(self.flat[other][1]))
+                elif len(span) == 3:
+                    (x0, x1), (y0, y1) = ([self.num(e) for e in span[j]] for j in range(3) if j != k)
+                    out.append([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+        return out
+
+    def pocket(self, bodies: list[str], at: Across, keep: list | None = None):
+        """Pockets in a flat part, the same in all of `bodies` (one part, used in several places). Call it after every
+        joint and `alike`, before `own`. `at`: a place on the plate, such as its hinge: the pockets move along with it.
+        They follow no other size: after one changes, `fit` and `real_check` say to make them again. `keep`: what else
+        has to stay whole, each a (middle, radius) or its corners: what the chassis touches, or an edge something
+        pushes on. Nothing happens unless the design is made with pockets (`lighter`)."""
+        if "pocket_rib" not in self.v:
+            return
+        s = pockets.Settings(**{n: self.v[f"pocket_{n}"] for n in POCKETS})
+        body, (x0, z0) = bodies[0], (self.num(e) for e in at)
+        axis, rim = self.flat[body]
+
+        def here(p) -> tuple[float, float]:
+            return round(p[0] - x0, 6), round(p[1] - z0, 6)
+
+        def shape(one):
+            return [here(p) for p in one] if isinstance(one, list) else (here(one[0]), one[1])
+        named = [[(self.num(a), self.num(b)) for a, b in one] if isinstance(one, list) else
+                 (tuple(self.num(e) for e in one[0]), one[1]) for one in keep or ()]
+        solid = [shape(one) for one in [*(q for b in bodies for q in self.seats(b)), *named]]
+        holes = [(here(c), d / 2) for key in self.made[body] if key[0] in ("hole", "end")
+                 for c, d in (self.exact[body][key[1:]],)]
+        cuts = [[here((self.num(a), self.num(b))) for a, b in self.openings[body][key]]
+                for key in self.made[body] if key[0] == "cut"]
+        found = pockets.pockets([here(p) for p in rim], holes, cuts, solid, s)
+        mark = f"pockets_{re.sub(r'[^a-z0-9]+', '_', body.lower()).strip('_')}"
+        now = round(sum(pockets.area(x) * (1 + p.a[0] / 11 + p.a[1] / 7) for x in found for p in x), 4)
+        if mark in self.v and abs(self.v[mark] - now) > 0.002:
+            self.problems.append(f"{body}: a size has changed since its pockets were cut. {AGAIN}")
+        self.pocketed[body] = Pocketed(bodies, (x0, z0), found, [here(p) for p in rim], holes, cuts, solid, s)
+        if mark not in self.v:
+            self.v[mark] = now
+            self.parameter(mark, f"{now}", f"tells whether the pockets in {body} still fit the sizes; not a size", "")
+        if not found:
+            self.notes.append(f"{body}: too little room for a pocket, left solid")
+            return
+
+        for one in bodies:
+            self.early(one)
+            lo, hi = self.spans[one][axis]
+            self.windows(f"{one} pockets", found, at, axis, (off(lo, -1, 0.01), off(hi, 1, 0.01)), operation="cut",
+                         targets=[one])
+
+    def windows(self, name: str, found: list, at: Across, axis: int, span: tuple[str, str], **how):
+        """A plate's pockets as one sketch, their places counted from `at`, and what to do with them along `span`."""
+        def spot(p) -> list[float]:                      # plain numbers, in mm: as formulas they take a minute
+            return [round(v * MM, 6) for v in p]
+        ways = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        x, y = (w for k, w in enumerate(ways) if k != axis)
+        self.add("sketch.create", plane={"origin": list(put_in(axis, at, middle(span))), "x_dir": x, "y_dir": y},
+                 name=name)
+        for piece in (p for x in found for p in x):
+            if isinstance(piece, pockets.Line):
+                self.add("sketch.line", points=[spot(piece.a), spot(piece.b)])
+            else:
+                self.add("sketch.arc.three_point", start=spot(piece.a), through=spot(piece.at(0.5)), end=spot(piece.b))
+        self.add("sketch.finish")
+        self.add("solid.extrude", distance=f"({span[1]}) - ({span[0]})", direction="symmetric", name=name, **how)
+
+    def pocketed_as(self, body: str) -> Pocketed | None:
+        return next((q for q in self.pocketed.values() if body in q.bodies), None)
 
     # ------------------------------------------------------------------------------------- placing bought parts
     def face(self, body: str, k: int, s: int) -> str:
@@ -813,12 +986,15 @@ class Kit(Design):
         edge = self.flat[body][1]
         lines = list(zip(edge, edge[1:] + edge[:1], strict=True))
         round_ = [(k[2:4], k[4] / 2) for k in self.made[body]]
+        q = self.pocketed_as(body)
+        windows = [pockets.dots(x) + q.at for x in q.found] if q else []
         x, z = ([p[j] for p in edge] for j in (0, 1))
         best, spot = -1.0, edge[0]
         for i, j in itertools.product(range(1, 40), repeat=2):
             p = (min(x) + (max(x) - min(x)) * i / 40, min(z) + (max(z) - min(z)) * j / 40)
-            if within(p, edge):
-                room = min([to_line(p, *ab) for ab in lines] + [math.dist(p, c) - r for c, r in round_])
+            if within(p, edge) and not any(within(p, w[::3].tolist()) for w in windows):
+                room = min([*(to_line(p, *ab) for ab in lines), *(math.dist(p, c) - r for c, r in round_),
+                            *(float(np.linalg.norm(w - p, axis=1).min()) for w in windows)])
                 if room > best:
                     best, spot = room, p
         return spot
@@ -932,8 +1108,8 @@ def lasers(k: Kit, design: Path, folder: Path, rest: dict[str, str]) -> dict[str
 
 
 def misread(k: Kit, files: dict[str, Path]) -> list[str]:
-    """Where a laser file and the design disagree: the holes' sizes, or how big the part is. How far it is turned
-    doesn't count: one part can stand in the design at two angles, and has one file."""
+    """Where a laser file and the design disagree: the holes' sizes, how big the part is, or its pockets. How far it is
+    turned doesn't count: one part can stand in the design at two angles, and has one file."""
     bad = []
     for body, path in files.items():
         holes, size, _ = read_dxf(path)
@@ -948,7 +1124,76 @@ def misread(k: Kit, files: dict[str, Path]) -> list[str]:
             bad.append(f"{path.name}: {len(holes)} round holes in the file, {len(want)} in the design, or other sizes")
         if any(abs(a - b) > 0.002 for a, b in zip(across, big, strict=True)):
             bad.append(f"{path.name}: {across[0]:.3f} x {across[1]:.3f} in; the part is {big[0]:.3f} x {big[1]:.3f}")
+        if q := k.pocketed_as(body):
+            bad += [f"{path.name}: {b}" for b in as_cut(q, path)[0]]
     return bad
+
+
+@dataclass(frozen=True)
+class Cutout:
+    """A pocketed plate as its laser file has it. Square inches, and what `pockets.measure` found."""
+    pockets: int
+    before: float                                        # the same plate with only its holes
+    after: float
+    walls: dict[str, float]
+
+
+def as_cut(q: Pocketed, path: Path) -> tuple[list[str], Cutout]:
+    """A pocketed plate's laser file, measured from the file alone: what is wrong with it, and what it is. Only which
+    of its openings are pockets comes from us, by their sizes."""
+    rim, *rest = sorted(loops(path), key=lambda x: -abs(pockets.area(x)))
+    found, holes, want = [], [], sorted(pockets.area(x) for x in q.found)
+    for x in rest:
+        size = abs(pockets.area(x))
+        hit = next((w for w in want if abs(w - size) < 0.002), None) if len(x) > 1 else None
+        if hit is not None:
+            want.remove(hit)
+        (holes if hit is None else found).append(x)
+    walls = pockets.measure(found, rim, holes)
+    due = pockets.measure(q.found, pockets.outline(q.rim), [*(pockets.ring(*h) for h in q.holes),
+                                                            *(pockets.outline(c) for c in q.cuts)])
+    bad = [f"{len(want)} of its {len(q.found)} pockets are not in the file as they should be"] if want else []
+    if len(holes) != len(q.cuts) + sum(not _in_a_cut(q, c) for c, _ in q.holes):
+        bad.append(f"{len(holes)} openings that are no pockets, which is not how many holes it has")
+    for n, what in (("rib", "a rib"), ("edge", "the outer wall"), ("hole", "the wall round a hole"),
+                    ("corner", "a pocket's corner radius")):
+        least = getattr(q.settings, n)
+        if walls[n] < least - 0.0001:
+            bad.append(f"{what} is {walls[n]:.4f} in, thinner than the {least:.4f} in asked for")
+        elif not want and math.isfinite(due[n]) and abs(walls[n] - due[n]) > 0.002:
+            bad.append(f"{what} is {walls[n]:.4f} in where it should be {due[n]:.4f} in: a pocket has moved")
+    whole = abs(pockets.area(rim)) - sum(abs(pockets.area(x)) for x in holes)
+    return bad, Cutout(len(found), whole, whole - sum(abs(pockets.area(x)) for x in found), walls)
+
+
+def _in_a_cut(q: Pocketed, c: tuple) -> bool:
+    """A slot's end: no hole of its own in the file."""
+    return any(min(to_line(c, *ab) for ab in zip(cut, cut[1:] + cut[:1], strict=True)) < 0.001 for cut in q.cuts)
+
+
+def loops(path: Path) -> list[list]:
+    """Every closed line in a laser file, as lines and arcs. Inches."""
+    out, left = [], []
+    for kind, d in _shapes(path):
+        if kind == "CIRCLE":
+            out.append(pockets.ring((d[10], d[20]), d[40]))
+        elif kind == "ARC":
+            a, b = (math.radians(d[n]) for n in (50, 51))
+            left.append(pockets.Arc((d[10], d[20]), d[40], a, (b - a) % math.tau))
+        elif kind == "LINE":
+            left.append(pockets.Line((d[10], d[20]), (d[11], d[21])))
+    while left:
+        loop = [left.pop()]
+        while math.dist(loop[-1].b, loop[0].a) > 1e-3 or len(loop) == 1:
+            end = loop[-1].b
+            far = [min(math.dist(end, p.a), math.dist(end, p.b)) for p in left]
+            i = min(range(len(left)), key=far.__getitem__, default=-1)
+            if i < 0 or far[i] > 1e-3:
+                raise ValueError(f"{path.name}: a line in it doesn't close")
+            p = left.pop(i)
+            loop.append(p if math.dist(end, p.a) <= math.dist(end, p.b) else p.back())
+        out.append(loop)
+    return out
 
 
 def parts_list(k: Kit, path: Path) -> list[dict]:
@@ -983,7 +1228,10 @@ def parts_list(k: Kit, path: Path) -> list[dict]:
 def least_box(points: list[tuple[float, float]]) -> list[float]:
     """The smaller and the bigger side of the narrowest box round these points, however it has to be turned."""
     found = []
-    for a, b in itertools.combinations(sorted({(round(x, 4), round(y, 4)) for x, y in points}), 2):
+    points = sorted({(round(x, 4), round(y, 4)) for x, y in points})
+    if len(points) > 60:                                 # a pocketed plate's: only the outermost count
+        points = hull(points)
+    for a, b in itertools.combinations(points, 2):
         long = math.dist(a, b)
         c, s = (b[0] - a[0]) / long, (b[1] - a[1]) / long
         across = [p[1] * c - p[0] * s for p in points]
@@ -992,6 +1240,18 @@ def least_box(points: list[tuple[float, float]]) -> list[float]:
             along = [p[0] * c + p[1] * s for p in points]
             found.append((max(across) - min(across), max(along) - min(along)))
     return sorted(min(found, key=lambda f: (round(f[0], 3), f[1])))
+
+
+def hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out: list = []
+    for way in (sorted(points), sorted(points)[::-1]):
+        part: list = []
+        for p in way:
+            while len(part) > 1 and _turn(part[-2], part[-1], p) <= 0:
+                part.pop()
+            part.append(p)
+        out += part[:-1]
+    return out
 
 
 def corners(path: Path) -> list[tuple[float, float]]:

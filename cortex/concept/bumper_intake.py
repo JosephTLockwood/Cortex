@@ -154,6 +154,10 @@ def build(values: dict[str, float] | None = None, sizes: dict[str, float] | None
     drive(k)
     head(k)
     tie_holes(k)
+    # only when it is made with pockets. Whole where the tower lies on the side rail
+    ends, high = (f"{FOOT[0][0] - 0.45} in", "frame_front"), ("frame_bottom", "frame_bottom + 2 in")
+    k.pocket(["Tower left", "Tower right"], ("crank_x", "crank_z"),
+             [[(ends[0], high[0]), (ends[1], high[0]), (ends[1], high[1]), (ends[0], high[1])]])
     names(k)
     wire_way(k)
     # the outermost joint first: it is made while the crank is still where it was drawn
@@ -256,7 +260,7 @@ def towers(k: Kit):
                   ((f"{TUBE_X - 0.5} in", f"{TUBE_Z} in"), 0.45)], under)
     for side, _, y in both(("tower_in", "tower_out")):
         k.sheet(f"Tower {side}", rim, y)
-        for x, z, d in LIGHT:
+        for x, z, d in () if "pocket_rib" in k.v else LIGHT:     # pockets take their place
             k.hole(f"Tower {side}", (f"{x} in", f"{z} in"), f"{d} in")
     for side, _, y in both(("frame_side - 0.125 in", "frame_side")):
         k.there(f"Side rail {side}, outer wall", y)
@@ -641,9 +645,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("what", choices=["build"])
     p.add_argument("--game", required=True, help="its pack, such as those with an over_bumper.yaml")
     p.add_argument("--out", type=Path, help="a folder; default .cache/intake/<game>")
+    p.add_argument("--pockets", nargs="*", metavar="SETTING=SIZE", help="lighter towers, in a folder of its own")
     a = p.parse_args(argv)
-    out = a.out or Path(".cache/intake") / a.game
-    k = start.make(sys.modules[__name__], "bumper_intake", out, Path(".cache/intake/lib"), rough(a.game))
+    out = a.out or Path(".cache/intake") / (a.game if a.pockets is None else f"{a.game}_pockets")
+    with start.settings(a.pockets):
+        k = start.make(sys.modules[__name__], "bumper_intake", out, Path(".cache/intake/lib"), rough(a.game))
+    print("".join(f"{n}\n" for n in k.notes if "pocket" in n), end="")
     print("\n".join(f"FIX: {b}" for b in k.problems) or "nothing to fix")
     print(f"{len(k.items)} bought parts placed; {out / 'bumper_intake.sc'}, laser/ and parts.csv")
     return 1 if k.problems else 0
