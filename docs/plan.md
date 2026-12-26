@@ -70,7 +70,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [ ] 11 | **Measure our own robot** (a person) | nothing | Bumper thickness, swerve module height, and one real mechanism weighed and timed are in the settings, with a date |
 | [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
 | [ ] 13 | **The lead looks** at the arm drive, the elevator, the three intakes and one `dial` page | 9 for the page | The lead has said what is wrong or missing, and would cut one intake or says why not |
-| [ ] 13b | **Pocket a plate, and change a sprocket's size** (the lead, 2026-12-25). In its own window and branch | 10 | A real plate is pocketed, still passes `real_check` and says what it saves; the kit's chain follows another sprocket, or says no. Not done by 2027-01-04: it waits until after kickoff |
+| [ ] 13b | **Pocket a plate, and change a sprocket's size** (the lead, 2026-12-25). In its own window and branch | 10 | A real plate is pocketed, still passes `real_check` and says what it saves; the kit's chain follows another sprocket, or says no. Not done by 2027-01-04: it waits until after kickoff. **Pockets: built and tried on copies of three plates (branch `pockets`); the lead has still to see the pictures and settle the settings. The sprocket: not started** |
 
 ### 0. Save everything
 
