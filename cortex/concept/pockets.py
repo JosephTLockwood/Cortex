@@ -12,13 +12,14 @@ from __future__ import annotations
 import itertools
 import math
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 Point = tuple[float, float]
 Shape = tuple                                            # (centre, radius), or a list of corners
 EPS = 1e-6
+SPECK = 0.003                                            # an edge shorter than this is left out: CAD would bend it
 STEP = 0.25                                              # how far apart the places are that are tried for a rib's end
 
 
@@ -288,6 +289,31 @@ def _grown(path: Loop, r: float) -> Loop:
     return out
 
 
+def _clean(loop: Loop) -> Loop:
+    """The same without specks, and closed: each piece starts exactly where the last one ends, at most a speck from
+    where it did."""
+    out = list(loop)
+    while len(out) > 3 and (i := next((i for i, p in enumerate(out) if math.dist(p.a, p.b) < SPECK
+                                       and not (isinstance(p, Arc) and abs(p.turn) > 1)), None)) is not None:
+        out.pop(i)
+    for i, p in enumerate(out):
+        if math.dist(p.a, out[i - 1].b) > 1e-9:          # CAD leaves out a pocket with the smallest gap in its edge
+            out[i] = _from(out[i - 1].b, p)
+    return out
+
+
+def _from(a: Point, p: Line | Arc) -> Line | Arc:
+    """The same piece from another start, near its own: to the same end, an arc with the same radius."""
+    if isinstance(p, Line):
+        return Line(a, p.b)
+    half, side = math.dist(a, p.b) / 2, math.copysign(1, p.turn) * (1 if abs(p.turn) <= math.pi else -1)
+    up = side * math.sqrt(max(0.0, p.r**2 - half**2)) / (2 * half)
+    c = (a[0] + p.b[0]) / 2 - up * (p.b[1] - a[1]), (a[1] + p.b[1]) / 2 + up * (p.b[0] - a[0])
+    start = math.atan2(a[1] - c[1], a[0] - c[0])
+    turn = math.atan2(p.b[1] - c[1], p.b[0] - c[0]) - start
+    return Arc(c, p.r, start, p.turn + math.remainder(turn - p.turn, math.tau))
+
+
 def _way(p: Line | Arc, share: int) -> float:
     if isinstance(p, Line):
         return math.atan2(p.b[1] - p.a[1], p.b[0] - p.a[0])
@@ -381,6 +407,7 @@ def pockets(rim: list[Point], holes: list[tuple[Point, float]], cuts: list[list[
             s: Settings) -> list[Loop]:
     """The pockets for a plate with this outline. `holes`: (middle, radius). `cuts`: other openings, by their corners.
     `solid`: what has to stay whole, a (middle, radius) or corners. None come back when there is no room for any."""
+    s = replace(s, **{n: getattr(s, n) + SPECK for n in ("rib", "edge", "hole", "seat")})     # for `_clean`
     flat = [x for x in solid if isinstance(x, list)]
     room, spots = Room(rim, [*flat, *cuts]), []
     for c, r in holes:
@@ -399,14 +426,14 @@ def pockets(rim: list[Point], holes: list[tuple[Point, float]], cuts: list[list[
     for a, b in ribs(rim, middles, room, s.apart):
         room.band(a, b, s.rib / 2 + s.corner)
     for _ in range(30):
-        found = [_grown(p, s.corner) for p in room.paths()]
+        found = [_grown(p, s.corner) for p in _sure(room)]
         big, loose = [x for x in found if area(x) > 0], [x for x in found if area(x) < 0]
         # a piece that would fall out, and two pockets that meet in a narrow place: a rib goes there
         out = [(gap(y, x), 0) for x, y in _around(big, loose) if area(x) >= s.least]
         found = [x for x in big if area(x) >= s.least]
         out += [(gap(a, b), 1) for a, b in _thin(found, s)]
         if not out:
-            return found
+            return [_clean(x) for x in found]
         for (d, p, q), across in out:
             m, by = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), s.rib + s.corner + (0 if across else d / 2)
             u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d) if d > 1e-3 else (0.0, 0.0)
@@ -419,7 +446,20 @@ def pockets(rim: list[Point], holes: list[tuple[Point, float]], cuts: list[list[
     while thin := _thin(found, s):
         less = min(thin[0], key=area)
         found = [x for x in found if x is not less]
-    return found
+    return [_clean(x) for x in found]
+
+
+def _sure(room: Room) -> list[Loop]:
+    """Its paths. Two edges can touch so nearly that it can't be told whether they do; everything a hair thicker then
+    tells them apart."""
+    for _ in range(8):
+        try:
+            return room.paths()
+        except ValueError:
+            for of in (room.discs, room.bands):
+                for key in of:
+                    of[key] += 0.0004
+    return room.paths()
 
 
 def _around(big: list[Loop], loose: list[Loop]) -> list[tuple[Loop, Loop]]:

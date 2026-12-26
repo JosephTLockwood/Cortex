@@ -250,7 +250,8 @@ def windows(r: Report, k: Kit, mechanism, design: Path):
             todo.append(("file.export_face_dxf", {"body": body, "point": [v * MM for v in at],
                                                   "path": str(files[body])}))
         run(todo, design)
-        r.bad += [f"{body}: {b}" for body, f in files.items() for b in kit.as_cut(k.pocketed_as(body), f)[0]]
+        wrong = [f"{body}: {b}" for body, f in files.items() for b in kit.as_cut(k.pocketed_as(body), f)[0]]
+        r.bad += wrong
         r.notes += lighter(k, {q.bodies[0]: files[q.bodies[0]] for q in k.pocketed.values()})
     blocks, over = Kit(values=k.v), {}
     for body in files:
@@ -262,7 +263,7 @@ def windows(r: Report, k: Kit, mechanism, design: Path):
                            (kit.off(lo, -1, 2 * kit.TOUCH), kit.off(hi, 1, 2 * kit.TOUCH)), operation="new",
                            body_name=name)
             over |= {name if i == 0 else f"{name} ({i + 1})": body for i in range(len(q.found))}
-    if over:
+    if over and not wrong:                               # other pockets than ours: no use putting ours in
         got = run([rest, *blocks.todo, ("inspect.interference", {"bodies": sorted(over), "against": "*"})], design)[-1]
         for h in got["interferences"]:
             block, other = (h["a"], h["b"]) if h["a"] in over else (h["b"], h["a"])

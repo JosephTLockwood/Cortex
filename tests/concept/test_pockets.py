@@ -60,6 +60,19 @@ def test_a_hole_that_nothing_would_hold_gets_a_rib():
     assert not any(pockets.inside(hole[0], [tuple(p) for p in pockets.dots(x).tolist()]) for x in found)
 
 
+def open_by(found):
+    """The widest gap in any pocket's edge. One of 0.0001 in, and SolidCraft left the whole pocket out."""
+    return max(math.dist(p.b, q.a) for x in found for p, q in zip(x, x[1:] + x[:1], strict=True))
+
+
+def test_an_edge_with_specks_and_a_gap_is_closed():
+    """A 2 in square of which one side starts 0.0001 in late, with a speck in a corner."""
+    loop = [pockets.Line((0, 0), (2, 0)), pockets.Line((2, 0), (2, 1.999)), pockets.Line((2, 1.999), (1.999, 2)),
+            pockets.Line((1.999, 2), (0, 2)), pockets.Line((0, 1.9999), (0, 0))]
+    got = pockets._clean(loop)
+    assert len(got) == 4 and open_by([got]) == 0 and pockets.area(got) == pytest.approx(4, abs=0.002)
+
+
 def plate(seed):
     """Something like a real one: an uneven outline with a notch, and holes of three sizes."""
     r = random.Random(seed)
@@ -79,7 +92,8 @@ def test_no_wall_is_thinner_than_asked_on_any_plate(seed):
     rim, holes = plate(seed)
     for s in (S, dataclasses.replace(S, rib=0.3, edge=0.15, corner=0.0625, apart=1.5, least=0.1)):
         found = pockets.pockets(rim, holes, [], [], s)
-        assert found
+        assert found and min(math.dist(p.a, p.b) for x in found for p in x) >= pockets.SPECK
+        assert open_by(found) < 1e-8
         good(found, rim, holes, s=s)
         rings = [[tuple(p) for p in pockets.dots(x).tolist()] for x in found]
         assert not any(pockets.inside(c, x) for c, _ in holes for x in rings)
@@ -148,8 +162,10 @@ def test_opencascade_finds_the_same_pockets(seed, monkeypatch):
     rooms, real = [], pockets.Room.paths
     monkeypatch.setattr(pockets.Room, "paths", lambda room: rooms.append(room) or real(room))
     found = pockets.pockets(rim, holes, [], [], S)
+    ours = [pockets.area(pockets._grown(x, S.corner)) for x in real(rooms[-1])]
     theirs = sorted(a for a in opencascade(rooms[-1], S.corner) if a >= S.least)
-    assert sorted(pockets.area(x) for x in found) == pytest.approx(theirs, abs=1e-5)
+    assert sorted(a for a in ours if a >= S.least) == pytest.approx(theirs, abs=1e-5)
+    assert sorted(pockets.area(x) for x in found) == pytest.approx(theirs, abs=0.01)     # without its specks
 
 
 # ---------------------------------------------------------------------------------------------------------- in the kit
@@ -184,7 +200,7 @@ def test_a_real_tower_of_the_intake():
         k = bumper_intake.build(sizes=bumper_intake.rough("crescendo_2024"))
     q = k.pocketed["Tower left"]
     good(q.found, q.rim, q.holes, q.solid)
-    assert k.problems == [] and len(q.found) > 10
+    assert k.problems == [] and len(q.found) > 10 and open_by(q.found) < 1e-8
 
 
 @needs_app

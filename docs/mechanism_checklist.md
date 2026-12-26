@@ -31,6 +31,7 @@ the lines below by looking and measuring.
 - [ ] **Belts and chains** are in, at the right centre distance.
 - [ ] **Loads**: each part that carries force is in the load list, at least twice as strong as needed. A person
       decides every line that says LOOK.
+- [ ] **Pockets**: a person looked over every plate with windows cut in it. No tool here knows its loads.
 - [ ] **Wires**: each motor that moves has room for its wire through the whole motion.
 - [ ] **Parts list** (`parts.csv`): a part number and vendor for every bought part. List what is missing.
 
