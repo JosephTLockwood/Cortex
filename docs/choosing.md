@@ -48,7 +48,8 @@ Not a choice each time. The same part in every mechanism means fewer spares and 
 
 - Rollers: 2 in tube in a sleeve on printed plugs, or 2 in soft wheels, on 1/2 in hex.
 - Front mounts: SDS's corner blocks between the swerve plates, for whatever goes on the front.
-- Gearboxes: bought planetary ones. Motors: Kraken X60 and X44.
+- Gearboxes: a bought planetary when that does the job; our own gears between two plates where they make sense, no bigger
+  than the job needs. Motors: Kraken X60 and X44.
 - Joints from the kit (`cortex/concept/kit.py`, the code that draws real parts): they bring their own holes,
   bolts and checks.
 - **Belts: 18 teeth or more on the motor, or a 15 mm belt, wherever a jam can stall it.** 12 teeth with a 9 mm belt is outside the belt

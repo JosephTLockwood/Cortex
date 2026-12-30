@@ -28,7 +28,8 @@ reached is in git history.
   26 x 26 in is this season's default, not a rule: designs work at more than one frame size.
 - **Build from common FRC mechanisms** (roller intake, flywheel, arm or pivot, elevator, belt or gear stage), not
   from one robot's odd features.
-- **Buy the common parts, make our own structure.** Gearboxes are bought planetary ones.
+- **Buy the common parts, make our own structure.** A bought planetary is the first choice for a gearbox; our own
+  two-plate one is fine where it makes sense, but never a big one for a simple job (the lead, 2026-12-29).
 - **Team rules live in the team's folder** (`teams/<number>/`: rules in `standards.md`, parts in `inventory.yaml`).
   This page holds what is true for every team.
 - **No fab-rule checks in code**: the effort goes into the real mechanisms and prototype numbers.
