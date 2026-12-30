@@ -24,7 +24,7 @@ the lines below by looking and measuring.
 
 ## 2. Completeness: is everything there?
 
-- [ ] `real_check --full` passes. Fix the design, never the check.
+- [ ] `real_check --full` passes; it also asks SolidCraft whether every part is a sound solid. Fix the design, never the check.
 - [ ] **Every shaft is full**: bearing to bearing, the spacers, pulleys, gears and tube add up to the span.
       Look at `shafts.html`, the picture of them: nothing red.
 - [ ] **Every hole has its part**: bolt, shaft, bearing, or a written reason.

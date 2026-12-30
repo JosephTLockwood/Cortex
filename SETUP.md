@@ -3,8 +3,8 @@
 `/cortex:setup` does all of this for you ([README.md](README.md)). These steps are for doing it yourself, for example
 when working on Cortex.
 
-1. **Install** Git, [uv](https://docs.astral.sh/uv/) (it runs the Python tools) and **SolidCraft 0.69.1** from
-   [its release page](https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.1). The same version on every
+1. **Install** Git, [uv](https://docs.astral.sh/uv/) (it runs the Python tools) and **SolidCraft 0.77.0** from
+   [its release page](https://github.com/tangency-labs/solidcraft/releases/tag/v0.77.0). The same version on every
    computer; say no to updates. Check it: `solidcraft --version`.
 2. **Get Cortex**: clone this repository and open a terminal in it.
 3. **Settings**: copy `cortex.example.toml` to `cortex.local.toml` and set your team number. Your team's rules and

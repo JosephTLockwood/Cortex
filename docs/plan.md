@@ -237,7 +237,11 @@ Not started before the robot is picked, except 14, which can start when 1 to 3 a
 - **Each agent works in its own worktree** from `redesign`. Use the main folder's Python (`.venv\Scripts\python.exe`), run it from the worktree with
   `-m`, and check once that `cortex.__file__` is in the worktree. Install nothing.
 - **At most two SolidCraft runs on the whole computer.** Until step 1 is merged, only one agent runs it.
-- **Stay on SolidCraft 0.69.1.** 0.70.0 lists faults that can give a wrong part without a warning.
+- **Stay on SolidCraft 0.77.0** (from 0.69.1, 2026-12-29), the same on every computer; a new version comes out about every day. Before moving
+  again: read its known problems, then run the tests and the same designs in both versions (`SOLIDCRAFT_CLI` picks one without installing it).
+  0.77.0 gave the same sizes, clashes and volumes on 13 rough robots, and the same `real_check` on the three intakes.
+- **Its known faults are mostly in fillets, chamfers, shells and surfaces**, which Cortex doesn't draw. Adding one by hand: check the volume after it.
+  Measure a gap between whole parts, not two round faces: between faces it can read too large.
 - **Test every tool on three kinds of robot from three games.** Nothing may name a game, a piece or a robot outside `games/` and the robot files.
 - **Ideas come from the game and the students.** No other team's robot, for ideas or as a yardstick.
 - **Geometry says whether it fits, physics whether the motor can do it, a prototype what the piece does.** A real

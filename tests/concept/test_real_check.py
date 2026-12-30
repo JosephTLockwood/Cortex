@@ -48,6 +48,16 @@ def test_11_parts_left_from_before_a_change(sizes):
     assert missing and extra and len(made) + len(missing) == len(new.items)
 
 
+def test_a_part_that_is_no_sound_solid():
+    short = {"kind": "short_edge", "severity": "note"}
+    fine = {"body": "Motor belt", "errors": 0, "notes": 1, "findings": [short]}
+    torn = {"body": "Arm plate left", "errors": 1, "notes": 1, "findings": [{"kind": "open_edge"}, short]}
+    assert c.unsound({"complete": True, "bodies": [fine]}) == []
+    assert c.unsound({"complete": True, "bodies": [fine, torn]}) == [
+        "Arm plate left is not a sound solid (open edge): draw it another way"]
+    assert len(c.unsound({"complete": False, "bodies": [fine]})) == 1
+
+
 @pytest.mark.parametrize("what", ["1/2 hex spacer", "shaft collar", "retaining ring"])
 def test_12_a_shaft_with_a_part_missing(sizes, what):
     k = a.build(sizes)
