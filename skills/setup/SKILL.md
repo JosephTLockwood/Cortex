@@ -28,9 +28,9 @@ step; say plainly what is missing.
    a short command that runs Cortex's tools from this folder. From now on every docs command `uv run python ...` is
    run as `./cx python ...`. Then `./cx python -m cortex.concept games` (the first run installs the Python packages:
    a minute or two). Report the game packs listed.
-4. **SolidCraft 0.69.1**, the same version on every computer. `solidcraft --version`. Missing, or another version: ask
-   the user to download it from https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.1 (Windows:
-   `solidcraft-0.69.1-windows-x64.msi`; Mac: `solidcraft-0.69.1-macos-universal.dmg`) and to say no to its updates.
+4. **SolidCraft 0.77.0**, the same version on every computer. `solidcraft --version`. Missing, or another version: ask
+   the user to download it from https://github.com/tangency-labs/solidcraft/releases/tag/v0.77.0 (Windows:
+   `solidcraft-0.77.0-windows-x64.msi`; Mac: `solidcraft-0.77.0-macos-universal.dmg`) and to say no to its updates.
    On a Mac the tools are untried: set `SOLIDCRAFT_CLI` to its `solidcraft-cli` if it isn't found. Prove it draws:
    `./cx python -m cortex.concept.side_view build --game crescendo_2024 --idea low_arm`, then have the user open the
    file it names.

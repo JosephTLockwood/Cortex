@@ -445,10 +445,12 @@ def block_file(lib: Path, number: str) -> Path:
         name, which, text = BLOCKS[number]
         put = {"path": str((STEPS / name).resolve()), "flatten": True, "link": False}
         todo = [("file.insert_step", {**put, "body_index": k}) for k in which] if which else [("file.insert_step", put)]
-        if "drilled" in number:
+        if "drilled" in number:                          # SolidCraft 0.69.1 puts more behind the part number
+            body, = (b["name"] for b in run([*todo, ("inspect.measure", {})])[-1]["bodies"]
+                     if b["name"].startswith("WCP-1810-001 "))
             todo += [("component.activate", {"component": Path(name).stem}),
                      ("solid.cylinder", {"base": kit.i(0, -1.6, 0), "axis": "Y", "height": "2.2 in", "operation": "cut",
-                                         "diameter": TEN, "targets": ["WCP-1810-001 Rev2: Chamfer2"]}),
+                                         "diameter": TEN, "targets": [body]}),
                      ("component.activate", {"component": "root"})]
         meta = {"part_number": number.split()[0], "description": text}
         run([*todo, ("document.metadata.set", {"values": meta})], None, f)

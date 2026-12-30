@@ -5,7 +5,7 @@
 
 Quick: does every hole have its joint, does every bought part still fit the sizes, chain lengths, loose shafts, screw
 heads too close, weight, and what moves against what in each position. Full adds what a quick look leaves out: every
-part against every other one, and the whole way between the positions.
+part against every other one, the whole way between the positions, and whether every part is a sound solid.
 
 A mechanism is a module with `build(values)` (a `Kit`), `POSES` (name: sizes to set), `MOVES` (part, joint, from, to)
 and `REST` (the sizes it was drawn at). One whose parts all move together from one size, as a 4-bar's do, has
@@ -348,11 +348,13 @@ def check(mechanism, design: Path, full: bool = False, say=lambda line: None) ->
             jobs = [pool.submit(at_poses, design, part) for part in [looks, *on_way(k, way)]]
             limits = pool.submit(reaches, r, k, mechanism, design) if way and hasattr(mechanism, "LIMITS") else None
             held = pool.submit(effort, r, k, made, mechanism, design) if way else None
+            whole = pool.submit(run, [("inspect.check_body", {})], design)
             for name, pose, got in (one for job in jobs for one in job.result()):
                 look(r, k, made, name, pose, got, design)
             for job in (limits, held):
                 if job:
                     job.result()
+            r.bad += unsound(whole.result()[0])
         say(f"every part against every other{', and all the way in ' + str(STEPS) + ' steps' if way else ''}: "
             f"{time.time() - start:.0f} s")
         for part, joint, first, last in mechanism.MOVES:
@@ -368,6 +370,14 @@ def check(mechanism, design: Path, full: bool = False, say=lambda line: None) ->
     r.bad = list(dict.fromkeys(r.bad))
     r.seconds = time.time() - start
     return r
+
+
+def unsound(got: dict) -> list[str]:
+    """Parts that are not a proper closed solid, from SolidCraft's Check Body: their weight and what they touch can't be
+    trusted. Its notes (very short edges, as in the belts) are harmless."""
+    bad = [f"{b['body']} is not a sound solid ({b['findings'][0]['kind'].replace('_', ' ')}): draw it another way"
+           for b in got["bodies"] if b["errors"]]
+    return bad if got["complete"] else [*bad, "not every part could be checked for being a sound solid"]
 
 
 def on_way(k: Kit, way: tuple[str, str, str] | None) -> list[list[tuple[str, dict, dict]]]:

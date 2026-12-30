@@ -12,7 +12,7 @@ Many quick rough robots first, then one built carefully, a mechanism at a time. 
 
 | Step | You do | You see |
 |---|---|---|
-| 1. Set up, once (about 20 min) | Install the Claude app and SolidCraft 0.69.1, add the plugin, `/cortex:setup` | A practice robot opens in SolidCraft |
+| 1. Set up, once (about 20 min) | Install the Claude app and SolidCraft 0.77.0, add the plugin, `/cortex:setup` | A practice robot opens in SolidCraft |
 | 2. Kickoff, day 1 | `/cortex:kickoff` with the game; approve any download | One screen of rules, pieces and scoring, every target and pickup marked on the field |
 | 3. Ideas, days 1 to 3 | Students fill the survey; paste the ideas in; fix Claude's groups | Numbered groups, one rough robot each, plus one unlike the others |
 | 4. Rough robots, about 10 min each | `/cortex:concept` with a one-line pitch; answer its questions or "take the defaults" | A robot in SolidCraft in every pickup and scoring position, checked for collisions |
@@ -36,8 +36,8 @@ briefs, robots) goes in a folder of yours, the **work folder**. You don't need t
 ### Once
 
 1. **Account**: a Claude account (18 and over).
-2. **Install** the **Claude desktop app** and **SolidCraft 0.69.1**, that version exactly, from
-   [its release page](https://github.com/tangency-labs/solidcraft/releases/tag/v0.69.1) (Windows: `windows-x64.msi`;
+2. **Install** the **Claude desktop app** and **SolidCraft 0.77.0**, that version exactly, from
+   [its release page](https://github.com/tangency-labs/solidcraft/releases/tag/v0.77.0) (Windows: `windows-x64.msi`;
    Mac: `macos-universal.dmg`, where our tools are untried). Say no when it offers an update.
 3. **Make a work folder**, for example `Documents\Cortex work`, and open it in the desktop app's **Code** tab.
 4. **Add the plugin** (once the team's Claude organization adds it for everyone, skip this). In a session type

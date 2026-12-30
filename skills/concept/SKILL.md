@@ -16,7 +16,7 @@ A rough robot to compare ideas, not to build from. Read `cortex.local.toml`, the
 and the start of `cortex/concept/side_view.py`.
 
 1. **Brief first.** If `games/<id>/briefs/<name>.md` doesn't exist, run `/cortex:brief` and wait for the answers.
-2. **SolidCraft there?** `solidcraft --version` says 0.69.1. Missing or another version: say so and stop (`/cortex:setup`).
+2. **SolidCraft there?** `solidcraft --version` says 0.77.0. Missing or another version: say so and stop (`/cortex:setup`).
 3. **Field.** If no field file draws this game yet, write it first; every idea shares it.
 4. **Draw.** Copy the nearest example (the table in `docs/kickoff.md`) to `games/<id>/<name>.yaml` and `robots/<name>.py` (in a
    copy of Cortex, `cortex/concept/<name>.py`). Every size in the `.yaml` says where it comes from; a size not known yet starts with who settles it: `CHOOSE:` (us), `TEST:` (a prototype) or `MEASURE:`.

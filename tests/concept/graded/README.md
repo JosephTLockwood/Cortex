@@ -2,7 +2,8 @@
 
 What SolidCraft 0.69.1 said about our rough robots, saved so that `cortex/concept/sizes.py` and `flat.py` can be tested
 without starting it. The robots are the ones in `games/` on 2026-12-25; no other team's robot is in here. These files are
-answers, not settings: never change one to make a test pass.
+answers, not settings: never change one to make a test pass. On 2026-12-29 SolidCraft 0.77.0 read every formula in
+`formulas.json` the same way, and drew the robots in `drawings.json.gz` with the same sizes and overlaps as 0.69.1.
 
 | File | What is in it |
 | --- | --- |

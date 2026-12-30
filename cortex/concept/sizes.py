@@ -7,7 +7,7 @@ SolidCraft. It reads the formulas in the robot's own drawing commands (`side_vie
     formula("travel - l4_lift", now)                  one more formula over them
 
 Lengths go in and come out in inches, angles in degrees. A size that can't be worked out (links that don't meet) is nan:
-SolidCraft would refuse it. How SolidCraft reads a formula was asked of 0.69.1 itself
+SolidCraft would refuse it. How SolidCraft reads a formula was asked of 0.69.1 itself, and again of 0.77.0
 (tests/concept/graded/formulas.json): a number without a unit is mm where a length is wanted, degrees where an angle is.
 """
 import ast

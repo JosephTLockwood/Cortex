@@ -21,7 +21,7 @@ and `inventory.yaml` win over any 5712 number in `docs/`.
   detail; ask anything ambiguous found mid-build too, with the default you'd take.
 - **Nothing rough goes into a real design**, from a rough robot or anywhere else: only its sizes go over.
 - **At most two SolidCraft runs at once** on one computer. Cortex's commands keep to that; don't start more another way.
-- **Stay on SolidCraft 0.69.1.**
+- **Stay on SolidCraft 0.77.0.**
 - **Every number says where it came from**: measured, vendor or guessed. Geometry says whether it fits, physics whether
   a motor can do it, a prototype what the game piece does.
 - **Ideas come from the game and the students**, never another team's robot (`docs/choosing.md`).

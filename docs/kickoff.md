@@ -10,7 +10,7 @@ where they say `uv run python`. Claude does this for you when you use the `/cort
 
 ## Before kickoff (week of 2027-01-02)
 
-1. `/cortex:setup` has been run on every computer that will draw. It checks **SolidCraft 0.69.1**, the same version
+1. `/cortex:setup` has been run on every computer that will draw. It checks **SolidCraft 0.77.0**, the same version
    everywhere (`solidcraft --version`). Say no to its updates.
 2. Your settings file, `cortex.local.toml`, has your team number, and your team has a folder `teams/<number>/`
    ([team_pack.md](team_pack.md)).
