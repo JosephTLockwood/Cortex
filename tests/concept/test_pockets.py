@@ -244,6 +244,20 @@ def test_the_two_places_the_lead_wants_whole(light):
 
 
 @needs_app
+@pytest.mark.parametrize("game", ["crescendo_2024", "rebuilt_2026", "reefscape_2025"])
+def test_a_tower_is_whole_behind_the_module_and_the_wires(game):
+    with kit.lighter():
+        k = bumper_intake.build(sizes=bumper_intake.rough(game))
+    q = k.pocketed["Tower left"]
+    x0, x1, z1 = (k.num(e) for e in ("frame_front - module_in", "frame_front", "module_top"))
+    for loop in q.found:
+        x, z = (pockets.dots(loop) + q.at).T
+        assert not ((x > x0) & (x < x1) & (z < z1)).any()
+    assert k.problems == [] and nearest(q, tuple(k.num(e) - v for e, v in zip(bumper_intake.tower_tie(), q.at,
+                                                                              strict=True))) >= kit.WIRE_WIDE / 2
+
+
+@needs_app
 def test_every_bolt_head_nut_and_bearing_counts(light):
     """On the hinge plate: gearbox shim, two frame tubes, the bearing, the hinge's spacers, eight more in the plate."""
     seats = light.seats("Hinge plate left")

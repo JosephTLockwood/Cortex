@@ -154,14 +154,19 @@ def build(values: dict[str, float] | None = None, sizes: dict[str, float] | None
     drive(k)
     head(k)
     tie_holes(k)
-    # only when it is made with pockets. Whole where the tower lies on the side rail, and from there up round the
-    # gearbox plate's low post, which would stand on a thin stalk (the lead, 2026-12-29)
+    # only when it is made with pockets. Whole where the tower lies on the side rail, and from there up beside the front
+    # module and round the gearbox plate's low post, which would stand on a thin stalk; and where the wires are tied
+    # (the lead, 2026-12-29)
     ends, high = (f"{FOOT[0][0] - 0.45} in", "frame_front"), ("frame_bottom", "frame_bottom + 2 in")
     x, z = min(POSTS, key=lambda p: p[1])
     a, b, top = f"{x - 0.6} in", f"{x + 0.6} in", f"{z + 0.5} in"
+
+    def whole(x, z):
+        return [(x[0], z[0]), (x[1], z[0]), (x[1], z[1]), (x[0], z[1])]
     k.pocket(["Tower left", "Tower right"], ("crank_x", "crank_z"),
-             [[(ends[0], high[0]), (ends[1], high[0]), (ends[1], high[1]), (ends[0], high[1])],
-              [(a, high[1]), (b, high[1]), (b, top), (a, top)]])
+             [whole(ends, high), whole((a, b), (high[1], top)),
+              whole(("frame_front - module_in", "frame_front"), (high[1], "module_top")),
+              (tower_tie(), kit.WIRE_WIDE / 2)])
     names(k)
     wire_way(k)
     # the outermost joint first: it is made while the crank is still where it was drawn
