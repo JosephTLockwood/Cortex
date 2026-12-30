@@ -223,6 +223,26 @@ def test_a_real_tower_of_the_intake():
     assert k.problems == [] and len(q.found) > 10 and open_by(q.found) < 1e-8
 
 
+def nearest(q, p):
+    """From a place on the plate, by its own middle, to the nearest pocket's edge; it must not be in one."""
+    assert not any(pockets.inside(p, [tuple(d) for d in pockets.dots(x).tolist()]) for x in q.found)
+    return min(pockets.gap([pockets.Line(p, (p[0] + 1e-6, p[1]))], x)[0] for x in q.found)
+
+
+@needs_app
+def test_the_two_places_the_lead_wants_whole(light):
+    """The arm from its hinge to its tube, and the tower round the gearbox plate's low post, down to the rail."""
+    arm = light.pocketed["Arm plate left"]
+    for p in ((1.5, 0), (3, 0), (3, -1.7), (4.5, 0.8), (5.4, -2)):
+        assert nearest(arm, p) > 0.15, p
+    assert min(pockets.box(x)[0] for x in arm.found) > 5.6
+    with kit.lighter():
+        tower = bumper_intake.build(sizes=bumper_intake.rough("crescendo_2024")).pocketed["Tower left"]
+    x, z = min(bumper_intake.POSTS, key=lambda p: p[1])
+    for up in (0, -0.4, -0.8):
+        assert nearest(tower, (x - tower.at[0], z + up - tower.at[1])) > 0.5
+
+
 @needs_app
 def test_every_bolt_head_nut_and_bearing_counts(light):
     """On the hinge plate: gearbox shim, two frame tubes, the bearing, the hinge's spacers, eight more in the plate."""

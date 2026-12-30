@@ -286,8 +286,8 @@ class ChainRun:
                 f"({self.big[1]} + ({along}) * sin({way}) + {r} * cos({way}))")
 
 
-# How a plate is pocketed. PROPOSED, the lead has not settled them (2026-12-25). `rib` and `hole`: ribs measured on
-# robots' 1/4 in plates are 0.150 to 0.197 in (docs/build_guide/plates.md, PL2); this is near the thick end. GUESSES:
+# How a plate is pocketed. The lead approved them on 2026-12-29. `rib` and `hole`: ribs measured on robots' 1/4 in
+# plates are 0.150 to 0.197 in (docs/build_guide/plates.md, PL2); this is near the thick end. Still GUESSES:
 # `edge`, one plate's thickness; `corner`, what a 1/4 in router bit leaves; `least`, 0.01 lb in 1/4 in aluminium;
 # `apart`, how it looks on three plates. name: (expression, what it is)
 POCKETS = {

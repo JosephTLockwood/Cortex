@@ -56,6 +56,7 @@ HP = f"({OUT} + lane)"                                   # the hinge plate's inn
 HP2 = f"({HP} + hinge_t)"
 ARM = [("-1.3 in", "-1.25 in"), ("1.3 in", "-1.25 in"), ("6 in", "-3.7 in"), ("arm_length", "-4.9 in"),
        ("arm_length", "0.3 in"), ("5 in", "1.25 in"), ("-1.3 in", "1.25 in")]
+ROOT = [(0.5, -1.25), (1.3, -1.25), (5.6, -3.49), (5.6, 1.2), (5, 1.25), (0.5, 1.25)]   # stays whole in a pocketed arm
 HINGE_PLATE = [(-3.0, 1.7), (-2.85, 2.8), (1.2, 3.45), (4.95, 3.45), (4.95, 1.3), (7.55, 0.6), (7.55, -1.35),
                (3.0, -1.35), (2.6, -1.9), (1.4, -1.9), (-0.9, -0.8)]
 LOW_AT, HIGH_AT = 2.1, 2.9                               # along the arm, where its edges meet the stops
@@ -138,9 +139,11 @@ def build(values: dict[str, float] | None = None, sizes: dict[str, float] | None
     k.tightener("Frame", run, (0, -1, 0), "Hinge plate left", 2.42)
     for part in ("Arm plate", "Hinge plate"):
         k.alike(f"{part} left", f"{part} right")
-    # only when it is made with pockets. Whole where the stops push on the arm's edges
+    # only when it is made with pockets. Whole where the stops push on the arm's edges, and from the hinge to the arm's
+    # tube, where it bends hardest (the lead, 2026-12-29)
+    root = [world(f"{a} in", f"{b} in") for a, b in ROOT]
     edges = [(world(f"{LOW_AT} in", "-1.67 in"), 0.6), (world(f"{HIGH_AT} in", "1.25 in"), 0.6)]
-    k.pocket(["Arm plate left", "Arm plate right"], hinge, edges)
+    k.pocket(["Arm plate left", "Arm plate right"], hinge, [*edges, root])
     k.pocket(["Hinge plate left", "Hinge plate right"], hinge)
 
     # --- the parts list
