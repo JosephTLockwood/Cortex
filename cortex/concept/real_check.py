@@ -36,7 +36,7 @@ from pathlib import Path
 from cortex.calc import intake
 from cortex.calc.belts import belt_for
 from cortex.calc.chains import chain_for
-from cortex.concept import kit, side_view, stock
+from cortex.concept import gears, kit, side_view, stock
 from cortex.concept.kit import Kit, Part, axis_of
 from cortex.concept.sc_design import MM, inches, run
 
@@ -46,14 +46,17 @@ WALL = 0.08                                              # in: the least left be
 SPECK = 0.05                                             # mm3: less shared volume than this is touching
 KEEPERS = ("shaft collar", "retaining ring")             # what holds its place on a shaft by itself
 SHAFTS = ("1/2 hex shaft", "grooved hex shaft")
+SOLID = ("1/2 hex spacer", "shaft collar", "16T sprocket", "24T pulley", "flex wheel")       # and gears
+OUT_OF_LINE = 1 / 32                                     # in: this much of a gear's teeth may push on nothing
 # lb: wcproducts.com's shop listing (`grams`) and, for the motor, WCP's docs; both read 2026-12-23
 WEIGHTS = {"WCP-0940": 1.2, "WCP-1476": 0.917, "WCP-1473": 0.41, "WCP-1474": 0.41, "WCP-1475": 0.41, "WCP-1995": 0.15,
-           "WCP-0941": 0.75, kit.BLOCK["pn"]: 0.075, "WCP-2113": 0.243, "WCP-2072": 0.287, "WCP-1810": 0.298}
+           **gears.POUNDS, "WCP-0941": 0.75, kit.BLOCK["pn"]: 0.075, "WCP-2113": 0.243, "WCP-2072": 0.287,
+           "WCP-1810": 0.298}
 # lb per cubic inch, for what we draw
 DENSITY = {"6061-T6": 0.0975, "steel": 0.284, "polycarbonate": 0.0433, "print": 0.045, "rubber": 0.043}
 MADE_OF = {"flex wheel": "rubber", "roller tube": "polycarbonate", "roller plug": "print", **dict.fromkeys((
     "#10 spacer", "1/2 hex spacer", "tube plug", "shaft collar", "1/2 hex shaft", "grooved hex shaft", "24T pulley",
-    "12T pulley", "36T gear"), "6061-T6")}               # any other bought part is steel
+    "12T pulley"), "6061-T6")}                           # any other bought part is steel
 AMPS = 40                                                # what a motor's pull is worked out at
 STEPS = 52                                               # looks along the whole way of a mechanism with a `WAY`
 
@@ -135,33 +138,74 @@ def reach(p: Part) -> tuple[float, float] | None:
     return (0, kit.LONG[p.row]) if p.family == "1/2 hex spacer" else kit.EXTENT.get(p.family)
 
 
+def lined_up(k: Kit) -> list[tuple[str, list[Part]]]:
+    """Gears that should mesh but stand beside each other: each pair's teeth, along their shafts. With the gears."""
+    bad = []
+    for name, a, b, one, other in k.gears:
+        teeth = [[(p, *_along(k, p, gears.face(p.family))) for p in k.items
+                  if gears.teeth_of(p.family) == t and _across(p, place(k, p), c) < 0.01]
+                 for c, t in (([k.num(e) for e in a], one), ([k.num(e) for e in b], other))]
+        if not all(teeth):
+            bad.append((f"{name}: no {one if not teeth[0] else other}T gear is on its shaft", []))
+            continue
+        # how much of the narrower gear has nothing to push on, for the two that come nearest
+        miss, p, q = min(((min(b - a, d - c) - (min(b, d) - max(a, c)), p, q)
+                          for (p, a, b), (q, c, d) in itertools.product(*teeth)), key=lambda m: m[0])
+        if miss > OUT_OF_LINE:
+            bad.append((f"{name}: the {one}T and {other}T gears are out of line along their shafts, {miss:.3f} in of "
+                        "teeth push on nothing", [p, q]))
+    return bad
+
+
+def _along(k: Kit, p: Part, size: tuple[float, float]) -> tuple[float, float]:
+    j, s = axis_of(p.way)
+    return tuple(sorted(place(k, p)[j] + s * v for v in size))
+
+
+def _across(p: Part, at: tuple, c: list[float]) -> float:
+    j = axis_of(p.way)[0]
+    return math.dist([v for i, v in enumerate(at) if i != j], c)
+
+
+def knocks(k: Kit) -> list[tuple[str, list[Part]]]:
+    """A gear's teeth too close to something on another shaft that they don't mesh with. Gears are drawn without teeth,
+    so SolidCraft can't see this."""
+    bad, round_ = [], []
+    for p in k.items:
+        j, at = axis_of(p.way)[0], place(k, p)
+        c = [v for i, v in enumerate(at) if i != j]
+        if p.family in SHAFTS:
+            round_.append((p, j, c, 0.5 / math.sqrt(3), *_along(k, p, (0, p.length))))
+        for r, *ends in kit.feet(p.family, p.length or kit.LONG.get(p.row)):
+            if not isinstance(r, list):
+                round_.append((p, j, c, r, *_along(k, p, tuple(ends))))
+    pairs = []
+    for _, x, y, t, u in k.gears:
+        x, y = ([k.num(e) for e in v] for v in (x, y))
+        pairs += [(x, t, y, u), (y, u, x, t)]
+    for g, j, c, r, lo, hi in (q for q in round_ if gears.teeth_of(q[0].family)):
+        for p, i, d, wide, a, b in round_:
+            apart = math.dist(c, d)
+            if i != j or p.group != g.group or apart < 0.01 or a > hi - 0.001 or b < lo + 0.001:
+                continue
+            other = gears.teeth_of(p.family)
+            mine = gears.teeth_of(g.family)
+            if other and (any((mine, other) == (t, u) and math.dist(c, x) < 0.01 and math.dist(d, y) < 0.01
+                              for x, t, y, u in pairs) or (other, p.where) > (mine, g.where)):
+                continue                                 # its partner; or the pair is seen from the other gear
+            if apart - r - wide < gears.FREE - 0.0005:
+                room = apart - r - wide
+                bad.append((f"{g.family} ({g.where}): its teeth " + (f"go {-room:.3f} in into" if room < 0 else
+                            f"are only {room:.3f} in from") + f" the {p.family} ({p.where})", [g, p]))
+    return bad
+
+
 def loose(k: Kit) -> list[str]:
     """Along every shaft: free room between two things on it, unless each side has its own collar there."""
     bad = []
     for shaft in (p for p in k.items if p.family in SHAFTS):
+        ends, on = on_shaft(k, shaft)
         j, c = axis_of(shaft.way)[0], place(k, shaft)
-        ends = sorted((c[j], c[j] + shaft.way[j] * shaft.length))
-
-        def across(q: tuple, j=j, c=c) -> float:
-            return math.dist([v for i, v in enumerate(q) if i != j], [v for i, v in enumerate(c) if i != j])
-
-        on = []                                          # (from, to, what, holds its place by itself)
-        for p in k.items:
-            size, at = reach(p), place(k, p)
-            if size and axis_of(p.way)[0] == j and across(at) < 0.01:
-                a, b = sorted(at[j] + p.way[j] * v for v in size)
-                if b > ends[0] - 0.01 and a < ends[1] + 0.01:
-                    on.append((a, b, p.family, p.family in KEEPERS))
-        for body, made in k.made.items():
-            for key in made:
-                spot = list(key[2:4])
-                spot.insert(j, 0)
-                around = key[4] > stock.BORE_OD + 0.01   # wider than a bearing: it goes round, it holds nothing
-                if key[1] == j and not around and across(tuple(spot)) < 0.01 and j in k.spans.get(body, {}):
-                    a, b = (k.num(e) for e in k.spans[body][j])
-                    if b > ends[0] - 0.01 and a < ends[1] + 0.01:
-                        on.append((a, b, body, False))
-        on.sort()
         if not any(one[3] for one in on) and not all(capped(k, j, c, end) for end in ends):
             bad.append(f"{shaft.where}: no collar or ring, so nothing keeps it from sliding out")
         last = None
@@ -169,12 +213,39 @@ def loose(k: Kit) -> list[str]:
             if last and one[0] - last[1] > PLAY and not (one[3] and last[3]):
                 bad.append(f"{shaft.where}: {one[0] - last[1]:.3f} in of free room between {last[2]} and {one[2]}")
             last = one if last is None or one[1] > last[1] else last
-        solid = [one for one in on if one[2] in ("1/2 hex spacer", "shaft collar", "16T sprocket", "24T pulley",
-                                                 "36T gear", "flex wheel")]
+        solid = [one for one in on if one[2] in SOLID or gears.teeth_of(one[2])]
         for a, b in itertools.pairwise(solid):
             if a[1] - b[0] > 0.002:
                 bad.append(f"{shaft.where}: {a[2]} and {b[2]} need the same {a[1] - b[0]:.3f} in")
     return bad
+
+
+def on_shaft(k: Kit, shaft: Part) -> tuple[list[float], list[tuple[float, float, str, bool]]]:
+    """A shaft's two ends, and everything on it in order: from, to, what, whether it holds its place by itself."""
+    j, c = axis_of(shaft.way)[0], place(k, shaft)
+    ends = sorted((c[j], c[j] + shaft.way[j] * shaft.length))
+
+    def across(q: tuple) -> float:
+        return math.dist([v for i, v in enumerate(q) if i != j], [v for i, v in enumerate(c) if i != j])
+
+    on = []                                          # (from, to, what, holds its place by itself)
+    for p in k.items:
+        size, at = reach(p), place(k, p)
+        if size and axis_of(p.way)[0] == j and across(at) < 0.01:
+            a, b = sorted(at[j] + p.way[j] * v for v in size)
+            if b > ends[0] - 0.01 and a < ends[1] + 0.01:
+                on.append((a, b, p.family, p.family in KEEPERS))
+    for body, made in k.made.items():
+        for key in made:
+            spot = list(key[2:4])
+            spot.insert(j, 0)
+            around = key[4] > stock.BORE_OD + 0.01   # wider than a bearing: it goes round, it holds nothing
+            if key[1] == j and not around and across(tuple(spot)) < 0.01 and j in k.spans.get(body, {}):
+                a, b = (k.num(e) for e in k.spans[body][j])
+                if b > ends[0] - 0.01 and a < ends[1] + 0.01:
+                    on.append((a, b, body, False))
+    on.sort()
+    return ends, on
 
 
 def capped(k: Kit, axis: int, c: tuple, end: float) -> bool:
@@ -190,7 +261,8 @@ def capped(k: Kit, axis: int, c: tuple, end: float) -> bool:
 
 def by_hand(k: Kit) -> list[str]:
     """Everything the kit can tell without SolidCraft."""
-    return [*k.problems, *chains(k), *belts(k), *thin(k), *crowded(k), *loose(k)]
+    meet = [text for text, _ in (*lined_up(k), *knocks(k))]
+    return [*k.problems, *chains(k), *belts(k), *meet, *thin(k), *crowded(k), *loose(k)]
 
 
 def strong(r: Report, k: Kit, mechanism):
@@ -386,6 +458,7 @@ def check(mechanism, design: Path, full: bool = False, say=lambda line: None) ->
         if p and len(o["bodies"]) != 1:
             r.bad.append(f"{p.family} ({p.where}) is in {len(o['bodies'])} pieces")
     r.notes.append(weigh(k, made, mass))
+    r.notes += k.boxes
     if hasattr(mechanism, "ROLLERS"):
         r.notes.append(rollers(k, mechanism.ROLLERS))
     strong(r, k, mechanism)

@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from cortex.calc.parts import table
-from cortex.concept import pockets, stock
+from cortex.concept import gears, pockets, stock
 from cortex.concept.sc_design import MM, SIDE, Design, inches, run
 
 PLATE, TUBE, CHAIN, ROOM, WIRES = "#3f7fbf", "#9aa0a6", "#3c3c3c", "#6b7280", "#e8590c"
@@ -113,7 +113,6 @@ X44 = {"pn": "WCP-0941", "circle": 1.375, "bump": 270, "d": 1.73, "over_bump": 1
 # as far out as WCP-1802's
 PULLEYS = {12: ("WCP-1017", 0.89, 0.32), 24: ("WCP-1444", 1.625, 0.502)}
 PULLEY_W, BELT_W, BELT_OUT = 0.5625, 9 / MM, 0.041      # a pulley, a belt, and the belt's back past its pitch line
-GEAR_W, GEARS = 0.498, {36: "WCP-0709"}                 # 20 DP, 1/2 in hex; the width was measured on WCP-0711
 FLEX_W, FLEX_D, FLEX = 1.0, 2.0, "WCP-1296"              # its .step
 # A smooth roller: a 2 in polycarbonate tube, 1/8 in wall, in a 1/16 in grippy sleeve, on two printed plugs with a hex
 # bore. Sizes as 2056's 2026 one (docs/research/intake_comparison.md)
@@ -127,14 +126,16 @@ END_SCREW = (1.0, 0.06, 0.437, 0.132)                    # 1/4-20 button head on
 COLORS = {**stock.COLORS, "54T sprocket": "#26282b", "16T sprocket": "#26282b", "tube plug": "#c3cad3",
           "shaft collar": "#26282b", "R3 bearing": "#c9b037", "retaining ring": "#8d9299",
           "grooved hex shaft": "#8d9299", "Kraken X44": "#3a3d42", "12T pulley": "#26282b", "24T pulley": "#26282b",
-          "36T gear": "#8d9299", "flex wheel": "#2f9e6e", "roller tube": "#2f9e6e", "roller plug": "#d98a2b",
+          "flex wheel": "#2f9e6e", "roller tube": "#2f9e6e", "roller plug": "#d98a2b",
           "corner block": "#c3cad3", "1/4-20 end screw": "#2b2b2b"}
 
 
 # Where a part sits along its own z, from its seat: for the check that nothing is loose on a shaft
 EXTENT = {"1/2 hex bearing": (stock.FLANGE_T - stock.BEARING_W, stock.FLANGE_T), "shaft collar": (0, COLLAR_W),
           "retaining ring": (0, RING_T), "16T sprocket": (-HUB / 2, HUB / 2), "24T pulley": (0, PULLEY_W),
-          "36T gear": (0, 0.5), "flex wheel": (0, FLEX_W), "roller plug": (0, PLUG_W)}
+          "flex wheel": (0, FLEX_W), "roller plug": (0, PLUG_W)}
+for _teeth, _motor in (*((t, False) for t in gears.HEX), *((t, True) for t in gears.MOTOR)):
+    COLORS[gears.name(_teeth, _motor)], EXTENT[gears.name(_teeth, _motor)] = "#8d9299", (0, gears.SEAT)
 LONG = {**{n: length for length, n in stock.HEX_SPACERS.items()}, **{n: length for length, n in stock.SPACERS.items()}}
 
 
@@ -158,10 +159,12 @@ def feet(family: str, length: float | None) -> list[tuple[float | list[tuple[flo
             "1/4-20 end screw": (END_SCREW[0] / 2, END_SCREW[1]), "#10 spacer": (0.1875, length or 0),
             "1/2 hex spacer": (0.375, length or 0), "shaft collar": (0.5, COLLAR_W),
             "retaining ring": (0.305, RING_T), "24T pulley": (PULLEYS[24][1] / 2, PULLEY_W),
-            "12T pulley": (PULLEYS[12][1] / 2, PULLEY_W), "36T gear": (0.95, GEAR_W),
+            "12T pulley": (PULLEYS[12][1] / 2, PULLEY_W),
             "flex wheel": (FLEX_D / 2, FLEX_W),
             "roller tube": (TUBE_OD / 2, length or 0), "roller plug": (TUBE_ID / 2, PLUG_W),
             "54T sprocket": (2.2212, TOOTH)}
+    if teeth := gears.teeth_of(family):
+        return [(gears.tip(teeth), *gears.face(family))]
     if family == "16T sprocket":
         return [(HUB, -HUB / 2, HUB / 2)]
     return [(wide[family][0], 0, wide[family][1])] if family in wide else []
@@ -196,8 +199,12 @@ def family(name: str) -> tuple[list, dict[str, float]]:
         hole = hexa(bore, PULLEY_W, 0, "cut", "Bore") if teeth == 24 else [cyl(bore, PULLEY_W, 0, "cut")]
         return [cyl(2 * pitch_r(teeth) - 0.05, PULLEY_W, 0, "new"), cyl(flange, 0.06, 0, "join"),
                 cyl(flange, 0.06, PULLEY_W - 0.06, "join"), *hole], {pn: 0}
-    if name == "36T gear":                               # just under its pitch circle, so a pair doesn't overlap
-        return [cyl(1.79, GEAR_W, 0, "new"), *hexa(0.502, GEAR_W, 0, "cut", "Bore")], {GEARS[36]: 0}
+    if teeth := gears.teeth_of(name):                    # just under its pitch circle, so a pair doesn't overlap
+        motor, w, (lo, hi) = "motor" in name, gears.WIDE, gears.face(name)
+        hub = [cyl(gears.HUB, w, 0, "join")] if hi - lo < w else []
+        bore = [cyl(0.32, w, 0, "cut")] if motor else hexa(0.502, w, 0, "cut", "Bore")
+        return [cyl(teeth / 20 - 0.01, hi - lo, lo, "new"), *hub, *bore], {
+            (gears.MOTOR if motor else gears.HEX)[teeth][0]: 0}
     if name == "flex wheel":
         return [cyl(FLEX_D, FLEX_W, 0, "new"), *hexa(0.502, FLEX_W, 0, "cut", "Bore")], {FLEX: 0}
     if name == "roller tube":                            # with its sleeve on, as one
@@ -339,6 +346,7 @@ class Kit(Design):
         self.chains: list[tuple[str, str, int, int, int]] = []      # name, centre, big, small, links
         self.belts: list[tuple[str, str, int, int, int]] = []       # the same for belts, in belt teeth
         self.gears: list[tuple[str, Across, Across, int, int]] = []     # name, two middles, teeth
+        self.boxes: list[str] = []                       # our own gearboxes: why, and how big beside a planetary
         self.threads: set[tuple[str, str]] = set()       # (a screw's joint, the body it is screwed into)
         self.extras: list[tuple[str, int, str]] = []     # (part number, how many, what): bought, but not drawn
         self.cuts = 0
@@ -782,15 +790,82 @@ class Kit(Design):
 
     def motor44(self, group: str, c: Across, way: tuple, plate: str, angles: tuple[int, ...], where: str = "motor"):
         """A Kraken X44 on a plate, its shaft through it along `way`; the screws' heads are on the shaft's side."""
+        self.kraken(group, c, way, plate, angles, where, "Kraken X44")
+
+    def kraken(self, group: str, c: Across, way: tuple, plate: str, angles: tuple[int, ...], where: str = "motor",
+               motor: str = "Kraken X60"):
+        """Either Kraken on a plate, as `motor44`."""
+        m, deep = (X44, X44["drilled"]) if motor == "Kraken X44" else (stock.X60, stock.X60["reach"])
         k, s = axis_of(way)
         self.hole(plate, c, "0.76 in", k)
-        for p in round_at(c, X44["circle"] / 2, angles):
-            self.bolt(group, p, way, [plate], f"{where} bolt", (0.125, X44["drilled"]))
-        self.put(group, "Kraken X44", X44["pn"], put_in(k, c, self.face(plate, k, -s)), way, where)
+        for p in round_at(c, m["circle"] / 2, angles):
+            self.bolt(group, p, way, [plate], f"{where} bolt", (0.125, deep))
+        self.put(group, motor, m["pn"], put_in(k, c, self.face(plate, k, -s)), way, where)
 
     def mesh(self, name: str, a: Across, b: Across, teeth: tuple[int, int]):
         """Two 20 DP gears that should mesh: `real_check` looks at their distance."""
         self.gears.append((name, a, b, *teeth))
+
+    def gearbox(self, group: str, way: tuple, near: str, far: str, shafts: dict[str, Across],
+                stages: list[gears.Stage], why: str, motor: str = "Kraken X60", past: dict[str, float] | None = None,
+                angles: tuple[int, ...] = (30, 150, 210, 330), where: str = "gearbox") -> dict[str, str]:
+        """Our own gearbox between two plates. `way` is from `near`, which the motor is on, to `far`. `shafts`: each
+        one's middle; the one called "motor" is the motor's own (leave it out if something else drives the first).
+        A stage's gears share one place along the shafts. Bearings, spacers and a collar on each shaft come by
+        themselves; the gap between the plates has to be right, and when it isn't it says which one is. `past`: how far
+        a shaft sticks out of `far`, for a sprocket on it. Gives back where each shaft's stack ends, for `line`.
+
+        `why`: why a bought planetary won't do. That is the first choice; without a reason this is a fault."""
+        (k, s), past = axis_of(way), past or {}
+        inside, outside = self.face(near, k, s), self.face(near, k, -s)
+        gap = s * (self.num(self.face(far, k, -s)) - self.num(inside))
+        spots = {n: (self.num(a), self.num(b)) for n, (a, b) in shafts.items()}
+        at = gears.places(stages, self.num)
+        rows, bad = gears.plan(spots, stages, at, gap)
+        if bad:
+            fits = gears.wide(spots, stages, at)
+            self.problems.append(f"{where}, plates {gap:.4f} in apart: {'; '.join(bad)}. " + (
+                f"{fits:.4f} in apart works" if fits else "No distance up to 2 in more works: move a gear or a shaft"))
+        ends = {}
+        for shaft, c in shafts.items():
+            if shaft == "motor":
+                continue
+            on = f"{where}, {shaft}"
+            things = [w if gears.teeth_of(w) else "shaft collar" if w == "collar" else long
+                      for w, long in rows.get(shaft, ())]
+            things = [("bearing", near, "last"), *things, *([("bearing", far, "first")] if things else [])]
+            ends[shaft] = self.line(group, c, way, off(inside, -s, stock.BEARING_W - stock.FLANGE_T), things, on)
+            self.shaft(group, c, way, off(outside, s, 0.01),
+                       off(self.face(far, k, s), s, past.get(shaft, -0.01)), on)
+        if "motor" in shafts:
+            self.kraken(group, shafts["motor"], way, near, angles, f"{where} motor", motor)
+        shank = (X44 if motor == "Kraken X44" else stock.X60)["shaft"][1]
+        thick = s * (self.num(inside) - self.num(outside))
+        for i, (stage, u) in enumerate(zip(stages, at, strict=True), 1):
+            (a, small), (b, big) = stage.small, stage.big
+            self.mesh(f"{where}, stage {i}", shafts[a], shafts[b], (small, big))
+            if a == "motor":
+                under, over = thick + u, thick + u + gears.WIDE - shank
+                if over > 0:
+                    self.problems.append(f"{where}, stage {i}: the motor's shaft ends {over:.3f} in before its gear "
+                                         "does")
+                self.put(group, gears.name(small, True), gears.MOTOR[small][0],
+                         put_in(k, shafts[a], off(inside, s, u)), way, f"{where}, motor")
+                self.extras += [("WCP-1740", 1, f"screw in the end of the {where}'s motor shaft, holds its gear"),
+                                ("SplineXS spacers", 1, f"fill the {where}'s motor shaft beside its gear: "
+                                 f"{under - 0.1875:.2f} in under it and {max(0, -over):.2f} in past it")]
+        self._own_box(where, near, stages, why, gap + 2 * thick)
+        return ends
+
+    def _own_box(self, where: str, near: str, stages: list[gears.Stage], why: str, deep: float):
+        """Ours beside the planetary that comes nearest: nobody should draw a big box for a small job."""
+        want, (px, long) = gears.ratio(stages), gears.planetary(gears.ratio(stages))
+        (x, y), ours = stock.PX["size"], least_box(self.flat[near][1])
+        self.boxes.append(f"{where}: ours is {want:.1f}:1 and {ours[1]:.1f} x {ours[0]:.1f} x {deep:.1f} in; a "
+                          f"PlanetaryX of {math.prod(px)}:1 ({' x '.join(map(str, px))}) is {x} x {y} x {long} in, "
+                          f"both without the motor. Ours because: {why.strip() or '(no reason given)'}")
+        if not why.strip():
+            self.problems.append(f"{where}: say why a bought planetary won't do (`why`)")
 
     def planetary(self, group: str, c: Across, way: tuple, plate: str, shim: str, stages: tuple[int, ...],
                   angles: tuple[int, ...], where: str = "gearbox", motor: str = "Kraken X60"):

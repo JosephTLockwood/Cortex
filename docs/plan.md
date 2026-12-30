@@ -71,7 +71,7 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
 | [ ] 12 | **A new person goes from setup to a dialled-in robot**, on their own computer | 10 | From the pages alone, with an idea of their own; every stumble is written down and fixed |
 | [ ] 13 | **The lead looks** at the arm drive, the elevator, the three intakes and one `dial` page | 9 for the page | The lead has said what is wrong or missing, and would cut one intake or says why not |
 | [ ] 13b | **Pocket a plate, and change a sprocket's size** (the lead, 2026-12-25). In its own window and branch | 10 | A real plate is pocketed, still passes `real_check` and says what it saves; the kit's chain follows another sprocket, or says no. Not done by 2027-01-04: it waits until after kickoff. **Pockets: built and tried on copies of three plates (branch `pockets`); the lead has still to see the pictures and settle the settings. The sprocket: not started** |
-| [ ] 13c | **Our own gearbox, and a picture of its shafts** (the lead, 2026-12-29). In its own window and branch | 10 | See the card. Not done by 2027-01-04: it waits until after kickoff. If time is short, steps 12 and 13 matter more |
+| [x] 13c | **Our own gearbox, and a picture of its shafts** (the lead, 2026-12-29). In its own window and branch | 10 | See the card. Not done by 2027-01-04: it waits until after kickoff. If time is short, steps 12 and 13 matter more. **Built (branch `gearbox`, on top of `pockets`); the example is `two_stage.py`. Gear widths other than the 40T's are worked out from WCP's weights, not measured** |
 
 ### 0. Save everything
 
@@ -199,8 +199,8 @@ Paths are inside `cortex/concept/` unless they start with a folder. "Tests" mean
   of the picture comes from FRCShaper's stackup editor; our own code, never theirs.
 - **Owns:** `kit.py`, `real_check.py`, new `stack_view.py`, their tests, `skills/detail`. Step 13b also changes `kit.py`: one after the other, not together.
 - **A gearbox piece in the kit:** gear sizes and the order on each shaft go in; plate spacing, spacers and shaft lengths come out, for one stage or
-  more. Moving a gear moves the one it meshes with. Today the kit has only a 36T gear.
-- **Checks:** meshing gears line up along their shafts (today only their distance apart is checked), and no gear hits another gear or shaft.
+  more. Moving a gear moves the one it meshes with.
+- **Checks:** meshing gears line up along their shafts, and no gear hits another gear or shaft.
 - **The picture:** one row per shaft with its gears, bearings and spacer lengths; loose gaps and clashes in red. To look at, not to drag: the
   person says "move the 60T over 1/4 in" and Claude makes it again. It also draws the shafts of mechanisms we already have.
 - **Planetary first:** before drawing our own, `skills/detail` has Claude say why a planetary won't do and show both sizes side by side.

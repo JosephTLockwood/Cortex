@@ -24,7 +24,7 @@ import textwrap
 from pathlib import Path
 
 from cortex import paths
-from cortex.concept import kit, pack, real_check, robot_shapes, side_view
+from cortex.concept import kit, pack, real_check, robot_shapes, side_view, stack_view
 from cortex.concept.kit import ROOM, Kit
 from cortex.concept.sc_design import MM, inches, run
 
@@ -92,6 +92,8 @@ def make(mechanism, name: str, out: Path, lib: Path, sizes: dict[str, float] | N
         k.notes += real_check.lighter(k, files)
     if k.bom["rows"]:
         kit.parts_list(k, out / "parts.csv")
+    if any(p.family in real_check.SHAFTS for p in k.items):
+        stack_view.write(k, name, out / "shafts.html")
     return k
 
 
@@ -325,7 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     except side_view.Refused as e:
         print(e)
         return 1
-    print("\n".join([*(n for n in k.notes if "pocket" in n), *(f"FIX: {b}" for b in k.problems)]) or "nothing to fix")
+    print("\n".join([*k.boxes, *(n for n in k.notes if "pocket" in n),
+                     *(f"FIX: {b}" for b in k.problems)]) or "nothing to fix")
     print(f"{out / f'{a.name}.sc'}: {len(k.flat)} flat parts of ours, {len(k.items)} bought parts")
     return 1 if k.problems else 0
 

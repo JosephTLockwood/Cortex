@@ -33,9 +33,14 @@ arm on a chain) or `bumper_intake.py` (a 4-bar with rollers).
    `own`. Give the file a `loads(k)`: the 5 to 10 parts that carry force, by `cortex/calc/strength.py`, at least twice as
    strong as needed. And a `wires(k)` with `k.wire` and `k.wire_loop` for each motor that moves. `bumper_intake.py` has
    both.
+   **Gears: a bought planetary first.** Our own gearbox (`k.gearbox`, example `two_stage.py`) only when a planetary won't
+   do: say why, and show the person both sizes side by side before drawing it (`make` prints them). No bigger than the
+   job needs. `why` in the file is that reason; without it the check fails.
 5. **Make and check**: `./cx python -m cortex.concept.start make <mechanism>`, then
    `./cx python -m cortex.concept.real_check <mechanism> FILE.sc` after every change and with `--full` before anything
-   is cut. Fix the design, not the check. Then look at pictures of it in its end positions.
+   is cut. Fix the design, not the check. Then look at pictures of it in its end positions, and at
+   `shafts.html` beside the design: what is on each shaft, with what is wrong in red. Show it to the person; when they
+   say "move the 60T over 1/4 in", change the stage's place in the file and make it again.
 6. Done: `/cortex:checklist`, once.
 7. **Report** in inches: does it pass, weight, the tight spots, which sizes are guesses, what to prototype, and the
    folder with the `.sc` file, `laser/` and `parts.csv`. A mentor looks at it before metal is cut.

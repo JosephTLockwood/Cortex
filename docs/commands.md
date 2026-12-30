@@ -54,7 +54,13 @@ uv run python -m cortex.concept.start make my_arm            # design, laser fil
 uv run python -m cortex.concept.real_check my_arm FILE.sc    # after each change
 uv run python -m cortex.concept.real_check my_arm FILE.sc --full     # before anything is cut
 uv run python -m cortex.concept.bumper_intake build --game <id>      # the 4-bar intake over the bumper
+uv run python -m cortex.concept.stack_view my_arm [FILE.sc]  # what is on each shaft, in .cache/stacks/my_arm.html
 ```
+
+`make` also writes that picture beside the design, as `shafts.html`. Our own gearbox between two plates is `k.gearbox` in
+`kit.py`, with `two_stage.py` as its example; the gears it knows, and how it finds the room between the plates, are in
+`gears.py`. Both gears of a stage have one place along the shafts, so they always move together. A bought planetary is
+the first choice, and the file has to say why it won't do.
 
 ```
 uv run python -m cortex.concept.start make arm_drive --pockets          # a copy with windows cut in its plates, to save weight
