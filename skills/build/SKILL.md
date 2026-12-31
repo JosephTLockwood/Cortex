@@ -12,7 +12,7 @@ argument-hint: "<sketch name> [mechanism]"
 > `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
 >
 > **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
-> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
+> `CORTEX/skills/setup/SKILL.md` now, before anything else, then carry on with what was asked. Don't send the person off to run it.
 
 No approved sketch: `/cortex:sketch` first. Its pivots, lengths and positions are exact here.
 

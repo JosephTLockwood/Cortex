@@ -12,7 +12,7 @@ argument-hint: "<mechanism>"
 > `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
 >
 > **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
-> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
+> `CORTEX/skills/setup/SKILL.md` now, before anything else, then carry on with what was asked. Don't send the person off to run it.
 
 The rulebook's section 10 (`reis/frc-robot-rulebook/SKILL.md`) is the base. In this order:
 

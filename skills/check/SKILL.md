@@ -12,7 +12,9 @@ argument-hint: "<robot or mechanism>"
 > `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
 >
 > **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
-> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
+> `CORTEX/skills/setup/SKILL.md` now, before anything else, then carry on with what was asked. Don't send the person off to run it.
+
+Look for the design in `robots/` here and among the person's artifacts, nowhere else on the computer. Not there: ask which one.
 
 Each line gets **pass, fail or not checked**, with the number behind it. "Not checked" is an honest answer; a pass without a number is
 not. Change nothing in the design meanwhile: report, and let the user choose what to fix.

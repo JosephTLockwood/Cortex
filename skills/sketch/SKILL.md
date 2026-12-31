@@ -12,7 +12,7 @@ argument-hint: "<game id> <one-line idea>"
 > `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
 >
 > **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
-> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
+> `CORTEX/skills/setup/SKILL.md` now, before anything else, then carry on with what was asked. Don't send the person off to run it.
 
 Pivots, lengths and packing are settled here, where a change takes seconds. **Nothing is built in 3D before the user says yes to a sketch.**
 
