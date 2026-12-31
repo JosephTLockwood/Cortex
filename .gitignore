@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-build/
+/build/
 # caches, downloads and reference sources: never committed
 .cache/
 # game packs (games/): manuals are fetched at their pinned checksum, field STEPs are copied or fetched
