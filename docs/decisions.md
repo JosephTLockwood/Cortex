@@ -42,6 +42,8 @@ reached is in git history.
 - **Inches in reports.**
 - **Good robots from past games are a source of ideas** (the lead, 2026-12-31; until then they were banned). Two or three that solved
   the same problem, and why it worked ([choosing.md](choosing.md)).
+- **This is how the team designs, from 2026-12-31** (the lead): the Cortex plugin with Reis's tools inside it, kept with git subtree
+  so his updates come in and our changes stay ([reis.md](reis.md)).
 - **Tools are game-neutral**: no game is named in the code outside `games/` and the robot and field files.
 - **The repo is public on GitHub** (found so on 2026-12-31; it was meant to be private). Nothing personal, no makers' CAD and no
   private links go in it.

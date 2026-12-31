@@ -10,8 +10,8 @@
     {
       "name": "cortex",
       "source": {
-        "source": "github",
-        "repo": "JosephTLockwood/Cortex",
+        "source": "url",
+        "url": "https://github.com/JosephTLockwood/Cortex.git",
         "ref": "release"
       },
       "description": "FRC robot design with Claude: kickoff, 2D sketch, full 3D, checks, files for the shop."
