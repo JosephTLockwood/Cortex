@@ -264,7 +264,7 @@ What `inventory.yaml` would hold (adding to what is there):
 How **rough robots** use it: they stay rough shapes. A roller only says its pattern (wheels on hex, or smooth
 tube on dead axle) and its wheel from the inventory, so the real design starts from the list.
 
-How **`/cortex:detail`** should use it: for each roller, shaft, pulley and bearing, pick from the inventory by role
+How **`/cortex:build`** should use it: for each roller, shaft, pulley and bearing, pick from the inventory by role
 and use the vendor's part, by part number; model only what is made: plates, hubs to
 print, hooks, hoods, drums. When a mechanism needs a part outside the list, or a choice between patterns (smooth
 roller vs wheels; stub vs shaft-through), it asks, with a default it states: picked from the game piece ("Which

@@ -1,6 +1,6 @@
 # Intakes, including two different game pieces
 
-Ours: a 4-bar intake that reaches over the bumper (`cortex/concept/bumper_intake.py`). The 2024 rules on the
+Ours: a 4-bar intake that reaches over the bumper. The 2024 rules on the
 piece's way past the frame are F1 and F5 (`frame.md`); rollers and belts are B3, P1 to P3.
 
 ## 2025 and 2023 numbers

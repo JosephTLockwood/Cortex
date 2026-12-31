@@ -2,10 +2,10 @@
 
 - `CODE`: this checkout, or the installed Cortex plugin (code, game and team packs, docs).
   Read only for a mentor: the plugin replaces it on update.
-- `WORK`: the work folder (settings `cortex.local.toml`, the game packs in use, rough robots'
-  drawing files, caches). `CORTEX_WORK` if set, else the nearest folder at or above the
-  current one holding `cortex.local.toml`, else `CODE` (developing in the repo: everything stays
-  where it always was).
+- `WORK`: the work folder (settings `cortex.local.toml`, the game packs in use, robots, caches).
+  `CORTEX_WORK` if set, else the nearest folder at or above the current one holding
+  `cortex.local.toml`, else `CODE` (developing in the repo: everything stays where it always
+  was).
 """
 
 from __future__ import annotations
@@ -43,12 +43,12 @@ SKIP = (".step", ".stp", ".pdf")  # downloads: fetched per work folder, with an 
 
 CLAUDE_MD = """# Cortex work folder
 
-This folder holds one person's Cortex work: settings, game packs and rough robots (`robots/`).
+This folder holds one person's Cortex work: settings, game packs and robots (`robots/`).
 The Cortex tools and rules live in the Cortex
 plugin; the session's startup line names its folder (`CORTEX=...`). **Read `CLAUDE.md` in that
 folder before anything else and follow it.** Run its tools from this folder as
-`uv run --project "<CORTEX>" python -m cortex.concept ...`; the docs it names are under
-`<CORTEX>/docs/`. Rough robots' drawing files go in `robots/` here, their sizes in `games/<id>/`.
+`./cx python -m cortex.game ...`; the docs it names are under
+`<CORTEX>/docs/`. Sketches and robots go in `robots/<name>/` here.
 No startup line: run `/cortex:setup`.
 """
 

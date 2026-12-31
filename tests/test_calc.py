@@ -251,7 +251,7 @@ def test_no_discontinued_wcp_part_is_offered_or_used():
     assert not {s["sku"] for s in parts.sprockets(chain="#35")} & gone
     used = {
         f"{p.relative_to(ROOT)}: {sku}"
-        for p in [*(ROOT / "cortex" / "concept").rglob("*.py"), *(ROOT / "docs").glob("*.md")]
+        for p in [*(ROOT / "cortex").rglob("*.py"), *(ROOT / "teams").rglob("*.*"), *(ROOT / "docs").glob("*.md")]
         for sku in re.findall(r"\b(?:WCP|217|DIS)-\d{4}\b", p.read_text(encoding="utf-8"))
         if sku in gone
     }

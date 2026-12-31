@@ -1,38 +1,41 @@
 # Cortex
 
-An FRC robot CAD flow for Hemlock Gray Matter (FRC 5712), **in SolidCraft only**. Rough robots are drawn by Python
-(`cortex/concept/side_view.py`, run with `uv`); real mechanisms are drawn with the kit (`cortex/concept/kit.py`).
-People read `README.md`; this file is for you. The lead is not a CAD person: plain words in pages and messages.
+How Hemlock Gray Matter (FRC 5712) designs robots with Claude: a moving 2D sketch first, then the whole robot in 3D with the makers' own
+parts, both as Claude artifacts. People read `README.md`; this file is for you. The lead is not a CAD person: plain words in pages and
+messages, and one clear recommendation.
 
-**Code and work are two folders.** This folder (the plugin, or a checkout) holds the docs and tools; paths in the docs
-are inside it. The person's work folder (the session's folder, the one with `cortex.local.toml`) holds settings,
-`games/` and `robots/` (its rough robots' and mechanisms' files); `cortex/paths.py` finds it. Run a docs command
-`uv run python ...` from the work folder as `./cx python ...` (the startup hook writes `./cx`).
+**Code and work are two folders.** This folder (the plugin, or a checkout) holds the docs and tools. The person's work folder (the open
+one, with `cortex.local.toml`) holds settings, `games/` and `robots/`; `cortex/paths.py` finds it. Run tools there as `./cx python -m ...`
+(the startup hook writes `./cx`).
 
-**First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`.
-Missing: copy `cortex.example.toml` and ask the team number (`/cortex:setup`). The pack's `team.toml`, `standards.md`
-and `inventory.yaml` win over any 5712 number in `docs/`.
+**First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`. Missing: `/cortex:setup`.
 
-**Work follows the steps in `docs/plan.md`**, in order.
+## The way it goes
+
+1. **Game**: rules, pieces and field, each rule with its page (`/cortex:kickoff`).
+2. **Ideas**: the students', and two or three good robots that solved the same problem (rulebook, section 11). Designing for a past
+   game: never from robots of that year, in any file here or online.
+3. **2D sketches** of 3 to 5 ideas; the user picks one or two (`/cortex:sketch`).
+4. **Prototype** what is uncertain; measured numbers go back into the sketch.
+5. **Full 3D**, one mechanism at a time (`/cortex:build`).
+6. **Checks** (`/cortex:check`), then 7. **rounds** of corrections.
+8. **Release**: a mentor signs, then cut, build and measure the real robot (`/cortex:release`).
+
+**Stop for the user's yes after 3 and before 8.**
 
 ## Rules that always hold
 
-- **Ask, don't guess.** Write the brief (`docs/brief_template.md`) and ask its open questions before a concept or a
-  detail; ask anything ambiguous found mid-build too, with the default you'd take.
-- **Nothing rough goes into a real design**, from a rough robot or anywhere else: only its sizes go over.
-- **At most two SolidCraft runs at once** on one computer. Cortex's commands keep to that; don't start more another way.
-- **Stay on SolidCraft 0.77.0.**
-- **Every number says where it came from**: measured, vendor or guessed. Geometry says whether it fits, physics whether
-  a motor can do it, a prototype what the game piece does.
-- **Ideas come from the game and the students**, never another team's robot (`docs/choosing.md`).
-- **Downloads need the user's OK**: name, source URL and size first. Never ask for or type a password.
-- Inches in reports. Don't edit a design another session is using.
+- **Ask, don't guess.** Ask the brief's open questions before drawing, each with the default you'd take.
+- **Label the numbers that matter** with one word: measured, datasheet, rule, calculated or guess. Weights are the makers' or weighed.
+- **Reis's rules in `reis/` are the base**, and `docs/rules.md` is the short list of what we change. Add to it only for a reason.
+- Geometry says whether it fits, sums whether a motor and a part can take it, a prototype what the game piece does.
+- **Downloads need the user's OK**: name, source and size first. Makers' CAD never goes into git. Never ask for or type a password.
+- Never call a design safe or ready to cut. Never report a check as passed that wasn't run.
+- Inches and pounds in reports. Don't edit a design another session is using.
 
-## Skills (plugin `cortex`, in `skills/`)
+## Where to look
 
-`/cortex:setup` once; then `kickoff` (game to field and ideas), `brief` (understand a pitch, ask questions), `concept`
-(rough robot), `compare` (side by side), `detail` (one mechanism with real parts), `checklist` (finished mechanism),
-`review` (check a student's CAD, planned). Each loads only the docs it needs.
+`docs/tools.md` every tool and when to use it; `docs/kickoff.md` the first week; `docs/build_guide/` what strong
+teams measured, for when the rulebook has no answer; `docs/decisions.md` what the team decided; `docs/plan.md` what is next; `reis/` the drawing tools we use.
 
-Without the skills: `docs/kickoff.md` is the flow, `docs/rough_check.md` tries to break a picked robot,
-`docs/commands.md` has the commands and file map, `docs/plan.md` the to-do list.
+Changing Cortex itself: `uv run --extra concept pytest -q` and `uv run ruff check .` have to pass. Mentors get the `release` branch.

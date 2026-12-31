@@ -40,4 +40,4 @@ piece at a time, 254 folded. The same team changed when the game asked for a big
 Not drawn: rail stock, blocks, racks, the motor's gearbox, wires that follow the slide, and strength when it hangs 12 in out. All three
 slides above run on racks. Ask first whether the game needs it: a real one is a new mechanism, the fold is ready.
 
-Files: `cortex/concept/slide_intake.py`, `games/rebuilt_2026/slide.yaml`. Slide and sketch agree in five positions, nothing overlaps.
+Slide and sketch agree in five positions, nothing overlaps.

@@ -17,7 +17,7 @@ fi
 cat > "$work/cx" <<EOF
 #!/usr/bin/env bash
 # Written by the Cortex startup hook each session. Runs a docs command from this work folder:
-# 'uv run python -m cortex.concept ...' in the docs is './cx python -m cortex.concept ...' here.
+# 'uv run python -m cortex.game ...' in the docs is './cx python -m cortex.game ...' here.
 code="$code"
 here="\$(cd "\$(dirname "\$0")" && pwd)"
 export CORTEX_WORK="\$here"

@@ -1,7 +1,7 @@
 [project]
 name = "cortex"
-version = "0.1.0"
-description = "FRC robot CAD in SolidCraft: game packs, rough robots, and belt, chain, motor and strength sums."
+version = "0.2.0"
+description = "FRC robot design with Claude: game packs, and belt, chain, motor, battery and strength sums."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = []
@@ -31,7 +31,8 @@ addopts = "-m 'not slow'"
 markers = ["slow: converts a real field STEP (uv run pytest -m slow)"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
+extend-exclude = ["reis", "trial"]
 target-version = "py312"
 
 [tool.ruff.lint]

@@ -32,7 +32,7 @@ is compared by its links and drive only.**
 
 ## What to change
 
-**Done in version 2** (2026-12-23, [four_bar_solidcraft.md](four_bar_solidcraft.md)): rollers cover 21.25 in, a 2x1 bar on edge at the front, and
+**Done in version 2** (2026-12-23): rollers cover 21.25 in, a 2x1 bar on edge at the front, and
 2 in tube rollers, all on the fuel head. The table above is version 1. What follows is why.
 
 1. **Wider.** Ours covers 17 in of a 26 in robot; the others cover about 25. The chain, links and head sit side by side inside our
@@ -62,7 +62,7 @@ is compared by its links and drive only.**
 
 ## The math that is now built in
 
-`cortex/calc/intake.py`, used by `real_check` for any mechanism that names its `ROLLERS` and `DRIVE`:
+`cortex/calc/intake.py`:
 
 - **Roller speed**, and the fastest robot it suits. Rule from 254's Andrew Torrance: at least twice the robot's top speed. 1678 used 2.5.
   Ours suits a robot of about 14 ft/s. **Which gear set our MK5n modules have decides whether that is enough.**

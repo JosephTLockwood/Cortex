@@ -1,7 +1,7 @@
 # Deploying four-bar intakes, 2024 to 2026
 
 How strong teams build the intake that folds inside the frame and swings out over the bumper on links, and
-what to take from it for ours (`cortex/concept/over_bumper.py` rough, `cortex/concept/bumper_intake.py` real).
+what to take from it for ours.
 Read 2026-12-15 (view-only, as text; no downloads). Every claim has its source. Numbers are in
 the units the source used; our reports are in inches.
 

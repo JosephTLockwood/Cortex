@@ -1,4 +1,4 @@
-# CHARGED UP 2023 game pack. Data only; the schema is cortex/concept/pack.py.
+# CHARGED UP 2023 game pack. Data only; the schema is cortex/game/pack.py.
 id: chargedup_2023
 name: CHARGED UP (2023)
 year: 2023
@@ -6,7 +6,7 @@ status: "Pack built from the official manual and field CAD"
 
 manual:
   file: manual/2023FRCGameManual.pdf
-  # Restore with `uv run python -m cortex.concept fetch --game chargedup_2023` (the url is
+  # Restore with `uv run python -m cortex.game fetch --game chargedup_2023` (the url is
   # FIRST's 2023 location by the 2024 pattern; not tried from this machine). The checksum pins the
   # copy this pack cites.
   url: https://firstfrc.blob.core.windows.net/frc2023/Manual/2023FRCGameManual.pdf

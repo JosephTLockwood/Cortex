@@ -1,6 +1,6 @@
 {
   "name": "cortex",
-  "description": "FRC robot CAD flow in SolidCraft: setup, kickoff, brief, concept, compare, detail, review, checklist.",
+  "description": "FRC robot design with Claude: a moving 2D sketch, then the whole robot in 3D from makers' parts. Setup, kickoff, sketch, build, check, release.",
   "author": {
     "name": "Hemlock Gray Matter (FRC 5712)"
   },

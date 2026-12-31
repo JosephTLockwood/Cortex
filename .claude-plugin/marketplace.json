@@ -4,7 +4,7 @@
     "name": "Hemlock Gray Matter (FRC 5712)"
   },
   "metadata": {
-    "description": "Cortex: an FRC robot CAD flow in SolidCraft, driven from Claude."
+    "description": "Cortex: FRC robot design with Claude."
   },
   "plugins": [
     {
@@ -14,7 +14,7 @@
         "repo": "JosephTLockwood/Cortex",
         "ref": "release"
       },
-      "description": "FRC robot CAD in SolidCraft: kickoff, briefs, quick 3D concepts, comparison, detail."
+      "description": "FRC robot design with Claude: kickoff, 2D sketch, full 3D, checks, files for the shop."
     }
   ]
 }

@@ -1,5 +1,5 @@
 # Field markers: targets and pickup points, in the field CAD's frame.
-# Written by `python -m cortex.concept mark` (measured on the field mesh); `field` checks each one.
+# Written by `python -m cortex.game mark` (measured on the field mesh); `field` checks each one.
 markers:
   blue_grid_cone_high: {use: target, kind: peg, piece: cone, align: length, value: {position: [7.9007, 0.7013, 1.1694], entry: [0.0028, 0.0013, -1.0], length: 0.43, radius: 0.0215}, unit: m, measured_from: {instance: tape_VISIONTARGET, seed: [7.902, 0.701, 1.2], note: '`mark` peg from the seed point (metres) on the field mesh.'}}
   blue_grid_cone_mid: {use: target, kind: peg, piece: cone, align: length, value: {position: [7.4691, 0.7015, 0.8655], entry: [0.0033, -0.0015, -1.0], length: 0.385, radius: 0.021}, unit: m, measured_from: {instance: GE-23016, seed: [7.47, 0.701, 0.9], note: '`mark` peg from the seed point (metres) on the field mesh.'}}

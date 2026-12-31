@@ -15,11 +15,11 @@ Then 20 at the best set, pushed at the speed the robot drives.
 
 Not tested yet.
 
-The number goes into `estimates.yaml`, and the robots read it from there. Put this under `estimates:` (the numbers here are made up):
+The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   note_ramp_angle:
     {low: 45, likely: 52, high: 56, unit: deg, tested: {date: 2027-01-12, tries: 20, card: prototypes/ramp_climb.md}}
 ```
 
-Then write `tilt: estimates.yaml:estimates.note_ramp_angle` in `over_bumper.yaml`, and take `tilt` out of its `ranges`. The next size works the same way.
+Then change the sketch to it, and mark it measured.

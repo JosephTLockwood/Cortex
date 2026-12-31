@@ -14,11 +14,11 @@ A copy of the source's opening and chute: 50 degrees steep, its bottom edge 36.7
 
 Not tested yet.
 
-The height of the ring's middle as it leaves goes into the `source` position in `turntable.yaml`. The number goes into `estimates.yaml`, and the robots read it from there. Put this under `estimates:` (the numbers here are made up):
+The height of the ring's middle as it leaves is the number. The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   note_from_source:
     {low: 38.2, likely: 38.6, high: 39, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/source_chute.md}}
 ```
 
-Then write `z: estimates.yaml:estimates.note_from_source` in that position.
+Then change the sketch to it, and mark it measured.

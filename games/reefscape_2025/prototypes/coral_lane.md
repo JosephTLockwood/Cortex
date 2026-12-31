@@ -15,11 +15,11 @@ let go. Then 20 coral at the best one, and 5 from 4 and from 6 in. Count the las
 
 Not tested yet.
 
-The number goes into `estimates.yaml`, and the robot reads it from there. Put this under `estimates:` (the numbers here are made up):
+The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   coral_exit_wheel_place:
     {low: 3, likely: 4, high: 5, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/coral_lane.md}}
 ```
 
-Then write `exit_along: estimates.yaml:estimates.coral_exit_wheel_place` in `hoarder.yaml`, and take `exit_along` out of its `ranges`.
+Then change the sketch to it, and mark it measured.

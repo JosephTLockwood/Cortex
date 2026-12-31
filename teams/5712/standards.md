@@ -1,6 +1,6 @@
 # 5712's design standards
 
-The team's own rules. Rules that hold for every team using Cortex are in `docs/decisions.md`; read both. Each rule
+The team's own rules, on top of Reis's (`docs/rules.md`). Rules that hold for every team using Cortex are in `docs/decisions.md`. Each rule
 says why, so a case it doesn't cover can be judged.
 
 ## Robot
@@ -19,9 +19,9 @@ says why, so a case it doesn't cover can be judged.
   only what must be. No outside fab.
 - **Material 6061-T6** for plate and tube unless a part says otherwise; 1/4 in plate for bearing and motor plates,
   1/8 in polycarbonate for guides.
-- **Fasteners: #10-32 button heads with Nylocks**, lengths from the grip (`cortex/concept/stock.py`).
+- **Fasteners: #10-32 button heads with Nylocks**, lengths from the grip (`cortex/calc/hardware.py`).
 - **Bearings and shafts: 1/2 in hex** in WCP-0783 flanged bearings (1.125 in OD) in 1/4 in plates, WCP-0799
-  collars. Printed or MAXSpline only where a block already does it.
+  collars. MAXSpline for long arms and intake pivots, as Reis's rulebook says (2026-12-31).
 - **Gaps sized to stock**: every standoff, spacer stack and belt plane at a length in `inventory.yaml`.
 
 ## CAD conventions (the build mentor's)

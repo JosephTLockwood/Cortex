@@ -1,6 +1,6 @@
 # What past robots say
 
-**Only when somebody asks, after our own options are drawn.** It is here to check a worry ("does a slide stick?"), not to pick from.
+What good robots of past games leaned to, and why. Read it with the ideas ([choosing.md](choosing.md)).
 Leans, not rules. "Ran" means we read it in that team's binder, CAD or post; where, is in the build guide's pages. Rows marked ° were
 read by another team's project ([choosing.md](choosing.md), at its end), not by us.
 

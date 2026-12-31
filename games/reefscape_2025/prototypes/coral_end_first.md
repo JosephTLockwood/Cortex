@@ -16,11 +16,11 @@ askew, and 1 and 2 in off the lane's middle.
 
 Not tested yet.
 
-The number goes into `estimates.yaml`, and the robot reads it from there. Put this under `estimates:` (the numbers here are made up):
+The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   coral_front_roller_height:
     {low: 5.2, likely: 5.3, high: 5.4, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/coral_end_first.md}}
 ```
 
-Then write `r1_z: estimates.yaml:estimates.coral_front_roller_height` in `hoarder.yaml`, and take `r1_z` out of its `ranges`.
+Then change the sketch to it, and mark it measured.

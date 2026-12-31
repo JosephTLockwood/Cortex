@@ -4,7 +4,7 @@ What the best robots we can open have in common, measured from their CAD and rea
 words, so our designs, checks and part choices start from proven practice instead of
 our guesses. One file per checklist area; each season adds to the same files.
 Which kind of mechanism to pick is in [../choosing.md](../choosing.md); these pages say how strong teams build each.
-They are for building a mechanism you have already chosen, not for getting ideas (`choosing.md` says why).
+Reis's rulebook comes first; these pages add numbers.
 
 | Area | File |
 |---|---|

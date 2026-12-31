@@ -15,11 +15,11 @@ view. The speed is how many inches the ring goes in one second just after it lea
 
 Not tested yet.
 
-The number takes the place of `note_exit_speed` in `estimates.yaml`; the three robots that shoot then follow by themselves. The unit is `in`: inches in one second (the numbers here are made up):
+The number takes the place of `note_exit_speed` in `estimates.yaml`. The unit is `in`: inches in one second (the numbers here are made up):
 
 ```yaml
   note_exit_speed:
     {low: 430, likely: 455, high: 480, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/shooter_speed.md}}
 ```
 
-The angles for each shot come out new. Print them with `python -m cortex.concept.side_view build`.
+The angles for each shot come out new. Read them off the sketch.

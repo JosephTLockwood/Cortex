@@ -16,11 +16,11 @@ stays in. Write down where it hits when it doesn't.
 
 Not tested yet.
 
-Write the height that worked best, and the lowest and highest that still scored 9 out of 10. The number goes into `estimates.yaml`, and the robots read it from there. Put this under `estimates:` (the numbers here are made up):
+Write the height that worked best, and the lowest and highest that still scored 9 out of 10. The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   note_amp_height:
     {low: 29, likely: 31, high: 33, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/amp_tip.md}}
 ```
 
-Then write `z: estimates.yaml:estimates.note_amp_height` in the robots' `amp` position, and take `amp_z` out of their `ranges`.
+Then change the sketch to it, and mark it measured.

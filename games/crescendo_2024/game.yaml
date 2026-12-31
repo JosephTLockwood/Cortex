@@ -1,4 +1,4 @@
-# CRESCENDO 2024 game pack. Data only; the schema is cortex/concept/pack.py.
+# CRESCENDO 2024 game pack. Data only; the schema is cortex/game/pack.py.
 id: crescendo_2024
 name: CRESCENDO (2024)
 year: 2024
@@ -7,7 +7,7 @@ status: "Reference pack (the shared tests use it)"
 manual:
   file: manual/2024GameManual.pdf
   # FIRST's published location for the 2024 manual (not reachable from the cloud session, which
-  # blocks the host; `uv run python -m cortex.concept fetch` from a normal network). The checksum pins the
+  # blocks the host; `uv run python -m cortex.game fetch` from a normal network). The checksum pins the
   # revision the pack cites: PDF created 2024-04-09 (153 pages), the copy reviewed in 2026-11.
   url: https://firstfrc.blob.core.windows.net/frc2024/Manual/2024GameManual.pdf
   sha256: 1b7e1dc3fe1b1bd64d97a482d7e78eb419ec77d611a15226a16b0c7011069b94

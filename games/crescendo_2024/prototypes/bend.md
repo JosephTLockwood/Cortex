@@ -14,11 +14,11 @@ The bend from the floor to the shooter: two side plates and a curved sheet, with
 
 Not tested yet.
 
-The number goes into `estimates.yaml`, and the robots read it from there. Put this under `estimates:` (the numbers here are made up):
+The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   note_bend:
     {low: 13, likely: 14, high: 16, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/bend.md}}
 ```
 
-Then write `bend: estimates.yaml:estimates.note_bend` in `straight_through.yaml`, and take `bend` out of its `ranges`. The next size works the same way.
+Then change the sketch to it, and mark it measured.

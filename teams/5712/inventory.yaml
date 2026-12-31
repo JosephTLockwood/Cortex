@@ -48,7 +48,7 @@ motor_spacers:
   - {part: WCP-1465, what: "X60 motor spacer, 1/4 in", note: "1/2 in: WCP-1462"}
 
 fasteners:
-  - {part: WCP-0252, what: "#10-32 button head, 3/8 in", note: "one part number per length: cortex/concept/stock.py"}
+  - {part: WCP-0252, what: "#10-32 button head, 3/8 in", note: "one part number per length: cortex/calc/hardware.py"}
   - {part: 90631A411, what: "#10-32 Nylock nut"}
 
 pulleys:

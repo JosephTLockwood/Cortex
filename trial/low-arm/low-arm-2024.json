@@ -1,0 +1,1120 @@
+{
+ "name": "Low arm 2024",
+ "robot": {
+  "l": 26,
+  "w": 32,
+  "bt": 3.3858267716535435,
+  "bz": [
+   2.5,
+   7.5
+  ],
+  "bumper": true,
+  "rz": 1.75,
+  "rr": 2.25,
+  "swerve": "mk5n",
+  "per": 120,
+  "height": 48,
+  "start": 48,
+  "reach": 12,
+  "weight": 125.5,
+  "src": "2024 manual: R103, R104, R105, G413"
+ },
+ "groups": {
+  "arm": {
+   "n": "Arm",
+   "o": 1,
+   "up": "",
+   "j": {
+    "t": "pivot",
+    "pl": "side",
+    "u": -8,
+    "v": 3.135,
+    "min": 11,
+    "max": 114
+   }
+  },
+  "hinge": {
+   "n": "Hinge and arm drive",
+   "o": 2,
+   "up": ""
+  },
+  "intake": {
+   "n": "Floor and intake",
+   "o": 3,
+   "up": ""
+  },
+  "elec": {
+   "n": "Electronics",
+   "o": 4,
+   "up": ""
+  }
+ },
+ "parts": {
+  "arm_plate": {
+   "n": "Arm plates, 1/4 in",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "arm",
+   "w0": 7.25,
+   "w1": 7.5,
+   "pts": [
+    [
+     -9.3,
+     1.885
+    ],
+    [
+     -6.7,
+     1.885
+    ],
+    [
+     -2,
+     -0.565
+    ],
+    [
+     10,
+     -1.765
+    ],
+    [
+     10,
+     3.435
+    ],
+    [
+     -3,
+     4.385
+    ],
+    [
+     -9.3,
+     4.385
+    ]
+   ],
+   "rd": 0.5,
+   "mir": true,
+   "c": "teal"
+  },
+  "feed_top": {
+   "n": "Feed roller, upper",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7.2,
+   "w1": 7.2,
+   "u": 3.5,
+   "v": 2.635,
+   "d": 1.5000000000000002,
+   "c": "green"
+  },
+  "feed_low": {
+   "n": "Feed roller, lower",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7.2,
+   "w1": 7.2,
+   "u": 3.5,
+   "v": -0.965,
+   "d": 1.5000000000000002,
+   "c": "green"
+  },
+  "shoot_top": {
+   "n": "Shooter roller, upper",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7.2,
+   "w1": 7.2,
+   "u": 8.5,
+   "v": 3.135,
+   "d": 2.5,
+   "c": "green"
+  },
+  "shoot_low": {
+   "n": "Shooter roller, lower",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7.2,
+   "w1": 7.2,
+   "u": 8.5,
+   "v": -1.465,
+   "d": 2.5,
+   "c": "green"
+  },
+  "arm_tube": {
+   "n": "Arm tube, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7.25,
+   "w1": 7.25,
+   "u": -1.4,
+   "v": 3.135,
+   "a": 2,
+   "b": 1,
+   "r": 0,
+   "c": "teal"
+  },
+  "feed_m": {
+   "n": "Feed motor, X44",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": 4.2,
+   "w1": 7.1,
+   "u": 0.9,
+   "v": 3.135,
+   "d": 1.9,
+   "fine": true
+  },
+  "shoot_m": {
+   "n": "Shooter motors, X44",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": 4.2,
+   "w1": 7.1,
+   "u": 6,
+   "v": 3.135,
+   "d": 1.9,
+   "mir": true,
+   "fine": true
+  },
+  "big": {
+   "n": "Sprocket on the arm, 54T",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "arm",
+   "w0": 7.75,
+   "w1": 7.87,
+   "u": -8,
+   "v": 3.135,
+   "d": 4.3,
+   "fine": true,
+   "c": "metal"
+  },
+  "ring_held": {
+   "n": "Note",
+   "k": "piece",
+   "s": "box",
+   "pl": "side",
+   "g": "arm",
+   "w0": -7,
+   "w1": 7,
+   "u": -0.7,
+   "v": 0.835,
+   "a": 14,
+   "b": 2,
+   "r": 0,
+   "rd": 1,
+   "ball": false,
+   "c": "orange",
+   "in": [
+    "drive",
+    "podium",
+    "base",
+    "amp"
+   ]
+  },
+  "hinge_plate": {
+   "n": "Hinge plates, 1/4 in",
+   "k": "plate",
+   "s": "poly",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 8,
+   "w1": 8.25,
+   "pts": [
+    [
+     -11,
+     4.835
+    ],
+    [
+     -10.85,
+     5.935
+    ],
+    [
+     -6.8,
+     6.585
+    ],
+    [
+     -3.05,
+     6.585
+    ],
+    [
+     -3.05,
+     4.435
+    ],
+    [
+     -0.45,
+     3.735
+    ],
+    [
+     -0.45,
+     1.785
+    ],
+    [
+     -5,
+     1.785
+    ],
+    [
+     -5.4,
+     1.235
+    ],
+    [
+     -6.6,
+     1.235
+    ],
+    [
+     -8.9,
+     2.335
+    ]
+   ],
+   "rd": 0.3,
+   "mir": true,
+   "c": "metal"
+  },
+  "hinge_shaft": {
+   "n": "Hinge shaft, 1/2 in hex",
+   "k": "shaft",
+   "s": "circle",
+   "pl": "side",
+   "g": "hinge",
+   "w0": -8.25,
+   "w1": 8.25,
+   "u": -8,
+   "v": 3.135,
+   "d": 0.5
+  },
+  "small": {
+   "n": "Small sprocket, 16T",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 7.6,
+   "w1": 7.95,
+   "u": -4.435,
+   "v": 5.152,
+   "d": 1.28,
+   "fine": true,
+   "c": "metal"
+  },
+  "gearbox": {
+   "n": "Gearbox, 25 to 1",
+   "k": "motor",
+   "s": "box",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 8.31,
+   "w1": 11.31,
+   "u": -4.435,
+   "v": 5.152,
+   "a": 2.5,
+   "b": 2.5,
+   "r": 0,
+   "fine": true,
+   "c": "metal"
+  },
+  "arm_m": {
+   "n": "Arm motor, X60",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 11.31,
+   "w1": 14.27,
+   "u": -4.435,
+   "v": 5.152,
+   "d": 2.4,
+   "fine": true
+  },
+  "tube1": {
+   "n": "Frame tube 1, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 8.25,
+   "w1": 15,
+   "u": -4.4,
+   "v": 2.75,
+   "a": 1,
+   "b": 2,
+   "r": 0,
+   "mir": true,
+   "c": "metal"
+  },
+  "tube2": {
+   "n": "Frame tube 2, 2 x 1",
+   "k": "frame",
+   "s": "box",
+   "pl": "side",
+   "g": "hinge",
+   "w0": 8.25,
+   "w1": 15,
+   "u": -0.9,
+   "v": 2.75,
+   "a": 1,
+   "b": 2,
+   "r": 0,
+   "mir": true,
+   "c": "metal"
+  },
+  "floor": {
+   "n": "Floor plate, 1/8 in",
+   "k": "plate",
+   "s": "path",
+   "pl": "side",
+   "g": "intake",
+   "w0": -7,
+   "w1": 7,
+   "pts": [
+    [
+     -4,
+     0.436
+    ],
+    [
+     1.914,
+     1.586
+    ]
+   ],
+   "t": 0.125,
+   "rd": 0,
+   "c": "light"
+  },
+  "floor_strip": {
+   "n": "Strip that carries the floor",
+   "k": "plate",
+   "s": "box",
+   "pl": "side",
+   "g": "intake",
+   "w0": -8.25,
+   "w1": 8.25,
+   "u": -3.4,
+   "v": 0.36,
+   "a": 1,
+   "b": 0.12,
+   "r": 0,
+   "fine": true,
+   "c": "metal"
+  },
+  "floor_hanger": {
+   "n": "Floor hanger to the hinge plate",
+   "k": "plate",
+   "s": "box",
+   "pl": "side",
+   "g": "intake",
+   "w0": 8.27,
+   "w1": 8.4,
+   "u": -3.4,
+   "v": 1.01,
+   "a": 1,
+   "b": 1.18,
+   "r": 0,
+   "mir": true,
+   "fine": true,
+   "c": "metal"
+  },
+  "intake_r": {
+   "n": "Intake roller",
+   "k": "roller",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": -6.75,
+   "w1": 6.75,
+   "u": -10.9,
+   "v": 3.1,
+   "d": 1.5000000000000002,
+   "c": "green"
+  },
+  "intake_m": {
+   "n": "Intake motor, X44",
+   "k": "motor",
+   "s": "circle",
+   "pl": "side",
+   "g": "intake",
+   "w0": 3.7,
+   "w1": 6.6,
+   "u": -10.9,
+   "v": 5.55,
+   "d": 1.9,
+   "fine": true
+  },
+  "shelf_l": {
+   "n": "Left shelf, 1/8 in",
+   "k": "plate",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": 8.4,
+   "w1": 16,
+   "u": 1.65,
+   "v": 3.82,
+   "a": 9.1,
+   "b": 0.12,
+   "r": 0,
+   "fine": true
+  },
+  "shelf_r": {
+   "n": "Right shelf, 1/8 in",
+   "k": "plate",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": -16,
+   "w1": -8.4,
+   "u": 0,
+   "v": 3.82,
+   "a": 12.4,
+   "b": 0.12,
+   "r": 0,
+   "fine": true
+  },
+  "battery": {
+   "n": "Battery, lying",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": -15.2,
+   "w1": -8.6,
+   "u": -2.6,
+   "v": 5.4,
+   "a": 7.1,
+   "b": 3,
+   "r": 0,
+   "fine": true,
+   "c": "black",
+   "lb": 13.35
+  },
+  "core": {
+   "n": "Systemcore",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": -14.1,
+   "w1": -8.7,
+   "u": 2.7,
+   "v": 4.465,
+   "a": 2.8,
+   "b": 1.13,
+   "r": 0,
+   "fine": true,
+   "c": "dark"
+  },
+  "radio": {
+   "n": "Radio",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": -13.4,
+   "w1": -8.8,
+   "u": 5.2,
+   "v": 4.965,
+   "a": 1.2,
+   "b": 2.13,
+   "r": 0,
+   "fine": true,
+   "c": "dark"
+  },
+  "pdh": {
+   "n": "Power hub, REV PDH",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": 8.6,
+   "w1": 13,
+   "u": 1.65,
+   "v": 4.68,
+   "a": 8.9,
+   "b": 1.56,
+   "r": 0,
+   "fine": true
+  },
+  "breaker": {
+   "n": "Main breaker",
+   "k": "elec",
+   "s": "box",
+   "pl": "side",
+   "g": "elec",
+   "w0": 13.3,
+   "w1": 15,
+   "u": 2.5,
+   "v": 4.9,
+   "a": 3,
+   "b": 2,
+   "r": 0,
+   "fine": true,
+   "c": "dark"
+  },
+  "way_in": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -36,
+     1
+    ],
+    [
+     -6.93,
+     1
+    ],
+    [
+     -0.4,
+     2.27
+    ]
+   ],
+   "d": 2,
+   "rd": 0,
+   "speed": 40,
+   "count": 1,
+   "every": 1,
+   "a": 14,
+   "in": [
+    "hold"
+   ]
+  },
+  "ring_floor": {
+   "n": "Note on the carpet",
+   "k": "piece",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -7,
+   "w1": 7,
+   "u": -30,
+   "v": 1,
+   "a": 14,
+   "b": 2,
+   "r": 0,
+   "rd": 1,
+   "ball": false,
+   "c": "orange",
+   "in": [
+    "hold"
+   ]
+  },
+  "way_base": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -2.31,
+     8.25
+    ],
+    [
+     5.42,
+     21.34
+    ],
+    [
+     8.6,
+     26.67
+    ],
+    [
+     11.77,
+     31.93
+    ],
+    [
+     14.95,
+     37.12
+    ],
+    [
+     18.12,
+     42.23
+    ],
+    [
+     21.29,
+     47.27
+    ],
+    [
+     24.47,
+     52.23
+    ],
+    [
+     27.64,
+     57.12
+    ],
+    [
+     30.82,
+     61.93
+    ],
+    [
+     33.99,
+     66.67
+    ],
+    [
+     37.16,
+     71.33
+    ],
+    [
+     40.34,
+     75.92
+    ],
+    [
+     43.51,
+     80.44
+    ]
+   ],
+   "d": 2,
+   "rd": 0,
+   "speed": 150,
+   "count": 1,
+   "every": 1,
+   "a": 14,
+   "in": [
+    "base"
+   ]
+  },
+  "spk_base": {
+   "n": "Speaker, over the opening",
+   "k": "field",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -20.7,
+   "w1": 20.7,
+   "pts": [
+    [
+     52.51082677165354,
+     96.87500000000001
+    ],
+    [
+     34.51082677165354,
+     96.87500000000001
+    ],
+    [
+     34.51082677165354,
+     82.87500000000001
+    ],
+    [
+     52.51082677165354,
+     82.87500000000001
+    ]
+   ],
+   "in": [
+    "base"
+   ]
+  },
+  "wall_base": {
+   "n": "Speaker wall",
+   "k": "field",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -30,
+   "w1": 30,
+   "u": 53.011,
+   "v": 39,
+   "a": 1,
+   "b": 78,
+   "r": 0,
+   "in": [
+    "base"
+   ]
+  },
+  "sub_base": {
+   "n": "Speaker base",
+   "k": "field",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -20,
+   "w1": 20,
+   "pts": [
+    [
+     52.51082677165354,
+     0
+    ],
+    [
+     52.51082677165354,
+     37
+    ],
+    [
+     40.51082677165354,
+     37
+    ],
+    [
+     16.385826771653534,
+     8.375
+    ],
+    [
+     16.385826771653534,
+     0
+    ]
+   ],
+   "in": [
+    "base"
+   ]
+  },
+  "way_podium": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -0.84,
+     5.83
+    ],
+    [
+     11.13,
+     15.2
+    ],
+    [
+     19.88,
+     21.94
+    ],
+    [
+     28.63,
+     28.44
+    ],
+    [
+     37.38,
+     34.71
+    ],
+    [
+     46.14,
+     40.73
+    ],
+    [
+     54.89,
+     46.52
+    ],
+    [
+     63.64,
+     52.08
+    ],
+    [
+     72.39,
+     57.4
+    ],
+    [
+     81.14,
+     62.48
+    ],
+    [
+     89.89,
+     67.32
+    ],
+    [
+     98.65,
+     71.93
+    ],
+    [
+     107.4,
+     76.3
+    ],
+    [
+     116.15,
+     80.44
+    ]
+   ],
+   "d": 2,
+   "rd": 0,
+   "speed": 150,
+   "count": 1,
+   "every": 1,
+   "a": 14,
+   "in": [
+    "podium"
+   ]
+  },
+  "spk_podium": {
+   "n": "Speaker, over the opening",
+   "k": "field",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -20.7,
+   "w1": 20.7,
+   "pts": [
+    [
+     125.1499104472441,
+     96.87500000000001
+    ],
+    [
+     107.1499104472441,
+     96.87500000000001
+    ],
+    [
+     107.1499104472441,
+     82.87500000000001
+    ],
+    [
+     125.1499104472441,
+     82.87500000000001
+    ]
+   ],
+   "in": [
+    "podium"
+   ]
+  },
+  "wall_podium": {
+   "n": "Speaker wall",
+   "k": "field",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -30,
+   "w1": 30,
+   "u": 125.65,
+   "v": 39,
+   "a": 1,
+   "b": 78,
+   "r": 0,
+   "in": [
+    "podium"
+   ]
+  },
+  "sub_podium": {
+   "n": "Speaker base",
+   "k": "field",
+   "s": "poly",
+   "pl": "side",
+   "g": "",
+   "w0": -20,
+   "w1": 20,
+   "pts": [
+    [
+     125.1499104472441,
+     0
+    ],
+    [
+     125.1499104472441,
+     37
+    ],
+    [
+     113.1499104472441,
+     37
+    ],
+    [
+     89.02491044724408,
+     8.375
+    ],
+    [
+     89.02491044724408,
+     0
+    ]
+   ],
+   "in": [
+    "podium"
+   ]
+  },
+  "way_amp": {
+   "n": "Way of the note",
+   "k": "guide",
+   "s": "flow",
+   "pl": "side",
+   "g": "",
+   "w0": -1,
+   "w1": 1,
+   "pts": [
+    [
+     -8.61,
+     10.76
+    ],
+    [
+     -14.31,
+     24.86
+    ],
+    [
+     -16.91,
+     31.3
+    ]
+   ],
+   "d": 2,
+   "rd": 0,
+   "speed": 30,
+   "count": 1,
+   "every": 1,
+   "a": 14,
+   "in": [
+    "amp"
+   ]
+  },
+  "amp_below": {
+   "n": "Amp, under the pocket",
+   "k": "field",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -24,
+   "w1": 24,
+   "u": -18.573,
+   "v": 13,
+   "a": 4.375,
+   "b": 26,
+   "r": 0,
+   "in": [
+    "amp"
+   ]
+  },
+  "amp_back": {
+   "n": "Amp, back of the pocket",
+   "k": "field",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -24,
+   "w1": 24,
+   "u": -20.511,
+   "v": 35,
+   "a": 0.5,
+   "b": 18,
+   "r": 0,
+   "in": [
+    "amp"
+   ]
+  },
+  "amp_above": {
+   "n": "Amp, over the pocket",
+   "k": "field",
+   "s": "box",
+   "pl": "side",
+   "g": "",
+   "w0": -24,
+   "w1": 24,
+   "u": -18.573,
+   "v": 48,
+   "a": 4.375,
+   "b": 8,
+   "r": 0,
+   "in": [
+    "amp"
+   ]
+  }
+ },
+ "positions": {
+  "hold": {
+   "n": "Pick up",
+   "o": 1,
+   "v": {
+    "arm": 11
+   },
+   "say": "The note slides in under the back bumper, up the floor plate and between the arm's rollers."
+  },
+  "drive": {
+   "n": "Drive",
+   "o": 2,
+   "v": {
+    "arm": 11
+   },
+   "start": true,
+   "say": "The arm lies flat on the note, level with the top of the bumpers. The arm and the floor together hold it."
+  },
+  "podium": {
+   "n": "Speaker, from the podium",
+   "o": 3,
+   "v": {
+    "arm": 38.08
+   },
+   "say": "The arm lifts a little and the shooter rollers throw the note over the front."
+  },
+  "base": {
+   "n": "Speaker, from its base",
+   "o": 4,
+   "v": {
+    "arm": 59.43
+   },
+   "say": "Parked against the speaker's base, the arm points steeply up at the opening."
+  },
+  "amp": {
+   "n": "Amp",
+   "o": 5,
+   "v": {
+    "arm": 112.02
+   },
+   "say": "The arm swings past straight up. The same rollers turn slowly and push the note into the amp, behind the robot."
+  }
+ },
+ "dims": {
+  "hinge_up": {
+   "a": [
+    "#floor"
+   ],
+   "b": [
+    "@arm"
+   ],
+   "ax": "v",
+   "view": "side",
+   "off": 14,
+   "n": "Hinge off the carpet"
+  },
+  "hinge_back": {
+   "a": [
+    "@arm"
+   ],
+   "b": [
+    "#mid"
+   ],
+   "ax": "h",
+   "view": "side",
+   "off": 9,
+   "in": [
+    "hold",
+    "drive"
+   ],
+   "n": "Hinge behind the middle"
+  },
+  "length": {
+   "a": [
+    "@arm"
+   ],
+   "b": [
+    "shoot_top",
+    "c"
+   ],
+   "ax": "d",
+   "view": "side",
+   "off": 5,
+   "n": "Hinge to the shooter rollers"
+  },
+  "wide": {
+   "a": [
+    "shoot_top",
+    "l"
+   ],
+   "b": [
+    "shoot_top",
+    "r"
+   ],
+   "ax": "h",
+   "view": "front",
+   "off": 5,
+   "n": "Between the arm plates and past"
+  }
+ },
+ "notes": {},
+ "ok": [
+  "#rail|@elec",
+  "#rail|@hinge",
+  "@arm|hinge_shaft",
+  "@elec|@hinge",
+  "@hinge|@intake"
+ ]
+}

@@ -1,0 +1,236 @@
+[
+ {
+  "id": "sds-mk5n-a",
+  "name": "SDS MK5n A",
+  "maker": "Swerve Drive Specialties",
+  "url": "https://drive.google.com/uc?export=download&id=19i-jhrW783fDGQcSUCmea8I9wH0cC7Ez",
+  "files": [
+   "sds-mk5n-a.x_t"
+  ],
+  "mb": [
+   3.17
+  ],
+  "note": null
+ },
+ {
+  "id": "sds-mk5n-b",
+  "name": "SDS MK5n B",
+  "maker": "Swerve Drive Specialties",
+  "url": "https://drive.google.com/uc?export=download&id=1xV08Z-Ivc6TTzaK6jhvPTcSsEvnKmbeV",
+  "files": [
+   "sds-mk5n-b.x_t"
+  ],
+  "mb": [
+   3.16
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-1025",
+  "name": "Box tube, 2 x 1 x 1/8, drilled",
+  "maker": "AndyMark",
+  "url": "https://documents.andymark.com/24ff3b5be7824adddda0858047af1fa04ba9abf3fd73afa863b740737ddfa129/am-5180%202x1x0.125%20Wall%20Pre-Drilled%20Box%20Tube.STEP",
+  "files": [
+   "wcp-1025.step"
+  ],
+  "mb": [
+   4.22
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-0783",
+  "name": "Flanged bearing, 1/2 in hex x 1-1/8 in x 0.313 in",
+  "maker": "AndyMark",
+  "url": "https://documents.andymark.com/2a86f15ab1b5433be3a098d820638f87a1a2d47330710241a4cd36477928319c/am-2986%20FR8ZZ%20Hex%20Bearing.STEP",
+  "files": [
+   "wcp-0783.step"
+  ],
+  "mb": [
+   0.07
+  ],
+  "note": null
+ },
+ {
+  "id": "am-0282",
+  "name": "120 A main breaker",
+  "maker": "AndyMark",
+  "url": "https://documents.andymark.com/04a04028b1caeee883fe617c27f6e6646067fbb889c7d48ce72324a0f53653a7/am-0282%20120a%20Circuit%20Breaker.STEP",
+  "files": [
+   "am-0282.step"
+  ],
+  "mb": [
+   2.17
+  ],
+  "note": null
+ },
+ {
+  "id": "am-3583",
+  "name": "Robot signal light",
+  "maker": "AndyMark",
+  "url": "https://documents.andymark.com/6dc6d4c850e6cf5798d3b2082ffc15527ad5cdd0869b641439cf62905ee074ca/am-3583%20Generic%20RSL.step",
+  "files": [
+   "am-3583.step"
+  ],
+  "mb": [
+   5.81
+  ],
+  "note": null
+ },
+ {
+  "id": "systemcore",
+  "name": "Systemcore, official simplified model",
+  "maker": "Limelight",
+  "url": "https://downloads.limelightvision.io/cad/SYSTEMCORE_SIMPLIFIED_STEP.step",
+  "files": [
+   "Systemcore.step"
+  ],
+  "mb": [
+   2.37
+  ],
+  "note": null
+ },
+ {
+  "id": "ctre-pigeon-2-0",
+  "name": "CTRE Pigeon 2.0",
+  "maker": "Cross The Road Electronics",
+  "url": "https://raw.githubusercontent.com/CrossTheRoadElec/Device-CADs/HEAD/PIGEON_2_CAD/Pigeon%202.STEP",
+  "files": [
+   "ctre-pigeon-2-0.step"
+  ],
+  "mb": [
+   0.81
+  ],
+  "note": null
+ },
+ {
+  "id": "rev-11-1850",
+  "name": "REV Power Distribution Hub",
+  "maker": "REV Robotics",
+  "url": "https://www.revrobotics.com/content/cad/REV-11-1850.STEP",
+  "files": [
+   "REV-11-1850.step"
+  ],
+  "mb": [
+   69.54
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-0940",
+  "name": "Kraken X60",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-0940.STEP",
+  "files": [
+   "WCP-0940.step"
+  ],
+  "mb": [
+   15.68
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-0941",
+  "name": "Kraken X44",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-0941.STEP",
+  "files": [
+   "WCP-0941.step"
+  ],
+  "mb": [
+   12.54
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-1475",
+  "name": "PlanetaryX gear set, 5:1",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-1475.STEP",
+  "files": [
+   "WCP-1475.step"
+  ],
+  "mb": [
+   6.05
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-0558",
+  "name": "#25 sprocket, 16T, 1/2 in hex",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-0558.step",
+  "files": [
+   "WCP-0558.step"
+  ],
+  "mb": [
+   1.02
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-2053",
+  "name": "Hex shaft, 1/2 in, 0.159 in bore",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-2053.step",
+  "files": [
+   "WCP-2053.step"
+  ],
+  "mb": [
+   0.02
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-0799",
+  "name": "Shaft collar, 1/2 in hex",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-0799.step",
+  "files": [
+   "WCP-0799.step"
+  ],
+  "mb": [
+   0.57
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-2067",
+  "name": "Tube plug, 2 x 1 x 1/8, WCP",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-2067.step",
+  "files": [
+   "WCP-2067.step"
+  ],
+  "mb": [
+   0.39
+  ],
+  "note": null
+ },
+ {
+  "id": "wcp-1492",
+  "name": "MK ES17-12 battery, 12 V",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-1492.STEP",
+  "files": [
+   "WCP-1492.step"
+  ],
+  "mb": [
+   0.26
+  ],
+  "note": null
+ },
+ {
+  "id": "vh-109-v1.5",
+  "name": "Vivid-Hosting VH-109 radio, V1.5",
+  "maker": "West Coast Products",
+  "url": "https://wcproducts.info/files/frc/cad/WCP-1538.STEP",
+  "files": [
+   "vh-109-v1.5.step"
+  ],
+  "mb": [
+   5.42
+  ],
+  "note": null
+ }
+]

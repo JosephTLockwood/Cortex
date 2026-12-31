@@ -16,11 +16,11 @@ Push it over carpet by hand.
 
 Not tested yet.
 
-The number goes into `estimates.yaml`, and the robots read it from there. Put this under `estimates:` (the numbers here are made up):
+The number goes into `estimates.yaml`. Put this under `estimates:` (the numbers here are made up):
 
 ```yaml
   note_floor_edge:
     {low: 0.45, likely: 0.5, high: 0.7, unit: in, tested: {date: 2027-01-12, tries: 20, card: prototypes/under_the_bumper.md}}
 ```
 
-Then write `lip_z: estimates.yaml:estimates.note_floor_edge` in `low_arm.yaml` and `straight_through.yaml`, and take `lip_z` out of its `ranges`. The next size works the same way.
+Then change the sketch to it, and mark it measured.

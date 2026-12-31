@@ -1,7 +1,7 @@
 # Brief: <concept letter and name>
 
 Copy to `games/<id>/briefs/<concept>.md` before drawing anything. Fill it from the pitch, the game pack
-(`uv run python -m cortex.concept brief --game <id>`) and the team's folder (`teams/<number>/`: rules and parts), then
+(`uv run python -m cortex.game brief --game <id>`) and the team's folder (`teams/<number>/`: rules and parts), then
 ask the open questions in chat.
 **Nothing is built until the user has answered or said "take the defaults".** A question that comes up during the
 build goes back here as a new numbered question and is asked; it is never a silent guess.
@@ -12,7 +12,7 @@ build goes back here as a new numbered question and is asked; it is never a sile
 
 ## What I understood
 
-- **Robot type**: shooter / elevator / arm / elevator + arm / other; the example it starts from (`docs/kickoff.md`).
+- **Robot type**: shooter / elevator / arm / elevator + arm / other.
 - **Every piece, picked up**: where (floor, station, ...), from which side, through which mechanism.
 - **Every piece, scored**: which target marker, from where the robot stands, how (shot, placed, dropped).
 - **Each piece, hard or soft**: picks the roller (hard: compliant wheels on a hex shaft; soft: firm smooth roller).
@@ -33,8 +33,8 @@ readings would give different robots, or where the default goes against a team r
 ## Decisions
 
 One row for each choice that would give a different robot. How to decide: `docs/choosing.md`. Two or three options
-each, from the game and the students, at least one unlike the others. **No other team's robot in here** unless the
-user asked for one after the ideas were drawn. A new idea counts the same as a familiar one.
+each, at least one unlike the others. An idea from another team's robot names the team. A new idea counts the same as a
+familiar one.
 
 | Decision | Our options | Riskiest part of each | Picked | Why | What would change it |
 |---|---|---|---|---|---|
