@@ -6,7 +6,7 @@ say so. His rules are the base of how we design; our few changes are in [rules.m
 
 **What we changed in his files**: `robot-sketch/page/model.js` knows `robot.rr`, how far the rear rail is raised, so a piece can come in
 under it. `robot-wiring/wires.py` skips wires that are
-nowhere near each other before it measures exactly (`boxes`, `apart`, `touching`): the same answers, 10 to 19 times faster. `start-frc-robot` stays there unused: our `/cortex:sketch` and `/cortex:build` do that job.
+nowhere near each other before it measures exactly (`boxes`, `apart`, `touching`): the same answers, about 2 to 27 times faster, depending on the wires. `start-frc-robot` stays there unused: our `/cortex:sketch` and `/cortex:build` do that job.
 
 ## Getting his updates
 

@@ -28,8 +28,16 @@ No approved sketch: `/cortex:sketch` first. Its pivots, lengths and positions ar
 5. **Sums while you draw**, not after: ratios and belts, the parts that carry load (twice as strong as needed), the battery and motor heat
    (`docs/tools.md`). Lighten plates with `python -m cortex.calc.pockets`, but never by a load, bearing or motor.
 6. **The whole robot**: electronics, the battery beside the power hub, belly pan, wires, bumpers.
-   **Spend the slow checks well.** A plain build takes seconds and already lists overlaps, so use that while you work. The exact clash check
-   (`no_collisions()`) and the stress tests take a minute or more each: once for each round, at the end, only for what changed.
+   **Spend the slow checks well**, and skip none (`$cad` is the 3D Builds command):
+   - While you work: the plain build, then `model.check` with `{"move": true}`. Both take seconds. The build sees only the drawn position;
+     the second tries each joint through its travel. Both can miss a small overlap, so neither counts as the clash check.
+   - At the end of a round, in the whole robot: the exact check for each joint that changed, `no_collisions(sweep: [joint])`, and the
+     stress tests whose part or load changed. A mechanism checked alone doesn't see what it hits on the rest.
+   - Before you show it: the full `no_collisions()` once. It stops at the first clash, so fix that and run it again. No answer: "not checked".
+   - Run slow checks side by side, three at most, in one command: build, copy the project folder once for each, start them together, wait
+     for all, then copy each `.test.txt` and `.stress.txt` back. Never two in the same folder: one can crash. Read every result.
+   - Put commands that don't need each other's answer in one turn: a turn costs about 25 seconds by itself. While a slow check runs in
+     the background, write the design log or the report, but don't change the design it is checking.
 7. **Look at pictures** from above, below and the side before you show anything. Does each part look like what it is? Is it held by something?
 8. **Show it.** What it does, what is still a guess, what failed or wasn't checked, and the one choice that would change it most.
 9. **Rounds.** Fix each correction everywhere it occurs, and write it in the design log, `design-log/design-log.md`: what was wrong and the rule it gives.
