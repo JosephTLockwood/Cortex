@@ -54,13 +54,13 @@ estimates:
 
   # --- shooting --------------------------------------------------------------------------------
   shot_angle_error:
-    {low: 1.0, nominal: 2.4, high: 3.5, unit: deg, assumption: A-055, basis: "Phase 3 shooter trials: shot-to-shot pitch scatter (1 sigma) at fixed NOTE properties, 1-3.5 deg across settings; 2.4 deg at the operating point."}
+    {low: 1.0, nominal: 2.4, high: 3.5, unit: deg, assumption: A-055, basis: "Phase 3 simulated shooter trials: shot-to-shot pitch scatter (1 sigma) at fixed NOTE properties, 1-3.5 deg across settings; 2.4 deg at the operating point."}
   shot_speed_error:
-    {low: 0.02, nominal: 0.03, high: 0.05, unit: "-", assumption: A-055, basis: "Phase 3 shooter trials: shot-to-shot exit-speed scatter (1 sigma) at fixed NOTE properties, 2-5 %; 2.8 % at the operating point."}
+    {low: 0.02, nominal: 0.03, high: 0.05, unit: "-", assumption: A-055, basis: "Phase 3 simulated shooter trials: shot-to-shot exit-speed scatter (1 sigma) at fixed NOTE properties, 2-5 %; 2.8 % at the operating point."}
   shot_yaw_error:
-    {low: 1.0, nominal: 2.4, high: 3.5, unit: deg, assumption: A-075, basis: "Shot-to-shot heading scatter (1 sigma): taken equal to the measured pitch scatter (A-055); no yaw was measured."}
+    {low: 1.0, nominal: 2.4, high: 3.5, unit: deg, assumption: A-075, basis: "Shot-to-shot heading scatter (1 sigma): taken equal to the simulated pitch scatter (A-055); nothing was measured."}
   shot_exit_efficiency:
-    {low: 0.5, nominal: 0.57, high: 0.645, unit: "-", assumption: A-074, basis: "NOTE exit speed / flywheel surface speed. Phase 3 shooter trials (A-054): 20 m/s surface gave 10.0 / 11.4 / 12.9 m/s exit at the low / nominal / high NOTE corners."}
+    {low: 0.5, nominal: 0.57, high: 0.645, unit: "-", assumption: A-074, basis: "NOTE exit speed / flywheel surface speed. Phase 3 simulated shooter trials (A-054): 20 m/s surface gave 10.0 / 11.4 / 12.9 m/s exit at the low / nominal / high NOTE corners."}
   # how far it goes in one second: a rough robot's sizes are lengths and angles only, so the unit is in, not in/s
   note_exit_speed:
     {low: 394, nominal: 449, high: 508, unit: in, assumption: A-077, basis: "10.0 / 11.4 / 12.9 m/s, what the simulated shooter trials gave (A-074). No NOTE shot yet: prototypes/shooter_speed.md."}
