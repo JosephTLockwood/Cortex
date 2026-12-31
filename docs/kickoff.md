@@ -5,7 +5,7 @@ What to do in the first week. Kickoff is expected on Saturday 2027-01-09. Comman
 
 ## Before kickoff
 
-1. `/cortex:setup` has been run on every computer that will be used, and one sketch was made there.
+1. One sketch was made on every computer that will be used. That also sets the computer up.
 2. `cortex.local.toml` has your team number, and your team has a folder `teams/<number>/` ([team_pack.md](team_pack.md)).
 
 ## Days 1 to 2: the game pack

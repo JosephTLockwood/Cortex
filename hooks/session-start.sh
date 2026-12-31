@@ -10,7 +10,7 @@ work="${CLAUDE_PROJECT_DIR:-$PWD}"
 echo "CORTEX=$code"
 
 if [ ! -f "$work/cortex.local.toml" ]; then
-  echo "Cortex: this folder isn't a Cortex work folder yet; run /cortex:setup to make it one."
+  echo "Cortex: setup needed (this isn't a Cortex work folder yet). Any /cortex command does it first."
   exit 0
 fi
 
@@ -26,8 +26,10 @@ exec uv run --project "\$code" --extra concept "\$@"
 EOF
 chmod +x "$work/cx" 2>/dev/null
 
-if ! command -v uv >/dev/null 2>&1; then
-  echo "Cortex: uv missing; run /cortex:setup."
+missing=""
+for p in git uv node; do command -v "$p" >/dev/null 2>&1 || missing="$missing $p"; done
+if [ -n "$missing" ]; then
+  echo "Cortex: setup needed (missing:$missing). Any /cortex command does it first."
   exit 0
 fi
 

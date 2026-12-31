@@ -8,7 +8,8 @@ messages, and one clear recommendation.
 one, with `cortex.local.toml`) holds settings, `games/` and `robots/`; `cortex/paths.py` finds it. Run tools there as `./cx python -m ...`
 (the startup hook writes `./cx`).
 
-**First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`. Missing: `/cortex:setup`.
+**First, read `cortex.local.toml`** (personal, git-ignored): `[team] number` picks the team pack `teams/<number>/`. Missing: do
+`skills/setup/SKILL.md` first, then what was asked.
 
 ## The way it goes
 

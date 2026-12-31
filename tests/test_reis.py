@@ -1,5 +1,6 @@
 """Reis's tools in `reis/`: they are whole, run here, and still have our one change."""
 import json
+import random
 import shutil
 import subprocess
 import sys
@@ -85,3 +86,29 @@ def test_a_new_sketch_is_made_and_checked(tmp_path):
 def test_the_parts_catalog_answers_without_the_internet():
     got = run(sys.executable, REIS / "frc-parts/frcparts.py", "search", "WCP-0940", "--json")
     assert got.returncode == 0 and "WCP-0940" in got.stdout
+
+
+def test_wires_that_touch_are_still_found_after_our_speed_up(monkeypatch):
+    monkeypatch.syspath_prepend(str(REIS / "robot-wiring"))
+    import wires
+
+    r = random.Random(5)
+
+    def path():
+        p = [[r.uniform(0, 120) for _ in range(3)]]
+        for _ in range(r.randint(1, 8)):
+            q = list(p[-1])
+            q[r.randrange(3)] += r.uniform(-60, 60)
+            p.append(q)
+        return p
+
+    touches = 0
+    for _ in range(150):
+        new, laid = [(path(), 5.4)], [(str(i), path(), 1.6) for i in range(8)]
+        slow = {n for p, d in new for n, q, e in laid if any(
+            wires.gap(a, b, x, y) < (d + e) / 2 - .05
+            for a, b in zip(p, p[1:], strict=False)
+            for x, y in zip(q, q[1:], strict=False))}
+        assert wires.touching(new, laid) == slow
+        touches += len(slow)
+    assert touches > 10

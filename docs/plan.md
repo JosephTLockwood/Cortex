@@ -5,7 +5,7 @@ before that (drawing in SolidCraft) is in git, up to commit `6c7b7fe`.
 
 ## Before kickoff (Saturday 2027-01-09), in this order
 
-1. **Try the install on a clean computer**: plugin, `/cortex:setup`, one sketch.
+1. **Try the install on a clean computer**: plugin, then `/cortex:sketch` straight away (it sets itself up).
 2. **One mentor** goes from setup to a 2D sketch without help. Fix what stops them.
 3. **Cut one real piece**: the arm's hinge plate, in wood on the laser. Motor, bearing and tube go on it.
 4. **Practice day** on a made-up game, start to finish, with the clock running.

@@ -34,7 +34,8 @@ The team decides after step 3 and before step 8. Claude never decides that somet
    /plugin install cortex@cortex
    ```
    Then start a new session.
-4. Type **`/cortex:setup`**. It checks for three free programs (Git, uv and Node), asks before it installs any, and gets the folder ready.
+4. Start designing. The first command you use checks for three free programs (Git, uv and Node), asks before it installs any, and gets the
+   folder ready. To do that ahead of time, type `/cortex:setup`.
 5. Turn on auto-update for the `cortex` marketplace (`/plugin`, Marketplaces).
 
 By hand instead: [SETUP.md](SETUP.md).

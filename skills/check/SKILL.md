@@ -9,7 +9,10 @@ argument-hint: "<robot or mechanism>"
 
 > **Where things are.** `CORTEX` is the Cortex folder: `${CLAUDE_PLUGIN_ROOT}`, or the open folder when it is a copy of
 > Cortex. `docs/`, `reis/` and `teams/` are inside it. The person's work is in the open folder: `cortex.local.toml`, `games/`,
-> `robots/`. Run a tool as `./cx python ...` (no `./cx`: run `/cortex:setup`). Read `CORTEX/CLAUDE.md` first.
+> `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
+>
+> **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
+> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
 
 Each line gets **pass, fail or not checked**, with the number behind it. "Not checked" is an honest answer; a pass without a number is
 not. Change nothing in the design meanwhile: report, and let the user choose what to fix.

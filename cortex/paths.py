@@ -49,7 +49,7 @@ plugin; the session's startup line names its folder (`CORTEX=...`). **Read `CLAU
 folder before anything else and follow it.** Run its tools from this folder as
 `./cx python -m cortex.game ...`; the docs it names are under
 `<CORTEX>/docs/`. Sketches and robots go in `robots/<name>/` here.
-No startup line: run `/cortex:setup`.
+No startup line: the Cortex plugin is missing or off in this session.
 """
 
 

@@ -9,7 +9,10 @@ argument-hint: "<game id> <one-line idea>"
 
 > **Where things are.** `CORTEX` is the Cortex folder: `${CLAUDE_PLUGIN_ROOT}`, or the open folder when it is a copy of
 > Cortex. `docs/`, `reis/` and `teams/` are inside it. The person's work is in the open folder: `cortex.local.toml`, `games/`,
-> `robots/`. Run a tool as `./cx python ...` (no `./cx`: run `/cortex:setup`). Read `CORTEX/CLAUDE.md` first.
+> `robots/`. Run a tool as `./cx python ...`. Read `CORTEX/CLAUDE.md` first.
+>
+> **First time here?** If `cortex.local.toml` or `./cx` is missing, or the startup line says "setup needed", do
+> `CORTEX/skills/setup/SKILL.md` now, then carry on with what was asked. Don't send the person off to run it.
 
 Pivots, lengths and packing are settled here, where a change takes seconds. **Nothing is built in 3D before the user says yes to a sketch.**
 

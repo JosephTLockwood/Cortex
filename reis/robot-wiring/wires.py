@@ -182,12 +182,38 @@ def gap(a, b, c, d):
     return size(sub(add(a, u, s), add(c, v, t)))
 
 
+BOXES = {}
+
+
+def boxes(p):
+    """The box round a path and round each of its straight pieces, worked out once. Holding the path keeps its id its own."""
+    if id(p) not in BOXES:
+        each = [([min(u, v) for u, v in zip(a, b)], [max(u, v) for u, v in zip(a, b)], a, b) for a, b in zip(p, p[1:])]
+        whole = [min(c) for c in zip(*p)], [max(c) for c in zip(*p)]
+        BOXES[id(p)] = p, whole, each
+    return BOXES[id(p)][1:]
+
+
+def apart(s, t, far):
+    """The boxes alone show that these two are further apart than `far`."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz), (dx, dy, dz) = s[0], s[1], t[0], t[1]
+    return cx - bx > far or ax - dx > far or cy - by > far or ay - dy > far or cz - bz > far or az - dz > far
+
+
 def touching(paths, laid):
     """Names of the cables already laid that these conductors run into."""
     hit = set()
     for p, d in paths:
+        whole, each = boxes(p)
         for name, q, e in laid:
-            if name not in hit and any(gap(a, b, x, y) < (d + e) / 2 - .05 for a, b in zip(p, p[1:]) for x, y in zip(q, q[1:])):
+            if name in hit:
+                continue
+            far = (d + e) / 2 - .05
+            other, pieces = boxes(q)
+            if apart(whole, other, far + 1e-6):
+                continue
+            if any(gap(s[2], s[3], t[2], t[3]) < far for s in each if not apart(s, other, far + 1e-6)
+                   for t in pieces if not apart(s, t, far + 1e-6)):
                 hit.add(name)
     return hit
 
