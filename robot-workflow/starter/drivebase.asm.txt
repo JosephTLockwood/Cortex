@@ -1,0 +1,7 @@
+partdown 3
+// Chassis, electronics, belly pan, wires and bumpers. It builds alone.
+// chassis.asm comes from chassis.py. Add the others as they are made for this robot: none of them is prebuilt.
+assembly "DRIVEBASE" {
+  use chassis = assembly("chassis.asm")
+  joint chassis_seat = fixed(world, chassis.world, same_way: true)
+}

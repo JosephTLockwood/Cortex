@@ -1,0 +1,22 @@
+partdown 3
+// The one place for what the subassemblies share. It has no solid, so it adds no part and no weight.
+// Everything is drawn where it sits on the robot. X is width, +Y is the front, Z is height above the carpet.
+// Points are [Y, Z] in mm. Take the numbers from the sketch that the user approved. These are for a 27 x 27 in frame.
+part "LAYOUT - shared by every subassembly" {
+  // Limits. Look them up in the season's manual, with the rule number
+  let frame_half_x = 342.9 mm
+  let frame_half_y = 342.9 mm
+  let reach_limit = 304.8 mm   // provisional
+  let start_height = 1066.8 mm // provisional
+
+  // The drivetrain from chassis.py
+  let rail_bottom = 44.45 mm
+  let rail_top = 95.25 mm
+  let rail_inside_x = 317.5 mm
+  let rail_inside_y = 317.5 mm
+  let pan_top = 44.45 mm       // pan under the rails. On top of them it is 98.425 mm
+
+  let plate = 6.35 mm          // 1/4 in
+
+  // Each mechanism: its pivots, rollers, travel, and the space that is its own
+}
