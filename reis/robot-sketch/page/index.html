@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FRC sketch tool</title>
+<meta name="claude:search" content="A to-scale 2D sketch tool for laying out FIRST Robotics Competition robots before they go to 3D. Side, front and top views move together. Drag arms, elevators, intakes and climbers through their travel, type dimensions on the drawing, lock distances, step through named positions, see overlaps, gaps and rule limits, and tell Claude in words or drawings what to change. Holds the 2025 Reefscape robot, the 2026 dumper robot and new robots started from a swerve frame.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<svg id="sheet" tabindex="0" role="application" aria-label="To-scale drawing of the robot. Drag an arm, elevator or intake to move it through its travel, drag the background to move the drawing, scroll or pinch to zoom."></svg>
+<p id="wait">Opening your sketches</p>
+
+<nav id="bar" aria-label="Tools">
+  <button type="button" id="b-menu" class="name" aria-haspopup="true" aria-expanded="false"><b id="title">Sketch</b><i data-i="down"></i></button>
+  <span class="group" id="g-undo"><button type="button" id="b-undo" data-i="undo" title="Undo (Ctrl Z)"></button><button type="button" id="b-redo" data-i="redo" title="Redo (Ctrl Shift Z)"></button></span>
+  <span class="group" id="tools" role="group" aria-label="What dragging does">
+    <button type="button" data-tool="move" data-i="swing" title="Move the arm, elevator, intake (V)"></button>
+    <button type="button" data-tool="edit" data-i="move" title="Edit parts: place and size (E)"></button>
+    <button type="button" data-tool="dim" data-i="dim" title="Add a dimension (D)"></button>
+    <button type="button" data-tool="mark" data-i="pen" title="Point or draw, then say what you want (N)"></button>
+  </span>
+  <button type="button" id="b-add" data-i="add" title="Add a part (A)" aria-haspopup="true" aria-expanded="false"></button>
+  <span class="seg" id="views" role="group" aria-label="View"></span>
+  <button type="button" id="b-detail" class="word" title="Show motors, brackets, electronics and other detail" aria-pressed="false">Detail</button>
+  <button type="button" id="b-fit" data-i="fit" title="Zoom to fit (F)"></button>
+  <button type="button" id="b-layers" data-i="layers" title="What the drawing shows" aria-haspopup="true" aria-expanded="false"></button>
+  <button type="button" id="b-side" data-i="info" title="Show or hide the details"></button>
+</nav>
+<div id="pop" class="card" hidden></div>
+<div id="lineup" hidden></div>
+
+<aside id="side" class="card" aria-label="Details">
+  <div class="seg" id="tabs" role="group" aria-label="Details to show"></div>
+  <button type="button" class="round phone" id="s-off" data-i="close" aria-label="Close the details"></button>
+  <div id="body"></div>
+</aside>
+
+<div id="foot">
+  <div id="answer" class="card" role="status" hidden></div>
+  <form id="ask" class="card" autocomplete="off">
+    <span id="about" hidden></span>
+    <textarea id="want" rows="1" aria-label="Tell Claude what you want" maxlength="4000"></textarea>
+    <button type="button" id="mic" data-i="mic" title="Speak" hidden></button>
+    <button type="button" id="keep" hidden>Keep as a note</button>
+    <button type="submit" id="go" data-i="up" title="Ask Claude (Enter)"></button>
+  </form>
+  <button type="button" id="sum" class="card"></button>
+  <div id="states" class="card" role="group" aria-label="Positions of the robot"></div>
+</div>
+<div id="hint" class="card" role="status" hidden></div>
+<div id="lab" class="card" hidden></div>
+<input id="edit" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="New size" hidden>
+<script src="model.js"></script>
+<script src="field.js"></script>
+<script src="library.js"></script>
+<script src="flight.js"></script>
+<script src="draw.js"></script>
+<script src="hands.js"></script>
+<script src="panel.js"></script>
+<script src="shot.js"></script>
+<script src="act.js"></script>
+<script src="app.js"></script>
+</body></html>

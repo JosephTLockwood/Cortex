@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CAD viewer</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="A fast 3D CAD viewer for one build. Turn, pan and zoom the model with Onshape mouse controls and shortcuts, move its joints, step through named positions, hide or isolate parts, cut a section, measure, weigh parts and assemblies, explode it and search the parts list. White canvas with floating rounded panels and a parts list on the left. On a phone the model fills the screen, with a menu button and a saved views button below it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<script>
+// In a frame of its owner's own page, "?files=../models/a/" in the address says where the design is. Only a folder of the same page will do.
+globalThis.files = (() => { try { const f = new URLSearchParams(location.search).get('files'); if (!f) return ''; const u = new URL(f.endsWith('/') ? f : f + '/', location.href); return u.host === location.host && u.protocol === location.protocol && !u.search && !/_blob/i.test(u.pathname) ? u.href : 'about:refused/'; } catch { return 'about:refused/'; } })();
+globalThis.ahead = new Map(['model.json', 'light.json', 'light.bin.txt'].map((u) => [u, fetch(files + u, { cache: 'no-cache' }).catch(() => null)]));
+</script>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="3D model. Right-drag turns it, middle-drag moves it, the wheel zooms."></canvas>
+<div id="band" hidden></div>
+<div id="pins"></div><svg id="rings" aria-hidden="true"><path/></svg><div id="tags"></div>
+<svg id="knife" aria-hidden="true"></svg><svg id="own" aria-hidden="true"></svg><svg id="ink" aria-hidden="true"></svg><svg id="grip" aria-hidden="true"></svg><svg id="ball" aria-hidden="true"></svg><b id="g-tag" hidden></b><svg id="spin" aria-hidden="true"></svg><div id="spin-tag" hidden></div>
+
+<aside id="panel">
+  <header>
+    <div class="head"><a class="home round" data-i="home" title="All designs" aria-label="All designs" hidden></a><h1 id="title">Loading</h1><button type="button" id="p-off" class="round phone" data-i="close" aria-label="Close the parts list"></button></div>
+    <p id="change"></p>
+    <p id="fresh" hidden><button id="showfresh" type="button"></button></p>
+  </header>
+  <label class="find" data-i="zoom"><input id="search" type="search" placeholder="Search" aria-label="Search parts" autocomplete="off"></label>
+  <div id="tree" role="tree" aria-label="Parts"></div>
+  <footer><span id="count"></span><a id="source" href="#" hidden>Open in 3D Builds</a></footer>
+</aside>
+
+<nav id="bar" aria-label="View tools">
+  <button type="button" id="b-panel" data-i="list" title="Show or hide the parts list"><span>Parts</span></button>
+  <button type="button" id="b-fit" data-i="fit" title="Zoom to fit (F)"><span>Fit</span></button>
+  <button type="button" id="b-motion" data-i="motion" aria-pressed="false" title="Move the joints" hidden><span>Motion</span></button>
+  <button type="button" id="b-explode" data-i="explode" aria-pressed="false" title="Pull the parts apart"><span>Explode</span></button>
+  <button type="button" id="b-balls" data-i="ball" aria-pressed="false" title="A ball to test the fit"><span>Test ball</span></button>
+  <button type="button" id="b-sim" data-i="sim" aria-pressed="false" title="Motor speeds, gearing and how fast it shoots" hidden><span>Simulation</span></button>
+  <button type="button" id="b-notes" data-i="note" aria-pressed="false" title="Your notes and drawings, and what Claude did with them"><span>Review</span><i id="n-count" hidden></i></button>
+  <button type="button" id="b-history" data-i="history" aria-pressed="false" title="Earlier versions, and what changed"><span>History</span></button>
+  <button type="button" id="b-edges" data-i="edges" aria-pressed="false" title="Draw the edges of parts"><span>Edges</span></button>
+  <button type="button" id="b-showall" data-i="eye" title="Show every hidden part"><span>Show all</span></button>
+  <button type="button" id="b-bare" data-i="bare" title="Hide all controls (H)"><span>Clear view</span></button>
+  <button type="button" id="b-units" title="Switch between millimeters and inches"><b id="u-now">mm</b><span>Units</span></button>
+  <button type="button" id="b-undo" data-i="undo" class="phone"><span>Undo</span></button>
+  <button type="button" id="b-keys" data-i="help" aria-pressed="false" title="Shortcuts (?)"><span>Help</span></button>
+  <div id="looks" class="phone" role="group" aria-label="Look from"></div>
+</nav>
+<nav id="dock" class="phone" aria-label="Menu and views">
+  <button type="button" id="d-menu" data-i="menu" aria-expanded="false" aria-label="Menu"></button>
+  <button type="button" id="d-views" aria-expanded="false"><span id="d-name">Views</span></button>
+</nav>
+<button type="button" id="d-all" class="phone" hidden>Show all</button>
+
+<div id="cube" aria-label="View cube"><div id="cubein"></div><button type="button" id="b-iso" data-i="home" aria-label="Isometric" title="Isometric (Shift+7)"></button></div>
+
+<section id="p-explode" class="card" hidden aria-label="Explode"><div class="head"><h2>Explode</h2><button type="button" id="x-shut" class="round" data-i="close" aria-label="Close"></button></div>
+  <input id="x-amt" type="range" min="0" max="100" value="0" aria-label="How far apart">
+  <button type="button" id="x-off" class="soft">Put back together</button>
+</section>
+<section id="p-motion" class="card" hidden aria-label="Motion"><div class="head"><h2>Motion</h2><button type="button" id="jt-reset" class="link">Reset all</button><button type="button" id="jt-off" class="round" data-i="close" aria-label="Close"></button></div><div id="jt-list"></div></section>
+<section id="p-keys" class="card" hidden aria-label="Help"><div class="head"><h2 id="k-title">Shortcuts</h2><button type="button" id="k-off" class="round" data-i="close" aria-label="Close"></button></div><dl id="keylist"></dl>
+  <label class="line" id="k-turn">Reverse the scroll wheel<input type="checkbox" id="k-wheel"></label>
+  <p id="k-gfx"></p></section>
+
+<section id="p-notes" class="card" hidden aria-label="Review"><div class="head"><h2>Review</h2><button type="button" id="n-off" class="round" data-i="close" aria-label="Close"></button></div>
+  <form id="n-form" hidden><p id="n-for"></p><textarea id="n-text" rows="3" maxlength="4000" placeholder="What should change here?" aria-label="Note"></textarea><div class="line"><button type="button" id="n-mic" class="mic" data-i="mic" title="Speak instead of typing" aria-label="Speak instead of typing" aria-pressed="false" hidden></button><button type="button" id="n-draw" class="link">Draw</button><button type="button" id="n-no" class="link">Cancel</button><button id="n-save" class="fill">Save note</button></div></form>
+  <div id="n-list"></div><button type="button" id="n-send" class="fill" hidden></button><p id="n-wait" class="none" hidden></p><label class="line">Show them on the model<input type="checkbox" id="n-pins"></label></section>
+<form id="draw" hidden aria-label="Draw on the part">
+  <div class="tools"><button type="button" id="d-pen" data-i="pen" title="Pen" aria-label="Pen"></button><button type="button" id="d-arrow" data-i="arrow" title="Arrow" aria-label="Arrow"></button><button type="button" id="d-rub" data-i="rub" title="Eraser" aria-label="Eraser"></button><button type="button" id="d-thick" data-i="thick" title="Thick line" aria-label="Thick line"></button><i></i><span id="d-colors" role="group" aria-label="Color"></span><i></i><button type="button" id="d-undo" data-i="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button></div>
+  <div class="say"><span id="d-for"></span><textarea id="d-text" rows="1" maxlength="4000" placeholder="Type what should change" aria-label="What should change"></textarea><button type="button" id="d-mic" class="mic" data-i="mic" title="Speak instead of typing" aria-label="Speak instead of typing" aria-pressed="false" hidden></button><button type="button" id="d-no" class="link">Cancel</button><button id="d-save" class="fill">Save</button></div>
+</form>
+<section id="p-balls" class="card" hidden aria-label="Balls"><div class="head"><h2 id="q-name">Test ball</h2><button type="button" id="q-off" class="round" data-i="close" aria-label="Close"></button></div>
+  <div id="q-robot" hidden><p id="q-said" aria-live="polite"></p><div class="pair"><button type="button" id="q-load" class="soft">Load the robot</button><button type="button" id="q-shoot" class="soft">Shoot</button><button type="button" id="q-empty" class="soft" hidden>Empty</button></div></div>
+  <div class="group"><label class="line">Test ball size<input type="text" id="q-size" inputmode="decimal" autocomplete="off"></label><button type="button" id="q-add" class="soft">Add one ball</button>
+  <div id="q-one" hidden><label class="line">Stop at parts<input type="checkbox" id="q-stop"></label><p id="q-near" aria-live="polite"></p><div id="q-list"></div></div></div></section>
+<section id="p-sim" class="card" hidden aria-label="Simulation"><div id="z-top"><div class="head"><h2>Simulation</h2><button type="button" id="z-reset" class="link" hidden>Put back</button><button type="button" id="z-off" class="round" data-i="close" aria-label="Close"></button></div>
+  <div id="z-out"></div>
+  <div class="pair"><button type="button" id="z-run" class="soft">Shoot</button><button type="button" id="z-seek" class="soft">Find fastest</button></div></div>
+  <div id="z-said" aria-live="polite"></div>
+  <div class="line"><span>Playback</span><div class="seg" id="z-pace" role="group" aria-label="Playback speed"><button type="button" data-v="1">Real time</button><button type="button" data-v="0.5">1/2</button><button type="button" data-v="0.25">1/4</button><button type="button" data-v="0.1">1/10</button></div></div>
+  <div id="z-list"></div><div id="z-more"></div></section>
+<section id="p-history" class="card" hidden aria-label="Version history"><div class="head"><h2>Version history</h2><button type="button" id="h-off" class="round" data-i="close" aria-label="Close"></button></div><div id="h-out"></div></section>
+
+<div id="side">
+<section id="p-section" class="card" hidden aria-label="Section view"><div class="head"><h2>Section view</h2><button type="button" id="s-off" class="link">Turn off</button><button type="button" id="s-shut" class="round" data-i="close" aria-label="Close this panel and keep the section" title="Close this panel. The section stays"></button></div>
+  <div class="seg" id="axes" role="group" aria-label="Cut direction"><button type="button" data-axis="0">Side</button><button type="button" data-axis="1">Front</button><button type="button" data-axis="2">Top</button></div>
+  <input id="s-cut" type="range" min="0" max="1000" value="500" aria-label="Where to cut">
+  <div class="line"><output id="s-out"></output><button type="button" id="s-flip" class="link">Flip</button></div>
+  <label class="line" id="s-check">Check for clashes<input type="checkbox" id="s-clash"></label><p id="s-said" aria-live="polite"></p><div id="s-list" hidden></div>
+</section>
+<section id="p-measure" class="card" hidden aria-label="Measure"><div class="head"><h2>Measure</h2><button type="button" id="me-clear" class="link" hidden>Clear</button><button type="button" id="me-off" class="round" data-i="close" aria-label="Close this panel and keep the measurement" title="Close this panel. The measurement stays"></button></div>
+  <ul id="me-list" class="picks"></ul>
+  <div class="opts"><label class="line">Measure type<select id="me-type"><option value="">Show all</option></select></label>
+  <label class="line">Length unit<select id="me-units" class="len"></select></label>
+  <label class="line">Angle unit<select id="me-angle"><option value="deg">Degree</option><option value="rad">Radian</option></select></label></div>
+  <div id="me-out" class="out" aria-live="polite"></div>
+</section>
+<section id="p-mass" class="card" hidden aria-label="Mass properties"><div class="head"><h2>Mass properties</h2><button type="button" id="ma-clear" class="link" hidden>Clear</button><button type="button" id="ma-off" class="round" data-i="close" aria-label="Close this panel and keep the center of mass" title="Close this panel. The center of mass stays"></button></div>
+  <div class="seg" id="ma-tab" role="group" aria-label="What to weigh"><button type="button" data-tab="part" aria-pressed="true">Part</button><button type="button" data-tab="face" aria-pressed="false">Face</button></div>
+  <ul id="ma-list" class="picks"></ul>
+  <div id="ma-out" class="out"></div>
+</section>
+<section id="mate" class="card" hidden aria-label="Joint"><div class="head"><h2 id="m-title"></h2><button type="button" id="m-play" class="link">Play</button><button type="button" id="m-reset" class="link">Reset</button><button type="button" id="m-off" class="round" data-i="close" aria-label="Close"></button></div><p id="m-where"></p>
+  <div class="seg" id="m-chain" role="group" aria-label="Joints that move this part"></div>
+  <div class="line" id="m-line"><input id="m-val" type="range" aria-label="Joint position"><input id="m-num" type="text" inputmode="decimal" autocomplete="off" aria-label="Joint position, typed"></div>
+  <p id="m-range"></p></section>
+<section id="info" class="card" hidden aria-live="polite"><div class="head"><h2 id="i-title"></h2><button type="button" id="i-more" class="link phone" aria-expanded="false">Details</button><button type="button" id="i-fold" class="round" data-i="close" aria-label="Close this panel and keep the part picked" title="Close this panel. The part stays picked"></button></div><p id="i-body"></p>
+  <div id="i-acts"><button type="button" id="i-cut" data-i="section" title="Cut along the face you clicked (Shift+X)"><span>Section</span></button><button type="button" id="i-hide" data-i="eyeoff" title="Hide (Y)"><span>Hide</span></button><button type="button" id="i-iso" data-i="isolate" title="Isolate (Shift+I)"><span>Isolate</span></button><button type="button" id="i-ghost" data-i="ghost" title="See-through (Shift+T)"><span>Fade</span></button><button type="button" id="i-zoom" data-i="zoom"><span>Zoom</span></button><button type="button" id="i-mass" data-i="mass"><span>Mass</span></button></div></section>
+<div id="pills"></div>
+</div>
+<div id="eval" role="group" aria-label="Section, measure and mass">
+  <button type="button" id="b-section" data-i="section" aria-pressed="false" aria-label="Section view" title="Section view (Shift+X)"></button>
+  <button type="button" id="b-measure" data-i="measure" aria-pressed="false" aria-label="Measure" title="Measure ([)"></button>
+  <button type="button" id="b-mass" data-i="mass" aria-pressed="false" aria-label="Mass properties" title="Mass properties"></button>
+</div>
+<button type="button" id="b-back" class="round" data-i="back" aria-label="Bring the controls back" title="Bring the controls back (H)" hidden></button>
+<div id="states" hidden role="group" aria-label="Positions and saved views"><div id="st-list"></div><button type="button" id="st-open" data-i="plus" aria-pressed="false" aria-label="Save view" title="Keep this position and camera as a button"><span class="phone">Save view</span></button></div>
+<section id="p-states" class="card" hidden aria-label="Save this view"><form id="st-save"><input id="st-new" type="text" maxlength="40" placeholder="Name this view" aria-label="Name this view" autocomplete="off"><button class="fill">Save</button></form></section>
+<div id="menu" role="menu" hidden></div>
+<div id="hint" role="status" hidden></div>
+<div id="load"><p id="l-text">Loading the model</p><div><i id="l-bar"></i></div></div>
+<script src="viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+partdown 3
+// The whole robot. This file only puts the subassemblies together: no parts and no shared numbers of its own.
+assembly "ROBOT" {
+  use drivebase = assembly("drivebase.asm")
+  joint drivebase_seat = fixed(world, drivebase.world, same_way: true)
+}
